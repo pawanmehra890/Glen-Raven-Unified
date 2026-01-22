@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Glen Raven",
+    "slug": "glen-raven-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "glenraven",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#036fed"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.glenraven.mobile"
+    },
+    "android": {
+      "package": "com.glenraven.mobile"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

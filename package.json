@@ -1,0 +1,29 @@
+{
+  "name": "glen-raven",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Glen Raven Monorepo - React Web & React Native Mobile",
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:web": "turbo run dev --filter=@glen-raven/web",
+    "dev:mobile": "pnpm --filter @glen-raven/mobile dev",
+    "build": "turbo run build",
+    "build:web": "turbo run build --filter=@glen-raven/web",
+    "build:mobile": "turbo run build --filter=@glen-raven/mobile",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "test:shared": "pnpm --filter @glen-raven/shared test",
+    "test:ui": "pnpm --filter @glen-raven/ui test",
+    "clean": "turbo run clean && rimraf node_modules"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.0",
+    "typescript": "~5.9.3",
+    "rimraf": "^6.0.1"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}

@@ -18,6 +18,7 @@ config.resolver.nodeModulesPaths = [
 // Add the shared packages to extraNodeModules for explicit resolution
 config.resolver.extraNodeModules = {
     '@glen-raven/shared': path.resolve(monorepoRoot, 'packages/shared/src'),
+    '@glen-raven/ui': path.resolve(monorepoRoot, 'packages/ui/src'),
 };
 
 module.exports = config;

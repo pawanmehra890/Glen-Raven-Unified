@@ -1,9 +1,18 @@
 {
-    "extends": "expo/tsconfig.base",
+    "extends": "../../tsconfig.base.json",
     "compilerOptions": {
         "strict": true,
+        "jsx": "react-jsx",
+        "skipLibCheck": true,
+        "esModuleInterop": true,
+        "allowSyntheticDefaultImports": true,
+        "resolveJsonModule": true,
         "paths": {
-            "@/*": ["./*"]
+            "@/*": ["./*"],
+            "@glen-raven/shared": ["../../packages/shared/src"],
+            "@glen-raven/shared/*": ["../../packages/shared/src/*"],
+            "@glen-raven/ui": ["../../packages/ui/src"],
+            "@glen-raven/ui/*": ["../../packages/ui/src/*"]
         }
     },
     "include": [

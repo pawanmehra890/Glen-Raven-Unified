@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { APP_CONFIG, ROUTES } from '@glen-raven/shared/constants'
 import { formatDate, formatCurrency } from '@glen-raven/shared/utils'
 import { colors } from '@glen-raven/ui/themes'
+import { HomeIcon } from '@glen-raven/ui/icons'
 
 function App() {
   const [count, setCount] = useState(0)
@@ -19,14 +20,17 @@ function App() {
       backgroundColor: '#f9fafb',
       padding: '2rem'
     }}>
-      <h1 style={{ 
-        fontSize: '2.5rem', 
-        fontWeight: 'bold',
-        color: colors.tertiary.DEFAULT,
-        marginBottom: '1rem'
-      }}>
-        {APP_CONFIG.APP_NAME}
-      </h1>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
+        <HomeIcon size={40} color={colors.tertiary.DEFAULT} />
+        <h1 style={{ 
+          fontSize: '2.5rem', 
+          fontWeight: 'bold',
+          color: colors.tertiary.DEFAULT,
+          margin: 0
+        }}>
+          {APP_CONFIG.APP_NAME}
+        </h1>
+      </div>
       
       <p style={{ color: '#6b7280', marginBottom: '2rem' }}>
         Monorepo Web App is running! 🎉

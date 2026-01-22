@@ -14,7 +14,8 @@
     "test": "turbo run test",
     "test:shared": "pnpm --filter @glen-raven/shared test",
     "test:ui": "pnpm --filter @glen-raven/ui test",
-    "clean": "turbo run clean && rimraf node_modules"
+    "clean": "turbo run clean && rimraf node_modules",
+    "clean:hard": "turbo run clean && rimraf --glob node_modules apps/mobile/.expo apps/web/node_modules \"packages/*/node_modules\""
   },
   "devDependencies": {
     "turbo": "^2.3.0",

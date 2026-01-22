@@ -1,88 +1,141 @@
-import { useState } from 'react'
+import { useState, useEffect } from "react";
 
-// Testing shared package imports
-import { APP_CONFIG, ROUTES } from '@glen-raven/shared/constants'
-import { formatDate, formatCurrency } from '@glen-raven/shared/utils'
-import { colors } from '@glen-raven/ui/themes'
+type ThemeMode = "light" | "dark" | "system";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
+    const saved = localStorage.getItem("theme-mode");
+    return (saved as ThemeMode) || "system";
+  });
+
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    const applyTheme = () => {
+      if (themeMode === "dark") {
+        root.classList.add("dark");
+        setIsDark(true);
+      } else if (themeMode === "light") {
+        root.classList.remove("dark");
+        setIsDark(false);
+      } else {
+        // system mode
+        if (mediaQuery.matches) {
+          root.classList.add("dark");
+          setIsDark(true);
+        } else {
+          root.classList.remove("dark");
+          setIsDark(false);
+        }
+      }
+    };
+
+    applyTheme();
+    localStorage.setItem("theme-mode", themeMode);
+
+    const handler = () => {
+      if (themeMode === "system") {
+        applyTheme();
+      }
+    };
+
+    mediaQuery.addEventListener("change", handler);
+    return () => mediaQuery.removeEventListener("change", handler);
+  }, [themeMode]);
+
+  const cycleTheme = () => {
+    const modes: ThemeMode[] = ["light", "dark", "system"];
+    const currentIndex = modes.indexOf(themeMode);
+    const nextIndex = (currentIndex + 1) % modes.length;
+    setThemeMode(modes[nextIndex]);
+  };
 
   return (
-    <div style={{ 
-      minHeight: '100vh', 
-      display: 'flex', 
-      flexDirection: 'column',
-      alignItems: 'center', 
-      justifyContent: 'center',
-      fontFamily: 'Inter, system-ui, sans-serif',
-      backgroundColor: '#f9fafb',
-      padding: '2rem'
-    }}>
-      <h1 style={{ 
-        fontSize: '2.5rem', 
-        fontWeight: 'bold',
-        color: colors.tertiary.DEFAULT,
-        marginBottom: '1rem'
-      }}>
-        {APP_CONFIG.APP_NAME}
-      </h1>
-      
-      <p style={{ color: '#6b7280', marginBottom: '2rem' }}>
-        Monorepo Web App is running! 🎉
-      </p>
+    <div className="min-h-screen bg-primary dark:bg-dark_primary text-black dark:text-white transition-colors duration-200">
+      <div className="container mx-auto p-8">
+        <div className="flex items-center justify-between mb-8">
+          <h1 className="text-4xl font-bold text-primary">
+            Glen Raven Unified App
+          </h1>
+          <button
+            onClick={cycleTheme}
+            className="px-4 py-2 rounded-lg bg-primary text-white hover:opacity-80 transition-opacity font-medium"
+          >
+            Theme: {themeMode}{" "}
+            {themeMode === "system" && `(${isDark ? "dark" : "light"})`}
+          </button>
+        </div>
 
-      <div style={{
-        backgroundColor: 'white',
-        padding: '2rem',
-        borderRadius: '12px',
-        boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
-        textAlign: 'center',
-        maxWidth: '400px',
-        width: '100%'
-      }}>
-        <h2 style={{ marginBottom: '1rem', color: '#1f2937' }}>
-          Shared Package Test
-        </h2>
-        
-        <p style={{ color: '#6b7280', marginBottom: '0.5rem' }}>
-          <strong>Date:</strong> {formatDate(new Date())}
-        </p>
-        
-        <p style={{ color: '#6b7280', marginBottom: '0.5rem' }}>
-          <strong>Currency:</strong> {formatCurrency(1234.56)}
-        </p>
-        
-        <p style={{ color: '#6b7280', marginBottom: '1.5rem' }}>
-          <strong>Login Route:</strong> {ROUTES.LOGIN}
-        </p>
+        <div className="grid gap-6 max-w-2xl">
+          <div className="p-6 rounded-lg bg-gray-100 dark:bg-gray-800">
+            <h2 className="text-2xl font-semibold mb-4 text-primary">
+              Theme Controls
+            </h2>
+            <div className="flex gap-4">
+              <button
+                onClick={() => setThemeMode("light")}
+                className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                  themeMode === "light"
+                    ? "bg-primary text-white"
+                    : "bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600"
+                }`}
+              >
+                ☀️ Light
+              </button>
+              <button
+                onClick={() => setThemeMode("dark")}
+                className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                  themeMode === "dark"
+                    ? "bg-primary text-white"
+                    : "bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600"
+                }`}
+              >
+                🌙 Dark
+              </button>
+              <button
+                onClick={() => setThemeMode("system")}
+                className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                  themeMode === "system"
+                    ? "bg-primary text-white"
+                    : "bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600"
+                }`}
+              >
+                💻 System
+              </button>
+            </div>
+          </div>
 
-        <button
-          onClick={() => setCount((c) => c + 1)}
-          style={{
-            backgroundColor: colors.tertiary.DEFAULT,
-            color: 'white',
-            border: 'none',
-            padding: '0.75rem 1.5rem',
-            borderRadius: '8px',
-            fontSize: '1rem',
-            fontWeight: '600',
-            cursor: 'pointer',
-          }}
-        >
-          Count: {count}
-        </button>
+          <div className="p-6 rounded-lg bg-gray-100 dark:bg-gray-800">
+            <h3 className="text-xl font-semibold mb-2">Current Status</h3>
+            <p className="text-gray-700 dark:text-gray-300">
+              Selected Mode: <strong>{themeMode}</strong>
+            </p>
+            <p className="text-gray-700 dark:text-gray-300">
+              Active Theme: <strong>{isDark ? "Dark" : "Light"}</strong>
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="p-4 rounded-lg bg-primary text-white">
+              <p className="font-semibold">Primary Color</p>
+            </div>
+            <div className="p-4 rounded-lg bg-secondary text-white">
+              <p className="font-semibold">Secondary Color</p>
+            </div>
+            <div className="p-4 rounded-lg bg-tertiary text-white">
+              <p className="font-semibold">Tertiary Color</p>
+            </div>
+            <div className="p-4 rounded-lg bg-success text-white">
+              <p className="font-semibold">Success Color</p>
+            </div>
+          </div>
+        </div>
       </div>
-
-      <p style={{ 
-        marginTop: '2rem', 
-        color: '#9ca3af',
-        fontSize: '0.875rem'
-      }}>
-        v{APP_CONFIG.VERSION}
-      </p>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;

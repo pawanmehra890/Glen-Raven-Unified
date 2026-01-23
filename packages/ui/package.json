@@ -15,7 +15,9 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "clean": "rimraf dist"
+    "clean": "rimraf dist",
+    "generate:theme": "tsx src/themes/generateCss.ts",
+    "watch:theme": "tsx src/themes/generateCss.ts --watch"
   },
   "peerDependencies": {
     "react": ">=18.0.0"
@@ -24,12 +26,13 @@
     "@testing-library/jest-dom": "^6.6.0",
     "@testing-library/react": "^16.0.0",
     "@types/jest": "^29.5.0",
+    "@types/node": "^22.0.0",
     "@types/react": "^19.2.5",
+    "chokidar": "^4.0.3",
     "jest": "^29.7.0",
     "jest-environment-jsdom": "^29.7.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
     "ts-jest": "^29.2.0",
+    "tsx": "^4.7.0",
     "typescript": "~5.9.3"
   }
 }

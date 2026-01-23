@@ -1,31 +1,12 @@
 // Design tokens and theming
 // These values are used across web (CSS variables) and mobile (style objects)
 
-/**
- * Color palette
- */
-export const colors = {
-  light: {
-    primary: "#1E40AF",
-    secondary: "#9333EA",
-    tertiary: "#10B981",
-    success: "#22C55E",
-    warning: "#F59E0B",
-    white: "#ffffff",
-    black: "#000000",
-    transparent: "transparent",
-  },
-  dark: {
-    primary: "#A78BFA",
-    secondary: "#A78BFA",
-    tertiary: "#34D399",
-    success: "#4ADE80",
-    warning: "#FBBF24",
-    white: "#FFFFFF",
-    black: "#000000",
-    transparent: "transparent",
-  },
-} as const;
+// Export color definitions
+export * from './colors';
+
+// Export mobile theme utilities
+export { ThemeProvider } from './ThemeProvider.native';
+export { useTheme } from './useTheme.native';
 
 /**
  * Typography scale
@@ -156,15 +137,9 @@ export const animation = {
 } as const;
 
 /**
- * Theme type for light/dark mode
- */
-export type ThemeMode = "light" | "dark" | "system";
-
-/**
  * Complete theme object
  */
 export const theme = {
-  colors,
   typography,
   spacing,
   borderRadius,

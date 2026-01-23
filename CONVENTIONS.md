@@ -96,6 +96,42 @@ export const useButton = ({ disabled, loading, onClick }: UseButtonProps) => {
 };
 ```
 
+### Export Convention
+
+**✅ Use inline exports (export const):**
+
+```typescript
+// ✅ Good - Inline export (preferred)
+export const lightColors = { ... };
+export const darkColors = { ... };
+export const ThemeProvider = ({ children }) => { ... };
+```
+
+**Why inline exports:**
+
+- Clearer intent - immediately obvious what's exported
+- Better for tree-shaking - bundlers can optimize better
+- Less maintenance - no need to remember to add to export list
+- Modern convention - standard in React/TypeScript projects
+
+**❌ Avoid export at end (unless renaming):**
+
+```typescript
+// ❌ Avoid - Export at end
+const lightColors = { ... };
+const darkColors = { ... };
+
+export { lightColors, darkColors }; // Extra step to maintain
+```
+
+**✅ Exception - Use export at end when renaming:**
+
+```typescript
+// ✅ Good - When you need to rename exports
+const internalColors = { ... };
+export { internalColors as colors };
+```
+
 ---
 
 ### apps/web - React Web Application

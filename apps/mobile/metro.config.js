@@ -1,8 +1,8 @@
-const { getDefaultConfig } = require('expo/metro-config');
-const path = require('path');
+const { getDefaultConfig } = require("expo/metro-config");
+const path = require("path");
 
 const projectRoot = __dirname;
-const monorepoRoot = path.resolve(projectRoot, '../..');
+const monorepoRoot = path.resolve(projectRoot, "../..");
 
 const config = getDefaultConfig(projectRoot);
 
@@ -11,14 +11,14 @@ config.watchFolders = [monorepoRoot];
 
 // Configure resolver for pnpm workspaces
 config.resolver.nodeModulesPaths = [
-    path.resolve(projectRoot, 'node_modules'),
-    path.resolve(monorepoRoot, 'node_modules'),
+    path.resolve(projectRoot, "node_modules"),
+    path.resolve(monorepoRoot, "node_modules"),
 ];
 
 // Add the shared packages to extraNodeModules for explicit resolution
 config.resolver.extraNodeModules = {
-    '@glen-raven/shared': path.resolve(monorepoRoot, 'packages/shared/src'),
-    '@glen-raven/ui': path.resolve(monorepoRoot, 'packages/ui/src'),
+    "@glen-raven/shared": path.resolve(monorepoRoot, "packages/shared/src"),
+    "@glen-raven/ui": path.resolve(monorepoRoot, "packages/ui/src"),
 };
 
 module.exports = config;

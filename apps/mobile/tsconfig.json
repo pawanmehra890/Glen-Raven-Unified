@@ -19,6 +19,10 @@
         "**/*.ts",
         "**/*.tsx",
         ".expo/types/**/*.ts",
-        "expo-env.d.ts"
+        "expo-env.d.ts",
+        "../../packages/shared/src/**/*.ts",
+        "../../packages/shared/src/**/*.tsx",
+        "../../packages/ui/src/**/*.ts",
+        "../../packages/ui/src/**/*.tsx"
     ]
 }

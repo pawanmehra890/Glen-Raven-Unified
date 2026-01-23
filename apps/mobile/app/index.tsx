@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet } from "react-native";
 import { APP_CONFIG } from "@glen-raven/shared/constants";
-import { HomeIcon } from "@glen-raven/ui/icons";
+import { HomeIcon } from "../assets/icons";
 
 export default function HomeScreen() {
     return (

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { APP_CONFIG, ROUTES } from '@glen-raven/shared/constants'
 import { formatDate, formatCurrency } from '@glen-raven/shared/utils'
 import { colors } from '@glen-raven/ui/themes'
-import { HomeIcon } from '@glen-raven/ui/icons'
+import { HomeIcon } from './assets/icons'
 
 function App() {
   const [count, setCount] = useState(0)

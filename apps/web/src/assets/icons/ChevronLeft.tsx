@@ -2,15 +2,16 @@ import { JSX } from "react";
 import { SvgIconProps } from "@glen-raven/shared/types";
 
 const ChevronLeftIcon = ({
-  size = 24,
+  width = 24,
+  height = 24,
   color = "currentColor",
   className = "",
   ...props
 }: SvgIconProps): JSX.Element => {
   return (
     <svg
-      width={size}
-      height={size}
+      width={width}
+      height={height}
       viewBox="0 0 18 18"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"

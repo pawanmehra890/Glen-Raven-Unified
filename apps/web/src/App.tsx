@@ -21,6 +21,40 @@ import {
     ChevronLeftIcon,
     ChevronUpIcon,
     SearchIcon,
+    CartPlusIcon,
+    OrderDocumentIcon,
+    UserPlusIcon,
+    UserSearchIcon,
+    OutboundIcon,
+    DeliveryTruckIcon,
+    PipelineIcon,
+    ArrowOutwardIcon,
+    RefreshIcon,
+    PaperPlaneIcon,
+    SettingsIcon,
+    UploadArrowIcon,
+    CrossIcon,
+    TrashIcon,
+    XIcon,
+    ArrowDownIcon,
+    CheckIcon,
+    // BuildingIcon
+    PlusIcon,
+    MapPinnedIcon,
+    UserRoundBoxIcon,
+    ArrowDownMiniIcon,
+    PencilIcon,
+    DollarIcon,
+    GridIcon,
+    Truck3Icon,
+    DiscountIcon,
+    ListGridIcon,
+    Trash2Icon,
+    LandmarkIcon,
+    WalletIcon,
+    CreditCardIcon
+
+
 } from "@/assets/icons/index";
 
 const icons = [
@@ -40,7 +74,41 @@ const icons = [
     { name: "ChevronRightIcon", icon: ChevronRightIcon },
     { name: "ChevronLeftIcon", icon: ChevronLeftIcon },
     { name: "SearchIcon", icon: SearchIcon },
+    { name: "CartPlusIcon", icon: CartPlusIcon },
+    { name: "OrderDocumentIcon", icon: OrderDocumentIcon },
+    { name: "UserPlusIcon", icon: UserPlusIcon },
+    { name: "UserSearchIcon", icon: UserSearchIcon },
+    { name: "OutboundIcon", icon: OutboundIcon },
+    { name: "DeliveryTruckIcon", icon: DeliveryTruckIcon },
+    { name: "PipelineIcon", icon: PipelineIcon },
+    { name: "ArrowOutwardIcon", icon: ArrowOutwardIcon },
+    { name: "RefreshIcon", icon: RefreshIcon },
+    { name: "PaperPlaneIcon", icon: PaperPlaneIcon },
+    { name: "SettingsIcon", icon: SettingsIcon },
+    { name: "UploadArrowIcon", icon: UploadArrowIcon },
+    { name: 'CrossIcon', icon: CrossIcon },
+    { name: 'TrashIcon', icon: TrashIcon },
+    { name: 'XIcon', icon: XIcon },
+    { name: 'ArrowDownIcon', icon: ArrowDownIcon },
+    // { name: 'BuildingIcon', icon: BuildingIcon },
+    { name: "CheckIcon", icon: CheckIcon },
+    { name: "PlusIcon", icon: PlusIcon },
+    { name: "MapPinnedIcon", icon: MapPinnedIcon },
+    { name: "UserRoundBoxIcon", icon: UserRoundBoxIcon },
+    { name: "ArrowDownMiniIcon", icon: ArrowDownMiniIcon },
+    { name: "PencilIcon", icon: PencilIcon },
+    { name: "DiscountIcon", icon: DiscountIcon },
+    { name: "DollarIcon", icon: DollarIcon },
+    { name: "GridIcon", icon: GridIcon },
+    { name: "Truck3Icon", icon: Truck3Icon },
+    { name: "ListGridIcon", icon: ListGridIcon },
+    { name: "Trash2Icon", icon: Trash2Icon },
+    { name: "LandmarkIcon", icon: LandmarkIcon },
+    { name: "WalletIcon", icon: WalletIcon },
+    { name: "CreditCardIcon", icon: CreditCardIcon },
+
 ];
+
 
 function App() {
     const [count, setCount] = useState(0);
@@ -169,7 +237,8 @@ function App() {
                                 }}
                             >
                                 <Icon
-                                    size={32}
+                                    height={24}
+                                    width={24}
                                     color={colors.tertiary.DEFAULT}
                                 />
                                 <span

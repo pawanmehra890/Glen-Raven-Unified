@@ -1,1 +1,16 @@
-export { HomeIcon } from "./HomeIcon";
+export { default as DashboardIcon } from "./Dashboard";
+export { default as CartIcon } from "./Cart";
+export { default as UserIcon } from "./User";
+export { default as DeliveryReturnIcon } from "./DeliveryReturn";
+export { default as WarehouseIcon } from "./Warehouse";
+export { default as DollarFileIcon } from "./DollarFile";
+export { default as BoxSearchIcon } from "./BoxSearch";
+export { default as MultiBoxIcon } from "./MultiBox";
+export { default as InvoiceIcon } from "./Invoice";
+export { default as MultipleTickBoxIcon } from "./MultipleTickBox";
+export { default as TruckIcon } from "./Truck";
+export { default as ChevronDownIcon } from "./ChevronDown";
+export { default as ChevronUpIcon } from "./ChevronUp";
+export { default as ChevronRightIcon } from "./ChevronRight";
+export { default as ChevronLeftIcon } from "./ChevronLeft";
+export { default as SearchIcon } from "./Search";

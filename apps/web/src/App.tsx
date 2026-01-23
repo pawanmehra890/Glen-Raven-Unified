@@ -21,7 +21,7 @@ import {
     ChevronLeftIcon,
     ChevronUpIcon,
     SearchIcon,
-} from "@glen-raven/ui/icons";
+} from "@/assets/icons/index";
 
 const icons = [
     { name: "DashboardIcon", icon: DashboardIcon },

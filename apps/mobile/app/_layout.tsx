@@ -1,11 +1,14 @@
 import { Stack } from "expo-router";
+import { ThemeProvider, useTheme } from "@glen-raven/ui/themes";
 
-export default function RootLayout() {
+function RootLayoutContent() {
+    const { colors } = useTheme();
+    
     return (
         <Stack
             screenOptions={{
                 headerStyle: {
-                    backgroundColor: "#036fed",
+                    backgroundColor: colors.primary,
                 },
                 headerTintColor: "#fff",
                 headerTitleStyle: {
@@ -15,5 +18,13 @@ export default function RootLayout() {
         >
             <Stack.Screen name="index" options={{ title: "Glen Raven" }} />
         </Stack>
+    );
+}
+
+export default function RootLayout() {
+    return (
+        <ThemeProvider>
+            <RootLayoutContent />
+        </ThemeProvider>
     );
 }

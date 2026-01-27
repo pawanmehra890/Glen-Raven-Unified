@@ -37,14 +37,15 @@ export { default as MapPinnedIcon } from "./MapPinned";
 export { default as UserRoundBoxIcon } from "./UserRound";
 export { default as ArrowDownMiniIcon } from "./ArrowDownMini";
 export { default as PencilIcon } from "./Pencil";
-
 export { default as GridIcon } from "./Grid";
 export { default as DiscountIcon } from "./Discount";
-export { default as Truck3Icon } from "./Truck3";
+export { default as Truck2Icon } from "./Truck2";
 export { default as DollarIcon } from "./Dollar";
 export { default as ListGridIcon } from "./ListGrid";
 export { default as Trash2Icon } from "./Trash2";
-
 export { default as LandmarkIcon } from "./Landmark";
 export { default as WalletIcon } from "./Wallet";
 export { default as CreditCardIcon } from "./CreditCard";
+export { default as MailIcon } from "./Mail";
+export { default as LockIcon } from "./Lock";
+export { default as UnlockIcon } from "./Unlock";

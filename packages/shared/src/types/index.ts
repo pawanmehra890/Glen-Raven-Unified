@@ -6,8 +6,8 @@ import { SVGProps } from "react";
  * Common icon component props
  */
 export interface SvgIconProps extends SVGProps<SVGSVGElement> {
-  width: number,
-  height: number,
+  width?: number;
+  height?: number;
   color?: string;
   className?: string;
 }

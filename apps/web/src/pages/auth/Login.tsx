@@ -1,11 +1,9 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
-import mailIcon from "@/assets/icons/mail.svg?raw";
-import passIcon from "@/assets/icons/password.svg?raw";
-import unlockIcon from "@/assets/icons/password-unlock.svg?raw";
 import loginBg from "@/assets/images/login-bg.svg";
 import logo from "@/assets/images/logo.png";
 import { Check } from "lucide-react";
+import { LockIcon, MailIcon, UnlockIcon } from "@/assets/icons";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -59,12 +57,9 @@ const Login = () => {
                     required
                     className="w-full rounded-lg px-4 py-3 pr-12 bg-white border input-border text-base focus:outline-none focus:ring-2 focus:ring-blue-400"
                   />
-                  <span
-                    className="icon-inline absolute right-4 top-1/2 -translate-y-1/2 opacity-90 w-6 h-6 inline-block"
-                    dangerouslySetInnerHTML={{
-                      __html: mailIcon,
-                    }}
-                  />
+                  <span className="icon-inline absolute right-4 top-1/2 -translate-y-1/2 opacity-90 w-6 h-6 inline-block">
+                    <MailIcon />
+                  </span>
                 </div>
               </div>
 
@@ -87,21 +82,7 @@ const Login = () => {
                     aria-label="Toggle password visibility"
                     className="absolute right-4 top-1/2 -translate-y-1/2 opacity-90 w-6 h-6 inline-flex items-center justify-center cursor-pointer"
                   >
-                    {showPassword ? (
-                      <span
-                        className="w-6 h-6 inline-block"
-                        dangerouslySetInnerHTML={{
-                          __html: unlockIcon,
-                        }}
-                      />
-                    ) : (
-                      <span
-                        className="w-6 h-6 inline-block"
-                        dangerouslySetInnerHTML={{
-                          __html: passIcon,
-                        }}
-                      />
-                    )}
+                    {showPassword ? <UnlockIcon /> : <LockIcon />}
                   </button>
                 </div>
               </div>

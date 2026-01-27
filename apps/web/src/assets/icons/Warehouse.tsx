@@ -1,7 +1,7 @@
 import { JSX } from "react";
 import { SvgIconProps } from "@glen-raven/shared/types";
 
-const WarehouseIcon = ({
+export const WarehouseIcon = ({
   width = 24,
   height = 24,
   color = "currentColor",
@@ -35,5 +35,3 @@ const WarehouseIcon = ({
     </svg>
   );
 };
-
-export default WarehouseIcon;

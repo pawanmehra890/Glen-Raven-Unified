@@ -1,7 +1,7 @@
 import { JSX } from "react";
 import { SvgIconProps } from "@glen-raven/shared/types";
 
-const ChevronDownIcon = ({
+export const ChevronDownIcon = ({
   width = 24,
   height = 24,
   color = "currentColor",
@@ -28,5 +28,3 @@ const ChevronDownIcon = ({
     </svg>
   );
 };
-
-export default ChevronDownIcon;

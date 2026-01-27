@@ -1,7 +1,7 @@
 import { JSX } from "react";
 import { SvgIconProps } from "@glen-raven/shared/types";
 
-const Truck2Icon = ({
+export const Truck2Icon = ({
   width = 24,
   height = 24,
   color = "currentColor",
@@ -25,5 +25,3 @@ const Truck2Icon = ({
     </svg>
   );
 };
-
-export default Truck2Icon;

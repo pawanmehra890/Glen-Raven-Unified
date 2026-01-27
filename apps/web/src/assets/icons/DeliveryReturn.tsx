@@ -1,7 +1,7 @@
 import { JSX } from "react";
 import { SvgIconProps } from "@glen-raven/shared/types";
 
-const DeliveryReturnIcon = ({
+export const DeliveryReturnIcon = ({
   width = 24,
   height = 24,
   color = "currentColor",
@@ -28,5 +28,3 @@ const DeliveryReturnIcon = ({
     </svg>
   );
 };
-
-export default DeliveryReturnIcon;

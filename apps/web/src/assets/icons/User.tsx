@@ -1,7 +1,7 @@
 import { JSX } from "react";
 import { SvgIconProps } from "@glen-raven/shared/types";
 
-const UserIcon = ({
+export const UserIcon = ({
   width = 24,
   height = 24,
   color = "currentColor",
@@ -25,5 +25,3 @@ const UserIcon = ({
     </svg>
   );
 };
-
-export default UserIcon;

@@ -1,7 +1,7 @@
 import { JSX } from "react";
 import { SvgIconProps } from "@glen-raven/shared/types";
 
-const SearchIcon = ({
+export const SearchIcon = ({
   width = 24,
   height = 24,
   color = "currentColor",
@@ -25,5 +25,3 @@ const SearchIcon = ({
     </svg>
   );
 };
-
-export default SearchIcon;

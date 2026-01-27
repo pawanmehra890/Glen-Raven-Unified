@@ -5,10 +5,12 @@
   --color-primary: #01176A;
   --color-secondary: #012080;
   --color-tertiary: #036FED;
+  --color-tertiary-foreground: #FFFFFF;
 }
 
 .dark {
   --color-primary: #01176A;
   --color-secondary: #012080;
   --color-tertiary: #036FED;
+  --color-tertiary-foreground: #FFFFFF;
 }

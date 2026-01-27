@@ -4,6 +4,7 @@ import loginBg from "@/assets/images/login-bg.svg";
 import logo from "@/assets/images/logo.png";
 import { Check } from "lucide-react";
 import { LockIcon, MailIcon, UnlockIcon } from "@/assets/icons";
+import { Input } from "@/components/ui/input";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -39,24 +40,32 @@ const Login = () => {
             <h1 className="text-[32px] leading-12 font-bold font-sans text-black mb-2">
               Welcome Back!
             </h1>
-            <p className="text-[16px] leading-7 font-medium font-sans text-[#5C6288] mb-6">
+            <p className="text-[16px] leading-7 font-medium font-sans text-login-subtitle mb-6">
               Enter your email address and we'll send you a secure login link
             </p>
 
             <form onSubmit={onSubmit} className="space-y-4">
               <div>
-                <label className="block mb-2 font-normal text-[14px] leading-7 font-sans text-[#1A1A1A]">
+                <label className="block mb-2 font-normal text-[14px] leading-7 font-sans text-input-label">
                   Email
                 </label>
                 <div className="relative">
-                  <input
+                  <Input
+                    type="email"
+                    placeholder="@sample.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    className="w-full rounded-lg h-12 pr-12"
+                  />
+                  {/* <input
                     type="email"
                     placeholder="@sample.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
                     className="w-full rounded-lg px-4 py-3 pr-12 bg-white border input-border text-base focus:outline-none focus:ring-2 focus:ring-blue-400"
-                  />
+                  /> */}
                   <span className="icon-inline absolute right-4 top-1/2 -translate-y-1/2 opacity-90 w-6 h-6 inline-block">
                     <MailIcon />
                   </span>

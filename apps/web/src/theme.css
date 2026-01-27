@@ -2,15 +2,27 @@
 /* DO NOT EDIT MANUALLY */
 
 :root {
+  --color-background: #FFFFFF;
+  --color-foreground: #000000;
   --color-primary: #01176A;
+  --color-primary-foreground: #FFFFFF;
   --color-secondary: #012080;
+  --color-secondary-foreground: #FFFFFF;
   --color-tertiary: #036FED;
   --color-tertiary-foreground: #FFFFFF;
+  --color-input-border: #CBD5E1;
+  --color-input-placeholder: #71717A;
+  --color-input-text: #111827;
+  --color-input-label: #1A1A1A;
+  --color-overlay: #00000033;
+  --color-login-subtitle: #5C6288;
 }
 
 .dark {
   --color-primary: #01176A;
+  --color-primary-foreground: #FFFFFF;
   --color-secondary: #012080;
+  --color-secondary-foreground: #FFFFFF;
   --color-tertiary: #036FED;
   --color-tertiary-foreground: #FFFFFF;
 }

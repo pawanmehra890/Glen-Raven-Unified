@@ -1,0 +1,1313 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Glen Raven Monorepo - Codebase Architecture</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      :root {
+        --primary: #036fed;
+        --secondary: #9333ea;
+        --success: #10b981;
+        --error: #ef4444;
+        --bg: #ffffff;
+        --surface: #f9fafb;
+        --text: #1f2937;
+        --text-secondary: #6b7280;
+        --border: #e5e7eb;
+        --code-bg: #1e293b;
+      }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+          Cantarell, sans-serif;
+        line-height: 1.6;
+        color: var(--text);
+        background: var(--bg);
+      }
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      header {
+        background: linear-gradient(
+          135deg,
+          var(--primary) 0%,
+          var(--secondary) 100%
+        );
+        color: white;
+        padding: 40px 20px;
+        margin-bottom: 40px;
+        border-radius: 12px;
+      }
+      header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+      }
+      header p {
+        font-size: 1.2rem;
+        opacity: 0.9;
+      }
+      nav {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 40px;
+        position: sticky;
+        top: 20px;
+        z-index: 100;
+      }
+      nav ul {
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+      nav a {
+        color: var(--primary);
+        text-decoration: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        transition: all 0.3s;
+        font-weight: 500;
+      }
+      nav a:hover {
+        background: var(--primary);
+        color: white;
+      }
+      section {
+        margin-bottom: 60px;
+        scroll-margin-top: 100px;
+      }
+      h2 {
+        font-size: 2rem;
+        color: var(--primary);
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 3px solid var(--primary);
+      }
+      h3 {
+        font-size: 1.5rem;
+        color: var(--secondary);
+        margin: 30px 0 15px;
+      }
+      h4 {
+        font-size: 1.2rem;
+        color: var(--text);
+        margin: 20px 0 10px;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 24px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px;
+        margin: 24px 0;
+      }
+      .badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin: 4px;
+      }
+      .badge-shared {
+        background: #dbeafe;
+        color: #1e40af;
+      }
+      .badge-web {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .badge-mobile {
+        background: #d1fae5;
+        color: #065f46;
+      }
+      .badge-ui {
+        background: #e9d5ff;
+        color: #6b21a8;
+      }
+      pre {
+        background: var(--code-bg);
+        color: #e2e8f0;
+        padding: 20px;
+        border-radius: 8px;
+        overflow-x: auto;
+        margin: 16px 0;
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+      code {
+        font-family: "Courier New", monospace;
+      }
+      .highlight {
+        background: #fef3c7;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-weight: 600;
+      }
+      .tree {
+        background: var(--code-bg);
+        color: #e2e8f0;
+        padding: 20px;
+        border-radius: 8px;
+        font-family: "Courier New", monospace;
+        font-size: 0.9rem;
+        line-height: 1.8;
+        overflow-x: auto;
+        white-space: pre;
+      }
+      .tree-folder {
+        color: #60a5fa;
+        font-weight: bold;
+      }
+      .tree-file {
+        color: #34d399;
+      }
+      .tree-comment {
+        color: #9ca3af;
+        font-style: italic;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 24px 0;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      }
+      th {
+        background: var(--primary);
+        color: white;
+        padding: 12px;
+        text-align: left;
+        font-weight: 600;
+      }
+      td {
+        padding: 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      tr:hover {
+        background: var(--surface);
+      }
+      .alert {
+        padding: 16px;
+        border-radius: 8px;
+        margin: 16px 0;
+        border-left: 4px solid;
+      }
+      .alert-success {
+        background: #d1fae5;
+        border-color: var(--success);
+        color: #065f46;
+      }
+      .alert-error {
+        background: #fee2e2;
+        border-color: var(--error);
+        color: #991b1b;
+      }
+      .alert-info {
+        background: #dbeafe;
+        border-color: var(--primary);
+        color: #1e40af;
+      }
+      .diagram {
+        background: white;
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        padding: 30px;
+        margin: 24px 0;
+        text-align: center;
+      }
+      .diagram-box {
+        display: inline-block;
+        padding: 20px 30px;
+        border: 2px solid var(--primary);
+        border-radius: 8px;
+        margin: 10px;
+        background: var(--surface);
+        font-weight: 600;
+      }
+      .arrow {
+        display: inline-block;
+        margin: 0 10px;
+        font-size: 1.5rem;
+        color: var(--primary);
+      }
+      ul,
+      ol {
+        margin-left: 24px;
+        margin-bottom: 16px;
+      }
+      li {
+        margin-bottom: 8px;
+      }
+      .checkmark {
+        color: var(--success);
+        font-weight: bold;
+      }
+      .crossmark {
+        color: var(--error);
+        font-weight: bold;
+      }
+      @media (max-width: 768px) {
+        header h1 {
+          font-size: 1.8rem;
+        }
+        nav ul {
+          flex-direction: column;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <p>Codebase Architecture Guide - Web, Mobile & Shared Packages</p>
+      </header>
+      <nav>
+        <ul>
+          <li><a href="#overview">Overview</a></li>
+          <li><a href="#structure">Directory Structure</a></li>
+          <li><a href="#shared">Shared Packages</a></li>
+          <li><a href="#web">Web App</a></li>
+          <li><a href="#mobile">Mobile App</a></li>
+          <li><a href="#rules">Code Placement Rules</a></li>
+          <li><a href="#examples">Real Examples</a></li>
+          <li><a href="#conventions">Coding Conventions</a></li>
+        </ul>
+      </nav>
+      <!-- Overview -->
+      <section id="overview">
+        <h2>📋 Overview</h2>
+        <div class="card">
+          <h3>Golden Rule</h3>
+          <p class="highlight">
+            If code can be shared, put it in packages/. If it's
+            platform-specific, put it in apps/.
+          </p>
+        </div>
+        <div class="tree">glen-raven/
+├── <span class="tree-folder">packages/</span>          <span class="tree-comment">← SHARED CODE (platform-agnostic)</span>
+│   ├── <span class="tree-folder">shared/</span>        <span class="tree-comment">← Business logic, types, utils, API, hooks</span>
+│   ├── <span class="tree-folder">ui/</span>            <span class="tree-comment">← Design system, themes</span>
+│   └── <span class="tree-folder">config/</span>        <span class="tree-comment">← Shared configs</span>
+│
+└── <span class="tree-folder">apps/</span>              <span class="tree-comment">← PLATFORM-SPECIFIC CODE (UI only)</span>
+    ├── <span class="tree-folder">web/</span>           <span class="tree-comment">← React web app (Vite + React Router)</span>
+    └── <span class="tree-folder">mobile/</span>        <span class="tree-comment">← React Native app (Expo)</span></div>
+      </section>
+      <!-- Directory Structure -->
+      <section id="structure">
+        <h2>📁 Directory Structure</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Packages (Shared)</h3>
+            <span class="badge badge-shared">shared</span>
+            <span class="badge badge-ui">ui</span>
+            <ul>
+              <li><span class="checkmark">✅</span> Types & Interfaces</li>
+              <li><span class="checkmark">✅</span> API Clients</li>
+              <li><span class="checkmark">✅</span> Business Logic</li>
+              <li><span class="checkmark">✅</span> Validators & Formatters</li>
+              <li><span class="checkmark">✅</span> Theme System</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Web App</h3>
+            <span class="badge badge-web">React</span>
+            <span class="badge badge-web">Vite</span>
+            <ul>
+              <li><span class="checkmark">✅</span> React Components</li>
+              <li><span class="checkmark">✅</span> Pages & Routes</li>
+              <li><span class="checkmark">✅</span> Tailwind Styling</li>
+              <li><span class="checkmark">✅</span> localStorage</li>
+              <li><span class="checkmark">✅</span> Web Layouts</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Mobile App</h3>
+            <span class="badge badge-mobile">React Native</span>
+            <span class="badge badge-mobile">Expo</span>
+            <ul>
+              <li><span class="checkmark">✅</span> RN Components</li>
+              <li><span class="checkmark">✅</span> Screens (UI only)</li>
+              <li><span class="checkmark">✅</span> StyleSheet</li>
+              <li><span class="checkmark">✅</span> AsyncStorage</li>
+              <li><span class="checkmark">✅</span> Uses Shared Hooks</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Complete Structure</h3>
+          <div class="tree">glen-raven/
+├── <span class="tree-folder">packages/</span>
+│   ├── <span class="tree-folder">shared/src/</span>
+│   │   ├── <span class="tree-folder">types/</span>          <span class="tree-comment">← user.ts, product.ts, order.ts</span>
+│   │   ├── <span class="tree-folder">api/</span>            <span class="tree-comment">← client.ts, auth.ts, products.ts</span>
+│   │   ├── <span class="tree-folder">auth/</span>           <span class="tree-comment">← loginLogic.ts (validation helpers)</span>
+│   │   ├── <span class="tree-folder">hooks/</span>          <span class="tree-comment">← useLoginForm.ts, useProductList.ts (shared logic)</span>
+│   │   ├── <span class="tree-folder">utils/</span>          <span class="tree-comment">← validators.ts, formatters.ts</span>
+│   │   └── <span class="tree-folder">constants/</span>      <span class="tree-comment">← config.ts, routes.ts</span>
+│   │
+│   └── <span class="tree-folder">ui/src/</span>
+│       └── <span class="tree-folder">themes/</span>         <span class="tree-comment">← colors.ts, ThemeProvider</span>
+│
+└── <span class="tree-folder">apps/</span>
+    ├── <span class="tree-folder">web/src/</span>
+    │   ├── <span class="tree-folder">pages/</span>          <span class="tree-comment">← Login.tsx, ProductList.tsx (UI only)</span>
+    │   ├── <span class="tree-folder">components/</span>     <span class="tree-comment">← Button, Input, Header</span>
+    │   ├── <span class="tree-folder">layouts/</span>        <span class="tree-comment">← AuthLayout, DashboardLayout</span>
+    │   └── <span class="tree-folder">router/</span>         <span class="tree-comment">← index.tsx</span>
+    │
+    └── <span class="tree-folder">mobile/app/</span>
+        ├── <span class="tree-folder">screens/</span>        <span class="tree-comment">← LoginScreen.tsx, ProductsScreen.tsx (UI only)</span>
+        └── <span class="tree-folder">components/</span>     <span class="tree-comment">← Button, Input</span></div>
+        </div>
+      </section>
+      <!-- Shared Packages -->
+      <section id="shared">
+        <h2>📦 Shared Packages</h2>
+        <div class="alert alert-success">
+          <strong>What Goes Here:</strong> Platform-agnostic code that works on
+          both web and mobile without modification.
+        </div>
+
+        <div class="card" style="background: #F0F9FF; border: 2px solid #0EA5E9;">
+          <h4 style="color: #0369A1; margin-bottom: 12px;">📖 Symbol Legend</h4>
+          <div style="display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center;">
+            <span style="font-size: 1.5em;">✅</span>
+            <span><strong>Shared Code</strong> - Works on both web and mobile</span>
+            
+            <span style="font-size: 1.5em;">🌐</span>
+            <span><strong>Web-Specific</strong> - Only works on web (localStorage, React Router)</span>
+            
+            <span style="font-size: 1.5em;">📱</span>
+            <span><strong>Mobile-Specific</strong> - Only works on mobile (AsyncStorage, Expo Router)</span>
+          </div>
+        </div>
+        <h3>1. packages/shared - Business Logic</h3>
+        <div class="card">
+          <h4>Types & Interfaces</h4>
+          <pre><code>// packages/shared/src/types/user.ts
+export interface User {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: 'admin' | 'customer' | 'guest';
+}
+export interface LoginCredentials {
+  email: string;
+  password: string;
+}</code></pre>
+        </div>
+        <div class="card">
+          <h4>API Client</h4>
+          <pre><code>// packages/shared/src/api/auth.ts
+import { apiRequest } from './client';
+import type { LoginCredentials, AuthResponse } from '../types/user';
+export async function login(credentials: LoginCredentials): Promise&lt;AuthResponse&gt; {
+  return apiRequest&lt;AuthResponse&gt;('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(credentials),
+  });
+}</code></pre>
+        </div>
+        <div class="card">
+          <h4>Validators (Shared Logic)</h4>
+          <pre><code>// packages/shared/src/utils/validators.ts
+export const isValidEmail = (email: string): boolean => {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+};
+export const isValidPassword = (password: string): boolean => {
+  return password.length >= 8 &&
+         /[A-Z]/.test(password) &&
+         /[a-z]/.test(password) &&
+         /[0-9]/.test(password);
+};</code></pre>
+        </div>
+        <div class="card">
+          <h4>Auth Business Logic (Used by Both Web & Mobile)</h4>
+          <pre><code>// packages/shared/src/auth/loginLogic.ts
+import { login } from '../api/auth';
+import { isValidEmail, isValidPassword } from '../utils/validators';
+export const validateLoginCredentials = (email: string, password: string) => {
+  const errors: { email?: string; password?: string } = {};
+  if (!email.trim()) {
+    errors.email = 'Email is required';
+  } else if (!isValidEmail(email)) {
+    errors.email = 'Please enter a valid email';
+  }
+  if (!password.trim()) {
+    errors.password = 'Password is required';
+  } else if (!isValidPassword(password)) {
+    errors.password = 'Password must be at least 8 characters';
+  }
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors,
+  };
+};
+export const performLogin = async (credentials) => {
+  return await login(credentials);
+};</code></pre>
+          <div class="alert alert-info">
+            <strong>Why this is shared:</strong> No platform-specific code (no
+            localStorage or AsyncStorage). Pure business logic that works
+            everywhere.
+          </div>
+        </div>
+        <h3>2. packages/ui - Design System</h3>
+        <div class="card">
+          <h4>Theme Colors</h4>
+          <pre><code>// packages/ui/src/themes/colors.ts
+export const lightColors = {
+  primary: '#036fed',
+  secondary: '#9333EA',
+  background: '#FFFFFF',
+  text: '#1F2937',
+  border: '#E5E7EB',
+} as const;
+export const darkColors = {
+  primary: '#60A5FA',
+  secondary: '#A78BFA',
+  background: '#111827',
+  text: '#F9FAFB',
+  border: '#374151',
+} as const;</code></pre>
+        </div>
+      </section>
+      <!-- Web App -->
+      <section id="web">
+        <h2>🌐 Web App (apps/web)</h2>
+        <div class="alert alert-error">
+          <strong>Platform-Specific:</strong> Uses localStorage, React Router,
+          and Tailwind CSS.
+        </div>
+        <div class="card">
+          <h4>Web Login (Uses Shared Hook)</h4>
+          <pre><code>// apps/web/src/pages/auth/Login.tsx
+import { useNavigate } from 'react-router-dom';
+import { useLoginForm } from '@glen-raven/shared/hooks/useLoginForm';
+
+export const Login = () => {
+  const navigate = useNavigate();
+
+  // ✅ Use shared hook with web-specific callbacks
+  const { email, setEmail, password, setPassword, errors, loading, handleSubmit } = useLoginForm({
+    onSuccess: async (response) => {
+      // 🌐 WEB-SPECIFIC: localStorage
+      localStorage.setItem('authToken', response.token);
+      
+      // 🌐 WEB-SPECIFIC: React Router navigation
+      navigate('/');
+    },
+  });
+
+  return (
+    &lt;form onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}&gt;
+      &lt;input value={email} onChange={(e) => setEmail(e.target.value)} /&gt;
+      &lt;input type="password" value={password} onChange={(e) => setPassword(e.target.value)} /&gt;
+      {errors.email && &lt;p&gt;{errors.email}&lt;/p&gt;}
+      &lt;button disabled={loading}&gt;Login&lt;/button&gt;
+    &lt;/form&gt;
+  );
+};</code></pre>
+        </div>
+        <div class="card">
+          <h4>Web Layouts</h4>
+          <pre><code>// apps/web/src/layouts/auth/AuthLayout.tsx
+import { Outlet } from "react-router-dom";
+const AuthLayout = () => {
+  return &lt;&gt;&lt;Outlet /&gt;&lt;/&gt;;
+};
+// apps/web/src/layouts/dashboard/DashboardLayout.tsx
+const DashboardLayout = () => {
+  return (
+    &lt;div className="flex"&gt;
+      &lt;aside&gt;{/* Sidebar */}&lt;/aside&gt;
+      &lt;main&gt;&lt;Outlet /&gt;&lt;/main&gt;
+    &lt;/div&gt;
+  );
+};</code></pre>
+        </div>
+      </section>
+      <!-- Mobile App -->
+      <section id="mobile">
+        <h2>📱 Mobile App (apps/mobile)</h2>
+        <div class="alert alert-error">
+          <strong>Platform-Specific:</strong> Uses AsyncStorage, Expo Router,
+          and StyleSheet.
+        </div>
+        <div class="card">
+          <h4>Mobile Login Screen (Uses Shared Hook)</h4>
+          <pre><code>// apps/mobile/app/screens/LoginScreen.tsx
+import React from 'react';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useLoginForm } from '@glen-raven/shared/hooks/useLoginForm';
+import { useTheme } from '@glen-raven/ui/themes';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const LoginScreen = () => {
+  const router = useRouter();
+  const { colors } = useTheme();
+
+  // ✅ Use shared hook with mobile-specific callbacks
+  const { email, setEmail, password, setPassword, errors, loading, handleSubmit } = useLoginForm({
+    onSuccess: async (response) => {
+      // 📱 MOBILE-SPECIFIC: AsyncStorage
+      await AsyncStorage.setItem('authToken', response.token);
+      
+      // 📱 MOBILE-SPECIFIC: Expo Router
+      router.replace('/');
+    },
+  });
+
+  return (
+    &lt;View style={styles.container}&gt;
+      &lt;Text style={styles.title}&gt;Login&lt;/Text&gt;
+      
+      &lt;TextInput
+        value={email}
+        onChangeText={setEmail}
+        placeholder="Email"
+      /&gt;
+      
+      &lt;TextInput
+        value={password}
+        onChangeText={setPassword}
+        placeholder="Password"
+        secureTextEntry
+      /&gt;
+      
+      {errors.email && &lt;Text&gt;{errors.email}&lt;/Text&gt;}
+      
+      &lt;TouchableOpacity onPress={handleSubmit} disabled={loading}&gt;
+        &lt;Text&gt;{loading ? 'Loading...' : 'Login'}&lt;/Text&gt;
+      &lt;/TouchableOpacity&gt;
+    &lt;/View&gt;
+  );
+};
+
+export default LoginScreen;</code></pre>
+          <div class="alert alert-success">
+            <strong>Key Points:</strong>
+            <ul>
+              <li>✅ No controllers folder - just UI screens</li>
+              <li>✅ Uses shared hook for all business logic</li>
+              <li>✅ Only platform-specific code: AsyncStorage, Expo Router</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Simplified Mobile Structure</h4>
+          <div class="tree">mobile/app/
+└── <span class="tree-folder">screens/</span>
+    └── <span class="tree-file">LoginScreen.tsx</span>     <span class="tree-comment">← UI only, uses shared hooks</span></div>
+          <div class="alert alert-info">
+            <strong>No more controllers!</strong> All business logic is in <code>packages/shared/src/hooks/</code>
+          </div>
+        </div>
+      </section>
+      <!-- Code Placement Rules -->
+      <section id="rules">
+        <h2>📏 Code Placement Rules</h2>
+        <div class="diagram">
+          <h3>Decision Tree</h3>
+          <div style="text-align: left; max-width: 600px; margin: 0 auto">
+            <p><strong>Is the code platform-specific?</strong></p>
+            <p style="margin-left: 20px">
+              ├─ <strong>YES</strong> → Put in
+              <span class="badge badge-web">apps/</span>
+            </p>
+            <p style="margin-left: 40px">
+              ├─ Uses React Native? →
+              <span class="badge badge-mobile">apps/mobile/</span>
+            </p>
+            <p style="margin-left: 40px">
+              ├─ Uses DOM/web APIs? →
+              <span class="badge badge-web">apps/web/</span>
+            </p>
+            <p style="margin-left: 40px">
+              └─ Has JSX/styling? → <span class="badge badge-web">apps/</span>
+            </p>
+            <p style="margin-left: 20px">
+              └─ <strong>NO</strong> → Put in
+              <span class="badge badge-shared">packages/</span>
+            </p>
+            <p style="margin-left: 40px">
+              ├─ Business logic/types? →
+              <span class="badge badge-shared">packages/shared/</span>
+            </p>
+            <p style="margin-left: 40px">
+              ├─ Theme/design tokens? →
+              <span class="badge badge-ui">packages/ui/</span>
+            </p>
+            <p style="margin-left: 40px">
+              └─ Config files? →
+              <span class="badge badge-shared">packages/config/</span>
+            </p>
+          </div>
+        </div>
+        <h3>Quick Reference Table</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Code Type</th>
+              <th>Location</th>
+              <th>Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>TypeScript types</td>
+              <td><code>packages/shared/src/types/</code></td>
+              <td>User, Product, Order</td>
+            </tr>
+            <tr>
+              <td>API calls</td>
+              <td><code>packages/shared/src/api/</code></td>
+              <td>login(), getProducts()</td>
+            </tr>
+            <tr>
+              <td>Auth business logic</td>
+              <td><code>packages/shared/src/auth/</code></td>
+              <td>validateLoginCredentials()</td>
+            </tr>
+            <tr style="background: #E0F2FE;">
+              <td><strong>✅ Shared hooks (business logic)</strong></td>
+              <td><code>packages/shared/src/hooks/</code></td>
+              <td>useLoginForm(), useProductList()</td>
+            </tr>
+            <tr>
+              <td>Validators</td>
+              <td><code>packages/shared/src/utils/</code></td>
+              <td>isValidEmail(), isValidPassword()</td>
+            </tr>
+            <tr>
+              <td>Formatters</td>
+              <td><code>packages/shared/src/utils/</code></td>
+              <td>formatCurrency(), formatDate()</td>
+            </tr>
+            <tr>
+              <td>Theme colors</td>
+              <td><code>packages/ui/src/themes/</code></td>
+              <td>lightColors, darkColors</td>
+            </tr>
+            <tr style="background: #FEF2F2;">
+              <td><strong>🌐 Web pages (UI only)</strong></td>
+              <td><code>apps/web/src/pages/</code></td>
+              <td>Login.tsx, ProductList.tsx</td>
+            </tr>
+            <tr>
+              <td>🌐 Web components</td>
+              <td><code>apps/web/src/components/</code></td>
+              <td>Button.tsx, Header.tsx</td>
+            </tr>
+            <tr>
+              <td>🌐 Web layouts</td>
+              <td><code>apps/web/src/layouts/</code></td>
+              <td>AuthLayout, DashboardLayout</td>
+            </tr>
+            <tr style="background: #ECFDF5;">
+              <td><strong>📱 Mobile screens (UI only)</strong></td>
+              <td><code>apps/mobile/app/screens/</code></td>
+              <td>LoginScreen.tsx, ProductsScreen.tsx</td>
+            </tr>
+            <tr>
+              <td>📱 Mobile components</td>
+              <td><code>apps/mobile/app/components/</code></td>
+              <td>Button.tsx, Input.tsx</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <!-- Real Examples -->
+      <section id="examples">
+        <h2>💡 Real-World Examples</h2>
+        <div class="card">
+          <h3>Example: User Authentication Flow</h3>
+          <div class="diagram">
+            <div class="diagram-box" style="background: #dbeafe">
+              packages/shared/hooks/<br />useLoginForm.ts
+            </div>
+            <div class="arrow">↓</div>
+            <div
+              style="
+                display: flex;
+                justify-content: center;
+                gap: 20px;
+                flex-wrap: wrap;
+              "
+            >
+              <div class="diagram-box" style="background: #fee2e2">
+                apps/web/pages/<br />Login.tsx<br />(localStorage)
+              </div>
+              <div class="diagram-box" style="background: #d1fae5">
+                apps/mobile/screens/<br />LoginScreen.tsx<br />(AsyncStorage)
+              </div>
+            </div>
+          </div>
+          <h4>Shared Code:</h4>
+          <ul>
+            <li><span class="checkmark">✅</span> Validation logic</li>
+            <li><span class="checkmark">✅</span> API calls</li>
+            <li><span class="checkmark">✅</span> Business rules</li>
+          </ul>
+          <h4>Platform-Specific:</h4>
+          <ul>
+            <li>
+              <span style="font-size: 1.2em;">🌐</span> Web: localStorage, React Router
+            </li>
+            <li>
+              <span style="font-size: 1.2em;">📱</span> Mobile: AsyncStorage, Expo Router
+            </li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Shared Hooks Pattern Summary</h3>
+          <div class="alert alert-info">
+            <strong>Use shared hooks for business logic</strong> - Keep only UI in app screens.
+            <br /><br />
+            <strong>Architecture:</strong>
+            <ol>
+              <li>
+                Create shared hook →
+                <code>packages/shared/src/hooks/useLoginForm.ts</code>
+              </li>
+              <li>
+                Hook contains all business logic (state, validation, API calls)
+              </li>
+              <li>
+                Hook accepts callbacks for platform-specific actions (onSuccess)
+              </li>
+              <li>Web and mobile screens use the hook with their own callbacks</li>
+            </ol>
+            <br />
+            <strong>Benefits:</strong>
+            <ul>
+              <li>✅ Simpler mobile structure (no controllers folder)</li>
+              <li>✅ Maximum code reuse</li>
+              <li>✅ Consistent behavior across platforms</li>
+              <li>✅ Easy to test</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <!-- Summary -->
+      <section>
+        <h2>📝 Summary</h2>
+        <div class="grid">
+          <div class="card" style="background: #dbeafe">
+            <h3>✅ DO Put in packages/shared</h3>
+            <ul>
+              <li>Types, interfaces, enums</li>
+              <li>API client functions</li>
+              <li>Business logic (validation, calculations)</li>
+              <li>Auth logic (shared between web & mobile)</li>
+              <li>Validators, formatters, utilities</li>
+              <li>Constants, configuration</li>
+            </ul>
+          </div>
+          <div class="card" style="background: #fee2e2">
+            <h3>✅ DO Put in apps/web</h3>
+            <ul>
+              <li>React components with JSX</li>
+              <li>Pages/routes</li>
+              <li>Controllers/hooks (with web-specific code)</li>
+              <li>Tailwind/CSS styling</li>
+              <li>localStorage usage</li>
+              <li>React Router logic</li>
+              <li>Web layouts</li>
+            </ul>
+          </div>
+          <div class="card" style="background: #d1fae5">
+            <h3>✅ DO Put in apps/mobile</h3>
+            <ul>
+              <li>React Native components (UI only)</li>
+              <li>Screens (use shared hooks)</li>
+              <li>StyleSheet styling</li>
+              <li>AsyncStorage usage</li>
+              <li>Expo Router logic</li>
+              <li>Platform-specific callbacks</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Coding Conventions -->
+      <section id="conventions">
+        <h2>📝 Coding Conventions & Standards</h2>
+        
+        <div class="alert alert-info">
+          <strong>Purpose:</strong> Maintain consistency and production-quality code across the monorepo.
+        </div>
+
+        <!-- File & Folder Naming -->
+        <h3>📁 File & Folder Naming</h3>
+        
+        <div class="grid">
+          <div class="card">
+            <h4>File Naming</h4>
+            <table style="margin: 0;">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Convention</th>
+                  <th>Example</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Components</td>
+                  <td>PascalCase</td>
+                  <td><code>UserProfile.tsx</code></td>
+                </tr>
+                <tr>
+                  <td>Hooks</td>
+                  <td>camelCase + use</td>
+                  <td><code>useAuth.ts</code></td>
+                </tr>
+                <tr>
+                  <td>Utilities</td>
+                  <td>camelCase</td>
+                  <td><code>formatDate.ts</code></td>
+                </tr>
+                <tr>
+                  <td>Tests</td>
+                  <td>*.test.ts(x)</td>
+                  <td><code>utils.test.ts</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h4>Folder Naming</h4>
+            <table style="margin: 0;">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Convention</th>
+                  <th>Example</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Features</td>
+                  <td>kebab-case</td>
+                  <td><code>user-profile/</code></td>
+                </tr>
+                <tr>
+                  <td>Components</td>
+                  <td>kebab-case</td>
+                  <td><code>button/</code></td>
+                </tr>
+                <tr>
+                  <td>Shared</td>
+                  <td>lowercase</td>
+                  <td><code>utils/</code></td>
+                </tr>
+                <tr>
+                  <td>Tests</td>
+                  <td>__tests__</td>
+                  <td><code>__tests__/</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Code Naming -->
+        <h3>🏷️ Code Naming</h3>
+        
+        <div class="card">
+          <h4>Variables & Functions</h4>
+          <pre><code>// ✅ Good
+const userName = "John";
+const isLoading = true;
+const hasPermission = false;
+
+const getUserById = (id: string) => {};
+const handleSubmit = () => {};
+
+// ❌ Bad
+const user_name = "John";
+const loading = true; // Not clear it's boolean</code></pre>
+        </div>
+
+        <div class="card">
+          <h4>Constants</h4>
+          <pre><code>// ✅ SCREAMING_SNAKE_CASE for true constants
+const MAX_RETRY_COUNT = 3;
+const API_BASE_URL = "https://api.example.com";
+
+// ✅ Object constants with as const
+export const ROUTES = {
+  HOME: "/",
+  LOGIN: "/auth/login",
+} as const;</code></pre>
+        </div>
+
+        <div class="card">
+          <h4>Types & Interfaces</h4>
+          <pre><code>// ✅ PascalCase
+interface User {}
+interface UserResponse {}
+type UserRole = "admin" | "user";
+
+// ❌ Bad
+interface IUser {} // No I prefix
+interface user {} // Not PascalCase</code></pre>
+        </div>
+
+        <!-- Export Convention -->
+        <h3>📤 Export Convention</h3>
+        
+        <div class="alert alert-success">
+          <strong>Standard:</strong> Use inline exports (export const) for better tree-shaking and clarity.
+        </div>
+
+        <div class="card">
+          <h4>✅ Inline Exports (Preferred)</h4>
+          <pre><code>// ✅ Good - Inline export
+export const lightColors = { ... };
+export const darkColors = { ... };
+export const ThemeProvider = ({ children }) => { ... };
+
+// Why inline exports:
+// - Clearer intent - immediately obvious what's exported
+// - Better for tree-shaking - bundlers can optimize better
+// - Less maintenance - no need to remember to add to export list
+// - Modern convention - standard in React/TypeScript projects</code></pre>
+        </div>
+
+        <div class="card">
+          <h4>❌ Avoid Export at End</h4>
+          <pre><code>// ❌ Avoid - Export at end
+const lightColors = { ... };
+const darkColors = { ... };
+
+export { lightColors, darkColors }; // Extra step to maintain
+
+// ✅ Exception - Use export at end when renaming
+const internalColors = { ... };
+export { internalColors as colors };</code></pre>
+        </div>
+
+        <!-- Styling Conventions -->
+        <h3>🎨 Styling Conventions</h3>
+        
+        <div class="grid">
+          <div class="card">
+            <h4>Tailwind CSS (Web)</h4>
+            <pre><code>// ✅ Good - Use cn() utility for conditional classes
+import { cn } from "@/lib/utils";
+
+const Button = ({ variant, className }: Props) => {
+  return (
+    &lt;button
+      className={cn(
+        "px-4 py-2 rounded-md font-medium",
+        variant === "primary" && "bg-blue-500 text-white",
+        variant === "secondary" && "bg-gray-200 text-gray-800",
+        className,
+      )}
+    /&gt;
+  );
+};</code></pre>
+          </div>
+
+          <div class="card">
+            <h4>React Native (Mobile)</h4>
+            <pre><code>// ✅ Good - StyleSheet at bottom of file
+import { StyleSheet, View, Text } from "react-native";
+import { colors, spacing } from "@glen-raven/ui/themes";
+
+const UserCard = () => {
+  return (
+    &lt;View style={styles.container}&gt;
+      &lt;Text style={styles.title}&gt;User&lt;/Text&gt;
+    &lt;/View&gt;
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    padding: spacing[4],
+    backgroundColor: colors.white,
+    borderRadius: 8,
+  },
+  title: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: colors.gray[900],
+  },
+});</code></pre>
+          </div>
+        </div>
+
+        <!-- Testing Standards -->
+        <h3>🧪 Testing Standards</h3>
+        
+        <div class="card">
+          <h4>File Structure</h4>
+          <div class="tree">src/
+├── <span class="tree-folder">utils/</span>
+│   ├── <span class="tree-file">formatDate.ts</span>
+│   └── <span class="tree-folder">__tests__/</span>
+│       └── <span class="tree-file">formatDate.test.ts</span></div>
+        </div>
+
+        <div class="card">
+          <h4>Test Naming</h4>
+          <pre><code>// ✅ Good - Descriptive
+it("should return true when email is valid", () => {});
+it("should throw error when user is not found", () => {});
+
+// ❌ Bad
+it("works", () => {});
+it("test email", () => {});</code></pre>
+        </div>
+
+        <!-- Function Style -->
+        <h3>⚡ Function & Component Style</h3>
+        
+        <div class="alert alert-success">
+          <strong>Standard:</strong> Use arrow functions for all components, hooks, and utilities.
+        </div>
+
+        <div class="card">
+          <h4>Components</h4>
+          <pre><code>// ✅ Good - Arrow function
+const UserProfile = ({ user, className }: UserProfileProps) => {
+  const [isEditing, setIsEditing] = useState(false);
+
+  return (
+    &lt;div className={className}&gt;
+      {user.name}
+    &lt;/div&gt;
+  );
+};
+
+// ❌ Avoid - Function declaration
+function UserProfile({ user }) {
+  return &lt;div&gt;{user.name}&lt;/div&gt;;
+}</code></pre>
+        </div>
+
+        <div class="card">
+          <h4>Hooks</h4>
+          <pre><code>// ✅ Good
+const useAuth = () => {
+  const [user, setUser] = useState&lt;User | null&gt;(null);
+
+  const login = async (credentials: LoginCredentials) => {
+    // ...
+  };
+
+  return { user, login };
+};</code></pre>
+        </div>
+
+        <div class="card">
+          <h4>Utility Functions</h4>
+          <pre><code>// ✅ Good
+export const formatDate = (date: Date): string => {
+  return format(date, "MMM d, yyyy");
+};
+
+// ✅ Short one-liners with implicit return
+export const capitalize = (str: string): string =>
+  str.charAt(0).toUpperCase() + str.slice(1);
+
+export const isEmpty = (arr: unknown[]): boolean => arr.length === 0;</code></pre>
+        </div>
+
+        <div class="card">
+          <h4>Event Handlers</h4>
+          <pre><code>const LoginForm = () => {
+  const [email, setEmail] = useState('');
+
+  // ✅ 'handle' prefix for internal handlers
+  const handleEmailChange = (e: React.ChangeEvent&lt;HTMLInputElement&gt;) => {
+    setEmail(e.target.value);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+  };
+
+  return (
+    &lt;form onSubmit={handleSubmit}&gt;
+      &lt;input value={email} onChange={handleEmailChange} /&gt;
+    &lt;/form&gt;
+  );
+};
+
+// ✅ 'on' prefix for props
+interface ButtonProps {
+  onClick?: () => void;
+  onHover?: () => void;
+}</code></pre>
+        </div>
+
+        <!-- TypeScript Guidelines -->
+        <h3>🏗️ Component Structure</h3>
+        
+        <div class="card">
+          <pre><code>// 1. Imports (grouped and ordered)
+import React, { useState, useEffect } from 'react';
+import { Button } from '@/components/ui';
+import { useAuth } from '@/hooks';
+
+// 2. Type definitions
+interface Props {
+  className?: string;
+}
+
+// 3. Component
+export const UserProfile = ({ className }: Props) => {
+  // 3a. State
+  const [isEditing, setIsEditing] = useState(false);
+
+  // 3b. Hooks
+  const { isAuthenticated } = useAuth();
+
+  // 3c. Effects
+  useEffect(() => { /* ... */ }, []);
+
+  // 3d. Event handlers
+  const handleEdit = () => {
+    setIsEditing(true);
+  };
+
+  // 3e. Render
+  return &lt;div className={className}&gt;{/* ... */}&lt;/div&gt;;
+};</code></pre>
+        </div>
+
+        <!-- Import Order -->
+        <h3>📦 Import Order</h3>
+        
+        <div class="card">
+          <pre><code>// 1. React/Framework
+import React, { useState } from "react";
+
+// 2. External libraries
+import { format } from "date-fns";
+
+// 3. Workspace packages
+import { formatCurrency } from "@glen-raven/shared/utils";
+import { colors } from "@glen-raven/ui/themes";
+
+// 4. Internal imports
+import { Button } from "@/components/ui";
+
+// 5. Relative imports
+import { UserAvatar } from "./UserAvatar";
+
+// 6. Styles (last)
+import styles from "./UserProfile.module.css";</code></pre>
+        </div>
+
+        <!-- Git Conventions -->
+        <h3>🔀 Git Conventions</h3>
+        
+        <div class="grid">
+          <div class="card">
+            <h4>Branch Naming</h4>
+            <pre><code>feature/user-authentication
+bugfix/fix-header-scroll
+hotfix/critical-security-patch
+chore/update-dependencies</code></pre>
+          </div>
+
+          <div class="card">
+            <h4>Commit Messages</h4>
+            <pre><code>feat(auth): add login with Google OAuth
+fix(ui): correct button alignment
+docs(readme): update installation steps
+test(utils): add tests for formatDate
+chore(deps): update React to v19</code></pre>
+          </div>
+        </div>
+
+        <!-- Quick Reference -->
+        <h3>⚡ Quick Reference</h3>
+        
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Convention</th>
+              <th>Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Components</td>
+              <td><code>const X = () => {}</code></td>
+              <td><code>const UserProfile = () => {}</code></td>
+            </tr>
+            <tr>
+              <td>Hooks</td>
+              <td><code>const useX = () => {}</code></td>
+              <td><code>const useAuth = () => {}</code></td>
+            </tr>
+            <tr>
+              <td>Utils</td>
+              <td><code>const x = () => {}</code></td>
+              <td><code>const formatDate = () => {}</code></td>
+            </tr>
+            <tr>
+              <td>Constants</td>
+              <td>SCREAMING_SNAKE</td>
+              <td><code>MAX_RETRIES</code></td>
+            </tr>
+            <tr>
+              <td>Types</td>
+              <td>PascalCase</td>
+              <td><code>User</code>, <code>UserProps</code></td>
+            </tr>
+            <tr>
+              <td>Folders</td>
+              <td>kebab-case</td>
+              <td><code>user-profile/</code></td>
+            </tr>
+            <tr>
+              <td>Handlers</td>
+              <td>handle prefix</td>
+              <td><code>handleClick</code></td>
+            </tr>
+            <tr>
+              <td>Booleans</td>
+              <td>is/has/can</td>
+              <td><code>isLoading</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,778 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+
+% Page geometry
+\geometry{margin=1in}
+
+% Colors
+\definecolor{primary}{HTML}{036fed}
+\definecolor{secondary}{HTML}{9333EA}
+\definecolor{success}{HTML}{10B981}
+\definecolor{error}{HTML}{EF4444}
+\definecolor{codebg}{HTML}{1e293b}
+\definecolor{lightblue}{HTML}{E0F2FE}
+\definecolor{lightred}{HTML}{FEF2F2}
+\definecolor{lightgreen}{HTML}{ECFDF5}
+
+% Hyperlinks
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    urlcolor=primary,
+    citecolor=primary
+}
+
+% Headers and footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Glen Raven Monorepo}
+\fancyhead[R]{Codebase Architecture}
+\fancyfoot[C]{\thepage}
+
+% Section formatting
+\titleformat{\section}{\Large\bfseries\color{primary}}{\thesection}{1em}{}[\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{secondary}}{\thesubsection}{1em}{}
+
+% Code listings
+\lstset{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{gray!10},
+    keywordstyle=\color{blue},
+    stringstyle=\color{green!60!black},
+    commentstyle=\color{gray},
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{gray!30},
+    numbers=none,
+    showstringspaces=false
+}
+
+% Custom boxes
+\newtcolorbox{infobox}{
+    colback=lightblue,
+    colframe=primary,
+    boxrule=2pt,
+    arc=4pt
+}
+
+\newtcolorbox{successbox}{
+    colback=lightgreen,
+    colframe=success,
+    boxrule=2pt,
+    arc=4pt
+}
+
+\newtcolorbox{errorbox}{
+    colback=lightred,
+    colframe=error,
+    boxrule=2pt,
+    arc=4pt
+}
+
+\begin{document}
+
+% Title Page
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    {\Huge\bfseries Glen Raven Monorepo\par}
+    \vspace{1cm}
+    {\Large Codebase Architecture Guide\par}
+    \vspace{0.5cm}
+    {\large Web, Mobile \& Shared Packages\par}
+    \vfill
+    {\large \today\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Overview}
+
+\subsection{Golden Rule}
+
+\begin{infobox}
+\textbf{If code can be shared, put it in packages/. If it's platform-specific, put it in apps/.}
+\end{infobox}
+
+\subsection{Directory Structure}
+
+\begin{verbatim}
+glen-raven/
+|-- packages/          <- SHARED CODE (platform-agnostic)
+|   |-- shared/        <- Business logic, types, utils, API, hooks
+|   |-- ui/            <- Design system, themes
+|   +-- config/        <- Shared configs
+|
++-- apps/              <- PLATFORM-SPECIFIC CODE (UI only)
+    |-- web/           <- React web app (Vite + React Router)
+    +-- mobile/        <- React Native app (Expo)
+\end{verbatim}
+
+% ============================================================
+\section{Directory Structure}
+
+\subsection{Packages (Shared)}
+
+\textbf{What Goes Here:}
+\begin{itemize}
+    \item ✅ Types \& Interfaces
+    \item ✅ API Clients
+    \item ✅ Business Logic
+    \item ✅ Validators \& Formatters
+    \item ✅ Theme System
+\end{itemize}
+
+\subsection{Web App}
+
+\textbf{Technologies:} React, Vite
+
+\begin{itemize}
+    \item ✅ React Components
+    \item ✅ Pages \& Routes
+    \item ✅ Tailwind Styling
+    \item ✅ localStorage
+    \item ✅ Web Layouts
+\end{itemize}
+
+\subsection{Mobile App}
+
+\textbf{Technologies:} React Native, Expo
+
+\begin{itemize}
+    \item ✅ RN Components
+    \item ✅ Screens (UI only)
+    \item ✅ StyleSheet
+    \item ✅ AsyncStorage
+    \item ✅ Uses Shared Hooks
+\end{itemize}
+
+\subsection{Complete Structure}
+
+\begin{verbatim}
+glen-raven/
+|-- packages/
+|   |-- shared/src/
+|   |   |-- types/          <- user.ts, product.ts, order.ts
+|   |   |-- api/            <- client.ts, auth.ts, products.ts
+|   |   |-- auth/           <- loginLogic.ts (validation helpers)
+|   |   |-- hooks/          <- useLoginForm.ts, useProductList.ts
+|   |   |-- utils/          <- validators.ts, formatters.ts
+|   |   +-- constants/      <- config.ts, routes.ts
+|   |
+|   +-- ui/src/
+|       +-- themes/         <- colors.ts, ThemeProvider
+|
++-- apps/
+    |-- web/src/
+    |   |-- pages/          <- Login.tsx, ProductList.tsx (UI only)
+    |   |-- components/     <- Button, Input, Header
+    |   |-- layouts/        <- AuthLayout, DashboardLayout
+    |   +-- router/         <- index.tsx
+    |
+    +-- mobile/app/
+        |-- screens/        <- LoginScreen.tsx (UI only)
+        +-- components/     <- Button, Input
+\end{verbatim}
+
+% ============================================================
+\section{Shared Packages}
+
+\begin{successbox}
+\textbf{What Goes Here:} Platform-agnostic code that works on both web and mobile without modification.
+\end{successbox}
+
+\subsection{Symbol Legend}
+
+\begin{itemize}
+    \item ✅ \textbf{Shared Code} - Works on both web and mobile
+    \item 🌐 \textbf{Web-Specific} - Only works on web (localStorage, React Router)
+    \item 📱 \textbf{Mobile-Specific} - Only works on mobile (AsyncStorage, Expo Router)
+\end{itemize}
+
+\subsection{Types \& Interfaces}
+
+\begin{lstlisting}[language=JavaScript]
+// packages/shared/src/types/user.ts
+export interface User {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: 'admin' | 'customer' | 'guest';
+}
+
+export interface LoginCredentials {
+  email: string;
+  password: string;
+}
+\end{lstlisting}
+
+\subsection{API Client}
+
+\begin{lstlisting}[language=JavaScript]
+// packages/shared/src/api/auth.ts
+import { apiRequest } from './client';
+import type { LoginCredentials, AuthResponse } from '../types/user';
+
+export async function login(credentials: LoginCredentials): 
+  Promise<AuthResponse> {
+  return apiRequest<AuthResponse>('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(credentials),
+  });
+}
+\end{lstlisting}
+
+\subsection{Validators (Shared Logic)}
+
+\begin{lstlisting}[language=JavaScript]
+// packages/shared/src/utils/validators.ts
+export const isValidEmail = (email: string): boolean => {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+};
+
+export const isValidPassword = (password: string): boolean => {
+  return password.length >= 8 &&
+         /[A-Z]/.test(password) &&
+         /[a-z]/.test(password) &&
+         /[0-9]/.test(password);
+};
+\end{lstlisting}
+
+\subsection{Shared Hooks (Business Logic)}
+
+\begin{lstlisting}[language=JavaScript]
+// packages/shared/src/hooks/useLoginForm.ts
+import { useState } from 'react';
+import { validateLoginCredentials, performLogin } 
+  from '../auth/loginLogic';
+
+export const useLoginForm = ({ onSuccess }) => {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async () => {
+    // ✅ SHARED: Validation
+    const validation = validateLoginCredentials(email, password);
+    if (!validation.isValid) {
+      setErrors(validation.errors);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      // ✅ SHARED: API call
+      const response = await performLogin({ email, password });
+      
+      // Platform-specific: Handled by caller
+      await onSuccess(response);
+    } catch (error) {
+      setErrors({ email: 'Login failed' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return { email, setEmail, password, setPassword, 
+           errors, loading, handleSubmit };
+};
+\end{lstlisting}
+
+\begin{infobox}
+\textbf{Why this is shared:} Contains all business logic but delegates platform-specific actions (storage, navigation) to the caller via callbacks.
+\end{infobox}
+
+% ============================================================
+\section{Web App (apps/web)}
+
+\begin{errorbox}
+\textbf{Platform-Specific:} Uses localStorage, React Router, and Tailwind CSS.
+\end{errorbox}
+
+\subsection{Web Login Hook (Uses Shared Hook)}
+
+\begin{lstlisting}[language=JavaScript]
+// apps/web/src/pages/auth/Login.tsx
+import { useNavigate } from 'react-router-dom';
+import { useLoginForm } from '@glen-raven/shared/hooks/useLoginForm';
+
+export const Login = () => {
+  const navigate = useNavigate();
+
+  // ✅ Use shared hook with web-specific callbacks
+  const { email, setEmail, password, setPassword, 
+          errors, loading, handleSubmit } = useLoginForm({
+    onSuccess: async (response) => {
+      // 🌐 WEB-SPECIFIC: localStorage
+      localStorage.setItem('authToken', response.token);
+      
+      // 🌐 WEB-SPECIFIC: React Router navigation
+      navigate('/');
+    },
+  });
+
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
+      <input value={email} onChange={(e) => setEmail(e.target.value)} />
+      <input type="password" value={password} 
+             onChange={(e) => setPassword(e.target.value)} />
+      {errors.email && <p>{errors.email}</p>}
+      <button disabled={loading}>Login</button>
+    </form>
+  );
+};
+\end{lstlisting}
+
+% ============================================================
+\section{Mobile App (apps/mobile)}
+
+\begin{errorbox}
+\textbf{Platform-Specific:} Uses AsyncStorage, Expo Router, and StyleSheet.
+\end{errorbox}
+
+\subsection{Mobile Login Screen (Uses Shared Hook)}
+
+\begin{lstlisting}[language=JavaScript]
+// apps/mobile/app/screens/LoginScreen.tsx
+import React from 'react';
+import { View, Text, TextInput, TouchableOpacity } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useLoginForm } from '@glen-raven/shared/hooks/useLoginForm';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const LoginScreen = () => {
+  const router = useRouter();
+
+  // ✅ Use shared hook with mobile-specific callbacks
+  const { email, setEmail, password, setPassword, 
+          errors, loading, handleSubmit } = useLoginForm({
+    onSuccess: async (response) => {
+      // 📱 MOBILE-SPECIFIC: AsyncStorage
+      await AsyncStorage.setItem('authToken', response.token);
+      
+      // 📱 MOBILE-SPECIFIC: Expo Router
+      router.replace('/');
+    },
+  });
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Login</Text>
+      <TextInput value={email} onChangeText={setEmail} 
+                 placeholder="Email" />
+      <TextInput value={password} onChangeText={setPassword} 
+                 placeholder="Password" secureTextEntry />
+      {errors.email && <Text>{errors.email}</Text>}
+      <TouchableOpacity onPress={handleSubmit} disabled={loading}>
+        <Text>{loading ? 'Loading...' : 'Login'}</Text>
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+export default LoginScreen;
+\end{lstlisting}
+
+\begin{successbox}
+\textbf{Key Points:}
+\begin{itemize}
+    \item ✅ No controllers folder - just UI screens
+    \item ✅ Uses shared hook for all business logic
+    \item ✅ Only platform-specific code: AsyncStorage, Expo Router
+\end{itemize}
+\end{successbox}
+
+% ============================================================
+\section{Code Placement Rules}
+
+\subsection{Decision Tree}
+
+\textbf{Is the code platform-specific?}
+
+\begin{itemize}
+    \item \textbf{YES} → Put in \texttt{apps/}
+    \begin{itemize}
+        \item Uses React Native? → \texttt{apps/mobile/}
+        \item Uses DOM/web APIs? → \texttt{apps/web/}
+        \item Has JSX/styling? → \texttt{apps/}
+    \end{itemize}
+    \item \textbf{NO} → Put in \texttt{packages/}
+    \begin{itemize}
+        \item Business logic/types? → \texttt{packages/shared/}
+        \item Theme/design tokens? → \texttt{packages/ui/}
+        \item Config files? → \texttt{packages/config/}
+    \end{itemize}
+\end{itemize}
+
+\subsection{Quick Reference Table}
+
+\begin{longtable}{|p{4cm}|p{5cm}|p{5cm}|}
+\hline
+\textbf{Code Type} & \textbf{Location} & \textbf{Example} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Code Type} & \textbf{Location} & \textbf{Example} \\
+\hline
+\endhead
+TypeScript types & \texttt{packages/shared/src/types/} & User, Product, Order \\
+\hline
+API calls & \texttt{packages/shared/src/api/} & login(), getProducts() \\
+\hline
+Auth business logic & \texttt{packages/shared/src/auth/} & validateLoginCredentials() \\
+\hline
+\textbf{✅ Shared hooks} & \texttt{packages/shared/src/hooks/} & useLoginForm(), useProductList() \\
+\hline
+Validators & \texttt{packages/shared/src/utils/} & isValidEmail(), isValidPassword() \\
+\hline
+Formatters & \texttt{packages/shared/src/utils/} & formatCurrency(), formatDate() \\
+\hline
+Theme colors & \texttt{packages/ui/src/themes/} & lightColors, darkColors \\
+\hline
+\textbf{🌐 Web pages (UI only)} & \texttt{apps/web/src/pages/} & Login.tsx, ProductList.tsx \\
+\hline
+🌐 Web components & \texttt{apps/web/src/components/} & Button.tsx, Header.tsx \\
+\hline
+🌐 Web layouts & \texttt{apps/web/src/layouts/} & AuthLayout, DashboardLayout \\
+\hline
+\textbf{📱 Mobile screens (UI only)} & \texttt{apps/mobile/app/screens/} & LoginScreen.tsx \\
+\hline
+📱 Mobile components & \texttt{apps/mobile/app/components/} & Button.tsx, Input.tsx \\
+\hline
+\end{longtable}
+
+% ============================================================
+\section{Real-World Examples}
+
+\subsection{User Authentication Flow}
+
+\begin{center}
+\texttt{packages/shared/hooks/useLoginForm.ts}
+
+$\downarrow$
+
+\begin{tabular}{cc}
+\texttt{apps/web/pages/Login.tsx} & \texttt{apps/mobile/screens/LoginScreen.tsx} \\
+(localStorage) & (AsyncStorage)
+\end{tabular}
+\end{center}
+
+\textbf{Shared Code:}
+\begin{itemize}
+    \item ✅ Validation logic
+    \item ✅ API calls
+    \item ✅ Business rules
+\end{itemize}
+
+\textbf{Platform-Specific:}
+\begin{itemize}
+    \item 🌐 Web: localStorage, React Router
+    \item 📱 Mobile: AsyncStorage, Expo Router
+\end{itemize}
+
+\subsection{Shared Hooks Pattern Summary}
+
+\begin{infobox}
+\textbf{Use shared hooks for business logic} - Keep only UI in app screens.
+
+\textbf{Architecture:}
+\begin{enumerate}
+    \item Create shared hook → \texttt{packages/shared/src/hooks/useLoginForm.ts}
+    \item Hook contains all business logic (state, validation, API calls)
+    \item Hook accepts callbacks for platform-specific actions (onSuccess)
+    \item Web and mobile screens use the hook with their own callbacks
+\end{enumerate}
+
+\textbf{Benefits:}
+\begin{itemize}
+    \item ✅ Simpler mobile structure (no controllers folder)
+    \item ✅ Maximum code reuse
+    \item ✅ Consistent behavior across platforms
+    \item ✅ Easy to test
+\end{itemize}
+\end{infobox}
+
+% ============================================================
+\section{Summary}
+
+\subsection{DO Put in packages/shared}
+
+\begin{itemize}
+    \item Types, interfaces, enums
+    \item API client functions
+    \item Business logic (validation, calculations)
+    \item Auth logic (shared between web \& mobile)
+    \item Validators, formatters, utilities
+    \item Constants, configuration
+\end{itemize}
+
+\subsection{DO Put in apps/web}
+
+\begin{itemize}
+    \item React components with JSX
+    \item Pages/routes
+    \item Controllers/hooks (with web-specific code)
+    \item Tailwind/CSS styling
+    \item localStorage usage
+    \item React Router logic
+    \item Web layouts
+\end{itemize}
+
+\subsection{DO Put in apps/mobile}
+
+\begin{itemize}
+    \item React Native components (UI only)
+    \item Screens (use shared hooks)
+    \item StyleSheet styling
+    \item AsyncStorage usage
+    \item Expo Router logic
+    \item Platform-specific callbacks
+\end{itemize}
+
+% ============================================================
+\section{Coding Conventions \& Standards}
+
+\subsection{File \& Folder Naming}
+
+\subsubsection{File Naming}
+
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Type} & \textbf{Convention} & \textbf{Example} \\
+\hline
+Components & PascalCase & \texttt{UserProfile.tsx} \\
+\hline
+Hooks & camelCase + use & \texttt{useAuth.ts} \\
+\hline
+Utilities & camelCase & \texttt{formatDate.ts} \\
+\hline
+Tests & *.test.ts(x) & \texttt{utils.test.ts} \\
+\hline
+\end{tabular}
+
+\subsubsection{Folder Naming}
+
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Type} & \textbf{Convention} & \textbf{Example} \\
+\hline
+Features & kebab-case & \texttt{user-profile/} \\
+\hline
+Components & kebab-case & \texttt{button/} \\
+\hline
+Shared & lowercase & \texttt{utils/} \\
+\hline
+Tests & \_\_tests\_\_ & \texttt{\_\_tests\_\_/} \\
+\hline
+\end{tabular}
+
+\subsection{Code Naming}
+
+\subsubsection{Variables \& Functions}
+
+\begin{lstlisting}[language=JavaScript]
+// ✅ Good
+const userName = "John";
+const isLoading = true;
+const hasPermission = false;
+
+const getUserById = (id: string) => {};
+const handleSubmit = () => {};
+
+// ❌ Bad
+const user_name = "John";
+const loading = true; // Not clear it's boolean
+\end{lstlisting}
+
+\subsubsection{Constants}
+
+\begin{lstlisting}[language=JavaScript]
+// ✅ SCREAMING_SNAKE_CASE for true constants
+const MAX_RETRY_COUNT = 3;
+const API_BASE_URL = "https://api.example.com";
+
+// ✅ Object constants with as const
+export const ROUTES = {
+  HOME: "/",
+  LOGIN: "/auth/login",
+} as const;
+\end{lstlisting}
+
+\subsubsection{Types \& Interfaces}
+
+\begin{lstlisting}[language=JavaScript]
+// ✅ PascalCase
+interface User {}
+interface UserResponse {}
+type UserRole = "admin" | "user";
+
+// ❌ Bad
+interface IUser {} // No I prefix
+interface user {} // Not PascalCase
+\end{lstlisting}
+
+\subsection{Export Convention}
+
+\begin{successbox}
+\textbf{Standard:} Use inline exports (export const) for better tree-shaking and clarity.
+\end{successbox}
+
+\begin{lstlisting}[language=JavaScript]
+// ✅ Good - Inline export
+export const lightColors = { ... };
+export const darkColors = { ... };
+export const ThemeProvider = ({ children }) => { ... };
+
+// Why inline exports:
+// - Clearer intent
+// - Better for tree-shaking
+// - Less maintenance
+// - Modern convention
+\end{lstlisting}
+
+\subsection{Function \& Component Style}
+
+\begin{successbox}
+\textbf{Standard:} Use arrow functions for all components, hooks, and utilities.
+\end{successbox}
+
+\subsubsection{Components}
+
+\begin{lstlisting}[language=JavaScript]
+// ✅ Good - Arrow function
+const UserProfile = ({ user, className }: UserProfileProps) => {
+  const [isEditing, setIsEditing] = useState(false);
+
+  return (
+    <div className={className}>
+      {user.name}
+    </div>
+  );
+};
+
+// ❌ Avoid - Function declaration
+function UserProfile({ user }) {
+  return <div>{user.name}</div>;
+}
+\end{lstlisting}
+
+\subsection{Component Structure}
+
+\begin{lstlisting}[language=JavaScript]
+// 1. Imports (grouped and ordered)
+import React, { useState, useEffect } from 'react';
+import { Button } from '@/components/ui';
+import { useAuth } from '@/hooks';
+
+// 2. Type definitions
+interface Props {
+  className?: string;
+}
+
+// 3. Component
+export const UserProfile = ({ className }: Props) => {
+  // 3a. State
+  const [isEditing, setIsEditing] = useState(false);
+
+  // 3b. Hooks
+  const { isAuthenticated } = useAuth();
+
+  // 3c. Effects
+  useEffect(() => { /* ... */ }, []);
+
+  // 3d. Event handlers
+  const handleEdit = () => {
+    setIsEditing(true);
+  };
+
+  // 3e. Render
+  return <div className={className}>{/* ... */}</div>;
+};
+\end{lstlisting}
+
+\subsection{Import Order}
+
+\begin{lstlisting}[language=JavaScript]
+// 1. React/Framework
+import React, { useState } from "react";
+
+// 2. External libraries
+import { format } from "date-fns";
+
+// 3. Workspace packages
+import { formatCurrency } from "@glen-raven/shared/utils";
+import { colors } from "@glen-raven/ui/themes";
+
+// 4. Internal imports
+import { Button } from "@/components/ui";
+
+// 5. Relative imports
+import { UserAvatar } from "./UserAvatar";
+
+// 6. Styles (last)
+import styles from "./UserProfile.module.css";
+\end{lstlisting}
+
+\subsection{Git Conventions}
+
+\subsubsection{Branch Naming}
+
+\begin{lstlisting}[language=bash]
+feature/user-authentication
+bugfix/fix-header-scroll
+hotfix/critical-security-patch
+chore/update-dependencies
+\end{lstlisting}
+
+\subsubsection{Commit Messages}
+
+\begin{lstlisting}[language=bash]
+feat(auth): add login with Google OAuth
+fix(ui): correct button alignment
+docs(readme): update installation steps
+test(utils): add tests for formatDate
+chore(deps): update React to v19
+\end{lstlisting}
+
+\subsection{Quick Reference}
+
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Item} & \textbf{Convention} & \textbf{Example} \\
+\hline
+Components & \texttt{const X = () => \{\}} & \texttt{const UserProfile = () => \{\}} \\
+\hline
+Hooks & \texttt{const useX = () => \{\}} & \texttt{const useAuth = () => \{\}} \\
+\hline
+Utils & \texttt{const x = () => \{\}} & \texttt{const formatDate = () => \{\}} \\
+\hline
+Constants & SCREAMING\_SNAKE & \texttt{MAX\_RETRIES} \\
+\hline
+Types & PascalCase & \texttt{User}, \texttt{UserProps} \\
+\hline
+Folders & kebab-case & \texttt{user-profile/} \\
+\hline
+Handlers & handle prefix & \texttt{handleClick} \\
+\hline
+Booleans & is/has/can & \texttt{isLoading} \\
+\hline
+\end{tabular}
+
+\end{document}

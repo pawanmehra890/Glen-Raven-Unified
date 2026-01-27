@@ -10,6 +10,8 @@
   --color-secondary-foreground: #FFFFFF;
   --color-tertiary: #036FED;
   --color-tertiary-foreground: #FFFFFF;
+  --color-destructive: #D3114526;
+  --color-destructive-foreground: #DC2626;
   --color-input-border: #CBD5E1;
   --color-input-placeholder: #71717A;
   --color-input-text: #111827;

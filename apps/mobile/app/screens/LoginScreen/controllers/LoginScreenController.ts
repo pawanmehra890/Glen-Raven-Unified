@@ -104,7 +104,7 @@ export const useLoginScreenController = () => {
 
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 1000));
-      
+
       // Navigate to home on success
       router.replace('/');
     } catch (error) {

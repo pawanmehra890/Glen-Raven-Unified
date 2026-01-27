@@ -1,5 +1,5 @@
-import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 
 const PageNotFound = () => {
   return (
@@ -13,9 +13,7 @@ const PageNotFound = () => {
           The page you're looking for doesn't exist or has been moved.
         </p>
         <Link to="/">
-          <Button>
-            Go Back Home
-          </Button>
+          <Button>Go Back Home</Button>
         </Link>
       </div>
     </div>

@@ -1,19 +1,19 @@
-import { lazy } from "react";
-import { createBrowserRouter, Navigate } from "react-router-dom";
-import { LazyRoute } from "@/components/LazyRoute";
-import AuthLayout from "@/layouts/auth/AuthLayout";
+import { lazy } from 'react';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { LazyRoute } from '@/components/LazyRoute';
+import AuthLayout from '@/layouts/auth/AuthLayout';
 
 // Lazy loaded pages
-const Login = lazy(() => import("@/pages/auth/Login"));
-const PageNotFound = lazy(() => import("@/pages/page-not-found/PageNotFound"));
+const Login = lazy(() => import('@/pages/auth/Login'));
+const PageNotFound = lazy(() => import('@/pages/page-not-found/PageNotFound'));
 
 export const router = createBrowserRouter([
   {
-    path: "/",
+    path: '/',
     element: <LazyRoute component={Login} />,
   },
   {
-    path: "/auth",
+    path: '/auth',
     element: <AuthLayout />,
     children: [
       {
@@ -21,13 +21,13 @@ export const router = createBrowserRouter([
         element: <Navigate to="/auth/login" replace />,
       },
       {
-        path: "login",
+        path: 'login',
         element: <LazyRoute component={Login} />,
       },
     ],
   },
   {
-    path: "*",
+    path: '*',
     element: <LazyRoute component={PageNotFound} />,
   },
 ]);

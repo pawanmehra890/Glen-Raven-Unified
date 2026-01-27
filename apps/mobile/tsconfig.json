@@ -1,28 +1,28 @@
 {
-    "extends": "../../tsconfig.base.json",
-    "compilerOptions": {
-        "strict": true,
-        "jsx": "react-jsx",
-        "skipLibCheck": true,
-        "esModuleInterop": true,
-        "allowSyntheticDefaultImports": true,
-        "resolveJsonModule": true,
-        "paths": {
-            "@/*": ["./*"],
-            "@glen-raven/shared": ["../../packages/shared/src"],
-            "@glen-raven/shared/*": ["../../packages/shared/src/*"],
-            "@glen-raven/ui": ["../../packages/ui/src"],
-            "@glen-raven/ui/*": ["../../packages/ui/src/*"]
-        }
-    },
-    "include": [
-        "**/*.ts",
-        "**/*.tsx",
-        ".expo/types/**/*.ts",
-        "expo-env.d.ts",
-        "../../packages/shared/src/**/*.ts",
-        "../../packages/shared/src/**/*.tsx",
-        "../../packages/ui/src/**/*.ts",
-        "../../packages/ui/src/**/*.tsx"
-    ]
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "strict": true,
+    "jsx": "react-jsx",
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "paths": {
+      "@/*": ["./*"],
+      "@glen-raven/shared": ["../../packages/shared/src"],
+      "@glen-raven/shared/*": ["../../packages/shared/src/*"],
+      "@glen-raven/ui": ["../../packages/ui/src"],
+      "@glen-raven/ui/*": ["../../packages/ui/src/*"]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts",
+    "../../packages/shared/src/**/*.ts",
+    "../../packages/shared/src/**/*.tsx",
+    "../../packages/ui/src/**/*.ts",
+    "../../packages/ui/src/**/*.tsx"
+  ]
 }

@@ -1,25 +1,25 @@
 {
-    "extends": "../../tsconfig.base.json",
-    "compilerOptions": {
-        "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
-        "useDefineForClassFields": true,
-        "allowImportingTsExtensions": true,
-        "moduleDetection": "force",
-        "noEmit": true,
-        "jsx": "react-jsx",
-        "noUncheckedSideEffectImports": true,
-        "baseUrl": ".",
-        "paths": {
-            "@/*": ["./src/*"],
-            "@glen-raven/shared": ["../../packages/shared/src"],
-            "@glen-raven/shared/*": ["../../packages/shared/src/*"],
-            "@glen-raven/ui": ["../../packages/ui/src"],
-            "@glen-raven/ui/*": ["../../packages/ui/src/*"]
-        }
-    },
-    "include": ["src"],
-    "references": [
-        { "path": "../../packages/shared" },
-        { "path": "../../packages/ui" }
-    ]
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "useDefineForClassFields": true,
+    "allowImportingTsExtensions": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "noUncheckedSideEffectImports": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@glen-raven/shared": ["../../packages/shared/src"],
+      "@glen-raven/shared/*": ["../../packages/shared/src/*"],
+      "@glen-raven/ui": ["../../packages/ui/src"],
+      "@glen-raven/ui/*": ["../../packages/ui/src/*"]
+    }
+  },
+  "include": ["src"],
+  "references": [
+    { "path": "../../packages/shared" },
+    { "path": "../../packages/ui" }
+  ]
 }

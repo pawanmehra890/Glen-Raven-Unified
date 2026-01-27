@@ -1,11 +1,11 @@
-import { JSX } from "react";
-import { SvgIconProps } from "@glen-raven/shared/types";
+import { JSX } from 'react';
+import { SvgIconProps } from '@glen-raven/shared/types';
 
 export const MailIcon = ({
   width = 24,
   height = 24,
-  color = "currentColor",
-  className = "",
+  color = 'currentColor',
+  className = '',
   ...props
 }: SvgIconProps): JSX.Element => {
   return (

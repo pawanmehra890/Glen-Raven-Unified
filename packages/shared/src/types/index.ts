@@ -1,6 +1,6 @@
 // Shared TypeScript types and interfaces
 
-import { SVGProps } from "react";
+import { SVGProps } from 'react';
 
 /**
  * Common icon component props
@@ -26,7 +26,7 @@ export interface User {
   updatedAt: Date;
 }
 
-export type UserRole = "admin" | "user" | "guest";
+export type UserRole = 'admin' | 'user' | 'guest';
 
 /**
  * Authentication types
@@ -60,7 +60,7 @@ export interface PaginationParams {
   page: number;
   limit: number;
   sortBy?: string;
-  sortOrder?: "asc" | "desc";
+  sortOrder?: 'asc' | 'desc';
 }
 
 export interface PaginatedResponse<T> {

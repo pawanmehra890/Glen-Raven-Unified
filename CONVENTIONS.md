@@ -83,15 +83,15 @@ export const LoginButton = () => {
 ```typescript
 // ✅ Good - packages/ui/src/themes/index.ts
 export const colors = {
-  primary: { 500: "#3b82f6", 600: "#2563eb" },
-  gray: { 100: "#f3f4f6", 900: "#111827" },
+  primary: { 500: '#3b82f6', 600: '#2563eb' },
+  gray: { 100: '#f3f4f6', 900: '#111827' },
 } as const;
 
 // ✅ Good - packages/ui/src/primitives/useButton.ts
 export const useButton = ({ disabled, loading, onClick }: UseButtonProps) => {
   return {
     isDisabled: disabled || loading,
-    buttonProps: { disabled, onClick, "aria-busy": loading },
+    buttonProps: { disabled, onClick, 'aria-busy': loading },
   };
 };
 ```
@@ -165,15 +165,15 @@ export { internalColors as colors };
 
 ```typescript
 // ✅ Apps CAN import from packages
-import { User } from "@glen-raven/shared/types";
-import { formatDate } from "@glen-raven/shared/utils";
-import { colors } from "@glen-raven/ui/themes";
+import { User } from '@glen-raven/shared/types';
+import { formatDate } from '@glen-raven/shared/utils';
+import { colors } from '@glen-raven/ui/themes';
 
 // ❌ Packages CANNOT import from apps
-import { LoginForm } from "@glen-raven/web"; // WRONG!
+import { LoginForm } from '@glen-raven/web'; // WRONG!
 
 // ❌ Packages CANNOT import platform-specific code
-import AsyncStorage from "@react-native-async-storage"; // WRONG in shared!
+import AsyncStorage from '@react-native-async-storage'; // WRONG in shared!
 ```
 
 ---
@@ -210,7 +210,7 @@ import AsyncStorage from "@react-native-async-storage"; // WRONG in shared!
 
 ```typescript
 // ✅ Good
-const userName = "John";
+const userName = 'John';
 const isLoading = true;
 const hasPermission = false;
 
@@ -219,7 +219,7 @@ const handleSubmit = () => {};
 const validateEmail = (email: string) => {};
 
 // ❌ Bad
-const user_name = "John";
+const user_name = 'John';
 const loading = true; // Not clear it's boolean
 ```
 
@@ -228,12 +228,12 @@ const loading = true; // Not clear it's boolean
 ```typescript
 // ✅ SCREAMING_SNAKE_CASE for true constants
 const MAX_RETRY_COUNT = 3;
-const API_BASE_URL = "https://api.example.com";
+const API_BASE_URL = 'https://api.example.com';
 
 // ✅ Object constants with as const
 export const ROUTES = {
-  HOME: "/",
-  LOGIN: "/auth/login",
+  HOME: '/',
+  LOGIN: '/auth/login',
 } as const;
 ```
 
@@ -243,7 +243,7 @@ export const ROUTES = {
 // ✅ PascalCase
 interface User {}
 interface UserResponse {}
-type UserRole = "admin" | "user";
+type UserRole = 'admin' | 'user';
 
 // ❌ Bad
 interface IUser {} // No I prefix
@@ -309,7 +309,7 @@ const useAuth = () => {
 ```typescript
 // ✅ Good
 export const formatDate = (date: Date): string => {
-  return format(date, "MMM d, yyyy");
+  return format(date, 'MMM d, yyyy');
 };
 
 // ✅ Short one-liners with implicit return
@@ -402,7 +402,7 @@ export const UserProfile = ({ user, className }: Props) => {
 
 ```typescript
 // Types for unions
-type Status = "idle" | "loading" | "error" | "success";
+type Status = 'idle' | 'loading' | 'error' | 'success';
 
 // Interfaces for objects
 interface User {
@@ -425,7 +425,7 @@ const parseData = (data: any) => {};
 
 ```typescript
 const config = {
-  apiUrl: "https://api.example.com",
+  apiUrl: 'https://api.example.com',
 } as const;
 ```
 
@@ -437,16 +437,16 @@ const config = {
 
 ```tsx
 // ✅ Good - Use cn() utility for conditional classes
-import { cn } from "@/lib/utils";
+import { cn } from '@/lib/utils';
 
 const Button = ({ variant, className }: Props) => {
   return (
     <button
       className={cn(
-        "px-4 py-2 rounded-md font-medium",
-        variant === "primary" && "bg-blue-500 text-white",
-        variant === "secondary" && "bg-gray-200 text-gray-800",
-        className,
+        'px-4 py-2 rounded-md font-medium',
+        variant === 'primary' && 'bg-blue-500 text-white',
+        variant === 'secondary' && 'bg-gray-200 text-gray-800',
+        className
       )}
     />
   );
@@ -457,8 +457,8 @@ const Button = ({ variant, className }: Props) => {
 
 ```tsx
 // ✅ Good - StyleSheet at bottom of file
-import { StyleSheet, View, Text } from "react-native";
-import { colors, spacing } from "@glen-raven/ui/themes";
+import { StyleSheet, View, Text } from 'react-native';
+import { colors, spacing } from '@glen-raven/ui/themes';
 
 const UserCard = () => {
   return (
@@ -476,7 +476,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 16,
-    fontWeight: "600",
+    fontWeight: '600',
     color: colors.gray[900],
   },
 });
@@ -500,12 +500,12 @@ src/
 
 ```typescript
 // ✅ Good - Descriptive
-it("should return true when email is valid", () => {});
-it("should throw error when user is not found", () => {});
+it('should return true when email is valid', () => {});
+it('should throw error when user is not found', () => {});
 
 // ❌ Bad
-it("works", () => {});
-it("test email", () => {});
+it('works', () => {});
+it('test email', () => {});
 ```
 
 ---
@@ -546,23 +546,23 @@ chore(deps): update React to v19
 
 ```typescript
 // 1. React/Framework
-import React, { useState } from "react";
+import React, { useState } from 'react';
 
 // 2. External libraries
-import { format } from "date-fns";
+import { format } from 'date-fns';
 
 // 3. Workspace packages
-import { formatCurrency } from "@glen-raven/shared/utils";
-import { colors } from "@glen-raven/ui/themes";
+import { formatCurrency } from '@glen-raven/shared/utils';
+import { colors } from '@glen-raven/ui/themes';
 
 // 4. Internal imports
-import { Button } from "@/components/ui";
+import { Button } from '@/components/ui';
 
 // 5. Relative imports
-import { UserAvatar } from "./UserAvatar";
+import { UserAvatar } from './UserAvatar';
 
 // 6. Styles (last)
-import styles from "./UserProfile.module.css";
+import styles from './UserProfile.module.css';
 ```
 
 ---

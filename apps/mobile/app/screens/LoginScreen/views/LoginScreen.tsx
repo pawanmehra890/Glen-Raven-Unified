@@ -45,14 +45,20 @@ const LoginScreen: React.FC = () => {
           <View style={styles.headingContainer}>
             <Text style={styles.title}>Sign In To Your Account</Text>
             <Text style={styles.subtitle}>
-              To sign in to your account in the application, enter your email and password
+              To sign in to your account in the application, enter your email
+              and password
             </Text>
           </View>
 
           {/* Email Input */}
           <View style={styles.inputContainer}>
             <View style={styles.inputWrapper}>
-              <Ionicons name="person-outline" size={20} color="#666" style={styles.inputIcon} />
+              <Ionicons
+                name="person-outline"
+                size={20}
+                color="#666"
+                style={styles.inputIcon}
+              />
               <TextInput
                 style={styles.input}
                 placeholder="Username or Email"
@@ -63,13 +69,20 @@ const LoginScreen: React.FC = () => {
                 autoCorrect={false}
               />
             </View>
-            {errors.email && <Text style={styles.errorText}>{errors.email}</Text>}
+            {errors.email && (
+              <Text style={styles.errorText}>{errors.email}</Text>
+            )}
           </View>
 
           {/* Password Input */}
           <View style={styles.inputContainer}>
             <View style={styles.inputWrapper}>
-              <Ionicons name="lock-closed-outline" size={20} color="#666" style={styles.inputIcon} />
+              <Ionicons
+                name="lock-closed-outline"
+                size={20}
+                color="#666"
+                style={styles.inputIcon}
+              />
               <TextInput
                 style={styles.input}
                 placeholder="Password"
@@ -87,7 +100,9 @@ const LoginScreen: React.FC = () => {
                 />
               </TouchableOpacity>
             </View>
-            {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
+            {errors.password && (
+              <Text style={styles.errorText}>{errors.password}</Text>
+            )}
           </View>
 
           {/* Options Row */}
@@ -99,8 +114,15 @@ const LoginScreen: React.FC = () => {
               style={styles.checkboxContainer}
               onPress={() => handleRememberMeChange(!formData.rememberMe)}
             >
-              <View style={[styles.checkbox, formData.rememberMe && styles.checkboxChecked]}>
-                {formData.rememberMe && <Ionicons name="checkmark" size={16} color="#FFF" />}
+              <View
+                style={[
+                  styles.checkbox,
+                  formData.rememberMe && styles.checkboxChecked,
+                ]}
+              >
+                {formData.rememberMe && (
+                  <Ionicons name="checkmark" size={16} color="#FFF" />
+                )}
               </View>
               <Text style={styles.checkboxLabel}>Remember Me</Text>
             </TouchableOpacity>
@@ -126,12 +148,18 @@ const LoginScreen: React.FC = () => {
         </View>
 
         {/* Become Customer Button */}
-        <TouchableOpacity style={styles.becomeCustomerButton} onPress={handleBecomeCustomer}>
+        <TouchableOpacity
+          style={styles.becomeCustomerButton}
+          onPress={handleBecomeCustomer}
+        >
           <Text style={styles.becomeCustomerButtonText}>Become a Customer</Text>
         </TouchableOpacity>
 
         {/* Guest Button */}
-        <TouchableOpacity style={styles.guestButton} onPress={handleBrowseAsGuest}>
+        <TouchableOpacity
+          style={styles.guestButton}
+          onPress={handleBrowseAsGuest}
+        >
           <Text style={styles.guestButtonText}>Browse as Guest</Text>
         </TouchableOpacity>
 

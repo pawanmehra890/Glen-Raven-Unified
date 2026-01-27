@@ -1,11 +1,11 @@
-import { JSX } from "react";
-import { SvgIconProps } from "@glen-raven/shared/types";
+import { JSX } from 'react';
+import { SvgIconProps } from '@glen-raven/shared/types';
 
 export const LandmarkIcon = ({
   width = 20,
   height = 20,
-  color = "currentColor",
-  className = "",
+  color = 'currentColor',
+  className = '',
   ...props
 }: SvgIconProps): JSX.Element => {
   return (

@@ -1,15 +1,20 @@
 // API client and services
+import axios, { AxiosRequestConfig, AxiosError } from 'axios';
 import { API_CONFIG, STORAGE_KEYS } from '../constants';
 import type { ApiResponse, AuthCredentials, AuthResponse } from '../types';
 
+export * from './auth';
+
 /**
- * Base API client configuration
+ * Create axios instance with default config
  */
-interface RequestConfig {
-    method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-    body?: unknown;
-    headers?: Record<string, string>;
-}
+export const apiClient = axios.create({
+  baseURL: `${API_CONFIG.BASE_URL}/${API_CONFIG.VERSION}`,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  timeout: 30000, // 30 seconds
+});
 
 /**
  * Get stored access token
@@ -19,78 +24,62 @@ interface RequestConfig {
 let getAccessToken: () => Promise<string | null> = async () => null;
 
 export function setTokenGetter(getter: () => Promise<string | null>) {
-    getAccessToken = getter;
+  getAccessToken = getter;
 }
 
 /**
- * Make API request
+ * Request interceptor to add auth token
+ */
+apiClient.interceptors.request.use(
+  async config => {
+    const token = await getAccessToken();
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  error => Promise.reject(error)
+);
+
+/**
+ * Response interceptor to handle errors
+ */
+apiClient.interceptors.response.use(
+  response => response,
+  (error: AxiosError) => {
+    const message =
+      (error.response?.data as any)?.message ||
+      error.message ||
+      'API request failed';
+    return Promise.reject(new Error(message));
+  }
+);
+
+/**
+ * Base API client configuration
+ */
+interface RequestConfig {
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  body?: unknown;
+  headers?: Record<string, string>;
+}
+
+/**
+ * Make API request using axios
  */
 export async function apiRequest<T>(
-    endpoint: string,
-    config: RequestConfig = {}
+  endpoint: string,
+  config: RequestConfig = {}
 ): Promise<ApiResponse<T>> {
-    const { method = 'GET', body, headers = {} } = config;
-    
-    const token = await getAccessToken();
-    
-    const url = `${API_CONFIG.BASE_URL}/${API_CONFIG.VERSION}${endpoint}`;
-    
-    const response = await fetch(url, {
-        method,
-        headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            ...headers,
-        },
-        body: body ? JSON.stringify(body) : undefined,
-    });
+  const { method = 'GET', body, headers = {} } = config;
 
-    const data = await response.json();
+  const axiosConfig: AxiosRequestConfig = {
+    url: endpoint,
+    method,
+    data: body,
+    headers,
+  };
 
-    if (!response.ok) {
-        throw new Error(data.message || 'API request failed');
-    }
-
-    return data;
+  const response = await apiClient.request<ApiResponse<T>>(axiosConfig);
+  return response.data;
 }
-
-/**
- * Auth API endpoints
- */
-export const authApi = {
-    login: (credentials: AuthCredentials) =>
-        apiRequest<AuthResponse>('/auth/login', {
-            method: 'POST',
-            body: credentials,
-        }),
-
-    logout: () =>
-        apiRequest<void>('/auth/logout', {
-            method: 'POST',
-        }),
-
-    refreshToken: (refreshToken: string) =>
-        apiRequest<AuthResponse>('/auth/refresh', {
-            method: 'POST',
-            body: { refreshToken },
-        }),
-
-    forgotPassword: (email: string) =>
-        apiRequest<void>('/auth/forgot-password', {
-            method: 'POST',
-            body: { email },
-        }),
-};
-
-/**
- * User API endpoints
- */
-export const userApi = {
-    getMe: () => apiRequest<AuthResponse['user']>('/users/me'),
-    
-    updateProfile: (data: Partial<AuthResponse['user']>) =>
-        apiRequest<AuthResponse['user']>('/users/me', {
-            method: 'PATCH',
-            body: data,
-        }),
-};

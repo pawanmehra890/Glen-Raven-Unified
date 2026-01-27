@@ -1,4 +1,4 @@
-import { Suspense, type ComponentType } from "react";
+import { Suspense, type ComponentType } from 'react';
 
 interface LazyRouteProps {
   component: ComponentType;

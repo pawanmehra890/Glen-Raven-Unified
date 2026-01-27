@@ -14,9 +14,11 @@ async function loadColors() {
   // Clear the module cache to get fresh values
   const colorsPath = resolve(__dirname, './colors.js');
   delete require.cache[colorsPath];
-  
+
   // Dynamic import to get fresh values
-  const { lightColors, darkColors } = await import(`./colors.js?t=${Date.now()}`);
+  const { lightColors, darkColors } = await import(
+    `./colors.js?t=${Date.now()}`
+  );
   return { lightColors, darkColors };
 }
 
@@ -50,10 +52,10 @@ async function writeCss() {
     const css = generateCssVariables(lightColors, darkColors);
     // Navigate from packages/ui/src/themes to apps/web/src
     const outputPath = resolve(__dirname, '../../../../apps/web/src/theme.css');
-    
+
     // Ensure directory exists
     mkdirSync(dirname(outputPath), { recursive: true });
-    
+
     writeFileSync(outputPath, css, 'utf-8');
     console.log('✅ Generated theme.css at:', outputPath);
   } catch (error) {

@@ -1,7 +1,7 @@
 import { JSX } from "react";
 import { SvgIconProps } from "@glen-raven/shared/types";
 
-export const ArrowDownIcon = ({
+export const DiscountIcon = ({
   width = 24,
   height = 24,
   color = "currentColor",

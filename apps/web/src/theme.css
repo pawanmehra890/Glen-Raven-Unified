@@ -1,4 +1,4 @@
-/* AUTO-GENERATED from packages/ui/src/themes/colors.ts */
+/* AUTO-GENERATED from packages/ui/src/themes/tokens/colors.ts */
 /* DO NOT EDIT MANUALLY */
 
 :root {
@@ -16,15 +16,71 @@
   --color-input-placeholder: #71717A;
   --color-input-text: #111827;
   --color-input-label: #1A1A1A;
-  --color-overlay: #00000033;
   --color-login-subtitle: #5C6288;
+  --color-overlay: #00000033;
+  --color-app-primary: #001A4D;
+  --color-app-primary-dark: #0A185B;
+  --color-app-secondary: #E8E8E8;
+  --color-app-bg: #FFFFFF;
+  --color-app-bg-paper: #F7F9FC;
+  --color-app-bg-error: #FFF0F3;
+  --color-app-button-primary-bg: #001A4D;
+  --color-app-button-secondary-bg: #E8E8E8;
+  --color-app-button-text-light: #FFFFFF;
+  --color-app-button-text-dark: #333333;
+  --color-app-input-border: #E4E9F2;
+  --color-app-input-border-focused: #0A185B;
+  --color-app-input-border-error: #FF3D71;
+  --color-app-input-bg-error: #FFF0F3;
+  --color-app-input-text: #333333;
+  --color-app-input-placeholder: #999999;
+  --color-app-checkbox-border: #D0D0D0;
+  --color-app-checkbox-bg-checked: #001A4D;
+  --color-app-checkbox-label: #333333;
+  --color-app-login-title: #333333;
+  --color-app-login-subtitle: #666666;
+  --color-app-login-link: #0A185B;
+  --color-app-splash-bg: #FFFFFF;
 }
 
 .dark {
+  --color-background: #FFFFFF;
+  --color-foreground: #000000;
   --color-primary: #01176A;
   --color-primary-foreground: #FFFFFF;
   --color-secondary: #012080;
   --color-secondary-foreground: #FFFFFF;
   --color-tertiary: #036FED;
   --color-tertiary-foreground: #FFFFFF;
+  --color-destructive: #D3114526;
+  --color-destructive-foreground: #DC2626;
+  --color-input-border: #CBD5E1;
+  --color-input-placeholder: #71717A;
+  --color-input-text: #111827;
+  --color-input-label: #1A1A1A;
+  --color-login-subtitle: #5C6288;
+  --color-overlay: #00000033;
+  --color-app-primary: #001A4D;
+  --color-app-primary-dark: #0A185B;
+  --color-app-secondary: #E8E8E8;
+  --color-app-bg: #FFFFFF;
+  --color-app-bg-paper: #F7F9FC;
+  --color-app-bg-error: #FFF0F3;
+  --color-app-button-primary-bg: #001A4D;
+  --color-app-button-secondary-bg: #E8E8E8;
+  --color-app-button-text-light: #FFFFFF;
+  --color-app-button-text-dark: #333333;
+  --color-app-input-border: #E4E9F2;
+  --color-app-input-border-focused: #0A185B;
+  --color-app-input-border-error: #FF3D71;
+  --color-app-input-bg-error: #FFF0F3;
+  --color-app-input-text: #333333;
+  --color-app-input-placeholder: #999999;
+  --color-app-checkbox-border: #D0D0D0;
+  --color-app-checkbox-bg-checked: #001A4D;
+  --color-app-checkbox-label: #333333;
+  --color-app-login-title: #333333;
+  --color-app-login-subtitle: #666666;
+  --color-app-login-link: #0A185B;
+  --color-app-splash-bg: #FFFFFF;
 }

@@ -15,9 +15,11 @@ const Login = () => {
 
   const { register, handleSubmit, errors, isSubmitting, agreeValue, setValue } =
     useLogin({
-      onSuccess: data => {
+      isWeb: true,
+      onSuccess: (response, variables) => {
         // TODO: Navigate to dashboard or handle successful login
-        console.log('Login successful:', data);
+        console.log('Login successful:', response);
+        // localStorage.setItem('token', response.accessToken);
       },
       onError: error => {
         // This will now be called on API errors

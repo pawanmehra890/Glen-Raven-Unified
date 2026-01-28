@@ -1,0 +1,183 @@
+import { useTheme } from '@glen-raven/ui/themes';
+import { LinearGradient } from 'expo-linear-gradient';
+import React from 'react';
+import { ActivityIndicator, StyleSheet, Text, TextStyle, TouchableOpacity, ViewStyle } from 'react-native';
+
+interface GradientConfig {
+  colors: [string, string, ...string[]];
+  start?: { x: number; y: number };
+  end?: { x: number; y: number };
+}
+
+export interface ButtonProps {
+  title?: string;
+  onPress: () => void;
+  variant?: 'primary' | 'secondary' | 'ghost' | 'circular';
+  size?: 'small' | 'medium' | 'large';
+  disabled?: boolean;
+  loading?: boolean;
+  icon?: React.ElementType;
+  containerStyle?: ViewStyle;
+  textStyle?: TextStyle;
+  fullWidth?: boolean;
+  gradient?: GradientConfig;
+}
+
+export const Button: React.FC<ButtonProps> = ({
+  title,
+  onPress,
+  variant = 'primary',
+  size = 'medium',
+  disabled = false,
+  loading = false,
+  containerStyle,
+  textStyle,
+  fullWidth = false,
+  gradient,
+  icon: Icon
+}) => {
+  const { colors } = useTheme();
+  const dynamicStyles = styles(colors);
+
+  const buttonContent = loading ? (
+    <ActivityIndicator color={variant === 'primary' ? colors['app-button-text-light'] : colors['app-button-text-dark']} />
+  ) : (
+    Icon ? (
+      <Icon />
+    ) : (
+      <Text style={[dynamicStyles.text, dynamicStyles[`text_${variant}`], textStyle]}>
+        {title}
+      </Text>
+    )
+  );
+
+  const baseStyles = [
+    dynamicStyles.container,
+    dynamicStyles[variant],
+    dynamicStyles[`size_${size}`],
+    disabled && dynamicStyles.disabled,
+    fullWidth && dynamicStyles.fullWidth,
+    containerStyle,
+  ];
+
+  // Determine if we should use a gradient (explicit or default for primary)
+  const activeGradient = gradient || (variant === 'primary' ? { 
+    colors: [colors['app-primary'], colors['app-primary-dark']] as [string, string, ...string[]], 
+    start: { x: 0, y: 0 }, 
+    end: { x: 1, y: 0 } 
+  } : undefined);
+
+  if (activeGradient) {
+    return (
+      <TouchableOpacity
+        onPress={onPress}
+        disabled={disabled || loading}
+        activeOpacity={0.7}
+        style={[
+          dynamicStyles.container,
+          disabled && dynamicStyles.disabled,
+          fullWidth && dynamicStyles.fullWidth,
+          containerStyle,
+          { overflow: 'hidden', backgroundColor: 'transparent' },
+        ]}
+      >
+        <LinearGradient
+          colors={activeGradient.colors}
+          start={activeGradient.start || { x: 0, y: 0 }}
+          end={activeGradient.end || { x: 1, y: 0 }}
+          style={[
+            dynamicStyles.container,
+            dynamicStyles[`size_${size}`],
+            { width: '100%', alignItems: 'center', justifyContent: 'center' }
+          ]}
+        >
+          {buttonContent}
+        </LinearGradient>
+      </TouchableOpacity>
+    );
+  }
+
+  return (
+    <TouchableOpacity
+      style={baseStyles}
+      onPress={onPress}
+      disabled={disabled || loading}
+      activeOpacity={0.7}
+    >
+      {buttonContent}
+    </TouchableOpacity>
+  );
+};
+
+const styles = (colors: any) => StyleSheet.create({
+  container: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 12,
+  },
+  primary: {
+    backgroundColor: colors['app-button-primary-bg'],
+  },
+  secondary: {
+    backgroundColor: colors['app-button-secondary-bg'],
+  },
+  ghost: {
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: colors['app-primary'],
+  },
+  circular: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: colors['app-button-primary-bg'],
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  size_small: {
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    minHeight: 36,
+  },
+  size_medium: {
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    minHeight: 48,
+  },
+  size_large: {
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    minHeight: 56,
+  },
+  text_primary: {
+    color: colors['app-button-text-light'],
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  text_secondary: {
+    color: colors['app-button-text-dark'],
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  text_ghost: {
+    color: colors['app-primary'],
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  text_circular: {
+    color: colors['app-button-text-light'],
+    fontSize: 18,
+    fontWeight: '600',
+  },
+  disabled: {
+    opacity: 0.5,
+  },
+  fullWidth: {
+    width: '100%',
+  },
+  text: {
+    textAlign: 'center',
+  },
+});
+
+export default Button;

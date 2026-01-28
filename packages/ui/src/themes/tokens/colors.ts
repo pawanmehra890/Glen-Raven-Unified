@@ -2,9 +2,13 @@
 // Single source of truth for both web and mobile
 
 export const lightColors = {
+  // ==========================================
+  // WEB
+  // ==========================================
+
+  // --- Web Base Colors ---
   background: '#FFFFFF',
   foreground: '#000000',
-
   primary: '#01176A',
   'primary-foreground': '#FFFFFF',
   secondary: '#012080',
@@ -14,23 +18,119 @@ export const lightColors = {
   destructive: '#D3114526',
   'destructive-foreground': '#DC2626',
 
+  // --- Web Component Colors ---
   'input-border': '#CBD5E1',
   'input-placeholder': '#71717A',
   'input-text': '#111827',
   'input-label': '#1A1A1A',
-
+  'login-subtitle': '#5C6288',
   overlay: '#00000033',
 
-  'login-subtitle': '#5C6288',
+  // ==========================================
+  // APP (Mobile)
+  // ==========================================
+
+  // --- App Base Colors ---
+  'app-primary': '#001A4D',
+  'app-primary-dark': '#0A185B',
+  'app-secondary': '#E8E8E8',
+  'app-bg': '#FFFFFF',
+  'app-bg-paper': '#F7F9FC',
+  'app-bg-error': '#FFF0F3',
+
+  // --- App Component Colors ---
+  // Button
+  'app-button-primary-bg': '#001A4D',
+  'app-button-secondary-bg': '#E8E8E8',
+  'app-button-text-light': '#FFFFFF',
+  'app-button-text-dark': '#333333',
+
+  // TextInput
+  'app-input-border': '#E4E9F2',
+  'app-input-border-focused': '#0A185B',
+  'app-input-border-error': '#FF3D71',
+  'app-input-bg-error': '#FFF0F3',
+  'app-input-text': '#333333',
+  'app-input-placeholder': '#999999',
+
+  // CheckBox
+  'app-checkbox-border': '#D0D0D0',
+  'app-checkbox-bg-checked': '#001A4D',
+  'app-checkbox-label': '#333333',
+
+  // LoginScreen
+  'app-login-title': '#333333',
+  'app-login-subtitle': '#666666',
+  'app-login-link': '#0A185B',
+
+  // SplashScreen
+  'app-splash-bg': '#FFFFFF',
 } as const;
 
 export const darkColors = {
+  // ==========================================
+  // WEB
+  // ==========================================
+
+  // --- Web Base Colors ---
+  background: '#FFFFFF',
+  foreground: '#000000',
   primary: '#01176A',
   'primary-foreground': '#FFFFFF',
   secondary: '#012080',
   'secondary-foreground': '#FFFFFF',
   tertiary: '#036FED',
   'tertiary-foreground': '#FFFFFF',
+  destructive: '#D3114526',
+  'destructive-foreground': '#DC2626',
+
+  // --- Web Component Colors ---
+  'input-border': '#CBD5E1',
+  'input-placeholder': '#71717A',
+  'input-text': '#111827',
+  'input-label': '#1A1A1A',
+  'login-subtitle': '#5C6288',
+  overlay: '#00000033',
+
+  // ==========================================
+  // APP (Mobile)
+  // ==========================================
+
+  // --- App Base Colors ---
+  'app-primary': '#001A4D',
+  'app-primary-dark': '#0A185B',
+  'app-secondary': '#E8E8E8',
+  'app-bg': '#FFFFFF',
+  'app-bg-paper': '#F7F9FC',
+  'app-bg-error': '#FFF0F3',
+
+  // --- App Component Colors ---
+  // Button
+  'app-button-primary-bg': '#001A4D',
+  'app-button-secondary-bg': '#E8E8E8',
+  'app-button-text-light': '#FFFFFF',
+  'app-button-text-dark': '#333333',
+
+  // TextInput
+  'app-input-border': '#E4E9F2',
+  'app-input-border-focused': '#0A185B',
+  'app-input-border-error': '#FF3D71',
+  'app-input-bg-error': '#FFF0F3',
+  'app-input-text': '#333333',
+  'app-input-placeholder': '#999999',
+
+  // CheckBox
+  'app-checkbox-border': '#D0D0D0',
+  'app-checkbox-bg-checked': '#001A4D',
+  'app-checkbox-label': '#333333',
+
+  // LoginScreen
+  'app-login-title': '#333333',
+  'app-login-subtitle': '#666666',
+  'app-login-link': '#0A185B',
+
+  // SplashScreen
+  'app-splash-bg': '#FFFFFF',
 } as const;
 
 export type ColorPalette = typeof lightColors | typeof darkColors;

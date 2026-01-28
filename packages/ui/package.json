@@ -16,8 +16,8 @@
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "clean": "rimraf dist",
-    "generate:theme": "tsx src/themes/generateCss.ts",
-    "watch:theme": "tsx src/themes/generateCss.ts --watch"
+    "generate:theme": "tsx src/themes/utils/generateCss.ts",
+    "watch:theme": "tsx src/themes/utils/generateCss.ts --watch"
   },
   "dependencies": {
     "react": "19.1.0",

@@ -51,7 +51,7 @@ async function writeCss() {
     const { lightColors, darkColors } = await loadColors();
     const css = generateCssVariables(lightColors, darkColors);
     // Navigate from packages/ui/src/themes/utils to apps/web/src
-    const outputPath = resolve(__dirname, '../../../../apps/web/src/theme.css');
+    const outputPath = resolve(__dirname, '../../../../../apps/web/src/theme.css');
 
     // Ensure directory exists
     mkdirSync(dirname(outputPath), { recursive: true });

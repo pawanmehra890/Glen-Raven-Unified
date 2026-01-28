@@ -1,15 +1,6 @@
 import { apiClient } from './index';
 import type { LoginFormData } from '../schemas';
-
-export interface AuthResponse {
-  user: {
-    id: string;
-    email: string;
-    name?: string;
-  };
-  accessToken: string;
-  refreshToken: string;
-}
+import type { AuthResponse } from '../types';
 
 /**
  * Login with email and password

@@ -1,30 +1,38 @@
-import { Stack } from 'expo-router';
 import { ThemeProvider, useTheme } from '@glen-raven/ui/themes';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 
-function RootLayoutContent() {
-  const { colors } = useTheme();
+const queryClient = new QueryClient();
 
+export const unstable_settings = {
+  initialRouteName: 'login',
+};
+
+function RootLayout() {
+  console.log('[Mobile] Rendering RootLayout');
   return (
-    <Stack
-      screenOptions={{
-        headerStyle: {
-          backgroundColor: colors.primary,
-        },
-        headerTintColor: '#fff',
-        headerTitleStyle: {
-          fontWeight: 'bold',
-        },
-      }}
-    >
-      <Stack.Screen name="index" options={{ title: 'Glen Raven' }} />
-    </Stack>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <RootLayoutNav />
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }
 
-export default function RootLayout() {
+function RootLayoutNav() {
+  const { mode } = useTheme();
+
   return (
-    <ThemeProvider>
-      <RootLayoutContent />
-    </ThemeProvider>
+    <>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="splash" />
+        <Stack.Screen name="login" />
+        <Stack.Screen name="index" />
+      </Stack>
+      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
+    </>
   );
 }
+
+export default RootLayout;

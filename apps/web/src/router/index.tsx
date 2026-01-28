@@ -1,22 +1,44 @@
 import { lazy } from 'react';
-import { createBrowserRouter, Navigate } from 'react-router-dom';
-import { LazyRoute } from '@/components/LazyRoute';
-import AuthLayout from '@/layouts/auth/AuthLayout';
+import { createBrowserRouter, Navigate } from 'react-router';
 
+// lazy route
+import LazyRoute from '@/components/lazy-route';
+
+// layouts
+import AuthLayout from '@/layouts/auth';
+import DashboardLayout from '@/layouts/dashboard';
+
+// error boundary
+import ErrorBoundary from '@/components/error-boundary';
+
+// lazy loaded pages
 const Home = lazy(() => import('@/pages/dashboard/home'));
+const Login = lazy(() => import('@/pages/auth/login'));
+const PageNotFound = lazy(() => import('@/pages/page-not-found'));
 
-// Lazy loaded pages
-const Login = lazy(() => import('@/pages/auth/Login'));
-const PageNotFound = lazy(() => import('@/pages/page-not-found/PageNotFound'));
+const Icons = lazy(() => import('@/pages/dashboard/icons'));
 
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: <LazyRoute component={Home} />,
+    element: <DashboardLayout />,
+    errorElement: <ErrorBoundary />,
+    children: [
+      {
+        index: true,
+        element: <LazyRoute component={Home} />,
+      },
+      {
+        path: 'icons',
+        element: <LazyRoute component={Icons} />,
+      },
+      // add more dashboard routes here
+    ],
   },
   {
     path: '/auth',
     element: <AuthLayout />,
+    errorElement: <ErrorBoundary />,
     children: [
       {
         index: true,

@@ -10,6 +10,7 @@ export interface SvgIconProps extends SVGProps<SVGSVGElement> {
   height?: number;
   color?: string;
   className?: string;
+  onClick?: (e: MouseEvent<SVGSVGElement>) => void;
 }
 
 /**

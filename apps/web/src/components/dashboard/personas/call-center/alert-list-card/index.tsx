@@ -1,16 +1,15 @@
-import DashboardCard, {
+import DashboardCard from '@/components/dashboard/DashboardCard';
+import {
   CardPrimaryText,
   CardSecondaryText,
 } from '@/components/dashboard/DashboardCard';
-import Badge from '@/components/Badge';
-
+import Badge from '@/components/badge/badge';
 interface AlertItem {
   id: string;
   time: string;
   name: string;
   variant?: 'danger' | 'warning' | 'info' | 'neutral';
 }
-
 const getBadgeVariant = (variant: string) => {
   switch (variant) {
     case 'danger':
@@ -25,7 +24,6 @@ const getBadgeVariant = (variant: string) => {
       return 'default';
   }
 };
-
 const AlertsListCard = ({ items }: { items?: AlertItem[] }) => {
   const data = items ?? [
     {
@@ -86,5 +84,4 @@ const AlertsListCard = ({ items }: { items?: AlertItem[] }) => {
     </DashboardCard>
   );
 };
-
 export default AlertsListCard;

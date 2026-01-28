@@ -49,3 +49,4 @@ export { CreditCardIcon } from './CreditCard';
 export { MailIcon } from './Mail';
 export { LockIcon } from './Lock';
 export { UnlockIcon } from './Unlock';
+export { LogoutIcon } from './LogoutIcon';

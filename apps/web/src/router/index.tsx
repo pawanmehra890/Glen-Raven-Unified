@@ -3,6 +3,8 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { LazyRoute } from '@/components/LazyRoute';
 import AuthLayout from '@/layouts/auth/AuthLayout';
 
+const Home = lazy(() => import('@/pages/dashboard/home'));
+
 // Lazy loaded pages
 const Login = lazy(() => import('@/pages/auth/Login'));
 const PageNotFound = lazy(() => import('@/pages/page-not-found/PageNotFound'));
@@ -10,7 +12,7 @@ const PageNotFound = lazy(() => import('@/pages/page-not-found/PageNotFound'));
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: <LazyRoute component={Login} />,
+    element: <LazyRoute component={Home} />,
   },
   {
     path: '/auth',

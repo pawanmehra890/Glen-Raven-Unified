@@ -1,4 +1,12 @@
-// import createOrderIcon from '@/assets/icons/create-order-tertiary.svg';
+import {
+  CartPlusIcon,
+  OrderDocumentIcon,
+  UserPlusIcon,
+  UserSearchIcon,
+  TruckIcon,
+  LogoutIcon,
+} from '@/assets/icons/index';
+
 // import searchProductIcon from '@/assets/icons/search-order-tertiary.svg';
 // import createBusinessIcon from '@/assets/icons/create-business-tertiary.svg';
 // import customersIcon from '@/assets/icons/search-business-tertiary.svg';
@@ -6,55 +14,61 @@
 // import returnsIcon from '@/assets/icons/returns-tertiary.svg';
 // import trackShipmentIcon from "@/assets/icons/track-shipment-tertiary.svg";
 
-// import QuickActions from "@/components/dashboard/QuickActions";
-// import SearchCommand from "@/components/dashboard/search/SearchCommand";
-// import OrderCard from "@/components/dashboard/search-cards/OrderCard";
-// import CustomerCard from "@/components/dashboard/search-cards/CustomerCard";
+import QuickActions from '@/components/dashboard/quick-action/QuickActions';
+import OrderCard from '@/components/dashboard/search-cards/OrderCard';
+import CustomerCard from '@/components/dashboard/search-cards/CustomerCard';
 
-// import CallCenterPersona from "@/pages/dashboard/home/personas/CallCenter";
-// import InventoryPersona from "@/pages/dashboard/home/personas/Inventory";
-// import ItTeamPersona from "@/pages/dashboard/home/personas/ItTeam";
-// import PlanningPersona from "@/pages/dashboard/home/personas/Planning";
-// import CreditPersona from "@/pages/dashboard/home/personas/Credit";
-// import InsideSalesPersona from "@/pages/dashboard/home/personas/InsideSales";
+import CallCenterPersona from '@/pages/dashboard/home/call-center';
+import InventoryPersona from '@/pages/dashboard/home/inventory';
+import ItTeamPersona from '@/pages/dashboard/home/it-team';
+import PlanningPersona from '@/pages/dashboard/home/planning';
+import CreditPersona from '@/pages/dashboard/home/credit';
+import InsideSalesPersona from '@/pages/dashboard/home/inside-sales';
+import SearchCommand from '@/components/dashboard/search/SearchCommand';
 
-// const quickItems = [
-//   {
-//     name: 'Create Order',
-//     icon: createOrderIcon,
-//     onClick: () => console.log('Create Order'),
-//   },
-//   {
-//     name: 'Search Order',
-//     icon: searchProductIcon,
-//     onClick: () => console.log('Search Order'),
-//   },
-//   {
-//     name: 'Create Business',
-//     icon: createBusinessIcon,
-//     onClick: () => console.log('Create Business'),
-//   },
-//   {
-//     name: 'Search Business',
-//     icon: customersIcon,
-//     onClick: () => console.log('Search Business'),
-//   },
-//   {
-//     name: 'Create Return',
-//     icon: createReturnIcon,
-//     onClick: () => console.log('Create Return'),
-//   },
-//   {
-//     name: 'Manage Return',
-//     icon: returnsIcon,
-//     onClick: () => console.log('Manage Return'),
-//   },
-//   {
-//     name: 'Track Shipment',
-//     icon: trackShipmentIcon,
-//     onClick: () => console.log('Track Shipment'),
-//   },
-// ];
+const quickItems = [
+  {
+    name: 'Create Order',
+    icon: CartPlusIcon,
+    onClick: () => console.log('Create Order'),
+  },
+  {
+    name: 'Search Order',
+    icon: OrderDocumentIcon,
+
+    onClick: () => console.log('Search Order'),
+  },
+  {
+    name: 'Create Business',
+    icon: UserPlusIcon,
+
+    onClick: () => console.log('Create Business'),
+  },
+  {
+    name: 'Search Business',
+    icon: UserSearchIcon,
+
+    onClick: () => console.log('Search Business'),
+  },
+  {
+    name: 'Create Return',
+    icon: LogoutIcon,
+
+    onClick: () => console.log('Create Return'),
+  },
+  {
+    name: 'Manage Return',
+    icon: LogoutIcon,
+
+    onClick: () => console.log('Manage Return'),
+  },
+  {
+    name: 'Track Shipment',
+    icon: TruckIcon,
+
+    onClick: () => console.log('Track Shipment'),
+  },
+];
 // Dummy order data
 const dummyOrders = [
   {
@@ -154,7 +168,7 @@ const Home = () => {
     <div className="space-y-8">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 relative">
         <div className="relative">
-          {/* <SearchCommand
+          <SearchCommand
             items={dummyOrders}
             CardComponent={OrderCard}
             onSelect={order => {
@@ -167,11 +181,11 @@ const Home = () => {
             title="Order Search"
             emptyMessage="Start typing to search..."
             groupHeading="Suggested"
-          /> */}
+          />
         </div>
 
         <div className="relative">
-          {/* <SearchCommand
+          <SearchCommand
             items={dummyCustomers}
             CardComponent={CustomerCard}
             onSelect={customer => {
@@ -195,29 +209,29 @@ const Home = () => {
             title="Customer Search"
             emptyMessage="Start typing to search..."
             groupHeading="Suggested"
-          /> */}
+          />
         </div>
       </div>
 
-      {/* <QuickActions items={quickItems} /> */}
+      <QuickActions items={quickItems} />
 
       {/* Call Center Persona */}
-      {/* <CallCenterPersona /> */}
+      <CallCenterPersona />
 
       {/* Inventory Persona */}
-      {/* <InventoryPersona /> */}
+      <InventoryPersona />
 
       {/* IT Team Persona */}
-      {/* <ItTeamPersona /> */}
+      <ItTeamPersona />
 
       {/* Planning Persona */}
-      {/* <PlanningPersona /> */}
+      <PlanningPersona />
 
       {/* Credit Persona */}
-      {/* <CreditPersona /> */}
+      <CreditPersona />
 
       {/* Inside Sales Persona */}
-      {/* <InsideSalesPersona /> */}
+      <InsideSalesPersona />
     </div>
   );
 };

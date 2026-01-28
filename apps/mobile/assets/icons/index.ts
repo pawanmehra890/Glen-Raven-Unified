@@ -1,1 +1,1 @@
-export { HomeIcon } from './HomeIcon';
+export { HomeIcon } from './Home';

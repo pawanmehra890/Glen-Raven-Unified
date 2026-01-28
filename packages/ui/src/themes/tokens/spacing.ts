@@ -1,0 +1,51 @@
+/**
+ * Spacing scale
+ * Standardized spacing values for margins, paddings, and gaps
+ * Values are in pixels
+ */
+
+import { ResponsiveSize } from './responsive';
+
+/**
+ * Spacing scale - responsive values
+ * Base unit: 4px
+ */
+export const spacing = {
+  0: 0,
+  1: ResponsiveSize.spacing(4),
+  2: ResponsiveSize.spacing(8),
+  3: ResponsiveSize.spacing(12),
+  4: ResponsiveSize.spacing(16),
+  5: ResponsiveSize.spacing(20),
+  6: ResponsiveSize.spacing(24),
+  7: ResponsiveSize.spacing(28),
+  8: ResponsiveSize.spacing(32),
+  9: ResponsiveSize.spacing(36),
+  10: ResponsiveSize.spacing(40),
+  11: ResponsiveSize.spacing(44),
+  12: ResponsiveSize.spacing(48),
+  14: ResponsiveSize.spacing(56),
+  16: ResponsiveSize.spacing(64),
+  20: ResponsiveSize.spacing(80),
+  24: ResponsiveSize.spacing(96),
+  28: ResponsiveSize.spacing(112),
+  32: ResponsiveSize.spacing(128),
+} as const;
+
+/**
+ * Border radius scale
+ */
+export const borderRadius = {
+  none: 0,
+  sm: 4,
+  DEFAULT: 6,
+  md: 8,
+  lg: 12,
+  xl: 16,
+  '2xl': 24,
+  '3xl': 32,
+  full: 9999,
+} as const;
+
+export type Spacing = typeof spacing;
+export type BorderRadius = typeof borderRadius;

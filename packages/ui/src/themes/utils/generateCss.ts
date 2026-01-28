@@ -12,12 +12,12 @@ function toKebabCase(str: string): string {
 
 async function loadColors() {
   // Clear the module cache to get fresh values
-  const colorsPath = resolve(__dirname, './colors.js');
+  const colorsPath = resolve(__dirname, '../tokens/colors.js');
   delete require.cache[colorsPath];
 
   // Dynamic import to get fresh values
   const { lightColors, darkColors } = await import(
-    `./colors.js?t=${Date.now()}`
+    `../tokens/colors.js?t=${Date.now()}`
   );
   return { lightColors, darkColors };
 }
@@ -31,7 +31,7 @@ function generateCssVariables(lightColors: any, darkColors: any) {
     .map(([key, value]) => `  --color-${toKebabCase(key)}: ${value};`)
     .join('\n');
 
-  const css = `/* AUTO-GENERATED from packages/ui/src/themes/colors.ts */
+  const css = `/* AUTO-GENERATED from packages/ui/src/themes/tokens/colors.ts */
 /* DO NOT EDIT MANUALLY */
 
 :root {
@@ -50,7 +50,7 @@ async function writeCss() {
   try {
     const { lightColors, darkColors } = await loadColors();
     const css = generateCssVariables(lightColors, darkColors);
-    // Navigate from packages/ui/src/themes to apps/web/src
+    // Navigate from packages/ui/src/themes/utils to apps/web/src
     const outputPath = resolve(__dirname, '../../../../apps/web/src/theme.css');
 
     // Ensure directory exists
@@ -71,7 +71,7 @@ async function writeCss() {
 
   // Watch for changes if --watch flag is passed
   if (process.argv.includes('--watch')) {
-    const watcher = chokidar.watch(resolve(__dirname, 'colors.ts'), {
+    const watcher = chokidar.watch(resolve(__dirname, '../tokens/colors.ts'), {
       persistent: true,
     });
 

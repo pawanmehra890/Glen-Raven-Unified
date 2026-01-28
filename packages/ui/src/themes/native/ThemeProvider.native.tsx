@@ -1,6 +1,6 @@
 import { createContext, useState, useEffect, ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
-import { lightColors, darkColors, type ColorPalette } from './colors';
+import { lightColors, darkColors, type ColorPalette } from '../tokens/colors';
 
 type ThemeMode = 'light' | 'dark' | 'system';
 

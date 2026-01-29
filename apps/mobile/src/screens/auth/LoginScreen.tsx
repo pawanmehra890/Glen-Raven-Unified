@@ -26,14 +26,7 @@ export const LoginScreen: React.FC = () => {
   const router = useRouter();
 
 
-  const {
-    control,
-    handleSubmit,
-    errors,
-    isSubmitting,
-    setValue,
-    rememberMeValue
-  } = useLogin({
+  const { control, handleSubmit, errors, isSubmitting, setValue, rememberMeValue } = useLogin({
     onSuccess: async (response) => {
       console.log('Login Success:', response);
       // await AsyncStorage.setItem('token', response.accessToken);
@@ -43,6 +36,10 @@ export const LoginScreen: React.FC = () => {
       console.error('Login Error:', error);
     }
   });
+  const handleForgotPassword = () => {
+    router.push('/forgotpassword');
+  };
+
 
   const dynamicStyles = styles(colors);
 
@@ -100,7 +97,7 @@ export const LoginScreen: React.FC = () => {
           />
 
           <View style={dynamicStyles.optionsContainer}>
-            <TouchableOpacity onPress={() => {/* Handle Forgot Password */ }}>
+            <TouchableOpacity onPress={handleForgotPassword}>
               <Text style={dynamicStyles.forgotPasswordText}>Forgot Password ?</Text>
             </TouchableOpacity>
 
@@ -177,11 +174,12 @@ const styles = (colors: any) => StyleSheet.create({
   },
   id_passwordcontainer: {
     marginTop: margin.full,
-    padding: padding.xl,
+    paddingHorizontal: padding.xl,
+    paddingTop: padding.full,
     borderWidth: 0.2,
     borderColor: colors['app-border'],
     borderRadius: borderRadius['2xl'],
-    marginBottom: 20
+    marginBottom: margin.full
   },
   logoContainer: {
     alignItems: 'center',
@@ -241,7 +239,6 @@ const styles = (colors: any) => StyleSheet.create({
   },
   continueButton: {
     flex: 1,
-    backgroundColor: colors['app-bg-paper'],
   },
   circularButton: {
     width: 45,

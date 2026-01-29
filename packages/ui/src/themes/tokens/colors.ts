@@ -32,7 +32,7 @@ export const lightColors = {
 
   // --- App Base Colors ---
   'app-primary': '#001A4D',
-  'app-primary-dark': '#0A185B',
+  'app-primary-dark': '#1E3A8A',
   'app-secondary': '#E8E8E8',
   'app-bg': '#FFFFFF',
   'app-bg-paper': '#F7F9FC',
@@ -44,6 +44,8 @@ export const lightColors = {
   'app-button-secondary-bg': '#E8E8E8',
   'app-button-text-light': '#FFFFFF',
   'app-button-text-dark': '#333333',
+  'app-button-primary-dark': '#00012B',
+  'app-button-primary-light': '#000391',
 
   // TextInput
   'app-input-border': '#E4E9F2',
@@ -98,7 +100,7 @@ export const darkColors = {
 
   // --- App Base Colors ---
   'app-primary': '#001A4D',
-  'app-primary-dark': '#0A185B',
+  'app-primary-dark': '#1E3A8A',
   'app-secondary': '#E8E8E8',
   'app-bg': '#FFFFFF',
   'app-bg-paper': '#F7F9FC',
@@ -110,6 +112,8 @@ export const darkColors = {
   'app-button-secondary-bg': '#E8E8E8',
   'app-button-text-light': '#FFFFFF',
   'app-button-text-dark': '#333333',
+  'app-button-primary-dark': '#00012B',
+  'app-button-primary-light': '#000391',
 
   // TextInput
   'app-input-border': '#E4E9F2',

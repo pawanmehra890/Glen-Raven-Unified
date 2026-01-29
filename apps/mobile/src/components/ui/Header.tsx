@@ -1,7 +1,9 @@
 import { BackArrowIcon } from "@/assets/icons";
+import { typography, borderRadius, padding, margin } from '@glen-raven/ui/themes/tokens';
 import { useTheme } from '@glen-raven/ui/themes';
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+
 
 type IconRenderer =
   | React.ReactNode
@@ -73,16 +75,16 @@ const styles = (colors: any) => StyleSheet.create({
   headerContainer: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 20,
-    paddingVertical: 15,
+    paddingHorizontal: padding.xl,
+    paddingVertical: padding.md,
     backgroundColor: "transparent",
-    marginTop: 10,
+    marginTop: margin.md,
     justifyContent: "space-between",
   },
   backButton: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: borderRadius['2xl'],
     backgroundColor: colors['app-bg-paper'],
     justifyContent: "center",
     alignItems: "center",
@@ -92,12 +94,12 @@ const styles = (colors: any) => StyleSheet.create({
     height: 0,
   },
   headerTitle: {
-    fontSize: 16,
+    fontSize: typography.fontSize.base,
     color: colors['app-text-primary'],
   },
   titleRight: {
     flex: 1,
-    marginLeft: 12,
+    marginLeft: margin.sm,
     textAlign: "right",
   },
   titleCentered: {
@@ -105,7 +107,7 @@ const styles = (colors: any) => StyleSheet.create({
     left: 0,
     right: 0,
     textAlign: "center",
-    paddingHorizontal: 80,
+    paddingHorizontal: padding['2xl'],
   },
   rightIconWrap: {
     width: 24,

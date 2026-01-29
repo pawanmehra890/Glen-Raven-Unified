@@ -47,5 +47,31 @@ export const borderRadius = {
   full: 9999,
 } as const;
 
+export const padding = {
+  none: 0,
+  xs: spacing[1],
+  sm: spacing[2],
+  md: spacing[3],
+  lg: spacing[4],
+  xl: spacing[5],
+  '2xl': spacing[6],
+  '3xl': spacing[7],
+  full: spacing[8],
+}
+
+export const margin = {
+  none: 0,
+  xs: spacing[1],
+  sm: spacing[2],
+  md: spacing[3],
+  lg: spacing[4],
+  xl: spacing[5],
+  '2xl': spacing[6],
+  '3xl': spacing[7],
+  full: spacing[8],
+}
+
 export type Spacing = typeof spacing;
 export type BorderRadius = typeof borderRadius;
+export type Padding = typeof padding;
+export type Margin = typeof margin;

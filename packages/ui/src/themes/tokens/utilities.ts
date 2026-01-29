@@ -17,22 +17,7 @@ export const shadows = {
   '2xl': '0 25px 50px -12px rgb(0 0 0 / 0.25)',
 } as const;
 
-/**
- * Z-index scale
- * Defines stacking order for overlapping elements
- */
-export const zIndex = {
-  hide: -1,
-  auto: 'auto',
-  base: 0,
-  dropdown: 10,
-  sticky: 20,
-  fixed: 30,
-  modalBackdrop: 40,
-  modal: 50,
-  popover: 60,
-  tooltip: 70,
-} as const;
+
 
 /**
  * Animation configuration
@@ -57,5 +42,4 @@ export const animation = {
 } as const;
 
 export type Shadows = typeof shadows;
-export type ZIndex = typeof zIndex;
 export type Animation = typeof animation;

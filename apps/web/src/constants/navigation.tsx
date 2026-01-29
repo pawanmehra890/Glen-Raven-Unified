@@ -12,11 +12,10 @@ import {
   TruckIcon,
 } from '@/assets/icons';
 import { SvgIconProps } from '@glen-raven/shared';
-
-// import AllOrders from "@/pages/dashboard/tabs/orders/All";
+import AllOrders from "@/pages/dashboard/tabs/orders/order-table";
 
 // import OrderTracking from "@/pages/dashboard/tabs/orders/OrderTrack";
-// import AllCustomers from "@/pages/dashboard/tabs/customers/All";
+import AllCustomers from "@/pages/dashboard/tabs/customers";
 // import OrderLines from "@/pages/dashboard/tabs/order-lines/OrderLines";
 
 export interface IMenuItem {
@@ -58,7 +57,7 @@ export const menuItems: IMenuItem[] = [
     id: 'orders',
     name: 'Orders',
     icon: CartIcon,
-    // getContent: () => <AllOrders />,
+    getContent: () => <AllOrders />,
   },
   {
     id: 'ordertracking',
@@ -70,7 +69,7 @@ export const menuItems: IMenuItem[] = [
     id: 'customers',
     name: 'Customers',
     icon: DashboardIcon,
-    // getContent: () => <AllCustomers />,
+    getContent: () => <AllCustomers />,
   },
   {
     id: 'order-lines',

@@ -1,6 +1,6 @@
-// import businessIcon from "@/assets/icons/business-outline.svg";
-// import arrowIcon from "@/assets/icons/arrow-up-right.svg";
-import SearchCard from '@/components/dashboard/search/SearchCard';
+import {ArrowOutwardIcon} from '@/assets/icons';
+import {BuildingIcon} from '@/assets/icons';
+import SearchCard from '@/components/dashboard/search/search-card';
 
 export type CustomerCardItem = {
   id?: string | number;
@@ -44,11 +44,7 @@ export default function CustomerCard({ item, onClick }: Props) {
       <div className="flex items-center gap-4">
         {/* Icon Column */}
         <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-100 flex-shrink-0">
-          <img
-            // src={businessIcon}
-            alt="Business"
-            className="w-5 h-5"
-          />
+       <BuildingIcon/>
         </div>
 
         {/* Address and Email Column */}
@@ -96,7 +92,7 @@ export default function CustomerCard({ item, onClick }: Props) {
           className="text-gray-400 hover:text-orange-600 transition-colors shrink-0 pr-4"
           aria-label="View customer"
         >
-          {/* <img src={arrowIcon} alt="View" className="w-3 h-3" /> */}
+<ArrowOutwardIcon/>
         </button>
       </div>
     </SearchCard>

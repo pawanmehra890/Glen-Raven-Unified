@@ -1,13 +1,15 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { loginSchema, webLoginSchema, type LoginFormData } from '../schemas';
-import { loginUser } from '../api/auth';
-import type { AuthResponse } from '../types';
-
+import { loginSchema, webLoginSchema, type LoginFormData } from '../../schemas';
+import { loginUser } from '../../api/auth';
+import type { AuthResponse } from '../../types';
 
 interface UseLoginOptions {
-  onSuccess?: (response: AuthResponse, variables: LoginFormData) => void | Promise<void>;
+  onSuccess?: (
+    response: AuthResponse,
+    variables: LoginFormData
+  ) => void | Promise<void>;
   onError?: (error: Error) => void;
   isWeb?: boolean;
 }
@@ -65,4 +67,3 @@ export function useLogin(options?: UseLoginOptions) {
     reset,
   };
 }
-

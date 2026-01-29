@@ -1,7 +1,9 @@
 // Shared hooks (platform-agnostic)
 import { useState, useCallback } from 'react';
 
-export * from './useLogin';
+// Category exports
+export * from './auth';
+export * from './utils';
 
 /**
  * Hook for managing boolean state with toggle

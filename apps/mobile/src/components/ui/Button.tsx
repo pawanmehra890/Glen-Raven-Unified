@@ -1,7 +1,19 @@
 import { useTheme } from '@glen-raven/ui/themes';
+import {
+  spacing,
+  typography,
+  borderRadius,
+} from '@glen-raven/ui/themes/tokens';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, TextStyle, TouchableOpacity, ViewStyle } from 'react-native';
+import {
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  TextStyle,
+  TouchableOpacity,
+  ViewStyle,
+} from 'react-native';
 
 interface GradientConfig {
   colors: [string, string, ...string[]];
@@ -34,21 +46,27 @@ export const Button: React.FC<ButtonProps> = ({
   textStyle,
   fullWidth = false,
   gradient,
-  icon: Icon
+  icon: Icon,
 }) => {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
 
   const buttonContent = loading ? (
-    <ActivityIndicator color={variant === 'primary' ? colors['app-button-text-light'] : colors['app-button-text-dark']} />
+    <ActivityIndicator
+      color={
+        variant === 'primary'
+          ? colors['app-button-text-light']
+          : colors['app-button-text-dark']
+      }
+    />
+  ) : Icon ? (
+    <Icon />
   ) : (
-    Icon ? (
-      <Icon />
-    ) : (
-      <Text style={[dynamicStyles.text, dynamicStyles[`text_${variant}`], textStyle]}>
-        {title}
-      </Text>
-    )
+    <Text
+      style={[dynamicStyles.text, dynamicStyles[`text_${variant}`], textStyle]}
+    >
+      {title}
+    </Text>
   );
 
   const baseStyles = [
@@ -61,11 +79,19 @@ export const Button: React.FC<ButtonProps> = ({
   ];
 
   // Determine if we should use a gradient (explicit or default for primary)
-  const activeGradient = gradient || (variant === 'primary' ? { 
-    colors: [colors['app-primary'], colors['app-primary-dark']] as [string, string, ...string[]], 
-    start: { x: 0, y: 0 }, 
-    end: { x: 1, y: 0 } 
-  } : undefined);
+  const activeGradient =
+    gradient ||
+    (variant === 'primary'
+      ? {
+          colors: [colors['app-primary'], colors['app-primary-dark']] as [
+            string,
+            string,
+            ...string[],
+          ],
+          start: { x: 0, y: 0 },
+          end: { x: 1, y: 0 },
+        }
+      : undefined);
 
   if (activeGradient) {
     return (
@@ -88,7 +114,7 @@ export const Button: React.FC<ButtonProps> = ({
           style={[
             dynamicStyles.container,
             dynamicStyles[`size_${size}`],
-            { width: '100%', alignItems: 'center', justifyContent: 'center' }
+            { width: '100%', alignItems: 'center', justifyContent: 'center' },
           ]}
         >
           {buttonContent}
@@ -109,75 +135,76 @@ export const Button: React.FC<ButtonProps> = ({
   );
 };
 
-const styles = (colors: any) => StyleSheet.create({
-  container: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 12,
-  },
-  primary: {
-    backgroundColor: colors['app-button-primary-bg'],
-  },
-  secondary: {
-    backgroundColor: colors['app-button-secondary-bg'],
-  },
-  ghost: {
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: colors['app-primary'],
-  },
-  circular: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: colors['app-button-primary-bg'],
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  size_small: {
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    minHeight: 36,
-  },
-  size_medium: {
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    minHeight: 48,
-  },
-  size_large: {
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-    minHeight: 56,
-  },
-  text_primary: {
-    color: colors['app-button-text-light'],
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  text_secondary: {
-    color: colors['app-button-text-dark'],
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  text_ghost: {
-    color: colors['app-primary'],
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  text_circular: {
-    color: colors['app-button-text-light'],
-    fontSize: 18,
-    fontWeight: '600',
-  },
-  disabled: {
-    opacity: 0.5,
-  },
-  fullWidth: {
-    width: '100%',
-  },
-  text: {
-    textAlign: 'center',
-  },
-});
+const styles = (colors: any) =>
+  StyleSheet.create({
+    container: {
+      justifyContent: 'center',
+      alignItems: 'center',
+      borderRadius: borderRadius.lg,
+    },
+    primary: {
+      backgroundColor: colors['app-button-primary-bg'],
+    },
+    secondary: {
+      backgroundColor: colors['app-button-secondary-bg'],
+    },
+    ghost: {
+      backgroundColor: 'transparent',
+      borderWidth: 1,
+      borderColor: colors['app-primary'],
+    },
+    circular: {
+      width: 56,
+      height: 56,
+      borderRadius: 28,
+      backgroundColor: colors['app-button-primary-bg'],
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    size_small: {
+      paddingVertical: spacing[2],
+      paddingHorizontal: spacing[4],
+      minHeight: 36,
+    },
+    size_medium: {
+      paddingVertical: spacing[3],
+      paddingHorizontal: spacing[6],
+      minHeight: 48,
+    },
+    size_large: {
+      paddingVertical: spacing[4],
+      paddingHorizontal: spacing[4],
+      minHeight: 56,
+    },
+    text_primary: {
+      color: colors['app-button-text-light'],
+      fontSize: typography.fontSize.base,
+      fontWeight: typography.fontWeight.semibold,
+    },
+    text_secondary: {
+      color: colors['app-button-text-dark'],
+      fontSize: typography.fontSize.base,
+      fontWeight: typography.fontWeight.semibold,
+    },
+    text_ghost: {
+      color: colors['app-primary'],
+      fontSize: typography.fontSize.base,
+      fontWeight: typography.fontWeight.semibold,
+    },
+    text_circular: {
+      color: colors['app-button-text-light'],
+      fontSize: typography.fontSize.lg,
+      fontWeight: typography.fontWeight.semibold,
+    },
+    disabled: {
+      opacity: 0.5,
+    },
+    fullWidth: {
+      width: '100%',
+    },
+    text: {
+      textAlign: 'center',
+    },
+  });
 
 export default Button;

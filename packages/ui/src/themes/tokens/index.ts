@@ -7,4 +7,4 @@ export * from './colors';
 export { ResponsiveSize } from './responsive';
 export { typography } from './typography';
 export { spacing, borderRadius } from './spacing';
-export { shadows, zIndex, animation } from './utilities';
+export { shadows, animation } from './utilities';

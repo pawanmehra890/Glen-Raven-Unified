@@ -1,6 +1,8 @@
 import { useTheme } from '@glen-raven/ui/themes';
+import { borderRadius, margin } from '@glen-raven/ui/themes/tokens';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+
 
 export interface StepIndicatorProps {
     totalSteps?: number;
@@ -31,19 +33,19 @@ const styles = (colors: any) => StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'center',
         alignItems: 'center',
-        marginTop: 24,
-        gap: 8,
+        marginTop: margin.xl,
+        gap: margin.md,
     },
     step: {
         width: 24,
         height: 4,
-        borderRadius: 2,
+        borderRadius: borderRadius.sm,
     },
     activeStep: {
         backgroundColor: colors['app-primary'],
     },
     inactiveStep: {
-        backgroundColor: colors['app-border'],
+        backgroundColor: colors['app-input-border'] || '#E4E9F2',
     },
 });
 

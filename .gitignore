@@ -21,6 +21,25 @@ web-build/
 android/
 ios/
 
+# Android Gradle Build
+apps/mobile/android/.gradle/
+apps/mobile/android/build/
+apps/mobile/android/local.properties
+apps/mobile/android/.idea/
+apps/mobile/android/*.iml
+apps/mobile/android/*.apk
+apps/mobile/android/*.aar
+apps/mobile/android/captures/
+
+# Keep Gradle wrapper and build files (needed for builds)
+!apps/mobile/android/gradlew
+!apps/mobile/android/gradlew.bat
+!apps/mobile/android/gradle/
+!apps/mobile/android/build.gradle
+!apps/mobile/android/settings.gradle
+!apps/mobile/android/gradle.properties
+!apps/mobile/android/app/build.gradle
+
 # Metro
 .metro-health-check*
 

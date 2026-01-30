@@ -29,6 +29,7 @@ function RootLayoutNav() {
         <Stack.Screen name="splash" />
         <Stack.Screen name="login" />
         <Stack.Screen name="index" />
+        <Stack.Screen name="forgotpassword" />
       </Stack>
       <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
     </>

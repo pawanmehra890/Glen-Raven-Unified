@@ -4,9 +4,10 @@ import { CheckBox } from '@/src/components/ui/CheckBox';
 import { TextInput } from '@/src/components/ui/TextInput';
 import { useTheme } from '@glen-raven/ui/themes';
 import { useLogin } from '@glen-raven/shared';
+import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
 import React from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -17,19 +18,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Controller } from 'react-hook-form';
 import { useRouter } from 'expo-router';
 
+const { fontSize, fontWeight, lineHeight, } = typography;
+
 export const LoginScreen: React.FC = () => {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
-  const { 
-    control, 
-    handleSubmit, 
-    errors, 
-    isSubmitting,
-    setValue,
-    rememberMeValue 
-  } = useLogin({
+
+  const { control, handleSubmit, errors, isSubmitting, setValue, rememberMeValue } = useLogin({
     onSuccess: async (response) => {
       console.log('Login Success:', response);
       // await AsyncStorage.setItem('token', response.accessToken);
@@ -39,6 +36,10 @@ export const LoginScreen: React.FC = () => {
       console.error('Login Error:', error);
     }
   });
+  const handleForgotPassword = () => {
+    router.push('/forgotpassword');
+  };
+
 
   const dynamicStyles = styles(colors);
 
@@ -96,10 +97,10 @@ export const LoginScreen: React.FC = () => {
           />
 
           <View style={dynamicStyles.optionsContainer}>
-            <TouchableOpacity onPress={() => {/* Handle Forgot Password */}}>
+            <TouchableOpacity onPress={handleForgotPassword}>
               <Text style={dynamicStyles.forgotPasswordText}>Forgot Password ?</Text>
             </TouchableOpacity>
-            
+
             <CheckBox
               value={rememberMeValue}
               onValueChange={(val) => setValue('rememberMe', val)}
@@ -118,7 +119,7 @@ export const LoginScreen: React.FC = () => {
             />
             <Button
               icon={FaceIcon}
-              onPress={() => {/* Handle Face ID */}}
+              onPress={() => {/* Handle Face ID */ }}
               loading={isSubmitting}
               variant="circular"
               size="medium"
@@ -132,14 +133,14 @@ export const LoginScreen: React.FC = () => {
 
         <Button
           title="Become a Customer"
-          onPress={() => {/* Navigation */}}
+          onPress={() => {/* Navigation */ }}
           fullWidth
           size="large"
           containerStyle={dynamicStyles.becomeCustomerButton}
         />
         <Button
           title="Browse as Guest"
-          onPress={() => {/* Navigation */}}
+          onPress={() => {/* Navigation */ }}
           variant="secondary"
           fullWidth
           size="large"
@@ -168,16 +169,17 @@ const styles = (colors: any) => StyleSheet.create({
     backgroundColor: colors['app-bg'],
   },
   contentContainer: {
-    paddingHorizontal: 20,
-    paddingBottom: 32,
+    paddingHorizontal: padding.xl,
+    paddingBottom: padding.full,
   },
-  id_passwordcontainer: { 
-    marginTop: '12%', 
-    padding: '5%', 
-    borderWidth: 0.2, 
-    borderColor: colors['app-border'], 
-    borderRadius: 25, 
-    marginBottom: 20 
+  id_passwordcontainer: {
+    marginTop: margin.full,
+    paddingHorizontal: padding.xl,
+    paddingTop: padding.full,
+    borderWidth: 0.2,
+    borderColor: colors['app-border'],
+    borderRadius: borderRadius['2xl'],
+    marginBottom: margin.full
   },
   logoContainer: {
     alignItems: 'center',
@@ -191,16 +193,15 @@ const styles = (colors: any) => StyleSheet.create({
     marginBottom: '10%',
   },
   title: {
-    fontSize: 20,
-    fontWeight: '700',
+    fontSize: fontSize['2xl'],
+    fontWeight: fontWeight.bold,
     color: colors['app-login-title'],
     marginBottom: 12,
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: 11,
+    fontSize: fontSize.sm,
     color: colors['app-login-subtitle'],
-    lineHeight: 19,
     textAlign: 'center',
   },
   inputContainer: {
@@ -224,9 +225,9 @@ const styles = (colors: any) => StyleSheet.create({
     marginBottom: 20,
   },
   forgotPasswordText: {
-    fontSize: 10,
+    fontSize: fontSize.sm,
     color: colors['app-text-link'],
-    fontWeight: '600',
+    fontWeight: fontWeight.semibold,
     textDecorationLine: 'underline',
   },
   continueButtonContainer: {
@@ -238,7 +239,6 @@ const styles = (colors: any) => StyleSheet.create({
   },
   continueButton: {
     flex: 1,
-    backgroundColor: colors['app-bg-paper'],
   },
   circularButton: {
     width: 45,
@@ -249,7 +249,7 @@ const styles = (colors: any) => StyleSheet.create({
     marginBottom: 12,
   },
   signUpText: {
-    fontSize: 12,
+    fontSize: fontSize.sm,
     color: colors['app-text-placeholder'],
   },
   becomeCustomerButton: {
@@ -265,15 +265,14 @@ const styles = (colors: any) => StyleSheet.create({
     marginTop: 8,
   },
   termsText: {
-    fontSize: 11,
+    fontSize: fontSize.sm,
     color: colors['app-text-secondary'],
-    textAlign: 'center',
-    lineHeight: 16,
+
   },
   termsLink: {
-    fontSize: 11,
+    fontSize: fontSize.xs,
     color: colors['app-text-primary'],
-    fontWeight: '600',
+    fontWeight: fontWeight.semibold,
     textDecorationLine: 'underline',
   },
 });

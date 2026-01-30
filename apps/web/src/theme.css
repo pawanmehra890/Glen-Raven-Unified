@@ -19,7 +19,7 @@
   --color-login-subtitle: #5C6288;
   --color-overlay: #00000033;
   --color-app-primary: #001A4D;
-  --color-app-primary-dark: #0A185B;
+  --color-app-primary-dark: #1E3A8A;
   --color-app-secondary: #E8E8E8;
   --color-app-bg: #FFFFFF;
   --color-app-bg-paper: #F7F9FC;
@@ -28,6 +28,8 @@
   --color-app-button-secondary-bg: #E8E8E8;
   --color-app-button-text-light: #FFFFFF;
   --color-app-button-text-dark: #333333;
+  --color-app-button-primary-dark: #00012B;
+  --color-app-button-primary-light: #000391;
   --color-app-input-border: #E4E9F2;
   --color-app-input-border-focused: #0A185B;
   --color-app-input-border-error: #FF3D71;
@@ -61,7 +63,7 @@
   --color-login-subtitle: #5C6288;
   --color-overlay: #00000033;
   --color-app-primary: #001A4D;
-  --color-app-primary-dark: #0A185B;
+  --color-app-primary-dark: #1E3A8A;
   --color-app-secondary: #E8E8E8;
   --color-app-bg: #FFFFFF;
   --color-app-bg-paper: #F7F9FC;
@@ -70,6 +72,8 @@
   --color-app-button-secondary-bg: #E8E8E8;
   --color-app-button-text-light: #FFFFFF;
   --color-app-button-text-dark: #333333;
+  --color-app-button-primary-dark: #00012B;
+  --color-app-button-primary-light: #000391;
   --color-app-input-border: #E4E9F2;
   --color-app-input-border-focused: #0A185B;
   --color-app-input-border-error: #FF3D71;

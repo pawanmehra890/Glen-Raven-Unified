@@ -1,6 +1,6 @@
-import { cn } from "@/lib/utils";
-import { useState } from "react";
-// import ChevronDownIcon from "@/assets/icons/chevron-down.svg";
+import { cn } from '@/lib/utils';
+import { useState } from 'react';
+import { ChevronDownIcon } from '@/assets/icons';
 
 interface IRightSideDrawerProps {
   isOpen: boolean;
@@ -37,7 +37,7 @@ const RightSideDrawer: React.FC<IRightSideDrawerProps> = ({
       {/* Drawer */}
       <div
         className="fixed right-0 top-14 bottom-0 w-96 px-4 py-6 bg-white shadow-lg z-50 border border-slate-200 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
-        onClick={(e) => e.stopPropagation()}
+        onClick={e => e.stopPropagation()}
       >
         {children}
       </div>
@@ -49,36 +49,29 @@ export const RightSideDrawerAccordion: React.FC<IRightSideDrawerAccordion> = ({
   title,
   children,
   isInitiallyOpen = false,
-  openBg = "bg-white",
-  closedBg = "bg-gray-50",
+  openBg = 'bg-white',
+  closedBg = 'bg-gray-50',
 }) => {
   const [isOpen, setIsOpen] = useState<boolean>(isInitiallyOpen);
 
   return (
     <div
       className={cn([
-        "p-4 rounded-md outline-1 -outline-offset-1 outline-gray-100",
+        'p-4 rounded-md outline-1 -outline-offset-1 outline-gray-100',
         isOpen ? openBg : closedBg,
       ])}
     >
       <div
         className={cn([
-          "w-full flex justify-between items-center cursor-pointer",
-          isOpen && "border-b border-gray-200 pb-3 mb-3",
+          'w-full flex justify-between items-center cursor-pointer',
+          isOpen && 'border-b border-gray-200 pb-3 mb-3',
         ])}
         onClick={() => setIsOpen(!isOpen)}
       >
         <div className="text-gray-700 text-sm font-semibold leading-3">
           {title}
         </div>
-        {/* <img
-          src={ChevronDownIcon}
-          alt="Chevron Down"
-          className={cn([
-            "w-3.5 h-3.5 transition-transform",
-            isOpen && "rotate-180",
-          ])}
-        /> */}
+        <ChevronDownIcon />
       </div>
 
       {isOpen && <div>{children}</div>}
@@ -93,7 +86,7 @@ export const RightSideDrawerAccordionItem: React.FC<
     <div className="w-full flex justify-between items-start gap-4">
       <span
         className={cn([
-          "text-gray-500 text-sm font-normal w-24 shrink-0",
+          'text-gray-500 text-sm font-normal w-24 shrink-0',
           labelClassName && labelClassName,
         ])}
       >
@@ -101,7 +94,7 @@ export const RightSideDrawerAccordionItem: React.FC<
       </span>
       <span
         className={cn([
-          "text-gray-700 text-sm font-semibold text-right",
+          'text-gray-700 text-sm font-semibold text-right',
           valueClassName && valueClassName,
         ])}
       >
@@ -122,7 +115,7 @@ export const RightSideDrawerCard: React.FC<{
       <div className="w-full py-1.5 flex items-center gap-3">
         <div
           className={cn([
-            "w-10 h-10 flex items-center justify-center overflow-hidden rounded-full",
+            'w-10 h-10 flex items-center justify-center overflow-hidden rounded-full',
             iconBgColor && iconBgColor,
           ])}
         >
@@ -149,7 +142,7 @@ export const RightSideDrawerCardLabel: React.FC<{
   return (
     <p
       className={cn([
-        "text-gray-500 text-sm font-normal leading-4",
+        'text-gray-500 text-sm font-normal leading-4',
         className && className,
       ])}
     >
@@ -165,7 +158,7 @@ export const RightSideDrawerCardValue: React.FC<{
   return (
     <p
       className={cn([
-        "text-gray-600 text-sm font-semibold leading-5",
+        'text-gray-600 text-sm font-semibold leading-5',
         className && className,
       ])}
     >

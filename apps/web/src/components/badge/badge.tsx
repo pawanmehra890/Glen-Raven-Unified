@@ -24,7 +24,6 @@ interface IBadgeProps {
   textClassName?: string;
 }
 
-
 const variantStyles: Record<BadgeVariant, string> = {
   warning: 'bg-amber-100 text-amber-800',
   success: 'bg-green-100 text-green-800',

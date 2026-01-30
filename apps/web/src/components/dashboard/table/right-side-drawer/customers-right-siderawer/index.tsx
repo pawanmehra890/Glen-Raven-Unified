@@ -2,11 +2,11 @@ import RightSideDrawer, {
   RightSideDrawerCard,
   RightSideDrawerCardLabel,
   RightSideDrawerCardValue,
-} from "@/components/dashboard/table/right-side-drawer";
+} from '@/components/dashboard/table/right-side-drawer';
 // import DetailsIcon from "@/assets/icons/list.svg";
 // import ContactsIcon from "@/assets/icons/person.svg";
 // import ArrowIcon from "@/assets/icons/arrow-angle-up.svg";
-import { Link } from "react-router";
+import { Link } from 'react-router';
 
 interface ICustomersRightSideDrawer {
   isOpen: boolean;
@@ -34,16 +34,16 @@ const CustomersRightSideDrawer: React.FC<ICustomersRightSideDrawer> = ({
 const Details = () => {
   const details = [
     {
-      label: "Billing Address",
-      value: "123 billing New York , NY",
+      label: 'Billing Address',
+      value: '123 billing New York , NY',
     },
     {
-      label: "Shipping Address",
-      value: "465 Avenue New York , NY",
+      label: 'Shipping Address',
+      value: '465 Avenue New York , NY',
     },
     {
-      label: "Email ID",
-      value: "acme2343@gmail.com",
+      label: 'Email ID',
+      value: 'acme2343@gmail.com',
     },
   ];
 
@@ -54,7 +54,7 @@ const Details = () => {
       iconBgColor="bg-indigo-100"
     >
       <div className="w-full flex flex-col gap-4">
-        {details.map((detail) => (
+        {details.map(detail => (
           <div className="w-full flex flex-col gap-1" key={detail.label}>
             <RightSideDrawerCardLabel>{detail.label}</RightSideDrawerCardLabel>
             <div className="w-full flex items-center">
@@ -72,34 +72,34 @@ const Details = () => {
 const Contacts = () => {
   const contacts = [
     {
-      label: "Anya Sharma",
-      value: "anyasharma5236@gmail.com",
-      subLabel: "AP",
-      href: "#",
+      label: 'Anya Sharma',
+      value: 'anyasharma5236@gmail.com',
+      subLabel: 'AP',
+      href: '#',
     },
     {
-      label: "Eliza Sommers",
-      value: "eliza.sommers84@gmail.com",
-      subLabel: "AP",
-      href: "#",
+      label: 'Eliza Sommers',
+      value: 'eliza.sommers84@gmail.com',
+      subLabel: 'AP',
+      href: '#',
     },
     {
-      label: "Jean Valjean",
-      value: "jean.valjean44@gmail.com",
-      subLabel: "AP",
-      href: "#",
+      label: 'Jean Valjean',
+      value: 'jean.valjean44@gmail.com',
+      subLabel: 'AP',
+      href: '#',
     },
     {
-      label: "Ricardo Aranda",
-      value: "ricardo.aranda@gmail.com",
-      subLabel: "AP",
-      href: "#",
+      label: 'Ricardo Aranda',
+      value: 'ricardo.aranda@gmail.com',
+      subLabel: 'AP',
+      href: '#',
     },
     {
-      label: "Lisbeth Salander",
-      value: "lisbeth.salander@protonmail.com",
-      subLabel: "Regular",
-      href: "#",
+      label: 'Lisbeth Salander',
+      value: 'lisbeth.salander@protonmail.com',
+      subLabel: 'Regular',
+      href: '#',
     },
   ];
 
@@ -110,7 +110,7 @@ const Contacts = () => {
       iconBgColor="bg-yellow-100"
     >
       <div className="w-full flex flex-col gap-4">
-        {contacts.map((contact) => (
+        {contacts.map(contact => (
           <div className="w-full flex flex-col gap-1" key={contact.label}>
             <RightSideDrawerCardLabel>
               {contact.label} <span>{contact.subLabel}</span>

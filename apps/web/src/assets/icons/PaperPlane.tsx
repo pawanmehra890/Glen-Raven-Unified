@@ -24,7 +24,6 @@ export const PaperPlaneIcon = ({
         strokeWidth="1.5"
         strokeMiterlimit="10"
         strokeLinecap="round"
-        fill={color}
       />
     </svg>
   );

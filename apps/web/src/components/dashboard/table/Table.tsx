@@ -4,8 +4,8 @@ import {
   type CellClickedEvent,
   type ColDef,
   type RowClickedEvent,
-} from "ag-grid-community";
-import { AgGridReact } from "ag-grid-react";
+} from 'ag-grid-community';
+import { AgGridReact } from 'ag-grid-react';
 
 // Register all Community features
 ModuleRegistry.registerModules([AllCommunityModule]);

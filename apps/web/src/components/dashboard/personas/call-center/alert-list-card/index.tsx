@@ -10,6 +10,7 @@ interface AlertItem {
   name: string;
   variant?: 'danger' | 'warning' | 'info' | 'neutral';
 }
+
 const getBadgeVariant = (variant: string) => {
   switch (variant) {
     case 'danger':

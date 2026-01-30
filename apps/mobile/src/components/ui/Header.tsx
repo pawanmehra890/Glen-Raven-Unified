@@ -1,9 +1,13 @@
-import { BackArrowIcon } from "@/assets/icons";
-import { typography, borderRadius, padding, margin } from '@glen-raven/ui/themes/tokens';
+import { BackArrowIcon } from '@/assets/icons';
+import {
+  typography,
+  borderRadius,
+  padding,
+  margin,
+} from '@glen-raven/ui/themes/tokens';
 import { useTheme } from '@glen-raven/ui/themes';
-import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-
+import React from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 type IconRenderer =
   | React.ReactNode
@@ -30,7 +34,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   const renderRightIcon = () => {
     if (!rightIcon) return null;
-    if (typeof rightIcon === "function") {
+    if (typeof rightIcon === 'function') {
       return rightIcon({ size: 24, color: effectiveRightIconColor });
     }
     return rightIcon;
@@ -46,13 +50,22 @@ export const Header: React.FC<HeaderProps> = ({
           style={dynamicStyles.backButton}
           activeOpacity={0.7}
         >
-          <BackArrowIcon height={24} width={24} color={colors['app-primary-dark']} />
+          <BackArrowIcon
+            height={24}
+            width={24}
+            color={colors['app-primary-dark']}
+          />
         </TouchableOpacity>
       ) : (
         <View style={dynamicStyles.slot} />
       )}
 
-      <Text style={[dynamicStyles.headerTitle, hasRight ? dynamicStyles.titleCentered : dynamicStyles.titleRight]}>
+      <Text
+        style={[
+          dynamicStyles.headerTitle,
+          hasRight ? dynamicStyles.titleCentered : dynamicStyles.titleRight,
+        ]}
+      >
         {title}
       </Text>
 
@@ -71,50 +84,51 @@ export const Header: React.FC<HeaderProps> = ({
   );
 };
 
-const styles = (colors: any) => StyleSheet.create({
-  headerContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: padding.xl,
-    paddingVertical: padding.md,
-    backgroundColor: "transparent",
-    marginTop: margin.md,
-    justifyContent: "space-between",
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: borderRadius['2xl'],
-    backgroundColor: colors['app-bg-paper'],
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  slot: {
-    width: 0,
-    height: 0,
-  },
-  headerTitle: {
-    fontSize: typography.fontSize.base,
-    color: colors['app-text-primary'],
-  },
-  titleRight: {
-    flex: 1,
-    marginLeft: margin.sm,
-    textAlign: "right",
-  },
-  titleCentered: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    textAlign: "center",
-    paddingHorizontal: padding['2xl'],
-  },
-  rightIconWrap: {
-    width: 24,
-    height: 24,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
+const styles = (colors: any) =>
+  StyleSheet.create({
+    headerContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: padding.xl,
+      paddingVertical: padding.md,
+      backgroundColor: 'transparent',
+      marginTop: margin.md,
+      justifyContent: 'space-between',
+    },
+    backButton: {
+      width: 40,
+      height: 40,
+      borderRadius: borderRadius['2xl'],
+      backgroundColor: colors['app-bg-paper'],
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    slot: {
+      width: 0,
+      height: 0,
+    },
+    headerTitle: {
+      fontSize: typography.fontSize.base,
+      color: colors['app-text-primary'],
+    },
+    titleRight: {
+      flex: 1,
+      marginLeft: margin.sm,
+      textAlign: 'right',
+    },
+    titleCentered: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      textAlign: 'center',
+      paddingHorizontal: padding['2xl'],
+    },
+    rightIconWrap: {
+      width: 24,
+      height: 24,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  });
 
 export default Header;

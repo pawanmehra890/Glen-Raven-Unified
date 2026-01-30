@@ -12,34 +12,39 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  View
+  View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Controller } from 'react-hook-form';
 import { useRouter } from 'expo-router';
 
-const { fontSize, fontWeight, lineHeight, } = typography;
+const { fontSize, fontWeight, lineHeight } = typography;
 
 export const LoginScreen: React.FC = () => {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
-
-  const { control, handleSubmit, errors, isSubmitting, setValue, rememberMeValue } = useLogin({
-    onSuccess: async (response) => {
+  const {
+    control,
+    handleSubmit,
+    errors,
+    isSubmitting,
+    setValue,
+    rememberMeValue,
+  } = useLogin({
+    onSuccess: async response => {
       console.log('Login Success:', response);
       // await AsyncStorage.setItem('token', response.accessToken);
       router.replace('/');
     },
-    onError: (error) => {
+    onError: error => {
       console.error('Login Error:', error);
-    }
+    },
   });
   const handleForgotPassword = () => {
     router.push('/forgotpassword');
   };
-
 
   const dynamicStyles = styles(colors);
 
@@ -55,12 +60,16 @@ export const LoginScreen: React.FC = () => {
       >
         <View style={dynamicStyles.id_passwordcontainer}>
           <View style={dynamicStyles.logoContainer}>
-            <LogoIcon width={dynamicStyles.logo.width} height={dynamicStyles.logo.height} />
+            <LogoIcon
+              width={dynamicStyles.logo.width}
+              height={dynamicStyles.logo.height}
+            />
           </View>
           <View style={dynamicStyles.headingContainer}>
             <Text style={dynamicStyles.title}>Sign In To Your Account</Text>
             <Text style={dynamicStyles.subtitle}>
-              To sign in to your account in the application, enter your email and password
+              To sign in to your account in the application, enter your email
+              and password
             </Text>
           </View>
 
@@ -98,12 +107,14 @@ export const LoginScreen: React.FC = () => {
 
           <View style={dynamicStyles.optionsContainer}>
             <TouchableOpacity onPress={handleForgotPassword}>
-              <Text style={dynamicStyles.forgotPasswordText}>Forgot Password ?</Text>
+              <Text style={dynamicStyles.forgotPasswordText}>
+                Forgot Password ?
+              </Text>
             </TouchableOpacity>
 
             <CheckBox
               value={rememberMeValue}
-              onValueChange={(val) => setValue('rememberMe', val)}
+              onValueChange={val => setValue('rememberMe', val)}
               label="Remember Me"
             />
           </View>
@@ -119,7 +130,9 @@ export const LoginScreen: React.FC = () => {
             />
             <Button
               icon={FaceIcon}
-              onPress={() => {/* Handle Face ID */ }}
+              onPress={() => {
+                /* Handle Face ID */
+              }}
               loading={isSubmitting}
               variant="circular"
               size="medium"
@@ -133,14 +146,18 @@ export const LoginScreen: React.FC = () => {
 
         <Button
           title="Become a Customer"
-          onPress={() => {/* Navigation */ }}
+          onPress={() => {
+            /* Navigation */
+          }}
           fullWidth
           size="large"
           containerStyle={dynamicStyles.becomeCustomerButton}
         />
         <Button
           title="Browse as Guest"
-          onPress={() => {/* Navigation */ }}
+          onPress={() => {
+            /* Navigation */
+          }}
           variant="secondary"
           fullWidth
           size="large"
@@ -151,7 +168,9 @@ export const LoginScreen: React.FC = () => {
             By clicking the "Continue", i have read and agree with the
           </Text>
           <TouchableOpacity>
-            <Text style={dynamicStyles.termsLink}>Terms sheet, Privacy Policy</Text>
+            <Text style={dynamicStyles.termsLink}>
+              Terms sheet, Privacy Policy
+            </Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -159,122 +178,122 @@ export const LoginScreen: React.FC = () => {
   );
 };
 
-const styles = (colors: any) => StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors['app-bg'],
-  },
-  container: {
-    flex: 1,
-    backgroundColor: colors['app-bg'],
-  },
-  contentContainer: {
-    paddingHorizontal: padding.xl,
-    paddingBottom: padding.full,
-  },
-  id_passwordcontainer: {
-    marginTop: margin.full,
-    paddingHorizontal: padding.xl,
-    paddingTop: padding.full,
-    borderWidth: 0.2,
-    borderColor: colors['app-border'],
-    borderRadius: borderRadius['2xl'],
-    marginBottom: margin.full
-  },
-  logoContainer: {
-    alignItems: 'center',
-  },
-  logo: {
-    width: 140,
-    height: 100,
-  },
-  headingContainer: {
-    marginTop: '10%',
-    marginBottom: '10%',
-  },
-  title: {
-    fontSize: fontSize['2xl'],
-    fontWeight: fontWeight.bold,
-    color: colors['app-login-title'],
-    marginBottom: 12,
-    textAlign: 'center',
-  },
-  subtitle: {
-    fontSize: fontSize.sm,
-    color: colors['app-login-subtitle'],
-    textAlign: 'center',
-  },
-  inputContainer: {
-    marginBottom: 16,
-  },
-  passwordContainer: {
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
+const styles = (colors: any) =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors['app-bg'],
     },
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    elevation: 4,
-  },
-  optionsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  forgotPasswordText: {
-    fontSize: fontSize.sm,
-    color: colors['app-text-link'],
-    fontWeight: fontWeight.semibold,
-    textDecorationLine: 'underline',
-  },
-  continueButtonContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 24,
-    gap: 12,
-  },
-  continueButton: {
-    flex: 1,
-  },
-  circularButton: {
-    width: 45,
-    height: 45,
-  },
-  signUpContainer: {
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  signUpText: {
-    fontSize: fontSize.sm,
-    color: colors['app-text-placeholder'],
-  },
-  becomeCustomerButton: {
-    marginBottom: 12,
-    width: '100%',
-  },
-  guestButton: {
-    marginBottom: 28,
-    width: '100%',
-  },
-  termsContainer: {
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  termsText: {
-    fontSize: fontSize.sm,
-    color: colors['app-text-secondary'],
-
-  },
-  termsLink: {
-    fontSize: fontSize.xs,
-    color: colors['app-text-primary'],
-    fontWeight: fontWeight.semibold,
-    textDecorationLine: 'underline',
-  },
-});
+    container: {
+      flex: 1,
+      backgroundColor: colors['app-bg'],
+    },
+    contentContainer: {
+      paddingHorizontal: padding.xl,
+      paddingBottom: padding.full,
+    },
+    id_passwordcontainer: {
+      marginTop: margin.full,
+      paddingHorizontal: padding.xl,
+      paddingTop: padding.full,
+      borderWidth: 0.2,
+      borderColor: colors['app-border'],
+      borderRadius: borderRadius['2xl'],
+      marginBottom: margin.full,
+    },
+    logoContainer: {
+      alignItems: 'center',
+    },
+    logo: {
+      width: 140,
+      height: 100,
+    },
+    headingContainer: {
+      marginTop: '10%',
+      marginBottom: '10%',
+    },
+    title: {
+      fontSize: fontSize['2xl'],
+      fontWeight: fontWeight.bold,
+      color: colors['app-login-title'],
+      marginBottom: 12,
+      textAlign: 'center',
+    },
+    subtitle: {
+      fontSize: fontSize.sm,
+      color: colors['app-login-subtitle'],
+      textAlign: 'center',
+    },
+    inputContainer: {
+      marginBottom: 16,
+    },
+    passwordContainer: {
+      marginBottom: 16,
+      shadowColor: '#000',
+      shadowOffset: {
+        width: 0,
+        height: 2,
+      },
+      shadowOpacity: 0.12,
+      shadowRadius: 6,
+      elevation: 4,
+    },
+    optionsContainer: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 20,
+    },
+    forgotPasswordText: {
+      fontSize: fontSize.sm,
+      color: colors['app-text-link'],
+      fontWeight: fontWeight.semibold,
+      textDecorationLine: 'underline',
+    },
+    continueButtonContainer: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 24,
+      gap: 12,
+    },
+    continueButton: {
+      flex: 1,
+    },
+    circularButton: {
+      width: 45,
+      height: 45,
+    },
+    signUpContainer: {
+      alignItems: 'center',
+      marginBottom: 12,
+    },
+    signUpText: {
+      fontSize: fontSize.sm,
+      color: colors['app-text-placeholder'],
+    },
+    becomeCustomerButton: {
+      marginBottom: 12,
+      width: '100%',
+    },
+    guestButton: {
+      marginBottom: 28,
+      width: '100%',
+    },
+    termsContainer: {
+      alignItems: 'center',
+      marginTop: 8,
+    },
+    termsText: {
+      fontSize: fontSize.sm,
+      color: colors['app-text-secondary'],
+    },
+    termsLink: {
+      fontSize: fontSize.xs,
+      color: colors['app-text-primary'],
+      fontWeight: fontWeight.semibold,
+      textDecorationLine: 'underline',
+    },
+  });
 
 export default LoginScreen;

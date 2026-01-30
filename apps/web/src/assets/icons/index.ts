@@ -50,3 +50,4 @@ export { MailIcon } from './Mail';
 export { LockIcon } from './Lock';
 export { UnlockIcon } from './Unlock';
 export { LogoutIcon } from './LogoutIcon';
+export { UserCalendarIcon } from './UserCalendar';

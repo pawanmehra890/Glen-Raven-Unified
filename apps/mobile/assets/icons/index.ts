@@ -8,13 +8,15 @@ export { CartIcon } from './Cart';
 export { BackArrowIcon } from './BackArrow';
 export { TermConditionIcon } from './TermCondition';
 export { ShippingAddressesIcon } from './ShippingAddresses';
-export { SecurityIcon } from './Security';export { QuickOrderIcon } from './QuickOrder';
+
+export { SecurityIcon } from './Security';
+export { QuickOrderIcon } from './QuickOrder';
 export { PoliciesIcon } from './Policies';
 export { PaymentMethodsIcon } from './PaymentMethods';
 export { OrdersIcon } from './Orders';
 export { MyListIcon } from './MyList';
 export { LogOutIcon } from './LogOut';
-export  { DownloadCatalogIcon } from './DownloadCatalog';
+export { DownloadCatalogIcon } from './DownloadCatalog';
 export { DistributionCenterIcon } from './DistributionCenter';
 export { HomeIcon } from './Home';
 export { AppPreferenceIcon } from './AppPreference';
@@ -25,3 +27,6 @@ export { ArrowDiagonalIcon } from './ArrowDIagonal';
 export { ChatWithUsIcon } from './ChatWithUs';
 export { CompanyDetailsIcon } from './CompanyDetails';
 export { CustomerCareIcon } from './CustomerCare';
+
+export { BiometricAccessIcon } from './BiometricAccess';
+export { TwoFactorIcon } from './TwoFactor';

@@ -119,7 +119,7 @@ export const LoginScreen: React.FC = () => {
             />
             <Button
               icon={FaceIcon}
-              onPress={() => {/* Handle Face ID */ }}
+              onPress={() => {    router.push('/profile');              }}
               loading={isSubmitting}
               variant="circular"
               size="medium"

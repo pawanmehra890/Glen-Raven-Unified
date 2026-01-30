@@ -30,6 +30,10 @@ function RootLayoutNav() {
         <Stack.Screen name="login" />
         <Stack.Screen name="index" />
         <Stack.Screen name="forgotpassword" />
+        <Stack.Screen name="companydetails" />
+        <Stack.Screen name="mylist" />
+        <Stack.Screen name="security" />
+        <Stack.Screen name="profile" />
       </Stack>
       <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
     </>

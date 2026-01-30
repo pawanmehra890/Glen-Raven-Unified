@@ -67,6 +67,33 @@ export const lightColors = {
 
   // SplashScreen
   'app-splash-bg': '#FFFFFF',
+
+  //profile screen
+  'app-danger': '#D31145',
+  'app-text-on-primary-muted': '#C7C7C7',
+  'app-icon-bg': '#F5F6F8',
+  'app-border-subtle': '#E4E4E7',
+  'app-text-muted': '#71717A',
+
+  // My List
+  'app-warning-bg': '#FFF9501C',
+  'app-warning-text': '#FFAE00',
+  'app-list-items-bg': '#CDCDCD29',
+  'app-image-placeholder-bg': '#D9D9D9',
+  'app-badge-bg': '#D3114517',
+  'app-badge-text': '#D31145',
+  'app-text-muted-my-list': '#737373',
+  'app-divider': '#C5C8DB',
+  'app-danger-text': '#FF0000',
+
+  // Security
+  'app-switch-thumb-on': '#304CFF',
+  'app-switch-thumb-off': '#000000',
+  'app-switch-track': '#00012B1A',
+  'app-last-login-bg': '#E6E6E6',
+  'app-input-bg': '#F9FAFB',
+  'app-input-border-focus': '#0A185B',
+  'app-icon-default': '#222B45',
 } as const;
 
 export const darkColors = {
@@ -135,6 +162,33 @@ export const darkColors = {
 
   // SplashScreen
   'app-splash-bg': '#FFFFFF',
+  
+  //profile screen
+  'app-danger': '#D31145',
+  'app-text-on-primary-muted': '#C7C7C7',
+  'app-icon-bg': '#F5F6F8',
+  'app-border-subtle': '#E4E4E7',
+  'app-text-muted': '#71717A',
+
+  // My List
+  'app-warning-bg': '#FFF9501C',
+  'app-warning-text': '#FFAE00',
+  'app-list-items-bg': '#CDCDCD29',
+  'app-image-placeholder-bg': '#D9D9D9',
+  'app-badge-bg': '#D3114517',
+  'app-badge-text': '#D31145',
+  'app-text-muted-my-list': '#737373',
+  'app-divider': '#C5C8DB',
+  'app-danger-text': '#FF0000',
+
+  // Security
+  'app-switch-thumb-on': '#304CFF',
+  'app-switch-thumb-off': '#000000',
+  'app-switch-track': '#00012B1A',
+  'app-last-login-bg': '#E6E6E6',
+  'app-input-bg': '#F9FAFB',
+  'app-input-border-focus': '#0A185B',
+  'app-icon-default': '#222B45',
 } as const;
 
 export type ColorPalette = typeof lightColors | typeof darkColors;

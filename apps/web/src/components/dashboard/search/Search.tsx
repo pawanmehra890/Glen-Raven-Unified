@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { Search as SearchIcon } from 'lucide-react';
-
+import { SearchIcon } from '@/assets/icons';
 interface SearchProps {
   placeholder?: string;
   defaultValue?: string;
@@ -48,7 +47,7 @@ export default function Search({
           aria-label="Search"
           className="inline-flex items-center justify-center bg-tertiary text-tertiary-foreground hover:bg-tertiary/90 rounded-lg h-12 w-16 focus:outline-none focus:ring-2 focus:ring-tertiary/40 cursor-pointer"
         >
-          <SearchIcon size={18} />
+          <SearchIcon width={28} height={28} />
         </button>
       </form>
     </div>

@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils';
 import SearchBar, {
   type SearchBarProps,
-} from '@/components/dashboard/table/SearchBar';
+} from '@/components/dashboard/table/search-bar';
 
 type TableSearchHeaderProps = {
   title: string;

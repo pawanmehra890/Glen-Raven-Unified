@@ -7,16 +7,10 @@ import {
   LogoutIcon,
 } from '@/assets/icons/index';
 
-// import searchProductIcon from '@/assets/icons/search-order-tertiary.svg';
-// import createBusinessIcon from '@/assets/icons/create-business-tertiary.svg';
-// import customersIcon from '@/assets/icons/search-business-tertiary.svg';
-// import createReturnIcon from '@/assets/icons/returns-tertiary.svg';
-// import returnsIcon from '@/assets/icons/returns-tertiary.svg';
-// import trackShipmentIcon from "@/assets/icons/track-shipment-tertiary.svg";
 
 import QuickActions from '@/components/dashboard/quick-action/QuickActions';
-import OrderCard from '@/components/dashboard/search-cards/OrderCard';
-import CustomerCard from '@/components/dashboard/search-cards/CustomerCard';
+import OrderCard from '@/components/dashboard/search-cards/order-card';
+import CustomerCard from '@/components/dashboard/search-cards/custom-card';
 
 import CallCenterPersona from '@/pages/dashboard/home/call-center';
 import InventoryPersona from '@/pages/dashboard/home/inventory';
@@ -24,7 +18,7 @@ import ItTeamPersona from '@/pages/dashboard/home/it-team';
 import PlanningPersona from '@/pages/dashboard/home/planning';
 import CreditPersona from '@/pages/dashboard/home/credit';
 import InsideSalesPersona from '@/pages/dashboard/home/inside-sales';
-import SearchCommand from '@/components/dashboard/search/SearchCommand';
+import SearchCommand from '@/components/dashboard/search/search-command';
 
 const quickItems = [
   {

@@ -1,6 +1,7 @@
 // import orderIcon from "@/assets/icons/orders-tertiary.svg";
 // import arrowIcon from "@/assets/icons/arrow-up-right.svg";
-import SearchCard from '@/components/dashboard/search/SearchCard';
+import { ArrowOutwardIcon } from '@/assets/icons';
+import SearchCard from '@/components/dashboard/search/search-card';
 export type OrderCardItem = {
   id?: string | number;
   title?: string;
@@ -122,7 +123,8 @@ export default function OrderCard({ item, onClick, searchQuery = '' }: Props) {
           className="text-[#3F3F46] hover:text-tertiary transition-colors flex-shrink-0 pr-8 cursor-pointer"
           aria-label="View order"
         >
-          <img src={arrowIcon} alt="View" className="w-3 h-3" />
+          {/* <img src={arrowIcon} alt="View" className="w-3 h-3" /> */}
+          <ArrowOutwardIcon width={24} height={24}/>
         </button>
       </div>
     </SearchCard>

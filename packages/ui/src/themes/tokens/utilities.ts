@@ -17,8 +17,6 @@ export const shadows = {
   '2xl': '0 25px 50px -12px rgb(0 0 0 / 0.25)',
 } as const;
 
-
-
 /**
  * Animation configuration
  * Durations and easing functions

@@ -1,19 +1,8 @@
 import { useTheme } from '@glen-raven/ui/themes';
-import {
-  spacing,
-  typography,
-  borderRadius,
-} from '@glen-raven/ui/themes/tokens';
+import { spacing, typography, borderRadius, } from '@glen-raven/ui/themes/tokens';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
-import {
-  ActivityIndicator,
-  StyleSheet,
-  Text,
-  TextStyle,
-  TouchableOpacity,
-  ViewStyle,
-} from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TextStyle, TouchableOpacity, ViewStyle, } from 'react-native';
 
 interface GradientConfig {
   colors: [string, string, ...string[]];
@@ -83,14 +72,14 @@ export const Button: React.FC<ButtonProps> = ({
     gradient ||
     (variant === 'primary'
       ? {
-          colors: [colors['app-primary'], colors['app-primary-dark']] as [
-            string,
-            string,
-            ...string[],
-          ],
-          start: { x: 0, y: 0 },
-          end: { x: 1, y: 0 },
-        }
+        colors: [colors['app-button-primary-dark'], colors['app-button-primary-light']] as [
+          string,
+          string,
+          ...string[],
+        ],
+        start: { x: 0, y: 0 },
+        end: { x: 1.5, y: 0 },
+      }
       : undefined);
 
   if (activeGradient) {
@@ -112,9 +101,13 @@ export const Button: React.FC<ButtonProps> = ({
           start={activeGradient.start || { x: 0, y: 0 }}
           end={activeGradient.end || { x: 1, y: 0 }}
           style={[
-            dynamicStyles.container,
             dynamicStyles[`size_${size}`],
-            { width: '100%', alignItems: 'center', justifyContent: 'center' },
+            {
+              width: '100%',
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: borderRadius.lg,
+            },
           ]}
         >
           {buttonContent}
@@ -156,7 +149,7 @@ const styles = (colors: any) =>
     circular: {
       width: 56,
       height: 56,
-      borderRadius: 28,
+      borderRadius: borderRadius.full,
       backgroundColor: colors['app-button-primary-bg'],
       justifyContent: 'center',
       alignItems: 'center',
@@ -204,6 +197,8 @@ const styles = (colors: any) =>
     },
     text: {
       textAlign: 'center',
+      fontSize: typography.fontSize['2xl'],
+      // fontWeight: typography.fontWeight.semibold,
     },
   });
 

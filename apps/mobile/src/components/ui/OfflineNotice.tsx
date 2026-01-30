@@ -1,5 +1,6 @@
 import { useTheme } from '@glen-raven/ui/themes';
 import { useNetworkStatus } from '@glen-raven/shared/hooks';
+import { typography, padding } from '@glen-raven/ui/themes/tokens';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -25,8 +26,8 @@ const styles = (colors: any) =>
   StyleSheet.create({
     container: {
       backgroundColor: colors['app-status-error'],
-      paddingVertical: 10,
-      paddingHorizontal: 16,
+      paddingVertical: padding.md,
+      paddingHorizontal: padding.xl,
       position: 'absolute',
       top: 0,
       width: '100%',
@@ -36,8 +37,8 @@ const styles = (colors: any) =>
     },
     text: {
       color: '#FFFFFF',
-      fontSize: 14,
-      fontWeight: '600',
+      fontSize: typography.fontSize.sm,
+      fontWeight: typography.fontWeight.medium,
     },
   });
 

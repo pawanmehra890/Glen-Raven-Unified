@@ -1,6 +1,7 @@
 import { useTheme } from '@glen-raven/ui/themes';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import React, { useState } from 'react';
+import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
 import { TextInput as RNTextInput, StyleSheet, Text, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
 
 export interface TextInputProps {
@@ -17,6 +18,8 @@ export interface TextInputProps {
   onFocus?: () => void;
   onBlur?: () => void;
 }
+
+const { fontSize } = typography;
 
 export const TextInput: React.FC<TextInputProps> = ({
   placeholder,
@@ -73,7 +76,7 @@ export const TextInput: React.FC<TextInputProps> = ({
         {icon && (
           <FontAwesome
             name={icon as any}
-            size={18}
+            size={fontSize.base}
             color={error ? colors['app-input-border-error'] : (isFocused ? colors['app-primary'] : colors['app-input-placeholder'])}
             style={dynamicStyles.icon}
           />
@@ -115,34 +118,35 @@ const styles = (colors: any) => StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 12,
-    paddingHorizontal: 16,
+    borderRadius: borderRadius['2xl'],
+    paddingHorizontal: padding['2xl'],
     height: 50,
     borderWidth: 1,
   },
   icon: {
-    marginRight: 12,
+    marginRight: margin.md,
   },
   input: {
     flex: 1,
-    fontSize: 14,
+    fontSize: fontSize.base,
     color: colors['app-input-text'],
     fontFamily: 'System',
   },
   eyeIcon: {
-    padding: 8,
+    padding: padding.sm,
     marginRight: -8,
   },
   errorContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 4,
-    paddingHorizontal: 4,
+    marginTop: margin.xs,
+    paddingHorizontal: padding.xs,
   },
   errorText: {
     color: colors['app-input-border-error'],
-    fontSize: 12,
-    marginLeft: 4,
+    fontSize: fontSize.sm,
+    marginLeft: margin.sm,
+    marginTop: margin.xs,
   },
 });
 

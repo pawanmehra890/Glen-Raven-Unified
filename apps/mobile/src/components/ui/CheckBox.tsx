@@ -1,6 +1,8 @@
 import { useTheme } from '@glen-raven/ui/themes';
+import { typography, borderRadius, } from '@glen-raven/ui/themes/tokens';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import React from 'react';
+
 import { StyleSheet, Text, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
 
 export interface CheckBoxProps {
@@ -45,7 +47,7 @@ const styles = (colors: any) => StyleSheet.create({
   checkbox: {
     width: 16,
     height: 16,
-    borderRadius: 4,
+    borderRadius: borderRadius.sm,
     borderWidth: 1.5,
     borderColor: colors['app-checkbox-border'],
     justifyContent: 'center',
@@ -58,9 +60,9 @@ const styles = (colors: any) => StyleSheet.create({
   },
   label: {
     marginLeft: 8,
-    fontSize: 10,
+    fontSize: typography.fontSize.xs,
     color: colors['app-checkbox-label'],
-    fontWeight: '500',
+    fontWeight: typography.fontWeight.medium,
   },
 });
 

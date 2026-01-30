@@ -1,14 +1,7 @@
 import { useTheme } from '@glen-raven/ui/themes';
+import { typography, borderRadius, padding, } from '@glen-raven/ui/themes/tokens';
 import React from 'react';
-import {
-    ActivityIndicator,
-    StyleSheet,
-    Text,
-    TextStyle,
-    TouchableOpacity,
-    View,
-    ViewStyle,
-} from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TextStyle, TouchableOpacity, View, ViewStyle, } from 'react-native';
 
 interface GradientConfig {
   colors: string[];
@@ -73,7 +66,7 @@ export const ButtonIcon: React.FC<ButtonIconProps> = ({
         disabled={isDisabled}
         activeOpacity={0.7}
         style={[
-          { borderRadius: 12, overflow: 'hidden' },
+          { borderRadius: borderRadius.lg, overflow: 'hidden' },
           fullWidth && { width: '100%' },
         ]}
       >
@@ -132,7 +125,7 @@ const styles = (colors: any) => StyleSheet.create({
   container: {
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 12,
+    borderRadius: borderRadius.lg,
   },
   primary: {
     backgroundColor: colors['app-button-primary-bg'],
@@ -148,45 +141,45 @@ const styles = (colors: any) => StyleSheet.create({
   circular: {
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: borderRadius.full,
     backgroundColor: colors['app-button-primary-bg'],
     justifyContent: 'center',
     alignItems: 'center',
   },
   size_small: {
-    paddingVertical: 8,
-    paddingHorizontal: 16,
+    paddingVertical: padding.sm,
+    paddingHorizontal: padding.md,
     minHeight: 36,
   },
   size_medium: {
-    paddingVertical: 12,
-    paddingHorizontal: 24,
+    paddingVertical: padding.md,
+    paddingHorizontal: padding.lg,
     minHeight: 48,
   },
   size_large: {
-    paddingVertical: 16,
-    paddingHorizontal: 20,
+    paddingVertical: padding.lg,
+    paddingHorizontal: padding.xl,
     minHeight: 56,
   },
   text_primary: {
     color: colors['app-button-text-light'],
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.semibold,
   },
   text_secondary: {
     color: colors['app-button-text-dark'],
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.semibold,
   },
   text_ghost: {
     color: colors['app-primary'],
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.semibold,
   },
   text_circular: {
     color: colors['app-button-text-light'],
-    fontSize: 18,
-    fontWeight: '600',
+    fontSize: typography.fontSize.lg,
+    fontWeight: typography.fontWeight.semibold,
   },
   disabled: {
     opacity: 0.5,

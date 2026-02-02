@@ -53,3 +53,8 @@ export { LogoutIcon } from './LogoutIcon';
 export { UserCalendarIcon } from './UserCalendar'; //not imported yet
 export { DeliverTruckIcon2 } from './DeliverTruck2'; //not imported yet
 export { TagIcon } from './Tag'; //not imported yet
+export { GridCheckIcon } from './GridCheck'; //not imported yet
+export { ListViewIcon } from './ListView'; //not imported yet
+export { StepperCurrentStatusIcon } from './StepperCurrentStatus'; //not imported yet
+export { CheckIcon2 } from './CheckIcon2'; //not imported yet
+export { UserProfileIcon2 } from './UserProfile2'; //not imported yet

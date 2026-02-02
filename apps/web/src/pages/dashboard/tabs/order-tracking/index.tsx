@@ -14,7 +14,7 @@ import {
     OrderRightBar,
 } from "@/components/dashboard/order-tracking";
 import TableSearchHeader from "@/components/dashboard/search/table-search-header";
-import { DeliveryTruckIcon,PlusIcon } from "@/assets/icons";
+import { UserProfileIcon2,PlusIcon } from "@/assets/icons";
 import { Button } from "@/components/ui/button";
 import {Tabs} from "@/components/tabs";
 const OrderTracking = () => {
@@ -142,7 +142,7 @@ const OrderTracking = () => {
         state: "DC",
         country: "USA",
         postalCode: "10001",
-        icon: DeliveryTruckIcon,
+        icon: UserProfileIcon2,
     };
 
     const tabs = getOrderTabs({

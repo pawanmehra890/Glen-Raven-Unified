@@ -1,4 +1,4 @@
-// import QuickTasksIcon from "@/assets/icons/Quicktask.svg";
+import { GridCheckIcon } from "@/assets/icons";
 
 export type QuickTask = {
     label: string;
@@ -30,7 +30,7 @@ export type QuickTask = {
         {/* Header */}
         <div className="flex items-center gap-2 mb-4">
           <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center">
-            {/* <img src={QuickTasksIcon} alt="Quick Tasks" className="w-4 h-4" /> */}
+    <GridCheckIcon/>
           </div>
           <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
         </div>

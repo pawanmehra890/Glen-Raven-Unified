@@ -10,11 +10,7 @@
     "noUncheckedSideEffectImports": true,
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"],
-      "@glen-raven/shared": ["../../packages/shared/src"],
-      "@glen-raven/shared/*": ["../../packages/shared/src/*"],
-      "@glen-raven/ui": ["../../packages/ui/src"],
-      "@glen-raven/ui/*": ["../../packages/ui/src/*"]
+      "@/*": ["./src/*"]
     }
   },
   "include": ["src"],

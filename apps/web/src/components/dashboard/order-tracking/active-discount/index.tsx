@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
-import { Tag ,Truck} from "lucide-react";
-import { DiscountIcon } from "@/assets/icons";
+import { DiscountIcon, DeliverTruckIcon2, TagIcon } from "@/assets/icons";
 export type DiscountItem = {
     title: string;
     description: string;
@@ -19,8 +18,8 @@ export type ActiveDiscountsProps = {
     className,
 }) => {
     const renderIcon = (icon?: "tag" | "truck") => {
-        if (icon === "truck") return <Truck className="w-4 h-4 text-green-700" />;
-        return <Tag className="w-4 h-4 text-green-700" />;
+        if (icon === "truck") return <DeliverTruckIcon2 className="w-4 h-4 text-green-700" />;
+        return <TagIcon className="w-4 h-4" />;
     };
 
     return (

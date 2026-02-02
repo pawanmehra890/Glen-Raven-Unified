@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
 import {
     OrderHeader,
     OrderProgressBar,
@@ -15,7 +14,7 @@ import {
     OrderRightBar,
 } from "@/components/dashboard/order-tracking";
 import TableSearchHeader from "@/components/dashboard/search/table-search-header";
-import { DeliveryTruckIcon } from "@/assets/icons";
+import { DeliveryTruckIcon,PlusIcon } from "@/assets/icons";
 import { Button } from "@/components/ui/button";
 import {Tabs} from "@/components/tabs";
 const OrderTracking = () => {
@@ -276,7 +275,7 @@ const OrderTracking = () => {
                             className="gap-2"
                         >
                             Create Order
-                            <Plus className="w-4 h-4" />
+                            <PlusIcon className="w-4 h-4" />
 
                         </Button>
                     </div>

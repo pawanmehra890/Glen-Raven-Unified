@@ -31,7 +31,7 @@ type Props = {
   title?: string;
 };
 
-export default function FiltersModal({
+const FiltersModal=({
   open,
   onClose,
   onApply,
@@ -39,7 +39,7 @@ export default function FiltersModal({
   fields,
   initialValues = {},
   title = 'Filters',
-}: Props) {
+}: Props) =>  {
   const [values, setValues] =
     useState<Record<string, string | string[]>>(initialValues);
 
@@ -147,3 +147,4 @@ export default function FiltersModal({
     </Modal>
   );
 }
+export default FiltersModal;

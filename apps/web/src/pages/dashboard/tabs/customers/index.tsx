@@ -8,6 +8,85 @@ import PreferencesModal from '@/components/dashboard/modals/preferences-modal';
 import type { FilterField } from '@/components/dashboard/modals/filter-modal';
 import SavedSearches from '@/components/dashboard/table/saved-searches';
 import CustomersTable from '@/components/dashboard/table/customers-table';
+
+const filterFields: FilterField[] = [
+  {
+    key: 'orderId',
+    label: 'Order ID',
+    type: 'select-component',
+    placeholder: 'Select',
+    options: [
+      { value: '1', label: 'ORD-001' },
+      { value: '2', label: 'ORD-002' },
+      { value: '3', label: 'ORD-003' },
+    ],
+  },
+  {
+    key: 'customerId',
+    label: 'Customer ID',
+    type: 'select-component',
+    placeholder: 'Select',
+    options: [
+      { value: '1', label: 'CUST-001' },
+      { value: '2', label: 'CUST-002' },
+      { value: '3', label: 'CUST-003' },
+    ],
+  },
+  {
+    key: 'customerName',
+    label: 'Customer Name',
+    type: 'multiselect',
+    placeholder: 'Select',
+    options: [
+      { value: 'initech', label: 'Initech' },
+      { value: 'acme', label: 'Acme corporation' },
+      { value: 'abc', label: 'ABC textiles' },
+      { value: 'textiles', label: 'Textiles' },
+      { value: 'ks', label: 'KS Corporation' },
+    ],
+  },
+  {
+    key: 'postalCode',
+    label: 'Postal Code',
+    type: 'input',
+    placeholder: '40041',
+  },
+  {
+    key: 'status',
+    label: 'Status',
+    type: 'select-component',
+    placeholder: 'Select status',
+    options: [
+      { value: 'pending', label: 'Pending' },
+      { value: 'shipped', label: 'Shipped' },
+      { value: 'delivered', label: 'Delivered' },
+    ],
+  },
+  {
+    key: 'orderDate',
+    label: 'Order Date',
+    type: 'date',
+  },
+];
+
+const preferenceItems = [
+  { key: 'orderId', label: 'Order ID' },
+  { key: 'customerId', label: 'Customer ID' },
+  { key: 'customerName', label: 'Customer Name' },
+  { key: 'postalCode', label: 'Postal Code' },
+  { key: 'address', label: 'Address' },
+  { key: 'orderTotal', label: 'Order Total' },
+  { key: 'status', label: 'Status' },
+  { key: 'orderDate', label: 'Order Date' },
+];
+
+const exportColumns = [
+  { key: 'orderId', label: 'Order ID' },
+  { key: 'customerName', label: 'Customer Name' },
+  { key: 'servingDc', label: 'Serving DC' },
+  { key: 'orderValue', label: 'Order Value' },
+  { key: 'status', label: 'Status' },
+];
 const AllCustomers = () => {
   const [filterOpen, setFilterOpen] = useState(false);
   const [saveFiltersOpen, setSaveFiltersOpen] = useState(false);
@@ -30,76 +109,6 @@ const AllCustomers = () => {
 
   console.log('saved searches:', savedSearches);
 
-  const filterFields: FilterField[] = [
-    {
-      key: 'orderId',
-      label: 'Order ID',
-      type: 'select-component',
-      placeholder: 'Select',
-      options: [
-        { value: '1', label: 'ORD-001' },
-        { value: '2', label: 'ORD-002' },
-        { value: '3', label: 'ORD-003' },
-      ],
-    },
-    {
-      key: 'customerId',
-      label: 'Customer ID',
-      type: 'select-component',
-      placeholder: 'Select',
-      options: [
-        { value: '1', label: 'CUST-001' },
-        { value: '2', label: 'CUST-002' },
-        { value: '3', label: 'CUST-003' },
-      ],
-    },
-    {
-      key: 'customerName',
-      label: 'Customer Name',
-      type: 'multiselect',
-      placeholder: 'Select',
-      options: [
-        { value: 'initech', label: 'Initech' },
-        { value: 'acme', label: 'Acme corporation' },
-        { value: 'abc', label: 'ABC textiles' },
-        { value: 'textiles', label: 'Textiles' },
-        { value: 'ks', label: 'KS Corporation' },
-      ],
-    },
-    {
-      key: 'postalCode',
-      label: 'Postal Code',
-      type: 'input',
-      placeholder: '40041',
-    },
-    {
-      key: 'status',
-      label: 'Status',
-      type: 'select-component',
-      placeholder: 'Select status',
-      options: [
-        { value: 'pending', label: 'Pending' },
-        { value: 'shipped', label: 'Shipped' },
-        { value: 'delivered', label: 'Delivered' },
-      ],
-    },
-    {
-      key: 'orderDate',
-      label: 'Order Date',
-      type: 'date',
-    },
-  ];
-
-  const preferenceItems = [
-    { key: 'orderId', label: 'Order ID' },
-    { key: 'customerId', label: 'Customer ID' },
-    { key: 'customerName', label: 'Customer Name' },
-    { key: 'postalCode', label: 'Postal Code' },
-    { key: 'address', label: 'Address' },
-    { key: 'orderTotal', label: 'Order Total' },
-    { key: 'status', label: 'Status' },
-    { key: 'orderDate', label: 'Order Date' },
-  ];
 
   function handlePreferencesApply(prefs: Record<string, boolean>) {
     setPreferences(prefs);
@@ -108,13 +117,6 @@ const AllCustomers = () => {
     // TODO: Save preferences to localStorage or API
   }
 
-  const exportColumns = [
-    { key: 'orderId', label: 'Order ID' },
-    { key: 'customerName', label: 'Customer Name' },
-    { key: 'servingDc', label: 'Serving DC' },
-    { key: 'orderValue', label: 'Order Value' },
-    { key: 'status', label: 'Status' },
-  ];
   const [exportOpen, setExportOpen] = useState(false);
 
   function handleFilterApply(values: Record<string, string | string[]>) {

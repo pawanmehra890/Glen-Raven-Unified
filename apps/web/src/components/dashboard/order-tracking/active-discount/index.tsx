@@ -18,8 +18,8 @@ export type ActiveDiscountsProps = {
     className,
 }) => {
     const renderIcon = (icon?: "tag" | "truck") => {
-        if (icon === "truck") return <DeliverTruckIcon2 className="w-4 h-4 text-green-700" />;
-        return <TagIcon className="w-4 h-4" />;
+        if (icon === "truck") return <DeliverTruckIcon2 width={15} height={15} className="text-green-700" />;
+        return <TagIcon  width={15} height={15} />;
     };
 
     return (
@@ -32,7 +32,7 @@ export type ActiveDiscountsProps = {
             <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-full bg-white/80 flex items-center justify-center border border-green-200">
                     {/* simple settings-like icon built from Tag */}
-                <DiscountIcon/>
+                <DiscountIcon width={15} height={15}/>
                 </div>
                 <div className="flex flex-col">
                     <h3 className="text-sm font-semibold text-[#0B6936]">

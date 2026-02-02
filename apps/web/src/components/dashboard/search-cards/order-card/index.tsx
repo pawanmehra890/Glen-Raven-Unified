@@ -22,7 +22,7 @@ type Props = {
   searchQuery?: string;
 };
 
-export default function OrderCard({ item, onClick, searchQuery = '' }: Props) {
+const OrderCard=({ item, onClick, searchQuery = '' }: Props) =>{
   const handleClick = () => onClick?.(item);
 
   const renderOrderNumber = () => {
@@ -130,3 +130,4 @@ export default function OrderCard({ item, onClick, searchQuery = '' }: Props) {
     </SearchCard>
   );
 }
+export default OrderCard;

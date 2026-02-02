@@ -8,13 +8,13 @@ interface SearchProps {
   title?: string;
 }
 
-export default function Search({
+const Search=({
   placeholder = '',
   defaultValue = '',
   onSearch,
   onChange,
   title = '',
-}: SearchProps) {
+}: SearchProps) =>{
   const [value, setValue] = useState(defaultValue);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -53,3 +53,4 @@ export default function Search({
     </div>
   );
 }
+export default Search;

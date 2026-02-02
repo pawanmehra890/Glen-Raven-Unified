@@ -8,7 +8,7 @@ export type PaymentDetailsProps = {
     className?: string;
 };
 
-export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
+const PaymentDetails: React.FC<PaymentDetailsProps> = ({
     title = "Payment Details",
     label = "Payment Terms",
     value,

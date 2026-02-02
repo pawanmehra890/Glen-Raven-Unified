@@ -18,7 +18,7 @@ type Props = {
   onClick?: (item: CustomerCardItem) => void;
 };
 
-export default function CustomerCard({ item, onClick }: Props) {
+const CustomerCard=({ item, onClick }: Props) =>{
   const handleClick = () => onClick?.(item);
 
   return (
@@ -98,3 +98,4 @@ export default function CustomerCard({ item, onClick }: Props) {
     </SearchCard>
   );
 }
+export default CustomerCard;

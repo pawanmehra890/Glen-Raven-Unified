@@ -4,7 +4,35 @@ import { ItemCard, type ILineItem } from '../item-card/ItemCard';
 import { CustomerDetails } from '../customer-details';
 import { CustomerAddress } from '../customer-address';
 import { OrderSummary } from '../order-summary';
-
+const items: ILineItem[] = [
+  {
+    trackingId: '1Z999AA10123456784',
+    description: 'Serge Ferrari Soltis Proof 502',
+    details: '878438 Black, Size Standard Pack 43.745 Yards',
+    quantity: '80.00',
+    unit: 'Yard',
+    price: '$329.99',
+    imageUrl: 'https://placehold.co/68x71',
+  },
+  {
+    trackingId: '1Z999AA10123456785',
+    description: 'Serge Ferrari Soltis Proof 502',
+    details: '878438 Black, Size Standard Pack 43.745 Yards',
+    quantity: '80.00',
+    unit: 'Yard',
+    price: '$329.99',
+    imageUrl: 'https://placehold.co/68x71',
+  },
+  {
+    trackingId: '1Z999AA10123456785',
+    description: 'Serge Ferrari Soltis Proof 502',
+    details: '878438 Black, Size Standard Pack 43.745 Yards',
+    quantity: '80.00',
+    unit: 'Yard',
+    price: '$329.99',
+    imageUrl: 'https://placehold.co/68x71',
+  },
+];
 interface IOrdersRightSideDrawer {
   isOpen: boolean;
   onClose: () => void;
@@ -36,35 +64,7 @@ const OrdersRightSideDrawer: React.FC<IOrdersRightSideDrawer> = ({
 };
 
 const TotalLineItems = () => {
-  const items: ILineItem[] = [
-    {
-      trackingId: '1Z999AA10123456784',
-      description: 'Serge Ferrari Soltis Proof 502',
-      details: '878438 Black, Size Standard Pack 43.745 Yards',
-      quantity: '80.00',
-      unit: 'Yard',
-      price: '$329.99',
-      imageUrl: 'https://placehold.co/68x71',
-    },
-    {
-      trackingId: '1Z999AA10123456785',
-      description: 'Serge Ferrari Soltis Proof 502',
-      details: '878438 Black, Size Standard Pack 43.745 Yards',
-      quantity: '80.00',
-      unit: 'Yard',
-      price: '$329.99',
-      imageUrl: 'https://placehold.co/68x71',
-    },
-    {
-      trackingId: '1Z999AA10123456785',
-      description: 'Serge Ferrari Soltis Proof 502',
-      details: '878438 Black, Size Standard Pack 43.745 Yards',
-      quantity: '80.00',
-      unit: 'Yard',
-      price: '$329.99',
-      imageUrl: 'https://placehold.co/68x71',
-    },
-  ];
+  
 
   return (
     <div className="space-y-2">

@@ -6,39 +6,6 @@ import Pagination from '@/components/dashboard/table/pagination';
 import OrderLinesRightSideDrawer from '@/components/dashboard/table/right-side-drawer/order-lines-right-sidedrawer';
 import Badge, { type BadgeVariant } from '@/components/badge/badge';
 
-const getStatusVariant = (status: string): BadgeVariant => {
-  switch (status) {
-    case 'Included In Shipment':
-      return 'included';
-    case 'Pending':
-      return 'warning';
-    case 'Shipped':
-      return 'sky';
-    default:
-      return 'default';
-  }
-};
-
-const StatusCellRenderer = (props: { value: string }) => {
-  return <Badge variant={getStatusVariant(props.value)} title={props.value} />;
-};
-
-const colDefs: ColDef[] = [
-  { field: 'Product ID' as const, filter: true },
-  { field: 'Product' as const, filter: true },
-  { field: 'Order ID' as const, filter: true },
-  { field: 'Order Date' as const, filter: true },
-  { field: 'Quantity' as const, filter: true },
-  { field: 'Line Total' as const, filter: true },
-  { field: 'Fulfillment Method' as const, filter: true },
-  { field: 'Ship Node' as const, filter: true },
-  {
-    field: 'Status' as const,
-    cellRenderer: StatusCellRenderer,
-    filter: true,
-  },
-];
-
 const rowData = [
   {
     'Product ID': '295782',
@@ -74,6 +41,33 @@ const rowData = [
     Status: 'Included In Shipment',
   },
 ];
+const colDefs: ColDef[] = [
+  { field: 'Product ID' as const, filter: true },
+  { field: 'Product' as const, filter: true },
+  { field: 'Order ID' as const, filter: true },
+  { field: 'Order Date' as const, filter: true },
+  { field: 'Quantity' as const, filter: true },
+  { field: 'Line Total' as const, filter: true },
+  { field: 'Fulfillment Method' as const, filter: true },
+];
+const getStatusVariant = (status: string): BadgeVariant => {
+  switch (status) {
+    case 'Included In Shipment':
+      return 'included';
+    case 'Pending':
+      return 'warning';
+    case 'Shipped':
+      return 'sky';
+    default:
+      return 'default';
+  }
+};
+
+const StatusCellRenderer = (props: { value: string }) => {
+  return <Badge variant={getStatusVariant(props.value)} title={props.value} />;
+};
+
+
 
 const OrderLinesTable = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);

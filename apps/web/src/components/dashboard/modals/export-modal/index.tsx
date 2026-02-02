@@ -13,7 +13,7 @@ export type ExportModalProps = {
   title?: string;
 };
 
-export default function ExportModal({
+const  ExportModal=({
   open,
   onClose,
   columns,
@@ -21,7 +21,7 @@ export default function ExportModal({
   defaultAll = false,
   showAll = true,
   title = 'Export',
-}: ExportModalProps) {
+}: ExportModalProps) =>{
   const [format, setFormat] = useState<'xlsx' | 'csv'>('xlsx');
   const [selected, setSelected] = useState<Record<string, boolean>>({});
 
@@ -135,3 +135,4 @@ export default function ExportModal({
     </Modal>
   );
 }
+export default ExportModal;

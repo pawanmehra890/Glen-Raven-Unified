@@ -17,133 +17,138 @@ import TableSearchHeader from "@/components/dashboard/search/table-search-header
 import { UserProfileIcon2,PlusIcon } from "@/assets/icons";
 import { Button } from "@/components/ui/button";
 import {Tabs} from "@/components/tabs";
+import OrdersTable from "@/components/dashboard/table/orders-table";
+   // Order data - replace with actual data from API/state
+   const orderData = {
+    customerName: "Anya Sharma",
+    customerTags: [
+        { label: "Trivantage +", variant: "trivant" as const },
+        { label: "Active", variant: "active" as const },
+    ],
+    paymentTerms: "Net 30",
+    orderNumber: "4445636",
+    poNumber: "#315156465",
+    orderStatus: "confirmed",
+    orderDate: new Date("2024-05-28T10:30:00"),
+    contactDetails: [
+        { label: "View Details", value: "view", onClick: () => console.log("View contact details") },
+        { label: "Edit Details", value: "edit", onClick: () => console.log("Edit contact details") },
+    ],
+    customerNotes: [
+        { label: "View Notes", value: "view", onClick: () => console.log("View notes") },
+        { label: "Add Note", value: "add", onClick: () => console.log("Add note") },
+    ],
+    orderNotes: [
+        { label: "View Order Notes", value: "view", onClick: () => console.log("View order notes") },
+        { label: "Add Order Note", value: "add", onClick: () => console.log("Add order note") },
+    ],
+};
+
+const progressSteps = [
+    {
+        id: "created",
+        label: "Created",
+        date: new Date("2024-12-11"),
+        completedBy: "John Doe",
+        isCompleted: true,
+        isCurrent: false,
+    },
+    {
+        id: "allocated",
+        label: "Allocated",
+        date: new Date("2024-12-11"),
+        completedBy: "System",
+        isCompleted: true,
+        isCurrent: false,
+    },
+    {
+        id: "confirmed",
+        label: "Confirmed",
+        date: "Expected by, 12th Dec",
+        completedBy: "John Doe",
+        isCompleted: false,
+        isCurrent: true,
+    },
+    {
+        id: "shipped",
+        label: "Shipped",
+        isCompleted: false,
+        isCurrent: false,
+    },
+    {
+        id: "delivered",
+        label: "Delivered",
+        isCompleted: false,
+        isCurrent: false,
+    },
+];
+
+// Line items data - replace with actual data from API
+const lineItems: LineItemData[] = [
+    {
+        id: "1",
+        thumbnail: "https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=200&h=200&fit=crop",
+        productName: "Sunbrella® Transcend Upholstery54\" Overdraw Neon 87002-0006",
+        productCode: "743969",
+        color: "Sea green",
+        location: "Dallas DC",
+        hasSidemarks: true,
+        discount: "-20% OFF",
+        price: "$130.00",
+        stockStatus: "in-stock",
+        quantity: "Qty 1.2 Yard",
+        onChangePayment: () => console.log("Change Payment"),
+        onManageInstruction: () => console.log("Manage Instruction"),
+        onCancelProduct: () => console.log("Cancel Product"),
+        onAddLines: () => console.log("Add Lines"),
+    },
+    {
+        id: "2",
+        thumbnail: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&h=200&fit=crop",
+        productName: "Sunbrella® Transcend Upholstery54\" Overdraw Neon 87002-0006",
+        productCode: "743969",
+        color: "Sea green",
+        location: "Dallas DC",
+        hasSidemarks: true,
+        discount: "-20% OFF",
+        price: "$130.00",
+        stockStatus: "in-stock",
+        quantity: "Qty 1.2 Yard",
+        onChangePayment: () => console.log("Change Payment"),
+        onManageInstruction: () => console.log("Manage Instruction"),
+        onCancelProduct: () => console.log("Cancel Product"),
+        onAddLines: () => console.log("Add Lines"),
+    },
+];
+
+// Discount & Pricing data
+const pricingData = {
+    subtotal: "$260.00",
+    discounts: [
+        { label: "Bulk Order Discount", value: "-$52.00", type: "percentage" },
+        { label: "Customer Loyalty", value: "-$10.00", type: "fixed" },
+    ],
+    totalDiscount: "-$62.00",
+    finalPrice: "$198.00",
+};
+
+const deliveryAddress = {
+    line1: "123, Street Wall",
+    area: "Bay Wood",
+    city: "New York",
+    state: "DC",
+    country: "USA",
+    postalCode: "10001",
+    icon: UserProfileIcon2,
+};
+
+
 const OrderTracking = () => {
     const [searchValue, setSearchValue] = useState("");
     const [activeTab, setActiveTab] = useState<string>("line-items");
-    // Order data - replace with actual data from API/state
-    const orderData = {
-        customerName: "Anya Sharma",
-        customerTags: [
-            { label: "Trivantage +", variant: "trivant" as const },
-            { label: "Active", variant: "active" as const },
-        ],
-        paymentTerms: "Net 30",
-        orderNumber: "4445636",
-        poNumber: "#315156465",
-        orderStatus: "confirmed",
-        orderDate: new Date("2024-05-28T10:30:00"),
-        contactDetails: [
-            { label: "View Details", value: "view", onClick: () => console.log("View contact details") },
-            { label: "Edit Details", value: "edit", onClick: () => console.log("Edit contact details") },
-        ],
-        customerNotes: [
-            { label: "View Notes", value: "view", onClick: () => console.log("View notes") },
-            { label: "Add Note", value: "add", onClick: () => console.log("Add note") },
-        ],
-        orderNotes: [
-            { label: "View Order Notes", value: "view", onClick: () => console.log("View order notes") },
-            { label: "Add Order Note", value: "add", onClick: () => console.log("Add order note") },
-        ],
-    };
-
-    const progressSteps = [
-        {
-            id: "created",
-            label: "Created",
-            date: new Date("2024-12-11"),
-            completedBy: "John Doe",
-            isCompleted: true,
-            isCurrent: false,
-        },
-        {
-            id: "allocated",
-            label: "Allocated",
-            date: new Date("2024-12-11"),
-            completedBy: "System",
-            isCompleted: true,
-            isCurrent: false,
-        },
-        {
-            id: "confirmed",
-            label: "Confirmed",
-            date: "Expected by, 12th Dec",
-            completedBy: "John Doe",
-            isCompleted: false,
-            isCurrent: true,
-        },
-        {
-            id: "shipped",
-            label: "Shipped",
-            isCompleted: false,
-            isCurrent: false,
-        },
-        {
-            id: "delivered",
-            label: "Delivered",
-            isCompleted: false,
-            isCurrent: false,
-        },
-    ];
-
-    // Line items data - replace with actual data from API
-    const lineItems: LineItemData[] = [
-        {
-            id: "1",
-            thumbnail: "https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=200&h=200&fit=crop",
-            productName: "Sunbrella® Transcend Upholstery54\" Overdraw Neon 87002-0006",
-            productCode: "743969",
-            color: "Sea green",
-            location: "Dallas DC",
-            hasSidemarks: true,
-            discount: "-20% OFF",
-            price: "$130.00",
-            stockStatus: "in-stock",
-            quantity: "Qty 1.2 Yard",
-            onChangePayment: () => console.log("Change Payment"),
-            onManageInstruction: () => console.log("Manage Instruction"),
-            onCancelProduct: () => console.log("Cancel Product"),
-            onAddLines: () => console.log("Add Lines"),
-        },
-        {
-            id: "2",
-            thumbnail: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&h=200&fit=crop",
-            productName: "Sunbrella® Transcend Upholstery54\" Overdraw Neon 87002-0006",
-            productCode: "743969",
-            color: "Sea green",
-            location: "Dallas DC",
-            hasSidemarks: true,
-            discount: "-20% OFF",
-            price: "$130.00",
-            stockStatus: "in-stock",
-            quantity: "Qty 1.2 Yard",
-            onChangePayment: () => console.log("Change Payment"),
-            onManageInstruction: () => console.log("Manage Instruction"),
-            onCancelProduct: () => console.log("Cancel Product"),
-            onAddLines: () => console.log("Add Lines"),
-        },
-    ];
-
-    // Discount & Pricing data
-    const pricingData = {
-        subtotal: "$260.00",
-        discounts: [
-            { label: "Bulk Order Discount", value: "-$52.00", type: "percentage" },
-            { label: "Customer Loyalty", value: "-$10.00", type: "fixed" },
-        ],
-        totalDiscount: "-$62.00",
-        finalPrice: "$198.00",
-    };
+ 
 
 
-    const deliveryAddress = {
-        line1: "123, Street Wall",
-        area: "Bay Wood",
-        city: "New York",
-        state: "DC",
-        country: "USA",
-        postalCode: "10001",
-        icon: UserProfileIcon2,
-    };
 
     const tabs = getOrderTabs({
         lineItemsContent: (
@@ -302,7 +307,7 @@ const OrderTracking = () => {
                     />
                 </div>
                 <div className="mt-[12px]"> 
-                {/* <OrdersTable/> */}
+                <OrdersTable/>
                 </div>
                 </div>
                 <div className="bg-[#FFFFFF] border-l border-[#E4E4E7] p-[20px]">

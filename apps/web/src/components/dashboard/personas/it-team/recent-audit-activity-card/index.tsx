@@ -2,24 +2,21 @@ import DashboardCard, {
   CardPrimaryText,
   CardSecondaryText,
 } from '@/components/dashboard/DashboardCard';
-// import PencilIcon from "@/assets/icons/pencil.svg";
-// import LogoutIcon from "@/assets/icons/logout.svg";
-// import LoginIcon from "@/assets/icons/login.svg";
-
+import { PencilIcon, LogoutIcon } from '@/assets/icons';
 const activities = [
   {
     user: 'j.smith',
     action: 'modified Role',
     detail: '"Store Manager"',
     time: '3 minutes ago from 192.168.1.1',
-    // icon: PencilIcon,
+    icon: PencilIcon,
   },
   {
     user: 'admin',
     action: 'logged out',
     detail: '',
     time: '1 hour ago from 208.113.83.42',
-    // icon: LogoutIcon,
+    icon: LogoutIcon,
   },
   {
     user: 's.jones',

@@ -3,8 +3,7 @@ import { CheckIcon2 } from '@/assets/icons';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import stepperCurrentStatus from '@/assets/images/stepperCurrentStatus.svg';
-// import stepperLine from '@/assets/icons/stepperLine.svg';
-;
+import stepperLine from '@/assets/images/stepperLine.svg';
 
 
 export type ProgressStep = {
@@ -32,7 +31,7 @@ const OrderProgressBar: React.FC<OrderProgressBarProps> = ({ steps, className })
                 <StepperNav className="relative flex items-start">
                     {/* Progress Line Background - Full width, always visible */}
                     <div className=' relative top-[14px] right-[4px]'>
-                        {/* <img src={stepperLine} className='w-full h-full ' /> */}
+                        <img src={stepperLine} className='w-full h-full ' />
                     </div>
                     <div className="absolute top-[30px] left-0 right-0 h-0.5 bg-gray-200 z-0" />
 
@@ -117,7 +116,7 @@ const OrderProgressBar: React.FC<OrderProgressBarProps> = ({ steps, className })
                         );
                     })}
                     <div className=' relative top-[14px] left-[2px]'>
-                        {/* <img src={stepperLine} className='w-full h-full ' /> */}
+                        <img src={stepperLine} className='w-full h-full ' />
                     </div>
                 </StepperNav>
                 {/* <StepperPanel className="hidden">

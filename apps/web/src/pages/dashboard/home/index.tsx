@@ -23,41 +23,46 @@ const quickItems = [
   {
     name: 'Create Order',
     icon: CartPlusIcon,
+    iconProps: { color: '#036FED' },
     onClick: () => console.log('Create Order'),
   },
   {
     name: 'Search Order',
     icon: OrderDocumentIcon,
-
+    iconProps: { color: '#036FED' },
     onClick: () => console.log('Search Order'),
   },
   {
     name: 'Create Business',
     icon: UserPlusIcon,
-
+    iconProps: { color: '#036FED' },
     onClick: () => console.log('Create Business'),
   },
   {
     name: 'Search Business',
     icon: UserSearchIcon,
+    iconProps: { color: '#036FED' },
 
     onClick: () => console.log('Search Business'),
   },
   {
     name: 'Create Return',
     icon: LogoutIcon,
+    iconProps: { color: '#036FED' },
 
     onClick: () => console.log('Create Return'),
   },
   {
     name: 'Manage Return',
     icon: LogoutIcon,
+    iconProps: { color: '#036FED' },
 
     onClick: () => console.log('Manage Return'),
   },
   {
     name: 'Track Shipment',
     icon: TruckIcon,
+    iconProps: { color: '#036FED' },
 
     onClick: () => console.log('Track Shipment'),
   },

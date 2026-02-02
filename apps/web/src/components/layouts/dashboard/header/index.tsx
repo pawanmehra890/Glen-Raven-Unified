@@ -1,6 +1,7 @@
-import { UserIcon, ChevronDownIcon } from '@/assets/icons';
+import {  ChevronDownIcon } from '@/assets/icons';
 import Logo from '@/assets/images/logo.png';
 import { Link } from 'react-router';
+import user from '@/assets/images/user.png';
 
 const Header = () => {
   return (
@@ -12,7 +13,7 @@ const Header = () => {
           </Link>
         </div>
         <div className="flex justify-start items-center gap-3">
-          <UserIcon className="w-7 h-7 rounded-full" />
+          <img src={user} alt="User" className="w-7 h-7 rounded-full" />
           <div className="flex justify-start items-center gap-4">
             <div className="text-center justify-start text-slate-950 text-sm font-normal font-['Inter'] leading-5">
               Call Center Agent

@@ -6,33 +6,6 @@ import Pagination from '@/components/dashboard/table/pagination';
 
 import OrdersRightSideDrawer from '@/components/dashboard/table/right-side-drawer/orders-right-side-drawer';
 
-const getStatusVariant = (status: string): BadgeVariant => {
-  switch (status) {
-    case 'Pending':
-      return 'warning';
-    case 'In Transit':
-      return 'sky';
-    case 'Delivered':
-      return 'success';
-    default:
-      return 'default';
-  }
-};
-
-const StatusCellRenderer = (props: { value: string }) => {
-  return <Badge variant={getStatusVariant(props.value)} title={props.value} />;
-};
-
-const colDefs: ColDef[] = [
-  { field: 'Order ID' as const, filter: true },
-  { field: 'Customer ID' as const, filter: true },
-  { field: 'Customer Name' as const, filter: true },
-  { field: 'Preferred DC' as const, filter: true },
-  { field: 'Order Total' as const, filter: true },
-  { field: 'Status' as const, cellRenderer: StatusCellRenderer, filter: true },
-  { field: 'Order Date' as const, filter: true },
-];
-
 const rowData = [
   {
     'Order ID': 'ORD-001',
@@ -62,6 +35,35 @@ const rowData = [
     'Order Date': 'Jan 20, 2024 10:00 AM',
   },
 ];
+const StatusCellRenderer = (props: { value: string }) => {
+  return <Badge variant={getStatusVariant(props.value)} title={props.value} />;
+};
+
+const colDefs: ColDef[] = [
+  { field: 'Order ID' as const, filter: true },
+  { field: 'Customer ID' as const, filter: true },
+  { field: 'Customer Name' as const, filter: true },
+  { field: 'Preferred DC' as const, filter: true },
+  { field: 'Order Total' as const, filter: true },
+  { field: 'Status' as const, cellRenderer: StatusCellRenderer, filter: true },
+  { field: 'Order Date' as const, filter: true },
+];
+
+const getStatusVariant = (status: string): BadgeVariant => {
+  switch (status) {
+    case 'Pending':
+      return 'warning';
+    case 'In Transit':
+      return 'sky';
+    case 'Delivered':
+      return 'success';
+    default:
+      return 'default';
+  }
+};
+
+
+
 
 const OrdersTable = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);

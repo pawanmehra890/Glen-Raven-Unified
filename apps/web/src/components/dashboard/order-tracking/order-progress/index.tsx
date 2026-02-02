@@ -115,7 +115,7 @@ const OrderProgressBar: React.FC<OrderProgressBarProps> = ({ steps, className })
                             </StepperItem>
                         );
                     })}
-                    <div className=' relative top-[14px] left-[2px]'>
+                    <div className='relative top-[14px] left-[2px]'>
                         <img src={stepperLine} className='w-full h-full ' />
                     </div>
                 </StepperNav>

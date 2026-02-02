@@ -2,7 +2,15 @@ import { useTheme } from '@glen-raven/ui/themes';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import React, { useState } from 'react';
 import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
-import { TextInput as RNTextInput, StyleSheet, Text, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
+import {
+  TextInput as RNTextInput,
+  StyleSheet,
+  Text,
+  TextStyle,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
 
 export interface TextInputProps {
   placeholder?: string;
@@ -70,14 +78,20 @@ export const TextInput: React.FC<TextInputProps> = ({
           {
             borderColor: getBorderColor(),
             backgroundColor: getBackgroundColor(),
-          }
+          },
         ]}
       >
         {icon && (
           <FontAwesome
             name={icon as any}
             size={fontSize.base}
-            color={error ? colors['app-input-border-error'] : (isFocused ? colors['app-primary'] : colors['app-input-placeholder'])}
+            color={
+              error
+                ? colors['app-input-border-error']
+                : isFocused
+                  ? colors['app-primary']
+                  : colors['app-input-placeholder']
+            }
             style={dynamicStyles.icon}
           />
         )}
@@ -106,48 +120,55 @@ export const TextInput: React.FC<TextInputProps> = ({
           </TouchableOpacity>
         )}
       </View>
-      {error && <View style={dynamicStyles.errorContainer}>
-        <FontAwesome name="exclamation-circle" size={12} color={colors['app-input-border-error']} />
-        <Text style={dynamicStyles.errorText}>{error}</Text>
-      </View>}
+      {error && (
+        <View style={dynamicStyles.errorContainer}>
+          <FontAwesome
+            name="exclamation-circle"
+            size={12}
+            color={colors['app-input-border-error']}
+          />
+          <Text style={dynamicStyles.errorText}>{error}</Text>
+        </View>
+      )}
     </View>
   );
 };
 
-const styles = (colors: any) => StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: borderRadius['2xl'],
-    paddingHorizontal: padding['2xl'],
-    height: 50,
-    borderWidth: 1,
-  },
-  icon: {
-    marginRight: margin.md,
-  },
-  input: {
-    flex: 1,
-    fontSize: fontSize.base,
-    color: colors['app-input-text'],
-    fontFamily: 'System',
-  },
-  eyeIcon: {
-    padding: padding.sm,
-    marginRight: -8,
-  },
-  errorContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: margin.xs,
-    paddingHorizontal: padding.xs,
-  },
-  errorText: {
-    color: colors['app-input-border-error'],
-    fontSize: fontSize.sm,
-    marginLeft: margin.sm,
-    marginTop: margin.xs,
-  },
-});
+const styles = (colors: any) =>
+  StyleSheet.create({
+    container: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      borderRadius: borderRadius['2xl'],
+      paddingHorizontal: padding['2xl'],
+      height: 50,
+      borderWidth: 1,
+    },
+    icon: {
+      marginRight: margin.md,
+    },
+    input: {
+      flex: 1,
+      fontSize: fontSize.base,
+      color: colors['app-input-text'],
+      fontFamily: 'System',
+    },
+    eyeIcon: {
+      padding: padding.sm,
+      marginRight: -8,
+    },
+    errorContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: margin.xs,
+      paddingHorizontal: padding.xs,
+    },
+    errorText: {
+      color: colors['app-input-border-error'],
+      fontSize: fontSize.sm,
+      marginLeft: margin.sm,
+      marginTop: margin.xs,
+    },
+  });
 
 export default TextInput;

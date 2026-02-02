@@ -7,7 +7,6 @@ import {
   LogoutIcon,
 } from '@/assets/icons/index';
 
-
 import QuickActions from '@/components/dashboard/quick-action/QuickActions';
 import OrderCard from '@/components/dashboard/search-cards/order-card';
 import CustomerCard from '@/components/dashboard/search-cards/custom-card';

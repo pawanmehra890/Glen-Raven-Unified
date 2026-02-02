@@ -1,38 +1,38 @@
-import { useState } from "react";
-import { type CellClickedEvent, type ColDef } from "ag-grid-community";
-import Table from "@/components/dashboard/table/Table";
-import Pagination from "@/components/dashboard/table/pagination/Pagination";
-import CustomersRightSideDrawer from "@/components/dashboard/table/right-side-drawer/customers-right-siderawer";
+import { useState } from 'react';
+import { type CellClickedEvent, type ColDef } from 'ag-grid-community';
+import Table from '@/components/dashboard/table/Table';
+import Pagination from '@/components/dashboard/table/pagination';
+import CustomersRightSideDrawer from '@/components/dashboard/table/right-side-drawer/customers-right-siderawer';
 
 const colDefs: ColDef[] = [
-  { field: "Customer ID" as const, filter: true, cellClass: "text-tertiary" },
-  { field: "Organization" as const, filter: true },
-  { field: "Phone" as const, filter: true },
-  { field: "Email ID" as const, filter: true, width: 300 },
-  { field: "Address" as const, filter: true, width: 300 },
+  { field: 'Customer ID' as const, filter: true, cellClass: 'text-tertiary' },
+  { field: 'Organization' as const, filter: true },
+  { field: 'Phone' as const, filter: true },
+  { field: 'Email ID' as const, filter: true, width: 300 },
+  { field: 'Address' as const, filter: true, width: 300 },
 ];
 
 const rowData = [
   {
-    "Customer ID": "#123782",
-    Organization: "Acme Corp",
-    Phone: "(123) 456-7890",
-    "Email ID": "acme123@example.com",
-    Address: "123 Main St, Springfield, IL",
+    'Customer ID': '#123782',
+    Organization: 'Acme Corp',
+    Phone: '(123) 456-7890',
+    'Email ID': 'acme123@example.com',
+    Address: '123 Main St, Springfield, IL',
   },
   {
-    "Customer ID": "#987654",
-    Organization: "Globex Inc",
-    Phone: "(987) 654-3210",
-    "Email ID": "globex987@example.com",
-    Address: "456 Elm St, Metropolis, NY",
+    'Customer ID': '#987654',
+    Organization: 'Globex Inc',
+    Phone: '(987) 654-3210',
+    'Email ID': 'globex987@example.com',
+    Address: '456 Elm St, Metropolis, NY',
   },
   {
-    "Customer ID": "#456321",
-    Organization: "Initech",
-    Phone: "(456) 321-6540",
-    "Email ID": "initech456@example.com",
-    Address: "789 Oak St, Gotham, NJ",
+    'Customer ID': '#456321',
+    Organization: 'Initech',
+    Phone: '(456) 321-6540',
+    'Email ID': 'initech456@example.com',
+    Address: '789 Oak St, Gotham, NJ',
   },
 ];
 
@@ -45,9 +45,9 @@ const CustomersTable = () => {
   const handleCellClick = (event: CellClickedEvent) => {
     const clickedColumn = event.colDef?.field;
 
-    if (clickedColumn === "Customer ID") {
+    if (clickedColumn === 'Customer ID') {
       // Do something different when Customer ID is clicked
-      console.log("Customer ID clicked:", event.data["Customer ID"]);
+      console.log('Customer ID clicked:', event.data['Customer ID']);
       // You can add your custom logic here
     } else {
       // Open drawer for other columns
@@ -56,7 +56,7 @@ const CustomersTable = () => {
     }
   };
 
-  console.log("selectedOrder:", selectedOrder);
+  console.log('selectedOrder:', selectedOrder);
 
   return (
     <div className="p-4 bg-white rounded-lg">
@@ -70,7 +70,7 @@ const CustomersTable = () => {
         <Pagination
           currentPage={1}
           totalPages={10}
-          onPageChange={(page) => console.log("Page changed to:", page)}
+          onPageChange={page => console.log('Page changed to:', page)}
         />
       </div>
 

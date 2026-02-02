@@ -2,5 +2,5 @@
 import ForgotPasswordController from '@/src/screens/forgotpassword/index';
 
 export default function ForgotPasswordScreen() {
-    return <ForgotPasswordController />;
+  return <ForgotPasswordController />;
 }

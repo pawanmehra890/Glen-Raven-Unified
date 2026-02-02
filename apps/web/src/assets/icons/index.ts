@@ -50,3 +50,6 @@ export { MailIcon } from './Mail';
 export { LockIcon } from './Lock';
 export { UnlockIcon } from './Unlock';
 export { LogoutIcon } from './LogoutIcon';
+export { UserCalendarIcon } from './UserCalendar'; //not imported yet
+export { DeliverTruckIcon2 } from './DeliverTruck2'; //not imported yet
+export { TagIcon } from './Tag'; //not imported yet

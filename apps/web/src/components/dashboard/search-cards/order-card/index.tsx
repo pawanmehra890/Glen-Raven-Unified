@@ -124,7 +124,7 @@ export default function OrderCard({ item, onClick, searchQuery = '' }: Props) {
           aria-label="View order"
         >
           {/* <img src={arrowIcon} alt="View" className="w-3 h-3" /> */}
-          <ArrowOutwardIcon width={24} height={24}/>
+          <ArrowOutwardIcon width={24} height={24} />
         </button>
       </div>
     </SearchCard>

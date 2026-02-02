@@ -19,8 +19,8 @@ export const StepperCurrentStatusIcon = ({
       {...props}
     >
 <rect width="27.0342" height="27.0342" rx="13.5171" fill="white"/>
-<rect width="27.0342" height="27.0342" rx="13.5171" fill="#0B6936" fill-opacity="0.6"/>
-<rect x="6" y="6" width="15.0342" height="15.0342" rx="7.51708" fill="#0B6936"/>
+<rect width="27.0342" height="27.0342" rx="13.5171" fill={color} fillOpacity="0.6"/>
+<rect x="6" y="6" width="15.0342" height="15.0342" rx="7.51708" fill={color}/>
 
     </svg>
   );

@@ -49,12 +49,12 @@ export { CreditCardIcon } from './CreditCard';
 export { MailIcon } from './Mail';
 export { LockIcon } from './Lock';
 export { UnlockIcon } from './Unlock';
-export { LogoutIcon } from './LogoutIcon';
-export { UserCalendarIcon } from './UserCalendar'; //not imported yet
-export { DeliverTruckIcon2 } from './DeliverTruck2'; //not imported yet
-export { TagIcon } from './Tag'; //not imported yet
-export { GridCheckIcon } from './GridCheck'; //not imported yet
-export { ListViewIcon } from './ListView'; //not imported yet
-export { StepperCurrentStatusIcon } from './StepperCurrentStatus'; //not imported yet
-export { CheckIcon2 } from './CheckIcon2'; //not imported yet
-export { UserProfileIcon2 } from './UserProfile2'; //not imported yet
+export { LogoutIcon } from './Logout';
+export { UserCalendarIcon } from './UserCalendar';
+export { DeliverTruckIcon2 } from './DeliverTruck2';
+export { TagIcon } from './Tag';
+export { GridCheckIcon } from './GridCheck';
+export { ListViewIcon } from './ListView';
+export { StepperCurrentStatusIcon } from './StepperCurrentStatus';
+export { CheckIcon2 } from './Check2';
+export { UserProfileIcon2 } from './UserProfile2';

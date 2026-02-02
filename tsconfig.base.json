@@ -17,7 +17,14 @@
     "declaration": true,
     "declarationMap": true,
     "composite": true,
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "baseUrl": ".",
+    "paths": {
+      "@glen-raven/shared": ["./packages/shared/src"],
+      "@glen-raven/shared/*": ["./packages/shared/src/*"],
+      "@glen-raven/ui": ["./packages/ui/src"],
+      "@glen-raven/ui/*": ["./packages/ui/src/*"]
+    }
   },
   "exclude": ["node_modules"]
 }

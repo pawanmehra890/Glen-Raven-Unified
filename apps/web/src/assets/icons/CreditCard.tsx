@@ -18,15 +18,7 @@ export const CreditCardIcon = ({
       className={className}
       {...props}
     >
-      <svg
-        width="20"
-        height="16"
-        viewBox="0 0 20 16"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path d="M-1.99976 -4H22.0002V20H-1.99976V-4Z" fill={color} />
-      </svg>
+      <path d="M-1.99976 -4H22.0002V20H-1.99976V-4Z" fill={color} />
     </svg>
   );
 };

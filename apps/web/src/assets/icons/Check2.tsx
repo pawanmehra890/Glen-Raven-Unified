@@ -18,7 +18,7 @@ export const CheckIcon2 = ({
       className={className}
       {...props}
     >
-<path d="M2.5875 6.475L0 3.8875L1.17917 2.70833L2.5875 4.12083L6.70417 0L7.88333 1.17917L2.5875 6.475Z" fill="white"/>
+<path d="M2.5875 6.475L0 3.8875L1.17917 2.70833L2.5875 4.12083L6.70417 0L7.88333 1.17917L2.5875 6.475Z" fill={color}/>
 
     </svg>
   );

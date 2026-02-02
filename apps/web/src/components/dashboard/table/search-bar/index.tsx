@@ -213,7 +213,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
               onClick={onExport}
               className="inline-flex items-center gap-2 px-4 h-9 rounded-md bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 cursor-pointer"
             >
-              <UploadArrowIcon width={24} height={24} />
+              <UploadArrowIcon />
               <span>{exportLabel}</span>
             </button>
           </div>

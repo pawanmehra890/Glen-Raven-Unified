@@ -1,9 +1,10 @@
 import { Stepper, StepperIndicator, StepperItem, StepperNav, StepperTrigger } from '@/components/ui/stepper';
-import { Check, Circle } from 'lucide-react';
+import { CheckIcon2 } from '@/assets/icons';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import stepperCurrentStatus from '@/assets/images/stepperCurrentStatus.svg';
 // import stepperLine from '@/assets/icons/stepperLine.svg';
-// import stepperCurrentStatus from '@/assets/icons/stepperCurrentStatus.svg';
+;
 
 
 export type ProgressStep = {
@@ -88,9 +89,9 @@ const OrderProgressBar: React.FC<OrderProgressBarProps> = ({ steps, className })
                                     >
                                         {/* ICON LOGIC */}
                                         {isCurrent ? (
-                                            <img src={'stepperCurrentStatus'} alt="current" />
+                                            <img src={stepperCurrentStatus} alt="current" />
                                         ) : isCompleted ? (
-                                            <Check className="w-3 h-3 text-white" />
+                                            <CheckIcon2 className='w-3 h-3' />
                                         ) : null}
                                     </StepperIndicator>
 

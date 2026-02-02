@@ -6,11 +6,11 @@ type Props = {
   className?: string;
 };
 
-export default function SearchCard({
+const SearchCard=({
   children,
   onClick,
   className = '',
-}: Props) {
+}: Props) =>{
   return (
     <div
       onClick={onClick}
@@ -20,3 +20,4 @@ export default function SearchCard({
     </div>
   );
 }
+export default SearchCard;

@@ -4,14 +4,6 @@ import Table from '@/components/dashboard/table/Table';
 import Pagination from '@/components/dashboard/table/pagination';
 import CustomersRightSideDrawer from '@/components/dashboard/table/right-side-drawer/customers-right-siderawer';
 
-const colDefs: ColDef[] = [
-  { field: 'Customer ID' as const, filter: true, cellClass: 'text-tertiary' },
-  { field: 'Organization' as const, filter: true },
-  { field: 'Phone' as const, filter: true },
-  { field: 'Email ID' as const, filter: true, width: 300 },
-  { field: 'Address' as const, filter: true, width: 300 },
-];
-
 const rowData = [
   {
     'Customer ID': '#123782',
@@ -35,6 +27,14 @@ const rowData = [
     Address: '789 Oak St, Gotham, NJ',
   },
 ];
+const colDefs: ColDef[] = [
+  { field: 'Customer ID' as const, filter: true, cellClass: 'text-tertiary' },
+  { field: 'Organization' as const, filter: true },
+  { field: 'Phone' as const, filter: true },
+  { field: 'Email ID' as const, filter: true, width: 300 },
+  { field: 'Address' as const, filter: true, width: 300 },
+];
+
 
 const CustomersTable = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);

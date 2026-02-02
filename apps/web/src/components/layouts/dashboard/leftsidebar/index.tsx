@@ -10,8 +10,8 @@ import { useNavigate } from 'react-router';
 import LeftSidebarDrawer from '@/components/layouts/dashboard/leftsidebar/drawer';
 import Menus from '@/components/layouts/dashboard/leftsidebar/menus';
 import QuickLinks from '@/components/layouts/dashboard/leftsidebar/quick-links';
-// import Divider from '@/components/divider';
-
+import Divider from '@/components/divider';
+import { ChevronRightIcon } from '@/assets/icons';
 interface ILeftSidebarProps {
   addTab: (tab: {
     id: string;
@@ -69,7 +69,7 @@ const LeftSidebar = ({ addTab, activeTabId, goToHome }: ILeftSidebarProps) => {
         />
 
         {/* Divider */}
-        {/* <Divider className="my-5" /> */}
+        <Divider className="my-5" />
 
         <QuickLinks
           items={actionItems}
@@ -83,7 +83,7 @@ const LeftSidebar = ({ addTab, activeTabId, goToHome }: ILeftSidebarProps) => {
         className="w-6 h-6 top-0 right-0 absolute bg-tertiary rounded-bl-[10px] flex flex-col justify-center items-center gap-2.5 hover:bg-tertiary/90 transition-colors"
         onClick={() => setShowDrawer(prev => !prev)}
       >
-        {/* <ChevronRightIcon className="w-5 h-5 text-tertiary-foreground" /> */}
+        <ChevronRightIcon className="w-5 h-5 text-tertiary-foreground" />
       </button>
 
       {showDrawer && (

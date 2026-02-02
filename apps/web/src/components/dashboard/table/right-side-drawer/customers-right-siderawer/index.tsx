@@ -30,22 +30,22 @@ const CustomersRightSideDrawer: React.FC<ICustomersRightSideDrawer> = ({
     </>
   );
 };
-
+const details = [
+  {
+    label: 'Billing Address',
+    value: '123 billing New York , NY',
+  },
+  {
+    label: 'Shipping Address',
+    value: '465 Avenue New York , NY',
+  },
+  {
+    label: 'Email ID',
+    value: 'acme2343@gmail.com',
+  },
+];
 const Details = () => {
-  const details = [
-    {
-      label: 'Billing Address',
-      value: '123 billing New York , NY',
-    },
-    {
-      label: 'Shipping Address',
-      value: '465 Avenue New York , NY',
-    },
-    {
-      label: 'Email ID',
-      value: 'acme2343@gmail.com',
-    },
-  ];
+
 
   return (
     <RightSideDrawerCard
@@ -68,40 +68,40 @@ const Details = () => {
     </RightSideDrawerCard>
   );
 };
-
+const contacts = [
+  {
+    label: 'Anya Sharma',
+    value: 'anyasharma5236@gmail.com',
+    subLabel: 'AP',
+    href: '#',
+  },
+  {
+    label: 'Eliza Sommers',
+    value: 'eliza.sommers84@gmail.com',
+    subLabel: 'AP',
+    href: '#',
+  },
+  {
+    label: 'Jean Valjean',
+    value: 'jean.valjean44@gmail.com',
+    subLabel: 'AP',
+    href: '#',
+  },
+  {
+    label: 'Ricardo Aranda',
+    value: 'ricardo.aranda@gmail.com',
+    subLabel: 'AP',
+    href: '#',
+  },
+  {
+    label: 'Lisbeth Salander',
+    value: 'lisbeth.salander@protonmail.com',
+    subLabel: 'Regular',
+    href: '#',
+  },
+];
 const Contacts = () => {
-  const contacts = [
-    {
-      label: 'Anya Sharma',
-      value: 'anyasharma5236@gmail.com',
-      subLabel: 'AP',
-      href: '#',
-    },
-    {
-      label: 'Eliza Sommers',
-      value: 'eliza.sommers84@gmail.com',
-      subLabel: 'AP',
-      href: '#',
-    },
-    {
-      label: 'Jean Valjean',
-      value: 'jean.valjean44@gmail.com',
-      subLabel: 'AP',
-      href: '#',
-    },
-    {
-      label: 'Ricardo Aranda',
-      value: 'ricardo.aranda@gmail.com',
-      subLabel: 'AP',
-      href: '#',
-    },
-    {
-      label: 'Lisbeth Salander',
-      value: 'lisbeth.salander@protonmail.com',
-      subLabel: 'Regular',
-      href: '#',
-    },
-  ];
+
 
   return (
     <RightSideDrawerCard

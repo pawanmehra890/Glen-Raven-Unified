@@ -8,13 +8,13 @@ type Props = {
   title?: string;
 };
 
-export default function SaveFiltersModal({
+const SaveFiltersModal=({
   open,
   onClose,
   onSave,
   onCancel,
   title = 'Save Filter',
-}: Props) {
+}: Props) =>{
   const [filterName, setFilterName] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -70,3 +70,5 @@ export default function SaveFiltersModal({
     </Modal>
   );
 }
+
+export default SaveFiltersModal;

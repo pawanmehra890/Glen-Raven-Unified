@@ -18,11 +18,11 @@ export type QuickTask = {
     className?: string;
   };
 
-  export default function QuickTasks({
+const  QuickTasks=({
     title = "Quick Tasks",
     sections,
     className,
-  }: QuickTasksProps) {
+  }: QuickTasksProps) =>{
     return (
       <div
         className={`bg-white rounded-lg p-4 outline-1 -outline-offset-1 outline-gray-100 ${className || ""}`}
@@ -83,4 +83,4 @@ export type QuickTask = {
       </div>
     );
   }
-  
+  export default QuickTasks;

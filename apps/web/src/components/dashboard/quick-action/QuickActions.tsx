@@ -2,11 +2,12 @@ import type { ComponentType } from 'react';
 
 interface QuickActionItem {
   name: string;
-  icon: ComponentType;
+  icon: ComponentType<{ color?: string; width?: number; height?: number; className?: string }>;
+  iconProps?: { color?: string; width?: number; height?: number; className?: string };
   onClick?: () => void;
 }
 
-export default function QuickActions({ items }: { items: QuickActionItem[] }) {
+const QuickaActions= ({ items }: { items: QuickActionItem[] }) =>{
   return (
     <>
       <h3 className="text-lg font-bold leading-7 text-grey-600 mb-4">
@@ -22,7 +23,7 @@ export default function QuickActions({ items }: { items: QuickActionItem[] }) {
             aria-label={it.name}
           >
             <div className="bg-blue-50 rounded-lg p-3 flex items-center justify-center w-12 h-12">
-              <it.icon />
+              <it.icon {...(it.iconProps ?? {})} />
             </div>
             <div className="text-sm font-medium text-gray-800">{it.name}</div>
           </button>
@@ -31,3 +32,4 @@ export default function QuickActions({ items }: { items: QuickActionItem[] }) {
     </>
   );
 }
+export default QuickaActions;

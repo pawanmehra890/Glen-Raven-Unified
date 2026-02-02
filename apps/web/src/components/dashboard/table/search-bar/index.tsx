@@ -2,7 +2,6 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 import {
   Search,
-  Upload,
   X,
   Check,
   Trash2,
@@ -129,7 +128,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
               aria-label="refresh"
               onClick={onRefresh}
             >
-            <RefreshIcon width={24} height={24} />
+            <RefreshIcon width={15  } height={17} />
             </IconButton>
           )}
 
@@ -143,7 +142,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
                   filtersApplied ? 'bg-gray-100' : 'bg-white'
                 } border border-[#E4E4E7]`}
               >
-                <PaperPlaneIcon width={24} height={24} />
+                <PaperPlaneIcon width={15} height={17} />
               </IconButton>
               {filtersApplied && (
                 <span className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-[#C50F1F] ring-2 ring-white" />
@@ -157,7 +156,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
               aria-label="settings"
               onClick={onSettings}
             >
-              <SettingsIcon width={24} height={24} />
+              <SettingsIcon width={15} height={17} />
             </IconButton>
           )}
 

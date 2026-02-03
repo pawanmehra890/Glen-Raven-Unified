@@ -107,7 +107,7 @@ export const RightSideDrawerAccordionItem: React.FC<
 export const RightSideDrawerCard: React.FC<{
   children: React.ReactNode;
   title: string;
-  icon: string;
+  icon: React.ReactNode;
   iconBgColor: string;
 }> = ({ children, title, icon, iconBgColor }) => {
   return (
@@ -119,7 +119,7 @@ export const RightSideDrawerCard: React.FC<{
             iconBgColor && iconBgColor,
           ])}
         >
-          <img src={icon} alt={title} className="w-5 h-5" />
+          {icon}
         </div>
         <div className="flex-1 flex flex-col">
           <div className="w-full pb-0.5 flex">

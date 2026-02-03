@@ -109,7 +109,6 @@ const AllCustomers = () => {
 
   console.log('saved searches:', savedSearches);
 
-
   function handlePreferencesApply(prefs: Record<string, boolean>) {
     setPreferences(prefs);
     setPreferencesOpen(false);

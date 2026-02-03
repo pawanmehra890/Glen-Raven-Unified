@@ -35,7 +35,6 @@ const colDefs: ColDef[] = [
   { field: 'Address' as const, filter: true, width: 300 },
 ];
 
-
 const CustomersTable = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<

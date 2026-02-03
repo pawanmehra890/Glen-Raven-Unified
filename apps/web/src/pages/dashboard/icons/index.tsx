@@ -44,7 +44,10 @@ const iconList = [
   { name: 'Refresh', Component: IconComponents.RefreshIcon },
   { name: 'Search', Component: IconComponents.SearchIcon },
   { name: 'Settings', Component: IconComponents.SettingsIcon },
-  { name: 'StepperCurrentStatus', Component: IconComponents.StepperCurrentStatusIcon },
+  {
+    name: 'StepperCurrentStatus',
+    Component: IconComponents.StepperCurrentStatusIcon,
+  },
   { name: 'Tag', Component: IconComponents.TagIcon },
   { name: 'Trash', Component: IconComponents.TrashIcon },
   { name: 'Trash2', Component: IconComponents.Trash2Icon },
@@ -67,8 +70,12 @@ const Icons = () => {
   return (
     <div className="p-8">
       <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold">Icons Gallery ({iconList.length})</h1>
-        <div className="text-gray-500 font-medium">Standardization Testing Page</div>
+        <h1 className="text-3xl font-bold">
+          Icons Gallery ({iconList.length})
+        </h1>
+        <div className="text-gray-500 font-medium">
+          Standardization Testing Page
+        </div>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-6">
         {iconList.map(({ name, Component }, index) => (
@@ -80,7 +87,10 @@ const Icons = () => {
               {String(index + 1).padStart(2, '0')}
             </div>
             <div className="w-12 h-12 flex items-center justify-center mb-2">
-              <Component className="w-8 h-8 text-indigo-600 transition-transform group-hover:scale-110" color="currentColor" />
+              <Component
+                className="w-8 h-8 text-indigo-600 transition-transform group-hover:scale-110"
+                color="currentColor"
+              />
             </div>
             <span className="text-[11px] font-medium text-center text-gray-700 break-words w-full">
               {name}Icon

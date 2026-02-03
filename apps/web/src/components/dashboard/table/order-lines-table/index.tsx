@@ -67,8 +67,6 @@ const StatusCellRenderer = (props: { value: string }) => {
   return <Badge variant={getStatusVariant(props.value)} title={props.value} />;
 };
 
-
-
 const OrderLinesTable = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [selectedOrderLine, setSelectedOrderLine] = useState<

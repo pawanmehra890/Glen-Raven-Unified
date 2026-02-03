@@ -3,8 +3,8 @@ import RightSideDrawer, {
   RightSideDrawerCardLabel,
   RightSideDrawerCardValue,
 } from '@/components/dashboard/table/right-side-drawer';
-// import DetailsIcon from "@/assets/icons/list.svg";
-// import ContactsIcon from "@/assets/icons/person.svg";
+import { ListViewIcon, GridCheckIcon, ArrowOutwardIcon } from '@/assets/icons';
+
 // import ArrowIcon from "@/assets/icons/arrow-angle-up.svg";
 import { Link } from 'react-router';
 
@@ -45,12 +45,10 @@ const details = [
   },
 ];
 const Details = () => {
-
-
   return (
     <RightSideDrawerCard
       title="Details"
-      icon={'DetailsIcon'}
+      icon={<GridCheckIcon width={15} height={15} color="#167F97" />}
       iconBgColor="bg-indigo-100"
     >
       <div className="w-full flex flex-col gap-4">
@@ -101,12 +99,10 @@ const contacts = [
   },
 ];
 const Contacts = () => {
-
-
   return (
     <RightSideDrawerCard
       title="Contacts"
-      icon={'ContactsIcon'}
+      icon={<ListViewIcon width={15} height={15} color="#532EF6" />}
       iconBgColor="bg-yellow-100"
     >
       <div className="w-full flex flex-col gap-4">
@@ -120,7 +116,7 @@ const Contacts = () => {
                 {contact.value}
               </RightSideDrawerCardValue>
               <Link to={contact.href}>
-                <img src={'ArrowIcon'} alt="Arrow Icon" className="w-5 h-5" />
+                <ArrowOutwardIcon width={15} height={15} color="#532EF6" />
               </Link>
             </div>
           </div>

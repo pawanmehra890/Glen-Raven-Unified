@@ -12,14 +12,12 @@ export const SettingsIcon = ({
     <svg
       width={width}
       height={height}
-viewBox="0 0 17 17"
+      viewBox="0 0 17 17"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       {...props}
     >
-      
-
       <path
         fillRule="evenodd"
         clipRule="evenodd"

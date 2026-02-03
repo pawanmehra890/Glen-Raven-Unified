@@ -2,12 +2,22 @@ import type { ComponentType } from 'react';
 
 interface QuickActionItem {
   name: string;
-  icon: ComponentType<{ color?: string; width?: number; height?: number; className?: string }>;
-  iconProps?: { color?: string; width?: number; height?: number; className?: string };
+  icon: ComponentType<{
+    color?: string;
+    width?: number;
+    height?: number;
+    className?: string;
+  }>;
+  iconProps?: {
+    color?: string;
+    width?: number;
+    height?: number;
+    className?: string;
+  };
   onClick?: () => void;
 }
 
-const QuickaActions= ({ items }: { items: QuickActionItem[] }) =>{
+const QuickaActions = ({ items }: { items: QuickActionItem[] }) => {
   return (
     <>
       <h3 className="text-lg font-bold leading-7 text-grey-600 mb-4">
@@ -31,5 +41,5 @@ const QuickaActions= ({ items }: { items: QuickActionItem[] }) =>{
       </div>
     </>
   );
-}
+};
 export default QuickaActions;

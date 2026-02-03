@@ -23,6 +23,10 @@ export type DropdownMenuProps = {
   showChevron?: boolean;
   /** Section header shown above the list (e.g. "Details") */
   sectionTitle?: string;
+  /** Width of the dropdown panel in px (e.g. 332). Default 280 */
+  contentWidth?: number;
+  /** 'labelValue' = label on top, value below (Details). 'valueLabel' = value on top, label below (Notes: note text then date) */
+  optionLayout?: 'labelValue' | 'valueLabel';
 };
 
 export default function DropdownMenu({
@@ -34,6 +38,8 @@ export default function DropdownMenu({
   contentClassName,
   showChevron = true,
   sectionTitle,
+  contentWidth = 280,
+  optionLayout = 'labelValue',
 }: DropdownMenuProps) {
   if (!options || options.length === 0) {
     return <>{trigger}</>;
@@ -50,31 +56,46 @@ export default function DropdownMenu({
         >
           {trigger}
           {showChevron && (
-            <ChevronDownIcon width={15} height={15} color="#6B7280" />
+            <ChevronDownIcon width={8} height={8} color="#6B7280" />
           )}
         </button>
       </PopoverTrigger>
       <PopoverContent
         align={align}
+        style={{ width: contentWidth }}
         className={cn(
-          'w-[280px] rounded-lg border-0 bg-white p-4 text-left shadow-[0_4px_6px_-1px_rgba(0,0,0,0.08),0_2px_4px_-2px_rgba(0,0,0,0.06)]',
+          'rounded-lg border-0 bg-white p-4 text-left shadow-[0_0_2px_rgba(0,0,0,0.12),0_2px_13.1px_rgba(0,0,0,0.14)]',
           contentClassName
         )}
       >
         {sectionTitle && (
-          <p className="text-sm text-[#6B7280] font-normal mb-3">
+          <p className="text-[10px] text-[#64748B] font-normal mb-3">
             {sectionTitle}
           </p>
         )}
         <div className="flex flex-col gap-3">
           {options.map((option, index) => {
             const isClickable = option.onClick ?? onOptionClick;
-            const content = (
+            const isValueLabel = optionLayout === 'valueLabel';
+            const content = isValueLabel ? (
               <>
-                <span className="block text-sm text-[#374151] font-normal">
+                {option.value ? (
+                  <span className="block text-[12px] font-semibold text-[#1F2937]">
+                    {option.value}
+                  </span>
+                ) : null}
+                {option.label ? (
+                  <span className="block text-[11px] text-[#71717A] font-normal mt-0.5">
+                    {option.label}
+                  </span>
+                ) : null}
+              </>
+            ) : (
+              <>
+                <span className="block text-[12px] text-[#3F3F46] font-normal">
                   {option.label}
                 </span>
-                <span className="block text-sm font-semibold text-[#1F2937] mt-0.5">
+                <span className="block text-[12px] font-semibold text-[#1F2937] mt-0.5">
                   {option.value}
                 </span>
               </>
@@ -88,7 +109,7 @@ export default function DropdownMenu({
                     onOptionClick?.(option);
                     option.onClick?.();
                   }}
-                  className="w-full text-left rounded-md transition-colors hover:bg-gray-50/80 -mx-1 px-1 py-0.5"
+                  className="w-full text-left rounded-md transition-colors hover:bg-gray-50/80 text-tertiary-foreground -mx-1 px-1 py-0.5"
                 >
                   {content}
                 </button>

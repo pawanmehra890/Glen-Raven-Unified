@@ -91,6 +91,13 @@ export const menuItems: IMenuItem[] = [
     getContent: () => <OrderLines />,
   },
   {
+    id: 'search-product',
+    name: 'Search Product',
+    icon: BoxSearchIcon,
+    getContent: () => <SearchProduct />,
+  },
+  
+  {
     id: 'business',
     name: 'Business',
     icon: UserIcon,

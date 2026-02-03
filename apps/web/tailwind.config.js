@@ -13,6 +13,7 @@ export default {
         // Base colors
         background: 'var(--color-background)',
         foreground: 'var(--color-foreground)',
+        'foreground-default': 'var(--color-foreground-default)',
 
         text: 'var(--color-text)',
         'text-foreground': 'var(--color-text-foreground)',
@@ -34,6 +35,11 @@ export default {
         'warning-foreground': 'var(--color-warning-foreground)',
         gray: 'var(--color-gray)',
         'gray-foreground': 'var(--color-gray-foreground)',
+
+        'destructive-text-color': 'var(--color-muted-foreground)',
+        'destructive-background': 'var(--color-background-muted)',
+        'subtle-foreground': 'var(--color-subtle-foreground)',
+        'border-subtle': 'var(--color-border-subtle)',
 
         // Semantic colors
         'input-border': 'var(--color-input-border)',

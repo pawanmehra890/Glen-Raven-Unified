@@ -65,7 +65,7 @@ const ExportModal = ({
     >
       <div className="space-y-6">
         <div>
-          <h4 className="text-sm font-medium text-gray-900">File Format</h4>
+          <h4 className="text-sm font-medium">File Format</h4>
           <div className="mt-2 flex px-1 items-center gap-6">
             <label className="inline-flex items-center gap-2 text-sm">
               <input
@@ -74,7 +74,8 @@ const ExportModal = ({
                 value="xlsx"
                 checked={format === 'xlsx'}
                 onChange={() => setFormat('xlsx')}
-                style={{ accentColor: '#036fed' }}
+                style={{ accentColor: 'var(--color-tertiary)' }}
+
               />
               <span className="text-sm">Excel (.xlsx)</span>
             </label>
@@ -86,7 +87,7 @@ const ExportModal = ({
                 value="csv"
                 checked={format === 'csv'}
                 onChange={() => setFormat('csv')}
-                style={{ accentColor: '#036fed' }}
+                style={{ accentColor: 'var(--color-tertiary)' }}
               />
               <span className="text-sm">CSV (.csv)</span>
             </label>
@@ -94,39 +95,39 @@ const ExportModal = ({
         </div>
 
         <div>
-          <h4 className="text-sm font-medium text-gray-900">
+          <h4 className="text-sm font-medium text-foreground-default">
             Columns to Include
           </h4>
 
           <div className="mt-2 space-y-2">
             {showAll && (
-              <label className="flex items-center gap-2 px-1 py-1 hover:bg-gray-50 cursor-pointer">
+              <label className="flex items-center gap-2 px-1 py-1 hover:bg-destructive-background cursor-pointer">
                 <input
                   type="checkbox"
                   checked={areAllSelected()}
                   onChange={toggleAll}
-                  style={{ accentColor: '#036fed' }}
+                  style={{ accentColor: 'var(--color-tertiary)' }}
                   className="w-4 h-4 rounded cursor-pointer"
                 />
-                <span className="text-sm font-medium text-gray-700">All</span>
+                <span className="text-sm font-medium text-foreground-default">All</span>
               </label>
             )}
 
             {columns.map(c => (
               <label
                 key={c.key}
-                className="flex items-center gap-2 px-1 py-1 hover:bg-gray-50 cursor-pointer"
+                className="flex items-center gap-2 px-1 py-1 hover:bg-destructive-background cursor-pointer"
               >
                 <input
                   type="checkbox"
                   checked={!!selected[c.key]}
                   onChange={() => toggle(c.key)}
                   style={{
-                    accentColor: '#036fed',
+                    accentColor: 'var(--color-tertiary)',
                   }}
                   className="w-4 h-4 rounded cursor-pointer"
                 />
-                <span className="text-sm text-gray-700">{c.label}</span>
+                <span className="text-sm text-destructive-text-color">{c.label}</span>
               </label>
             ))}
           </div>

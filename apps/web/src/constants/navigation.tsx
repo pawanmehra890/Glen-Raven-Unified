@@ -24,7 +24,9 @@ const OrderTracking = React.lazy(
 const AllCustomers = React.lazy(
   () => import('@/pages/dashboard/tabs/customers')
 );
-const OrderLines = React.lazy(() => import('@/pages/dashboard/order-lines'));
+const OrderLines = React.lazy(
+  () => import('@/pages/dashboard/tabs/order-lines')
+);
 const CreateBusiness = React.lazy(
   () => import('@/pages/dashboard/tabs/business/create')
 );

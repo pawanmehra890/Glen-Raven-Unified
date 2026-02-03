@@ -11,6 +11,11 @@ export const lightColors = {
   foreground: '#000000',
   text: '#000000',
   'text-foreground': '#FFFFFF',
+  'foreground-default': '#111827', // gray-900
+  'background-muted': '#F9FAFB', // gray-50
+  'muted-foreground': '#374151', // gray-700
+  'subtle-foreground': '#707070', // custom gray text
+  'border-subtle': '#E0E0E0', // light border
   primary: '#01176A',
   'primary-foreground': '#FFFFFF',
   secondary: '#012080',
@@ -87,6 +92,12 @@ export const darkColors = {
   // --- Web Base Colors ---
   background: '#FFFFFF',
   foreground: '#000000',
+  'foreground-default': '#111827', // gray-900
+  'background-muted': '#F9FAFB', // gray-50
+  'muted-foreground': '#374151', // gray-700
+  'subtle-foreground': '#707070', // custom gray text
+  'border-subtle': '#E0E0E0', // light border
+
   primary: '#01176A',
   'primary-foreground': '#FFFFFF',
   secondary: '#012080',

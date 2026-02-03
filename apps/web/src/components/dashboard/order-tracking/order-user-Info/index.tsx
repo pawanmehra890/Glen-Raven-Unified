@@ -90,9 +90,11 @@ const OrderUserInfo: React.FC<OrderHeaderLeftProps> = ({
             <DropdownMenu
               trigger={
                 <span className="text-[12px] font-semibold">
-                  Change Contact
+                  Contact Details
                 </span>
               }
+              contentWidth={332}
+              sectionTitle="Details"
               options={contactDetails}
               onOptionClick={onContactDetailsClick}
               className="justify-end"
@@ -102,9 +104,11 @@ const OrderUserInfo: React.FC<OrderHeaderLeftProps> = ({
             <DropdownMenu
               trigger={
                 <span className="text-[12px] font-semibold">
-                  Change Contact
+                  Customer Notes
                 </span>
               }
+              sectionTitle="Notes"
+              contentWidth={500}
               options={customerNotes}
               onOptionClick={onCustomerNotesClick}
               className="justify-start"

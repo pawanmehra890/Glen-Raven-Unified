@@ -17,6 +17,7 @@ import AllOrders from '@/pages/dashboard/tabs/orders/order-table';
 import OrderTracking from '@/pages/dashboard/tabs/order-tracking';
 import AllCustomers from '@/pages/dashboard/tabs/customers';
 import OrderLines from '@/pages/dashboard/tabs/order-lines';
+import SearchProduct from '@/pages/dashboard/tabs/search-product';
 export interface IMenuItem {
   id: string;
   name: string;
@@ -76,6 +77,13 @@ export const menuItems: IMenuItem[] = [
     icon: DashboardIcon,
     getContent: () => <OrderLines />,
   },
+  {
+    id: 'search-product',
+    name: 'Search Product',
+    icon: BoxSearchIcon,
+    getContent: () => <SearchProduct />,
+  },
+  
   {
     id: 'business',
     name: 'Business',

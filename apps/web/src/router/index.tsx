@@ -10,6 +10,7 @@ import DashboardLayout from '@/layouts/dashboard';
 
 // error boundary
 import ErrorBoundary from '@/components/error-boundary';
+import SearchProduct from '@/pages/dashboard/tabs/search-product';
 
 // lazy loaded pages
 const Home = lazy(() => import('@/pages/dashboard/home'));
@@ -35,6 +36,7 @@ export const router = createBrowserRouter([
       // add more dashboard routes here
     ],
   },
+
   {
     path: '/auth',
     element: <AuthLayout />,

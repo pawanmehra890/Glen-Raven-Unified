@@ -7,7 +7,7 @@ import SaveFiltersModal from '@/components/dashboard/modals/save-filters-modal';
 import PreferencesModal from '@/components/dashboard/modals/preferences-modal';
 import type { FilterField } from '@/components/dashboard/modals/filter-modal';
 import SavedSearches from '@/components/dashboard/table/saved-searches';
-import OrderLinesTable from '@/components/dashboard/table/order-lines-table';
+import OrderLinesTable from '@/components/dashboard/table/order-lines-table/index';
 const filterFields: FilterField[] = [
   {
     key: 'orderId',

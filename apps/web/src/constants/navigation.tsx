@@ -16,8 +16,7 @@ import AllOrders from '@/pages/dashboard/tabs/orders/order-table';
 
 import OrderTracking from '@/pages/dashboard/tabs/order-tracking';
 import AllCustomers from '@/pages/dashboard/tabs/customers';
-import OrderLines from '@/pages/dashboard/order-lines';
-
+import OrderLines from '@/pages/dashboard/tabs/order-lines';
 export interface IMenuItem {
   id: string;
   name: string;

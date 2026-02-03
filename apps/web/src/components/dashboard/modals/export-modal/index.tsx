@@ -75,7 +75,6 @@ const ExportModal = ({
                 checked={format === 'xlsx'}
                 onChange={() => setFormat('xlsx')}
                 style={{ accentColor: 'var(--color-tertiary)' }}
-
               />
               <span className="text-sm">Excel (.xlsx)</span>
             </label>
@@ -109,7 +108,9 @@ const ExportModal = ({
                   style={{ accentColor: 'var(--color-tertiary)' }}
                   className="w-4 h-4 rounded cursor-pointer"
                 />
-                <span className="text-sm font-medium text-foreground-default">All</span>
+                <span className="text-sm font-medium text-foreground-default">
+                  All
+                </span>
               </label>
             )}
 
@@ -127,7 +128,9 @@ const ExportModal = ({
                   }}
                   className="w-4 h-4 rounded cursor-pointer"
                 />
-                <span className="text-sm text-destructive-text-color">{c.label}</span>
+                <span className="text-sm text-destructive-text-color">
+                  {c.label}
+                </span>
               </label>
             ))}
           </div>

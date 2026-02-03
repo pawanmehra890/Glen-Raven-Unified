@@ -53,7 +53,9 @@ const PreferencesModal = ({
       onConfirm={handleApply}
     >
       <div className="space-y-4 px-2">
-        <h3 className="text-sm font-medium text-destructive-text-color">{sectionTitle}</h3>
+        <h3 className="text-sm font-medium text-destructive-text-color">
+          {sectionTitle}
+        </h3>
         <div className="space-y-3">
           {items.map(item => (
             <div

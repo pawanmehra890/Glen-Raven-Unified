@@ -96,7 +96,7 @@ export const menuItems: IMenuItem[] = [
     icon: BoxSearchIcon,
     getContent: () => <SearchProduct />,
   },
-  
+
   {
     id: 'business',
     name: 'Business',

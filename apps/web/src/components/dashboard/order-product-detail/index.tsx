@@ -35,14 +35,10 @@ const ImageGallery: React.FC<{
     <div className="flex flex-col gap-3">
       <div className="w-[260px] h-[200px] rounded-[16px] overflow-hidden bg-background-muted">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={active}
-          alt=""
-          className="w-full h-full object-cover"
-        />
+        <img src={active} alt="" className="w-full h-full object-cover" />
       </div>
       <div className="flex gap-2">
-        {thumbnails.map((src) => (
+        {thumbnails.map(src => (
           <button
             key={src}
             type="button"
@@ -76,7 +72,7 @@ const PriceTierTable: React.FC<{ tiers: PriceTier[] }> = ({ tiers }) => (
           <span>{tier.price}</span>
         </div>
         {i < tiers.length - 1 && <Divider />}
-        </>
+      </>
     ))}
   </div>
 );
@@ -132,7 +128,7 @@ const QuantityAndActions: React.FC<{ unitLabel?: string }> = ({
           min={0}
           step={0.1}
           value={qty}
-          onChange={(e) => setQty(e.target.value)}
+          onChange={e => setQty(e.target.value)}
           className={cn(
             'w-[80px] h-9 rounded-none border-0 border-r border-input-border rounded-l-md'
           )}
@@ -152,16 +148,14 @@ const QuantityAndActions: React.FC<{ unitLabel?: string }> = ({
   );
 };
 
-const SidemarkList: React.FC<{ sidemarks: string[] }> = ({
-  sidemarks,
-}) => {
+const SidemarkList: React.FC<{ sidemarks: string[] }> = ({ sidemarks }) => {
   if (!sidemarks || sidemarks.length === 0) return null;
 
   return (
     <div className="mt-2 text-[13px] text-foreground-default flex items-center gap-2">
       <span className="font-normal">Sidemark</span>
       <div className="flex flex-wrap gap-1.5">
-        {sidemarks.map((mark) => (
+        {sidemarks.map(mark => (
           <span
             key={mark}
             className="inline-flex items-center justify-center rounded-md border border-tertiary/60 bg-tertiary/10 px-2.5 py-1 text-[12px] font-medium text-tertiary"
@@ -230,4 +224,8 @@ const OrderProductDetail: React.FC<OrderProductDetailProps> = ({
   );
 };
 
-export { OrderProductDetail as default, SidemarkList, type OrderProductDetailProps };
+export {
+  OrderProductDetail as default,
+  SidemarkList,
+  type OrderProductDetailProps,
+};

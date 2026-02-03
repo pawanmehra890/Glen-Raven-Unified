@@ -38,14 +38,14 @@ const contactDetailsData: ContactDetailsSection = {
 // Customer notes: note content as value, date as label; "+ Add More" action
 const customerNotesData = [
   {
-    label: 'Customer prefers email communication for all order updates. Avoid calling during working hours (9 AM–6 PM).',
-    value:
-      '12-10-2024',
+    label:
+      'Customer prefers email communication for all order updates. Avoid calling during working hours (9 AM–6 PM).',
+    value: '12-10-2024',
   },
   {
-    label: 'Customer prefers email communication for all order updates. Avoid calling during working hours (9 AM–6 PM).',
-    value:
-      '12-10-2024',
+    label:
+      'Customer prefers email communication for all order updates. Avoid calling during working hours (9 AM–6 PM).',
+    value: '12-10-2024',
   },
   {
     label: '+ Add More',

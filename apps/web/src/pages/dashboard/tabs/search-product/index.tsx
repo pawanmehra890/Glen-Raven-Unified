@@ -3,12 +3,11 @@ import {
   DeliverAddress,
 } from '@/components/dashboard/order-tracking';
 import { UserProfileIcon2 } from '@/assets/icons';
-import  OrderProductDetail  from '@/components/dashboard/order-product-detail';
+import OrderProductDetail from '@/components/dashboard/order-product-detail';
 type ContactDetailsSection = {
   title: string;
   details: { label: string; value: string }[];
 };
-
 
 const productDetail = {
   title: 'Sunbrella® Transcend Upholstery 54" Overdraw Neon',
@@ -35,7 +34,6 @@ const productDetail = {
   unitLabel: 'Yard',
 };
 
-
 // Same details data for Contact Details and Order Notes – change per order later
 const contactDetailsData: ContactDetailsSection = {
   title: 'Details',
@@ -50,14 +48,14 @@ const contactDetailsData: ContactDetailsSection = {
 // Customer notes: note content as value, date as label; "+ Add More" action
 const customerNotesData = [
   {
-    label: 'Customer prefers email communication for all order updates. Avoid calling during working hours (9 AM–6 PM).',
-    value:
-      '12-10-2024',
+    label:
+      'Customer prefers email communication for all order updates. Avoid calling during working hours (9 AM–6 PM).',
+    value: '12-10-2024',
   },
   {
-    label: 'Customer prefers email communication for all order updates. Avoid calling during working hours (9 AM–6 PM).',
-    value:
-      '12-10-2024',
+    label:
+      'Customer prefers email communication for all order updates. Avoid calling during working hours (9 AM–6 PM).',
+    value: '12-10-2024',
   },
   {
     label: '+ Add More',
@@ -82,10 +80,6 @@ const orderData = {
   orderNotes: contactDetailsData.details,
 };
 
-
-
-
-
 const deliveryAddress = {
   line1: '123, Street Wall',
   area: 'Bay Wood',
@@ -98,10 +92,6 @@ const deliveryAddress = {
 };
 
 const SearchProduct = () => {
-
-
-
-
   return (
     <>
       <div className="w-full  min-h-screen">
@@ -124,20 +114,14 @@ const SearchProduct = () => {
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px]   ">
           {/* Left Side - Stepper and Main Content */}
           <div className="space-y-6 border-r border-[#A4A4A429]">
-
             <DeliverAddress address={deliveryAddress} />
             <OrderProductDetail {...productDetail} />
-
           </div>
-        
+
           {/* Right Side - Sidebar */}
-          <div className="space-y-6 p-[20px] bg-[#FFFFFF]">
-
-          </div>
+          <div className="space-y-6 p-[20px] bg-[#FFFFFF]"></div>
         </div>
       </div>
-
-
     </>
   );
 };

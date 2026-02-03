@@ -8,7 +8,11 @@ export { CartIcon } from './Cart';
 export { BackArrowIcon } from './BackArrow';
 export { TermConditionIcon } from './TermCondition';
 export { ShippingAddressesIcon } from './ShippingAddresses';
+export { Profile } from './Profile';
+export { Password } from './Password';
 
+// export { SecurityIcon } from './Security';
+// export { QuickOrderIcon } from './QuickOrder';
 export { SecurityIcon } from './Security';
 export { QuickOrderIcon } from './QuickOrder';
 export { PoliciesIcon } from './Policies';
@@ -30,3 +34,6 @@ export { CustomerCareIcon } from './CustomerCare';
 
 export { BiometricAccessIcon } from './BiometricAccess';
 export { TwoFactorIcon } from './TwoFactor';
+export { ChatBox } from './ChatBox';
+export { AsslistIcon } from './AsslistIcon';
+export { Wishlist } from './Wishlist';

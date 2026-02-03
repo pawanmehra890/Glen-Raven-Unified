@@ -34,6 +34,7 @@ function RootLayoutNav() {
         <Stack.Screen name="mylist" />
         <Stack.Screen name="security" />
         <Stack.Screen name="profile" />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       </Stack>
       <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
     </>

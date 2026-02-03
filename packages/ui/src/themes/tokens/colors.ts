@@ -16,7 +16,8 @@ export const lightColors = {
   tertiary: '#036FED',
   'tertiary-foreground': '#FFFFFF',
   destructive: '#D3114526',
-  'destructive-foreground': '#DC2626',
+  'destructive-foreground': '#d31145',
+  accountyet: '#A6AAC5',
 
   // --- Web Component Colors ---
   'input-border': '#CBD5E1',
@@ -111,7 +112,8 @@ export const darkColors = {
   tertiary: '#036FED',
   'tertiary-foreground': '#FFFFFF',
   destructive: '#D3114526',
-  'destructive-foreground': '#DC2626',
+  'destructive-foreground': '#d31145',
+  accountyet: '#A6AAC5',
 
   // --- Web Component Colors ---
   'input-border': '#CBD5E1',
@@ -162,7 +164,7 @@ export const darkColors = {
 
   // SplashScreen
   'app-splash-bg': '#FFFFFF',
-  
+
   //profile screen
   'app-danger': '#D31145',
   'app-text-on-primary-muted': '#C7C7C7',

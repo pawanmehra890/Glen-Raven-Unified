@@ -37,6 +37,8 @@ export const spacing = {
  */
 export const borderRadius = {
   none: 0,
+  xss: 0.8,
+  xs: 2,
   sm: 4,
   DEFAULT: 6,
   md: 8,

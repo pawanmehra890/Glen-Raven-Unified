@@ -1,4 +1,4 @@
-import { FaceIcon, LogoIcon } from '@/assets/icons';
+import { FaceIcon, LogoIcon, Profile, Password } from '@/assets/icons';
 import { Button } from '@/src/components/ui/Button';
 import { CheckBox } from '@/src/components/ui/CheckBox';
 import { TextInput } from '@/src/components/ui/TextInput';
@@ -72,7 +72,7 @@ export const LoginScreen: React.FC = () => {
                 placeholder="Username or Account No."
                 value={value}
                 onChangeText={onChange}
-                icon="user"
+                icon={Profile}
                 error={errors.email?.message}
                 keyboardType="email-address"
                 containerStyle={dynamicStyles.inputContainer}
@@ -88,7 +88,7 @@ export const LoginScreen: React.FC = () => {
                 placeholder="Password"
                 value={value}
                 onChangeText={onChange}
-                icon="lock"
+                icon={Password}
                 secureTextEntry
                 error={errors.password?.message}
                 containerStyle={dynamicStyles.passwordContainer}
@@ -119,7 +119,7 @@ export const LoginScreen: React.FC = () => {
             />
             <Button
               icon={FaceIcon}
-              onPress={() => {    router.push('/profile');              }}
+              onPress={() => { router.push('/profile'); }}
               loading={isSubmitting}
               variant="circular"
               size="medium"
@@ -128,7 +128,9 @@ export const LoginScreen: React.FC = () => {
           </View>
         </View>
         <View style={dynamicStyles.signUpContainer}>
+          <View style={dynamicStyles.line}></View>
           <Text style={dynamicStyles.signUpText}>Don't have account yet ?</Text>
+          <View style={dynamicStyles.line}></View>
         </View>
 
         <Button
@@ -140,7 +142,7 @@ export const LoginScreen: React.FC = () => {
         />
         <Button
           title="Browse as Guest"
-          onPress={() => {/* Navigation */ }}
+          onPress={() => router.replace('/(tabs)')}
           variant="secondary"
           fullWidth
           size="large"
@@ -226,7 +228,7 @@ const styles = (colors: any) => StyleSheet.create({
   },
   forgotPasswordText: {
     fontSize: fontSize.sm,
-    color: colors['app-text-link'],
+    color: colors.primary,
     fontWeight: fontWeight.semibold,
     textDecorationLine: 'underline',
   },
@@ -245,8 +247,12 @@ const styles = (colors: any) => StyleSheet.create({
     height: 45,
   },
   signUpContainer: {
+    width: '100%',
     alignItems: 'center',
     marginBottom: 12,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    // gap: 12,
   },
   signUpText: {
     fontSize: fontSize.sm,
@@ -275,6 +281,14 @@ const styles = (colors: any) => StyleSheet.create({
     fontWeight: fontWeight.semibold,
     textDecorationLine: 'underline',
   },
+  line: {
+    width: '30%',
+    height: 1,
+    backgroundColor: colors.accountyet,
+    borderWidth: 1,
+    borderColor: colors.accountyet,
+    borderRadius: borderRadius.full,
+  }
 });
 
 export default LoginScreen;

@@ -65,7 +65,7 @@ const FiltersModal = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {fields.map(f => (
           <div key={f.key} className="space-y-1">
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-destructive-text-color">
               {f.label}
             </label>
 
@@ -73,7 +73,7 @@ const FiltersModal = ({
               <select
                 value={String(values[f.key] ?? '')}
                 onChange={e => setValue(f.key, e.target.value)}
-                className="mt-1 block w-full rounded-sm border border-[#E0E0E0] bg-white py-2 px-3 text-sm text-[#242424] shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="mt-1 block w-full rounded-sm border border-input-border bg-primary-foreground py-2 px-3 text-sm text-destructive-text-color shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
               >
                 <option value="">Select</option>
                 {(f.options ?? []).map(o => (
@@ -121,7 +121,7 @@ const FiltersModal = ({
                 placeholder={f.placeholder ?? ''}
                 value={String(values[f.key] ?? '')}
                 onChange={e => setValue(f.key, e.target.value)}
-                className="mt-1 block w-full rounded-sm border border-[#E0E0E0] bg-white py-2 px-3 text-sm text-[#242424] placeholder-[#707070] focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="mt-1 block w-full rounded-sm border border-input-border bg-primary-foreground py-2 px-3 text-sm text-foreground-default placeholder-subtle-foreground focus:outline-none focus:ring-1 focus:ring-blue-500"
               />
             )}
 

@@ -4,6 +4,11 @@
 :root {
   --color-background: #FFFFFF;
   --color-foreground: #000000;
+  --color-foreground-default: #111827;
+  --color-background-muted: #F9FAFB;
+  --color-muted-foreground: #374151;
+  --color-subtle-foreground: #707070;
+  --color-border-subtle: #E0E0E0;
   --color-primary: #01176A;
   --color-primary-foreground: #FFFFFF;
   --color-secondary: #012080;
@@ -48,6 +53,11 @@
 .dark {
   --color-background: #FFFFFF;
   --color-foreground: #000000;
+  --color-foreground-default: #111827;
+  --color-background-muted: #F9FAFB;
+  --color-muted-foreground: #374151;
+  --color-subtle-foreground: #707070;
+  --color-border-subtle: #E0E0E0;
   --color-primary: #01176A;
   --color-primary-foreground: #FFFFFF;
   --color-secondary: #012080;

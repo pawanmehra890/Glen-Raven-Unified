@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { Outlet } from 'react-router';
 import Header from '@/components/layouts/dashboard/header';
 import LeftSidebar from '@/components/layouts/dashboard/leftsidebar';
 import TabBar, { type ITab } from '@/components/layouts/dashboard/top-bar';
+import LoadingSpinner from '@/components/loading-spinner';
 
 const DashboardLayout = () => {
   const [tabs, setTabs] = useState<ITab[]>([]);
@@ -65,11 +66,13 @@ const DashboardLayout = () => {
           />
 
           {/* Content Area */}
-          <main className="flex-1 overflow-y-auto p-6 bg-[#F9FAFB]">
+          <main className="flex-1 overflow-y-auto bg-[#F9FAFB]">
             {activeTabId === null ? (
               <Outlet context={{ addTab }} />
             ) : (
-              tabs.find(t => t.id === activeTabId)?.content
+              <Suspense fallback={<LoadingSpinner />}>
+                {tabs.find(t => t.id === activeTabId)?.content}
+              </Suspense>
             )}
           </main>
         </div>

@@ -8,9 +8,11 @@ import LazyRoute from '@/components/lazy-route';
 import AuthLayout from '@/layouts/auth';
 import DashboardLayout from '@/layouts/dashboard';
 
+// protected route
+import ProtectedRoute from '@/components/protected-route';
+
 // error boundary
 import ErrorBoundary from '@/components/error-boundary';
-import SearchProduct from '@/pages/dashboard/tabs/search-product';
 
 // lazy loaded pages
 const Home = lazy(() => import('@/pages/dashboard/home'));
@@ -22,7 +24,11 @@ const Icons = lazy(() => import('@/pages/dashboard/icons'));
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: <DashboardLayout />,
+    element: (
+      <ProtectedRoute>
+        <DashboardLayout />
+      </ProtectedRoute>
+    ),
     errorElement: <ErrorBoundary />,
     children: [
       {

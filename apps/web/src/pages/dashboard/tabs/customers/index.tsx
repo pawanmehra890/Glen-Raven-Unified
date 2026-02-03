@@ -154,7 +154,7 @@ const AllCustomers = () => {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="p-6 space-y-4">
       <SearchBar
         placeholder="Search orders"
         value={searchValue}

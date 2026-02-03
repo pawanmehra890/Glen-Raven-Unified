@@ -28,17 +28,22 @@ export const formatPhoneNumber = (phone: string): string => {
  * Formats a full name to Title Case.
  * @example formatName("john", "doe") -> "John Doe"
  */
-export const formatName = (first: string, last: string, middle?: string): string => {
-  const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
-  
+export const formatName = (
+  first: string,
+  last: string,
+  middle?: string
+): string => {
+  const capitalize = (s: string) =>
+    s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+
   const formattedFirst = capitalize(first);
   const formattedLast = capitalize(last);
-  
+
   if (middle) {
     const formattedMiddle = capitalize(middle);
-    return `${formattedFirst} ${formattedMiddle}. ${formattedLast}`; 
+    return `${formattedFirst} ${formattedMiddle}. ${formattedLast}`;
   }
-  
+
   return `${formattedFirst} ${formattedLast}`;
 };
 
@@ -54,7 +59,9 @@ export const formatDate = (
   const d = new Date(date);
   if (!isValid(d)) return 'Invalid Date';
 
-  const formatString = options?.includeTime ? 'MM/dd/yyyy \'at\' hh:mm a' : 'MM/dd/yyyy';
+  const formatString = options?.includeTime
+    ? "MM/dd/yyyy 'at' hh:mm a"
+    : 'MM/dd/yyyy';
   return format(d, formatString);
 };
 
@@ -83,7 +90,7 @@ export const formatSSN = (ssn: string, mask: boolean = true): string => {
   if (mask) {
     return `***-**-${cleaned.slice(5)}`;
   }
-  
+
   return `${cleaned.slice(0, 3)}-${cleaned.slice(3, 5)}-${cleaned.slice(5)}`;
 };
 
@@ -92,11 +99,11 @@ export const formatSSN = (ssn: string, mask: boolean = true): string => {
  */
 export const formatZipCode = (zip: string): string => {
   const cleaned = zip.replace(/\D/g, '');
-  
+
   if (cleaned.length === 9) {
     return `${cleaned.slice(0, 5)}-${cleaned.slice(5)}`;
   }
-  
+
   return cleaned.slice(0, 5);
 };
 
@@ -104,6 +111,9 @@ export const formatZipCode = (zip: string): string => {
  * Formats a decimal value as a percentage.
  * @example 0.123 -> "12.3%"
  */
-export const formatPercentage = (value: number, decimals: number = 1): string => {
+export const formatPercentage = (
+  value: number,
+  decimals: number = 1
+): string => {
   return `${(value * 100).toFixed(decimals)}%`;
 };

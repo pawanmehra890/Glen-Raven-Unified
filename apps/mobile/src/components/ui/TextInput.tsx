@@ -17,7 +17,7 @@ export interface TextInputProps {
   value: string;
   onChangeText: (text: string) => void;
   secureTextEntry?: boolean;
-  icon?: string;
+  icon?: string | React.ElementType;
   error?: string;
   editable?: boolean;
   keyboardType?: 'default' | 'email-address' | 'numeric' | 'phone-pad';
@@ -34,7 +34,7 @@ export const TextInput: React.FC<TextInputProps> = ({
   value,
   onChangeText,
   secureTextEntry = false,
-  icon,
+  icon: Icon,
   error,
   editable = true,
   keyboardType = 'default',
@@ -70,6 +70,33 @@ export const TextInput: React.FC<TextInputProps> = ({
 
   const dynamicStyles = styles(colors);
 
+  const renderIcon = () => {
+    if (!Icon) return null;
+
+    const iconColor = error
+      ? colors['app-input-border-error']
+      : isFocused
+        ? colors['app-primary']
+        : colors['app-input-placeholder'];
+
+    if (typeof Icon === 'string') {
+      return (
+        <FontAwesome
+          name={Icon as any}
+          size={fontSize.base}
+          color={iconColor}
+          style={dynamicStyles.icon}
+        />
+      );
+    }
+
+    return (
+      <View style={dynamicStyles.icon}>
+        <Icon width={fontSize.base} height={fontSize.base} color={iconColor} />
+      </View>
+    );
+  };
+
   return (
     <View style={containerStyle}>
       <View
@@ -81,20 +108,7 @@ export const TextInput: React.FC<TextInputProps> = ({
           },
         ]}
       >
-        {icon && (
-          <FontAwesome
-            name={icon as any}
-            size={fontSize.base}
-            color={
-              error
-                ? colors['app-input-border-error']
-                : isFocused
-                  ? colors['app-primary']
-                  : colors['app-input-placeholder']
-            }
-            style={dynamicStyles.icon}
-          />
-        )}
+        {renderIcon()}
         <RNTextInput
           style={[dynamicStyles.input, inputStyle]}
           placeholder={placeholder}

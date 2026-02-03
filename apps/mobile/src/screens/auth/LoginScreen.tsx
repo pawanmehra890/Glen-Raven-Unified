@@ -1,4 +1,4 @@
-import { FaceIcon, LogoIcon } from '@/assets/icons';
+import { FaceIcon, LogoIcon, Profile, Password } from '@/assets/icons';
 import { Button } from '@/src/components/ui/Button';
 import { CheckBox } from '@/src/components/ui/CheckBox';
 import { TextInput } from '@/src/components/ui/TextInput';
@@ -81,7 +81,7 @@ export const LoginScreen: React.FC = () => {
                 placeholder="Username or Account No."
                 value={value}
                 onChangeText={onChange}
-                icon="user"
+                icon={Profile}
                 error={errors.email?.message}
                 keyboardType="email-address"
                 containerStyle={dynamicStyles.inputContainer}
@@ -97,7 +97,7 @@ export const LoginScreen: React.FC = () => {
                 placeholder="Password"
                 value={value}
                 onChangeText={onChange}
-                icon="lock"
+                icon={Password}
                 secureTextEntry
                 error={errors.password?.message}
                 containerStyle={dynamicStyles.passwordContainer}
@@ -131,7 +131,7 @@ export const LoginScreen: React.FC = () => {
             <Button
               icon={FaceIcon}
               onPress={() => {
-                /* Handle Face ID */
+                router.push('/profile');
               }}
               loading={isSubmitting}
               variant="circular"
@@ -141,7 +141,9 @@ export const LoginScreen: React.FC = () => {
           </View>
         </View>
         <View style={dynamicStyles.signUpContainer}>
+          <View style={dynamicStyles.line}></View>
           <Text style={dynamicStyles.signUpText}>Don't have account yet ?</Text>
+          <View style={dynamicStyles.line}></View>
         </View>
 
         <Button
@@ -155,9 +157,7 @@ export const LoginScreen: React.FC = () => {
         />
         <Button
           title="Browse as Guest"
-          onPress={() => {
-            /* Navigation */
-          }}
+          onPress={() => router.replace('/(tabs)')}
           variant="secondary"
           fullWidth
           size="large"
@@ -193,13 +193,18 @@ const styles = (colors: any) =>
       paddingBottom: padding.full,
     },
     id_passwordcontainer: {
-      marginTop: margin.full,
+      marginTop: margin.xl,
       paddingHorizontal: padding.xl,
       paddingTop: padding.full,
-      borderWidth: 0.2,
-      borderColor: colors['app-border'],
-      borderRadius: borderRadius['2xl'],
       marginBottom: margin.full,
+      borderColor: colors['app-input-border'],
+      borderRadius: borderRadius['2xl'],
+      backgroundColor: colors['app-bg'],
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 0 },
+      shadowOpacity: 0.1,
+      shadowRadius: 10,
+      elevation: 2,
     },
     logoContainer: {
       alignItems: 'center',
@@ -220,9 +225,15 @@ const styles = (colors: any) =>
       textAlign: 'center',
     },
     subtitle: {
-      fontSize: fontSize.sm,
+      fontSize: fontSize.base,
       color: colors['app-login-subtitle'],
       textAlign: 'center',
+    },
+    requiredLabel: {
+      fontSize: fontSize.xs,
+      color: colors['app-input-border-error'],
+      marginBottom: 4,
+      fontWeight: fontWeight.bold,
     },
     inputContainer: {
       marginBottom: 16,
@@ -246,7 +257,7 @@ const styles = (colors: any) =>
     },
     forgotPasswordText: {
       fontSize: fontSize.sm,
-      color: colors['app-text-link'],
+      color: colors.primary,
       fontWeight: fontWeight.semibold,
       textDecorationLine: 'underline',
     },
@@ -265,12 +276,16 @@ const styles = (colors: any) =>
       height: 45,
     },
     signUpContainer: {
+      width: '100%',
       alignItems: 'center',
       marginBottom: 12,
+      flexDirection: 'row',
+      justifyContent: 'center',
     },
     signUpText: {
       fontSize: fontSize.sm,
-      color: colors['app-text-placeholder'],
+      color: colors.accountyet,
+      paddingHorizontal: padding.sm,
     },
     becomeCustomerButton: {
       marginBottom: 12,
@@ -286,13 +301,35 @@ const styles = (colors: any) =>
     },
     termsText: {
       fontSize: fontSize.sm,
-      color: colors['app-text-secondary'],
+      color: colors['term-Condition-txt-Color'],
     },
     termsLink: {
       fontSize: fontSize.xs,
-      color: colors['app-text-primary'],
+      color: colors['term-Condition-txt-Color'],
       fontWeight: fontWeight.semibold,
       textDecorationLine: 'underline',
+    },
+    line: {
+      width: '30%',
+      height: 1,
+      backgroundColor: colors.accountyet,
+      borderWidth: 0.3,
+      borderColor: colors.accountyet,
+      borderRadius: borderRadius.full,
+    },
+    bottomBtns: {
+      marginTop: margin.sm,
+      paddingHorizontal: padding.xl,
+      paddingTop: padding.full,
+      marginBottom: margin.full,
+      borderColor: colors['app-input-border'],
+      borderRadius: borderRadius['2xl'],
+      backgroundColor: colors['app-bg'],
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 0 },
+      shadowOpacity: 0.1,
+      shadowRadius: 10,
+      elevation: 2,
     },
   });
 

@@ -67,7 +67,7 @@ const styles = (colors: any) =>
       borderColor: colors['app-checkbox-bg-checked'],
     },
     label: {
-      marginLeft: 8,
+      marginLeft: 3,
       fontSize: typography.fontSize.xs,
       color: colors['app-checkbox-label'],
       fontWeight: typography.fontWeight.medium,

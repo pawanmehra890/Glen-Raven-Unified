@@ -159,7 +159,7 @@ const styles = (colors: any) =>
     circular: {
       width: 56,
       height: 56,
-      borderRadius: borderRadius.full,
+      borderRadius: borderRadius.xl,
       backgroundColor: colors['app-button-primary-bg'],
       justifyContent: 'center',
       alignItems: 'center',

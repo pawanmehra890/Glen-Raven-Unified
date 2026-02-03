@@ -14,7 +14,11 @@ let isDev = false;
 
 try {
   // @ts-ignore - Check for Vite / Modern Web
-  if (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.DEV) {
+  if (
+    typeof import.meta !== 'undefined' &&
+    import.meta.env &&
+    import.meta.env.DEV
+  ) {
     isDev = true;
   }
 } catch {}
@@ -22,7 +26,10 @@ try {
 if (!isDev) {
   try {
     // Check for Node / Standard
-    if (typeof process !== 'undefined' && process.env.NODE_ENV === 'development') {
+    if (
+      typeof process !== 'undefined' &&
+      process.env.NODE_ENV === 'development'
+    ) {
       isDev = true;
     }
   } catch {}
@@ -59,7 +66,12 @@ class LoggerService {
     return levels[targetLevel] >= levels[this.level];
   }
 
-  private formatMessage(level: LogLevel, pageName: string, componentName: string, message: string): string {
+  private formatMessage(
+    level: LogLevel,
+    pageName: string,
+    componentName: string,
+    message: string
+  ): string {
     const timestamp = new Date().toISOString();
     return `[${timestamp}] [${level.toUpperCase()}] -> ${pageName} -> ${componentName} -> ${message}`;
   }
@@ -98,72 +110,150 @@ class LoggerService {
   /**
    * Very detailed, low-level logs for deep debugging.
    */
-  public trace(pageName: string, componentName: string, message: string, data?: any): void;
+  public trace(
+    pageName: string,
+    componentName: string,
+    message: string,
+    data?: any
+  ): void;
   public trace(componentName: string, message: string, data?: any): void;
   public trace(arg1: string, arg2: string, arg3?: any, arg4?: any) {
     if (this.shouldLog('trace')) {
-      const { pageName, componentName, message, data } = this.resolveArgs(arg1, arg2, arg3, arg4);
-      console.log(this.formatMessage('trace', pageName, componentName, message), data ?? '');
+      const { pageName, componentName, message, data } = this.resolveArgs(
+        arg1,
+        arg2,
+        arg3,
+        arg4
+      );
+      console.log(
+        this.formatMessage('trace', pageName, componentName, message),
+        data ?? ''
+      );
     }
   }
 
   /**
    * Detailed info for developers (internal state, variable values).
    */
-  public debug(pageName: string, componentName: string, message: string, data?: any): void;
+  public debug(
+    pageName: string,
+    componentName: string,
+    message: string,
+    data?: any
+  ): void;
   public debug(componentName: string, message: string, data?: any): void;
   public debug(arg1: string, arg2: string, arg3?: any, arg4?: any) {
     if (this.shouldLog('debug')) {
-      const { pageName, componentName, message, data } = this.resolveArgs(arg1, arg2, arg3, arg4);
-      console.log(this.formatMessage('debug', pageName, componentName, message), data ?? '');
+      const { pageName, componentName, message, data } = this.resolveArgs(
+        arg1,
+        arg2,
+        arg3,
+        arg4
+      );
+      console.log(
+        this.formatMessage('debug', pageName, componentName, message),
+        data ?? ''
+      );
     }
   }
 
   /**
    * General application flow and important events.
    */
-  public info(pageName: string, componentName: string, message: string, data?: any): void;
+  public info(
+    pageName: string,
+    componentName: string,
+    message: string,
+    data?: any
+  ): void;
   public info(componentName: string, message: string, data?: any): void;
   public info(arg1: string, arg2: string, arg3?: any, arg4?: any) {
     if (this.shouldLog('info')) {
-      const { pageName, componentName, message, data } = this.resolveArgs(arg1, arg2, arg3, arg4);
-      console.info(this.formatMessage('info', pageName, componentName, message), data ?? '');
+      const { pageName, componentName, message, data } = this.resolveArgs(
+        arg1,
+        arg2,
+        arg3,
+        arg4
+      );
+      console.info(
+        this.formatMessage('info', pageName, componentName, message),
+        data ?? ''
+      );
     }
   }
 
   /**
    * Unexpected but not breaking issues.
    */
-  public warn(pageName: string, componentName: string, message: string, data?: any): void;
+  public warn(
+    pageName: string,
+    componentName: string,
+    message: string,
+    data?: any
+  ): void;
   public warn(componentName: string, message: string, data?: any): void;
   public warn(arg1: string, arg2: string, arg3?: any, arg4?: any) {
     if (this.shouldLog('warn')) {
-      const { pageName, componentName, message, data } = this.resolveArgs(arg1, arg2, arg3, arg4);
-      console.warn(this.formatMessage('warn', pageName, componentName, message), data ?? '');
+      const { pageName, componentName, message, data } = this.resolveArgs(
+        arg1,
+        arg2,
+        arg3,
+        arg4
+      );
+      console.warn(
+        this.formatMessage('warn', pageName, componentName, message),
+        data ?? ''
+      );
     }
   }
 
   /**
    * Serious problems causing partial failure.
    */
-  public error(pageName: string, componentName: string, message: string, error?: any): void;
+  public error(
+    pageName: string,
+    componentName: string,
+    message: string,
+    error?: any
+  ): void;
   public error(componentName: string, message: string, error?: any): void;
   public error(arg1: string, arg2: string, arg3?: any, arg4?: any) {
     if (this.shouldLog('error')) {
-      const { pageName, componentName, message, data: error } = this.resolveArgs(arg1, arg2, arg3, arg4);
-      console.error(this.formatMessage('error', pageName, componentName, message), error ?? '');
+      const {
+        pageName,
+        componentName,
+        message,
+        data: error,
+      } = this.resolveArgs(arg1, arg2, arg3, arg4);
+      console.error(
+        this.formatMessage('error', pageName, componentName, message),
+        error ?? ''
+      );
     }
   }
 
   /**
    * Severe errors causing application crash or stoppage.
    */
-  public fatal(pageName: string, componentName: string, message: string, error?: any): void;
+  public fatal(
+    pageName: string,
+    componentName: string,
+    message: string,
+    error?: any
+  ): void;
   public fatal(componentName: string, message: string, error?: any): void;
   public fatal(arg1: string, arg2: string, arg3?: any, arg4?: any) {
     if (this.shouldLog('fatal')) {
-      const { pageName, componentName, message, data: error } = this.resolveArgs(arg1, arg2, arg3, arg4);
-      console.error(this.formatMessage('fatal', pageName, componentName, message), error ?? '');
+      const {
+        pageName,
+        componentName,
+        message,
+        data: error,
+      } = this.resolveArgs(arg1, arg2, arg3, arg4);
+      console.error(
+        this.formatMessage('fatal', pageName, componentName, message),
+        error ?? ''
+      );
     }
   }
 }

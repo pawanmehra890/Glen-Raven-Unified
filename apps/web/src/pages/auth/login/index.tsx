@@ -8,21 +8,20 @@ import { LockIcon, MailIcon, UnlockIcon } from '@/assets/icons';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState<boolean>(false);
+  const navigate = useNavigate();
 
   const { register, handleSubmit, errors, isSubmitting, agreeValue, setValue } =
     useLogin({
       isWeb: true,
       onSuccess: (response, variables) => {
-        // TODO: Navigate to dashboard or handle successful login
         console.log('Login successful:', response);
-        // localStorage.setItem('token', response.accessToken);
+        navigate('/');
       },
       onError: error => {
-        // This will now be called on API errors
         console.error('Login failed:', error);
       },
     });

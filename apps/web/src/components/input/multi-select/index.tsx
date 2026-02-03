@@ -21,7 +21,7 @@ export type MultiSelectProps = {
   maxHeight?: string;
 };
 
-const MultiSelect=({
+const MultiSelect = ({
   label,
   placeholder = 'Select options',
   options,
@@ -34,7 +34,7 @@ const MultiSelect=({
   disabled = false,
   className = '',
   maxHeight = 'max-h-64',
-}: MultiSelectProps) =>{
+}: MultiSelectProps) => {
   const isControlled = typeof value !== 'undefined';
   const [internal, setInternal] = useState(defaultValue);
   const [open, setOpen] = useState(false);
@@ -219,7 +219,7 @@ const MultiSelect=({
       )}
     </div>
   );
-}
+};
 export default MultiSelect;
 /*
 Example usage:

@@ -14,7 +14,7 @@ type Props = {
   sectionTitle?: string;
 };
 
-const  PreferencesModal=({
+const PreferencesModal = ({
   open,
   onClose,
   onApply,
@@ -23,7 +23,7 @@ const  PreferencesModal=({
   initialPreferences = {},
   title = 'Preferences',
   sectionTitle = 'Attributes',
-}: Props) =>{
+}: Props) => {
   const [preferences, setPreferences] =
     useState<Record<string, boolean>>(initialPreferences);
 
@@ -87,5 +87,5 @@ const  PreferencesModal=({
       </div>
     </Modal>
   );
-}
+};
 export default PreferencesModal;

@@ -1,13 +1,12 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { Search, X, Check, Trash2 } from 'lucide-react';
 import {
-  Search,
-  X,
-  Check,
-  Trash2,
-} from 'lucide-react';
-import {RefreshIcon,PaperPlaneIcon,SettingsIcon,UploadArrowIcon} from "@/assets/icons";
-
+  RefreshIcon,
+  PaperPlaneIcon,
+  SettingsIcon,
+  UploadArrowIcon,
+} from '@/assets/icons';
 
 export type SearchBarCustomButton = {
   key: string;
@@ -121,14 +120,13 @@ const SearchBar: React.FC<SearchBarProps> = ({
 
       <div className="flex items-center gap-2 w-full justify-end">
         <div className="flex items-center gap-2 flex-wrap">
-         
-         {showRefresh && (
+          {showRefresh && (
             <IconButton
               title="Refresh"
               aria-label="refresh"
               onClick={onRefresh}
             >
-            <RefreshIcon width={15  } height={17} />
+              <RefreshIcon width={15} height={17} />
             </IconButton>
           )}
 

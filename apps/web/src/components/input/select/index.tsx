@@ -21,7 +21,7 @@ export type SelectProps = {
   showClear?: boolean;
 };
 
-const Select=({
+const Select = ({
   label,
   placeholder = 'Select option',
   options,
@@ -34,7 +34,7 @@ const Select=({
   className = '',
   maxHeight = 'max-h-64',
   showClear = true,
-}: SelectProps) =>{
+}: SelectProps) => {
   const isControlled = typeof value !== 'undefined';
   const [internal, setInternal] = useState(defaultValue);
   const [open, setOpen] = useState(false);
@@ -188,5 +188,5 @@ const Select=({
       )}
     </div>
   );
-}
+};
 export default Select;

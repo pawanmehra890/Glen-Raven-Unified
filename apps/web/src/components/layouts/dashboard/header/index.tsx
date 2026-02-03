@@ -1,4 +1,4 @@
-import {  ChevronDownIcon } from '@/assets/icons';
+import { ChevronDownIcon } from '@/assets/icons';
 import Logo from '@/assets/images/logo.png';
 import { Link } from 'react-router';
 import user from '@/assets/images/user.png';

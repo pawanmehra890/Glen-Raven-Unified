@@ -33,8 +33,8 @@ type Props<T extends SearchItem> = {
   groupHeading?: string;
 };
 
-const SearchCommand= <T extends SearchItem>({
-    items,
+const SearchCommand = <T extends SearchItem>({
+  items,
   CardComponent,
   onSelect,
   filterFn,
@@ -42,7 +42,7 @@ const SearchCommand= <T extends SearchItem>({
   title = 'Search',
   emptyMessage = 'Start typing to search...',
   groupHeading = 'Suggested',
-}: Props<T>) =>{
+}: Props<T>) => {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [filtered, setFiltered] = useState<T[]>([]);
@@ -136,5 +136,5 @@ const SearchCommand= <T extends SearchItem>({
       </PopoverContent>
     </Popover>
   );
-}
+};
 export default SearchCommand;

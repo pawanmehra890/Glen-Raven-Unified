@@ -58,3 +58,4 @@ export { ListViewIcon } from './ListView';
 export { StepperCurrentStatusIcon } from './StepperCurrentStatus';
 export { CheckIcon2 } from './Check2';
 export { UserProfileIcon2 } from './UserProfile2';
+export { FilePlusIcon } from './FilePlus';

@@ -62,9 +62,6 @@ const getStatusVariant = (status: string): BadgeVariant => {
   }
 };
 
-
-
-
 const OrdersTable = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<

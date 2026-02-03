@@ -104,17 +104,12 @@ const AllOrders = () => {
     orderDate: false,
   });
 
-
-
-
-
   function handlePreferencesApply(prefs: Record<string, boolean>) {
     setPreferences(prefs);
     setPreferencesOpen(false);
     console.log('Preferences applied:', prefs);
     // TODO: Save preferences to localStorage or API
   }
-
 
   const [exportOpen, setExportOpen] = useState(false);
 

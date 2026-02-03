@@ -12,12 +12,12 @@ type TableSearchHeaderProps = {
   showBorder?: boolean;
 };
 
-const TableSearchHeader=({
+const TableSearchHeader = ({
   title,
   className,
   titleClassName,
   searchBarProps,
-}: TableSearchHeaderProps) =>{
+}: TableSearchHeaderProps) => {
   return (
     <div
       className={cn(
@@ -42,5 +42,5 @@ const TableSearchHeader=({
       </div>
     </div>
   );
-}
+};
 export default TableSearchHeader;

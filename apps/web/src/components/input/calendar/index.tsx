@@ -13,13 +13,13 @@ export type CalendarProps = {
   className?: string;
 };
 
-const Calendar=({
+const Calendar = ({
   value,
   onChange,
   disabled = false,
   placeholder = 'Select date',
   className = '',
-}: CalendarProps) =>{
+}: CalendarProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [internalDate, setInternalDate] = useState<Date | undefined>(value);
   const [displayMonth, setDisplayMonth] = useState<Date>(value || new Date());
@@ -210,9 +210,6 @@ const Calendar=({
       )}
     </div>
   );
-
-
-}
-
+};
 
 export default Calendar;

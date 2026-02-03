@@ -9,6 +9,8 @@ export const lightColors = {
   // --- Web Base Colors ---
   background: '#FFFFFF',
   foreground: '#000000',
+  text: '#000000',
+  'text-foreground': '#FFFFFF',
   primary: '#01176A',
   'primary-foreground': '#FFFFFF',
   secondary: '#012080',
@@ -17,6 +19,14 @@ export const lightColors = {
   'tertiary-foreground': '#FFFFFF',
   destructive: '#D3114526',
   'destructive-foreground': '#DC2626',
+  success: '#22C55E',
+  'success-foreground': '#FFFFFF',
+  warning: '#FBBF24',
+  'warning-foreground': '#FFFFFF',
+  gray: '#6B7280',
+  'gray-foreground': '#FFFFFF',
+
+  border: '#E5E7EB',
 
   // --- Web Component Colors ---
   'input-border': '#CBD5E1',

@@ -14,6 +14,11 @@ export default {
         background: 'var(--color-background)',
         foreground: 'var(--color-foreground)',
 
+        text: 'var(--color-text)',
+        'text-foreground': 'var(--color-text-foreground)',
+
+        border: 'var(--color-border)',
+
         // Tier-based colors
         primary: 'var(--color-primary)',
         'primary-foreground': 'var(--color-primary-foreground)',
@@ -23,6 +28,12 @@ export default {
         'tertiary-foreground': 'var(--color-tertiary-foreground)',
         destructive: 'var(--color-destructive)',
         'destructive-foreground': 'var(--color-destructive-foreground)',
+        success: 'var(--color-success)',
+        'success-foreground': 'var(--color-success-foreground)',
+        warning: 'var(--color-warning)',
+        'warning-foreground': 'var(--color-warning-foreground)',
+        gray: 'var(--color-gray)',
+        'gray-foreground': 'var(--color-gray-foreground)',
 
         // Semantic colors
         'input-border': 'var(--color-input-border)',

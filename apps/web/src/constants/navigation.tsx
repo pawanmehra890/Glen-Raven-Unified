@@ -1,3 +1,4 @@
+import React from 'react';
 import {
   DashboardIcon,
   CartIcon,
@@ -12,11 +13,21 @@ import {
   TruckIcon,
 } from '@/assets/icons';
 import { SvgIconProps } from '@glen-raven/shared';
-import AllOrders from '@/pages/dashboard/tabs/orders/order-table';
 
-import OrderTracking from '@/pages/dashboard/tabs/order-tracking';
-import AllCustomers from '@/pages/dashboard/tabs/customers';
-import OrderLines from '@/pages/dashboard/order-lines';
+// Lazy load tab components
+const AllOrders = React.lazy(
+  () => import('@/pages/dashboard/tabs/orders/order-table')
+);
+const OrderTracking = React.lazy(
+  () => import('@/pages/dashboard/tabs/order-tracking')
+);
+const AllCustomers = React.lazy(
+  () => import('@/pages/dashboard/tabs/customers')
+);
+const OrderLines = React.lazy(() => import('@/pages/dashboard/order-lines'));
+const CreateBusiness = React.lazy(
+  () => import('@/pages/dashboard/tabs/business/create')
+);
 
 export interface IMenuItem {
   id: string;
@@ -126,7 +137,7 @@ export const actionItems: IActionItem[] = [
     id: 'create-business',
     name: 'Create Business',
     icon: UserIcon,
-    getContent: () => <p>under development</p>,
+    getContent: () => <CreateBusiness />,
   },
   {
     id: 'draft-orders',

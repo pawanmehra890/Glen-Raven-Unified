@@ -26,6 +26,7 @@
   --color-gray: #6B7280;
   --color-gray-foreground: #FFFFFF;
   --color-border: #E5E7EB;
+  --color-accountyet: #A6AAC5;
   --color-input-border: #CBD5E1;
   --color-input-placeholder: #71717A;
   --color-input-text: #111827;
@@ -57,6 +58,27 @@
   --color-app-login-subtitle: #666666;
   --color-app-login-link: #0A185B;
   --color-app-splash-bg: #FFFFFF;
+  --color-app-danger: #D31145;
+  --color-app-text-on-primary-muted: #C7C7C7;
+  --color-app-icon-bg: #F5F6F8;
+  --color-app-border-subtle: #E4E4E7;
+  --color-app-text-muted: #71717A;
+  --color-app-warning-bg: #FFF9501C;
+  --color-app-warning-text: #FFAE00;
+  --color-app-list-items-bg: #CDCDCD29;
+  --color-app-image-placeholder-bg: #D9D9D9;
+  --color-app-badge-bg: #D3114517;
+  --color-app-badge-text: #D31145;
+  --color-app-text-muted-my-list: #737373;
+  --color-app-divider: #C5C8DB;
+  --color-app-danger-text: #FF0000;
+  --color-app-switch-thumb-on: #304CFF;
+  --color-app-switch-thumb-off: #000000;
+  --color-app-switch-track: #00012B1A;
+  --color-app-last-login-bg: #E6E6E6;
+  --color-app-input-bg: #F9FAFB;
+  --color-app-input-border-focus: #0A185B;
+  --color-app-icon-default: #222B45;
 }
 
 .dark {
@@ -74,7 +96,8 @@
   --color-tertiary: #036FED;
   --color-tertiary-foreground: #FFFFFF;
   --color-destructive: #D3114526;
-  --color-destructive-foreground: #DC2626;
+  --color-destructive-foreground: #d31145;
+  --color-accountyet: #A6AAC5;
   --color-input-border: #CBD5E1;
   --color-input-placeholder: #71717A;
   --color-input-text: #111827;
@@ -106,4 +129,25 @@
   --color-app-login-subtitle: #666666;
   --color-app-login-link: #0A185B;
   --color-app-splash-bg: #FFFFFF;
+  --color-app-danger: #D31145;
+  --color-app-text-on-primary-muted: #C7C7C7;
+  --color-app-icon-bg: #F5F6F8;
+  --color-app-border-subtle: #E4E4E7;
+  --color-app-text-muted: #71717A;
+  --color-app-warning-bg: #FFF9501C;
+  --color-app-warning-text: #FFAE00;
+  --color-app-list-items-bg: #CDCDCD29;
+  --color-app-image-placeholder-bg: #D9D9D9;
+  --color-app-badge-bg: #D3114517;
+  --color-app-badge-text: #D31145;
+  --color-app-text-muted-my-list: #737373;
+  --color-app-divider: #C5C8DB;
+  --color-app-danger-text: #FF0000;
+  --color-app-switch-thumb-on: #304CFF;
+  --color-app-switch-thumb-off: #000000;
+  --color-app-switch-track: #00012B1A;
+  --color-app-last-login-bg: #E6E6E6;
+  --color-app-input-bg: #F9FAFB;
+  --color-app-input-border-focus: #0A185B;
+  --color-app-icon-default: #222B45;
 }

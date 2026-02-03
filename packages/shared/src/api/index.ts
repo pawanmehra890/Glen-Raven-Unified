@@ -18,7 +18,7 @@ export const apiClient = axios.create({
 
 /**
  * Get stored access token
- * Note: Implementation differs between web (localStorage) and mobile (AsyncStorage)
+ * Note: Implementation differs between web (localStorage) and mobile (EncryptedSP)
  * This is a placeholder - override in platform-specific code
  */
 let getAccessToken: () => Promise<string | null> = async () => null;

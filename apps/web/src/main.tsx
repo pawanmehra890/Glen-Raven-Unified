@@ -6,6 +6,11 @@ import { router } from './router';
 import './index.css';
 import './theme.css';
 
+import { Logger } from '@glen-raven/shared';
+
+// Configure Shared Logger
+Logger.setRouteGetter(() => window.location.pathname);
+
 // Create a query client
 const queryClient = new QueryClient({
   defaultOptions: {

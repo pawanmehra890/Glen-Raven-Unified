@@ -66,7 +66,16 @@ const iconList = [
   { name: 'X', Component: IconComponents.XIcon },
 ];
 
+import { Logger } from '@glen-raven/shared';
+import { useEffect } from 'react';
+
 const Icons = () => {
+  useEffect(() => {
+    Logger.info('Icons', 'Manual page: Icons Gallery page mounted');
+    // Should automatically pick up /dashboard/icons as the page name
+    Logger.debug('Icons', 'Auto page: This should show the route');
+  }, []);
+
   return (
     <div className="p-8">
       <div className="flex justify-between items-center mb-8">

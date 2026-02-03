@@ -32,6 +32,8 @@ export type OrderHeaderProps = {
   orderNotes?: DropdownOption[];
   onOrderNotesClick?: (option: DropdownOption) => void;
 
+  /** Width of dropdown panels in px (e.g. 332) */
+  dropdownContentWidth?: number;
   className?: string;
 };
 
@@ -51,6 +53,7 @@ const OrderHeader: React.FC<OrderHeaderProps> = ({
   orderDate,
   orderNotes,
   onOrderNotesClick,
+  dropdownContentWidth,
   className,
 }) => {
   const orderInfoData: OrderInfoData = {

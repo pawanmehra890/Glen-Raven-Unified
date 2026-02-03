@@ -92,6 +92,8 @@ const OrderInfo: React.FC<IOrderInfoProps> = ({
                   Order Notes
                 </span>
               }
+              contentWidth={332}
+              sectionTitle="Details"
               options={data.orderNotes}
               onOptionClick={onOrderNotesClick}
               align="end"

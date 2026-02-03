@@ -18,7 +18,42 @@ import { UserProfileIcon2, PlusIcon } from '@/assets/icons';
 import { Button } from '@/components/ui/button';
 import { Tabs } from '@/components/tabs';
 import OrdersTable from '@/components/dashboard/table/orders-table';
-// Order data - replace with actual data from API/state
+
+type ContactDetailsSection = {
+  title: string;
+  details: { label: string; value: string }[];
+};
+
+// Same details data for Contact Details and Order Notes – change per order later
+const contactDetailsData: ContactDetailsSection = {
+  title: 'Details',
+  details: [
+    { label: 'Email ID', value: 'Ashisharma@gmail.com' },
+    { label: 'Contact No', value: '+266-236-214' },
+    { label: 'Billing Address', value: '123 high street road, New York' },
+    { label: 'Customer Since', value: '10-10-2022' },
+  ],
+};
+
+// Customer notes: note content as value, date as label; "+ Add More" action
+const customerNotesData = [
+  {
+    label:
+      'Customer prefers email communication for all order updates. Avoid calling during working hours (9 AM–6 PM).',
+    value: '12-10-2024',
+  },
+  {
+    label:
+      'Customer prefers email communication for all order updates. Avoid calling during working hours (9 AM–6 PM).',
+    value: '12-10-2024',
+  },
+  {
+    label: '+ Add More',
+    value: '',
+    onClick: () => console.log('Add note'),
+  },
+];
+
 const orderData = {
   customerName: 'Anya Sharma',
   customerTags: [
@@ -30,38 +65,9 @@ const orderData = {
   poNumber: '#315156465',
   orderStatus: 'confirmed',
   orderDate: new Date('2024-05-28T10:30:00'),
-  contactDetails: [
-    {
-      label: 'View Details',
-      value: 'view',
-      onClick: () => console.log('View contact details'),
-    },
-    {
-      label: 'Edit Details',
-      value: 'edit',
-      onClick: () => console.log('Edit contact details'),
-    },
-  ],
-  customerNotes: [
-    {
-      label: 'View Notes',
-      value: 'view',
-      onClick: () => console.log('View notes'),
-    },
-    { label: 'Add Note', value: 'add', onClick: () => console.log('Add note') },
-  ],
-  orderNotes: [
-    {
-      label: 'View Order Notes',
-      value: 'view',
-      onClick: () => console.log('View order notes'),
-    },
-    {
-      label: 'Add Order Note',
-      value: 'add',
-      onClick: () => console.log('Add order note'),
-    },
-  ],
+  contactDetails: contactDetailsData.details,
+  customerNotes: customerNotesData,
+  orderNotes: contactDetailsData.details,
 };
 
 const progressSteps = [

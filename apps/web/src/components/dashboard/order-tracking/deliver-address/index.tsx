@@ -35,10 +35,10 @@ const DeliverAddress: React.FC<DeliverAddressProps> = ({
     .join(', ');
 
   return (
-    <div className={cn('bg-white p-4 rounded-lg', className)}>
+    <div className={cn('bg-white p-4', className)}>
       <div className="flex items-center gap-3">
         {/* Icon */}
-        <div className="w-[28px] h-[28px] rounded-full bg-[#E6F1FD] flex items-center justify-center">
+        <div className="w-[28px] h-[28px]  bg-[#E6F1FD] flex items-center justify-center">
           <address.icon
             color={address.iconColor ?? '#4F6BED'}
             width={16}

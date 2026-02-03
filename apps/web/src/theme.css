@@ -4,6 +4,8 @@
 :root {
   --color-background: #FFFFFF;
   --color-foreground: #000000;
+  --color-text: #000000;
+  --color-text-foreground: #FFFFFF;
   --color-foreground-default: #111827;
   --color-background-muted: #F9FAFB;
   --color-muted-foreground: #374151;
@@ -17,6 +19,13 @@
   --color-tertiary-foreground: #FFFFFF;
   --color-destructive: #D3114526;
   --color-destructive-foreground: #DC2626;
+  --color-success: #22C55E;
+  --color-success-foreground: #FFFFFF;
+  --color-warning: #FBBF24;
+  --color-warning-foreground: #FFFFFF;
+  --color-gray: #6B7280;
+  --color-gray-foreground: #FFFFFF;
+  --color-border: #E5E7EB;
   --color-input-border: #CBD5E1;
   --color-input-placeholder: #71717A;
   --color-input-text: #111827;

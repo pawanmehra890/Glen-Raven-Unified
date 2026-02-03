@@ -1,1 +1,1 @@
-export {default} from '@/src/screens/onboarding/SplashScreen';
+export { default } from '@/src/screens/onboarding/SplashScreen';

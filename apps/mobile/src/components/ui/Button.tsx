@@ -1,8 +1,19 @@
 import { useTheme } from '@glen-raven/ui/themes';
-import { spacing, typography, borderRadius, } from '@glen-raven/ui/themes/tokens';
+import {
+  spacing,
+  typography,
+  borderRadius,
+} from '@glen-raven/ui/themes/tokens';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, TextStyle, TouchableOpacity, ViewStyle, } from 'react-native';
+import {
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  TextStyle,
+  TouchableOpacity,
+  ViewStyle,
+} from 'react-native';
 
 interface GradientConfig {
   colors: [string, string, ...string[]];
@@ -71,14 +82,13 @@ export const Button: React.FC<ButtonProps> = ({
     gradient ||
     (variant === 'primary'
       ? {
-        colors: [colors['app-button-primary-dark'], colors['app-button-primary-light']] as [
-          string,
-          string,
-          ...string[],
-        ],
-        start: { x: 0, y: 0 },
-        end: { x: 1.5, y: 0 },
-      }
+          colors: [
+            colors['app-button-primary-dark'],
+            colors['app-button-primary-light'],
+          ] as [string, string, ...string[]],
+          start: { x: 0, y: 0 },
+          end: { x: 1.5, y: 0 },
+        }
       : undefined);
 
   if (activeGradient) {

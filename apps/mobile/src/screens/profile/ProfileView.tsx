@@ -1,6 +1,14 @@
 import React from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  ViewStyle,
+} from 'react-native';
 
 import {
   AppPreferenceIcon,
@@ -22,7 +30,12 @@ import {
   TermConditionIcon,
 } from '@/assets/icons';
 
-import { borderRadius, margin, padding as paddingTokens, typography } from '@glen-raven/ui';
+import {
+  borderRadius,
+  margin,
+  padding as paddingTokens,
+  typography,
+} from '@glen-raven/ui';
 import { useTheme } from '@glen-raven/ui/themes';
 
 import type { ProfileData } from './index';
@@ -63,10 +76,17 @@ export default function ProfileView({
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
 
-  const fullName = profile ? `${profile.firstName} ${profile.lastName}`.trim() : '—';
+  const fullName = profile
+    ? `${profile.firstName} ${profile.lastName}`.trim()
+    : '—';
   const email = profile?.email || '—';
 
-  const AccountCard: React.FC<AccountCardProps> = ({ title, icon, onPress, style }) => {
+  const AccountCard: React.FC<AccountCardProps> = ({
+    title,
+    icon,
+    onPress,
+    style,
+  }) => {
     return (
       <Pressable
         onPress={onPress}
@@ -86,7 +106,12 @@ export default function ProfileView({
     );
   };
 
-  const GeneralRow: React.FC<GeneralRowProps> = ({ title, icon, onPress, style }) => {
+  const GeneralRow: React.FC<GeneralRowProps> = ({
+    title,
+    icon,
+    onPress,
+    style,
+  }) => {
     return (
       <Pressable
         onPress={onPress}
@@ -138,7 +163,9 @@ export default function ProfileView({
             <Text style={dynamicStyles.profileEmail}>{email}</Text>
 
             <View style={dynamicStyles.badge}>
-              <Text style={dynamicStyles.badgeText}>Trivantage Plus Member</Text>
+              <Text style={dynamicStyles.badgeText}>
+                Trivantage Plus Member
+              </Text>
             </View>
           </View>
         </LinearGradient>
@@ -234,13 +261,18 @@ export default function ProfileView({
 
       <Pressable
         onPress={onLogout}
-        style={({ pressed }) => [dynamicStyles.logoutBtn, pressed && dynamicStyles.logoutPressed]}
+        style={({ pressed }) => [
+          dynamicStyles.logoutBtn,
+          pressed && dynamicStyles.logoutPressed,
+        ]}
       >
         <LogOutIcon width={18} height={18} />
         <Text style={dynamicStyles.logoutText}>Logout</Text>
       </Pressable>
 
-      <Text style={dynamicStyles.versionText}>Version 2.4.1 • Build 2025.03</Text>
+      <Text style={dynamicStyles.versionText}>
+        Version 2.4.1 • Build 2025.03
+      </Text>
     </ScrollView>
   );
 }

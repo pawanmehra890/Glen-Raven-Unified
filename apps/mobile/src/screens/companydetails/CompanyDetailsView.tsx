@@ -1,12 +1,20 @@
 import React from 'react';
 import { useRouter } from 'expo-router';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 
 import { EditIcon } from '@/assets/icons';
 import { Header } from '@/src/components/ui/Header';
 
-import { borderRadius, margin, padding as paddingTokens, typography } from '@glen-raven/ui';
+import {
+  borderRadius,
+  margin,
+  padding as paddingTokens,
+  typography,
+} from '@glen-raven/ui';
 import { useTheme } from '@glen-raven/ui/themes';
 
 import type { CompanyDetailsData } from './index';
@@ -22,12 +30,19 @@ export default function CompanyDetailsView({ company, onEdit }: Props) {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
 
-  const cityStateZip = [company?.city?.trim(), company?.state?.trim(), company?.zip?.trim()]
+  const cityStateZip = [
+    company?.city?.trim(),
+    company?.state?.trim(),
+    company?.zip?.trim(),
+  ]
     .filter(Boolean)
     .join(', ');
 
   return (
-    <SafeAreaView style={dynamicStyles.safeArea} edges={['top', 'left', 'right']}>
+    <SafeAreaView
+      style={dynamicStyles.safeArea}
+      edges={['top', 'left', 'right']}
+    >
       <Header
         title="Company Details"
         onBack={() => router.back()}

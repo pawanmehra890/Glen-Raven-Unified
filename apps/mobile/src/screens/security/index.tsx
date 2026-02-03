@@ -12,7 +12,9 @@ function randomPassword(len = 6) {
 }
 
 export default function SecurityController() {
-  const [activeView, setActiveView] = useState<'security' | 'password'>('security');
+  const [activeView, setActiveView] = useState<'security' | 'password'>(
+    'security'
+  );
   const [password, setPassword] = useState<string>(() => randomPassword(6));
 
   const openPassword = () => {

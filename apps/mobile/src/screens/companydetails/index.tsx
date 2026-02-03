@@ -20,7 +20,7 @@ export default function CompanyDetailsController() {
   const [company, setCompany] = useState<CompanyDetailsData | null>(null);
 
   useEffect(() => {
-    // TODO: Replace with API call 
+    // TODO: Replace with API call
     setCompany({
       companyName: 'Strait stitch canvas',
       account: '10008272',

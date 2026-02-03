@@ -9,12 +9,20 @@ import {
   Text,
   View,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 
 import { DotSeperatorIcon, PlusIcon } from '@/assets/icons';
 import { Header } from '@/src/components/ui/Header';
 
-import { borderRadius, margin, padding as paddingTokens, typography } from '@glen-raven/ui';
+import {
+  borderRadius,
+  margin,
+  padding as paddingTokens,
+  typography,
+} from '@glen-raven/ui';
 import { useTheme } from '@glen-raven/ui/themes';
 
 import type { MyList } from './index';
@@ -27,17 +35,41 @@ interface Props {
   onAddToCart?: (listId: string) => void;
 }
 
-function ImageTile({ uri, size, radius, placeholderColor }: { uri: string; size: { w: number; h: number }; radius: number; placeholderColor: string }) {
+function ImageTile({
+  uri,
+  size,
+  radius,
+  placeholderColor,
+}: {
+  uri: string;
+  size: { w: number; h: number };
+  radius: number;
+  placeholderColor: string;
+}) {
   const [failed, setFailed] = useState(false);
 
   if (failed) {
-    return <View style={{ width: size.w, height: size.h, borderRadius: radius, backgroundColor: placeholderColor }} />;
+    return (
+      <View
+        style={{
+          width: size.w,
+          height: size.h,
+          borderRadius: radius,
+          backgroundColor: placeholderColor,
+        }}
+      />
+    );
   }
 
   return (
     <Image
       source={{ uri }}
-      style={{ width: size.w, height: size.h, borderRadius: radius, backgroundColor: placeholderColor }}
+      style={{
+        width: size.w,
+        height: size.h,
+        borderRadius: radius,
+        backgroundColor: placeholderColor,
+      }}
       resizeMode="cover"
       onError={() => setFailed(true)}
     />
@@ -60,7 +92,10 @@ export default function MyListView({
   const tileRadius = borderRadius['2xl'];
 
   return (
-    <SafeAreaView style={dynamicStyles.safeArea} edges={['top', 'left', 'right']}>
+    <SafeAreaView
+      style={dynamicStyles.safeArea}
+      edges={['top', 'left', 'right']}
+    >
       <Header
         title="My List"
         onBack={() => router.back()}
@@ -86,7 +121,8 @@ export default function MyListView({
 
         <View style={dynamicStyles.infoCard}>
           <Text style={dynamicStyles.infoText}>
-            Using the Requisition List function is a great way to quickly re-order the items you use every day.
+            Using the Requisition List function is a great way to quickly
+            re-order the items you use every day.
           </Text>
         </View>
 
@@ -117,14 +153,24 @@ export default function MyListView({
                     </Text>
 
                     <View style={dynamicStyles.privacyBadge}>
-                      <Text style={dynamicStyles.privacyBadgeText}>{list.privacy}</Text>
+                      <Text style={dynamicStyles.privacyBadgeText}>
+                        {list.privacy}
+                      </Text>
                     </View>
                   </View>
 
                   <View style={dynamicStyles.subRow}>
-                    <Text style={dynamicStyles.subText}>By {list.createdBy}</Text>
-                    <DotSeperatorIcon width={10} height={10} color={colors['app-text-muted-my-list']} />
-                    <Text style={dynamicStyles.subText}>{list.updatedAtLabel}</Text>
+                    <Text style={dynamicStyles.subText}>
+                      By {list.createdBy}
+                    </Text>
+                    <DotSeperatorIcon
+                      width={10}
+                      height={10}
+                      color={colors['app-text-muted-my-list']}
+                    />
+                    <Text style={dynamicStyles.subText}>
+                      {list.updatedAtLabel}
+                    </Text>
                   </View>
                 </View>
 
@@ -137,9 +183,14 @@ export default function MyListView({
               <View style={dynamicStyles.actionsRow}>
                 <Pressable
                   onPress={() => onRemoveList?.(list.id)}
-                  style={({ pressed }) => [dynamicStyles.actionBtn, pressed && dynamicStyles.pressed]}
+                  style={({ pressed }) => [
+                    dynamicStyles.actionBtn,
+                    pressed && dynamicStyles.pressed,
+                  ]}
                 >
-                  <Text style={[dynamicStyles.actionText, dynamicStyles.removeText]}>
+                  <Text
+                    style={[dynamicStyles.actionText, dynamicStyles.removeText]}
+                  >
                     Remove List
                   </Text>
                 </Pressable>
@@ -148,7 +199,10 @@ export default function MyListView({
 
                 <Pressable
                   onPress={() => onDuplicateList?.(list.id)}
-                  style={({ pressed }) => [dynamicStyles.actionBtn, pressed && dynamicStyles.pressed]}
+                  style={({ pressed }) => [
+                    dynamicStyles.actionBtn,
+                    pressed && dynamicStyles.pressed,
+                  ]}
                 >
                   <Text style={dynamicStyles.actionText}>Duplicate List</Text>
                 </Pressable>
@@ -157,7 +211,10 @@ export default function MyListView({
 
                 <Pressable
                   onPress={() => onAddToCart?.(list.id)}
-                  style={({ pressed }) => [dynamicStyles.actionBtn, pressed && dynamicStyles.pressed]}
+                  style={({ pressed }) => [
+                    dynamicStyles.actionBtn,
+                    pressed && dynamicStyles.pressed,
+                  ]}
                 >
                   <Text style={dynamicStyles.actionText}>Add to Cart</Text>
                 </Pressable>

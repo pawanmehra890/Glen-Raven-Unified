@@ -9,9 +9,12 @@ export const DotSeperatorIcon = ({
   ...props
 }: SvgIconProps): JSX.Element => (
   <Svg width="4" height="4" viewBox="0 0 4 4" fill="none">
-<Path d="M2 3C2.55228 3 3 2.55228 3 2C3 1.44772 2.55228 1 2 1C1.44772 1 1 1.44772 1 2C1 2.55228 1.44772 3 2 3Z" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</Svg>
-
-
-
+    <Path
+      d="M2 3C2.55228 3 3 2.55228 3 2C3 1.44772 2.55228 1 2 1C1.44772 1 1 1.44772 1 2C1 2.55228 1.44772 3 2 3Z"
+      stroke="#737373"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </Svg>
 );

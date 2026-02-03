@@ -16,5 +16,3 @@ export const webLoginSchema = loginSchema.extend({
 });
 
 export type LoginFormData = z.infer<typeof loginSchema> & { agree?: boolean };
-
-

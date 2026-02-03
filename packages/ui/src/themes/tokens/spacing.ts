@@ -59,7 +59,7 @@ export const padding = {
   '2xl': spacing[6],
   '3xl': spacing[7],
   full: spacing[8],
-}
+};
 
 export const margin = {
   none: 0,
@@ -71,7 +71,7 @@ export const margin = {
   '2xl': spacing[6],
   '3xl': spacing[7],
   full: spacing[8],
-}
+};
 
 export type Spacing = typeof spacing;
 export type BorderRadius = typeof borderRadius;

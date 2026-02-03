@@ -21,6 +21,7 @@ export const lightColors = {
   placeHolderColor: '#777C9B',
   'term-Condition-txt-Color': '#2A3150',
   textInputBgColor: '#F2F3F7',
+  'bg-gust-bg': '#010E23',
 
   // --- Web Component Colors ---
   'input-border': '#CBD5E1',
@@ -120,7 +121,7 @@ export const darkColors = {
   placeHolderColor: '#777C9B',
   'term-Condition-txt-Color': '#2A3150',
   textInputBgColor: '#F2F3F7',
-
+  'bg-gust-bg': '#010E23',
   // --- Web Component Colors ---
   'input-border': '#CBD5E1',
   'input-placeholder': '#71717A',

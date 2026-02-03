@@ -9,12 +9,20 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import { Header } from '@/src/components/ui/Header';
 
-import { borderRadius, margin, padding as paddingTokens, typography } from '@glen-raven/ui';
+import {
+  borderRadius,
+  margin,
+  padding as paddingTokens,
+  typography,
+} from '@glen-raven/ui';
 import { useTheme } from '@glen-raven/ui/themes';
 
 type Props = {
@@ -48,7 +56,10 @@ export default function PasswordChangeView({
   };
 
   return (
-    <SafeAreaView style={dynamicStyles.safeArea} edges={['top', 'left', 'right']}>
+    <SafeAreaView
+      style={dynamicStyles.safeArea}
+      edges={['top', 'left', 'right']}
+    >
       <Header title="Security" onBack={back} />
 
       <ScrollView
@@ -62,7 +73,9 @@ export default function PasswordChangeView({
         <View style={dynamicStyles.card}>
           <Text style={dynamicStyles.label}>Password</Text>
 
-          {showError ? <Text style={dynamicStyles.requiredText}>Required*</Text> : null}
+          {showError ? (
+            <Text style={dynamicStyles.requiredText}>Required*</Text>
+          ) : null}
 
           <View
             style={[
@@ -91,7 +104,10 @@ export default function PasswordChangeView({
             <Pressable
               onPress={() => setSecure(p => !p)}
               hitSlop={10}
-              style={({ pressed }) => [dynamicStyles.eyeBtn, pressed && dynamicStyles.eyePressed]}
+              style={({ pressed }) => [
+                dynamicStyles.eyeBtn,
+                pressed && dynamicStyles.eyePressed,
+              ]}
             >
               <Ionicons
                 name={secure ? 'eye-off-outline' : 'eye-outline'}

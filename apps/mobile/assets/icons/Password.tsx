@@ -8,7 +8,13 @@ export const Password = ({
   color = '#000000',
   ...props
 }: SvgIconProps): JSX.Element => (
-  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" {...props as any}>
+  <Svg
+    width={width}
+    height={height}
+    viewBox="0 0 24 24"
+    fill="none"
+    {...(props as any)}
+  >
     <Path
       fillRule="evenodd"
       clipRule="evenodd"

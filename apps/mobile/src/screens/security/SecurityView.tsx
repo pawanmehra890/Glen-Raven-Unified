@@ -9,12 +9,24 @@ import {
   Text,
   View,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 
-import { ArrowForwardIcon, BiometricAccessIcon, TwoFactorIcon } from '@/assets/icons';
+import {
+  ArrowForwardIcon,
+  BiometricAccessIcon,
+  TwoFactorIcon,
+} from '@/assets/icons';
 import { Header } from '@/src/components/ui/Header';
 
-import { borderRadius, margin, padding as paddingTokens, typography } from '@glen-raven/ui';
+import {
+  borderRadius,
+  margin,
+  padding as paddingTokens,
+  typography,
+} from '@glen-raven/ui';
 import { useTheme } from '@glen-raven/ui/themes';
 
 type Props = {
@@ -31,7 +43,10 @@ export default function SecurityView({ onChangePassword }: Props) {
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
 
   const switchTrack = useMemo(
-    () => ({ false: colors['app-switch-track'], true: colors['app-switch-track'] }),
+    () => ({
+      false: colors['app-switch-track'],
+      true: colors['app-switch-track'],
+    }),
     [colors]
   );
 
@@ -40,7 +55,10 @@ export default function SecurityView({ onChangePassword }: Props) {
   };
 
   return (
-    <SafeAreaView style={dynamicStyles.safeArea} edges={['top', 'left', 'right']}>
+    <SafeAreaView
+      style={dynamicStyles.safeArea}
+      edges={['top', 'left', 'right']}
+    >
       <Header title="Security" onBack={() => router.back()} />
 
       <ScrollView
@@ -53,15 +71,24 @@ export default function SecurityView({ onChangePassword }: Props) {
       >
         <Pressable
           onPress={onChangePassword}
-          style={({ pressed }) => [dynamicStyles.card, pressed && dynamicStyles.pressed]}
+          style={({ pressed }) => [
+            dynamicStyles.card,
+            pressed && dynamicStyles.pressed,
+          ]}
         >
           <View style={dynamicStyles.cardRow}>
             <View style={dynamicStyles.textCol}>
               <Text style={dynamicStyles.cardTitle}>Change Password</Text>
-              <Text style={dynamicStyles.cardSubTitle}>Update your account password</Text>
+              <Text style={dynamicStyles.cardSubTitle}>
+                Update your account password
+              </Text>
             </View>
 
-            <ArrowForwardIcon width={18} height={18} color={colors['app-text-primary']} />
+            <ArrowForwardIcon
+              width={18}
+              height={18}
+              color={colors['app-text-primary']}
+            />
           </View>
         </Pressable>
 
@@ -69,7 +96,11 @@ export default function SecurityView({ onChangePassword }: Props) {
           <View style={dynamicStyles.cardRow}>
             <View style={dynamicStyles.leftRow}>
               <View style={dynamicStyles.iconCircle}>
-                <BiometricAccessIcon width={20} height={20} color={colors['app-bg']} />
+                <BiometricAccessIcon
+                  width={20}
+                  height={20}
+                  color={colors['app-bg']}
+                />
               </View>
 
               <View style={dynamicStyles.textCol}>
@@ -99,11 +130,17 @@ export default function SecurityView({ onChangePassword }: Props) {
           <View style={dynamicStyles.cardRow}>
             <View style={dynamicStyles.leftRow}>
               <View style={dynamicStyles.iconCircle}>
-                <TwoFactorIcon width={20} height={20} color={colors['app-bg']} />
+                <TwoFactorIcon
+                  width={20}
+                  height={20}
+                  color={colors['app-bg']}
+                />
               </View>
 
               <View style={dynamicStyles.textCol}>
-                <Text style={dynamicStyles.cardTitle}>Two Factor Authentication</Text>
+                <Text style={dynamicStyles.cardTitle}>
+                  Two Factor Authentication
+                </Text>
                 <Text style={dynamicStyles.cardSubTitle}>
                   Add an extra layer of protection
                 </Text>
@@ -136,10 +173,16 @@ export default function SecurityView({ onChangePassword }: Props) {
             <View style={dynamicStyles.cardRow}>
               <View style={dynamicStyles.textCol}>
                 <Text style={dynamicStyles.cardTitle}>Active Sessions</Text>
-                <Text style={dynamicStyles.cardSubTitle}>Device Currently Logged In</Text>
+                <Text style={dynamicStyles.cardSubTitle}>
+                  Device Currently Logged In
+                </Text>
               </View>
 
-              <ArrowForwardIcon width={18} height={18} color={colors['app-text-primary']} />
+              <ArrowForwardIcon
+                width={18}
+                height={18}
+                color={colors['app-text-primary']}
+              />
             </View>
           </Pressable>
 
@@ -156,7 +199,9 @@ export default function SecurityView({ onChangePassword }: Props) {
 
         <View style={dynamicStyles.lastLoginCard}>
           <Text style={dynamicStyles.lastLoginLabel}>Last Login</Text>
-          <Text style={dynamicStyles.lastLoginValue}>Today, 5:45 PM via iPhone 16</Text>
+          <Text style={dynamicStyles.lastLoginValue}>
+            Today, 5:45 PM via iPhone 16
+          </Text>
         </View>
       </ScrollView>
     </SafeAreaView>

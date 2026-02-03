@@ -15,7 +15,7 @@ import {
   View
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Controller } from 'react-hook-form';
+import { Controller, useWatch } from 'react-hook-form';
 import { useRouter } from 'expo-router';
 
 const { fontSize, fontWeight, lineHeight, } = typography;
@@ -36,6 +36,15 @@ export const LoginScreen: React.FC = () => {
       console.error('Login Error:', error);
     }
   });
+
+  const emailValue = useWatch({
+    control,
+    name: 'email',
+    defaultValue: '',
+  });
+
+  const isEmailEntered = emailValue && emailValue.trim().length > 0;
+
   const handleForgotPassword = () => {
     router.push('/forgotpassword');
   };
@@ -68,15 +77,18 @@ export const LoginScreen: React.FC = () => {
             control={control}
             name="email"
             render={({ field: { onChange, value } }) => (
-              <TextInput
-                placeholder="Username or Account No."
-                value={value}
-                onChangeText={onChange}
-                icon={Profile}
-                error={errors.email?.message}
-                keyboardType="email-address"
-                containerStyle={dynamicStyles.inputContainer}
-              />
+              <View>
+                <Text style={dynamicStyles.requiredLabel}>Required *</Text>
+                <TextInput
+                  placeholder="Username or Account No."
+                  value={value}
+                  onChangeText={onChange}
+                  icon={<Profile />}
+                  error={errors.email?.message}
+                  keyboardType="email-address"
+                  containerStyle={dynamicStyles.inputContainer}
+                />
+              </View>
             )}
           />
 
@@ -88,7 +100,7 @@ export const LoginScreen: React.FC = () => {
                 placeholder="Password"
                 value={value}
                 onChangeText={onChange}
-                icon={Password}
+                icon={<Password />}
                 secureTextEntry
                 error={errors.password?.message}
                 containerStyle={dynamicStyles.passwordContainer}
@@ -115,6 +127,7 @@ export const LoginScreen: React.FC = () => {
               loading={isSubmitting}
               fullWidth
               size="large"
+              variant={isEmailEntered ? 'primary' : 'secondary'}
               containerStyle={dynamicStyles.continueButton}
             />
             <Button
@@ -133,21 +146,24 @@ export const LoginScreen: React.FC = () => {
           <View style={dynamicStyles.line}></View>
         </View>
 
-        <Button
-          title="Become a Customer"
-          onPress={() => {/* Navigation */ }}
-          fullWidth
-          size="large"
-          containerStyle={dynamicStyles.becomeCustomerButton}
-        />
-        <Button
-          title="Browse as Guest"
-          onPress={() => router.replace('/(tabs)')}
-          variant="secondary"
-          fullWidth
-          size="large"
-          containerStyle={dynamicStyles.guestButton}
-        />
+        <View style={dynamicStyles.bottomBtns}>
+          <Button
+            title="Become a Customer"
+            onPress={() => {/* Navigation */ }}
+            fullWidth
+            size="large"
+            containerStyle={dynamicStyles.becomeCustomerButton}
+          />
+          <Button
+            title="Browse as a Guest"
+            onPress={() => router.replace('/(tabs)')}
+            variant="secondary"
+            fullWidth
+            size="large"
+            containerStyle={dynamicStyles.guestButton}
+          />
+        </View>
+
         <View style={dynamicStyles.termsContainer}>
           <Text style={dynamicStyles.termsText}>
             By clicking the "Continue", i have read and agree with the
@@ -175,13 +191,18 @@ const styles = (colors: any) => StyleSheet.create({
     paddingBottom: padding.full,
   },
   id_passwordcontainer: {
-    marginTop: margin.full,
+    marginTop: margin.xl,
     paddingHorizontal: padding.xl,
     paddingTop: padding.full,
-    borderWidth: 0.2,
-    borderColor: colors['app-border'],
+    marginBottom: margin.full,
+    borderColor: colors['app-input-border'],
     borderRadius: borderRadius['2xl'],
-    marginBottom: margin.full
+    backgroundColor: colors['app-bg'],
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 2,
   },
   logoContainer: {
     alignItems: 'center',
@@ -202,9 +223,15 @@ const styles = (colors: any) => StyleSheet.create({
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: fontSize.sm,
+    fontSize: fontSize.base,
     color: colors['app-login-subtitle'],
     textAlign: 'center',
+  },
+  requiredLabel: {
+    fontSize: fontSize.xs,
+    color: colors['app-input-border-error'],
+    marginBottom: 4,
+    fontWeight: fontWeight.bold,
   },
   inputContainer: {
     marginBottom: 16,
@@ -252,11 +279,12 @@ const styles = (colors: any) => StyleSheet.create({
     marginBottom: 12,
     flexDirection: 'row',
     justifyContent: 'center',
-    // gap: 12,
+
   },
   signUpText: {
     fontSize: fontSize.sm,
-    color: colors['app-text-placeholder'],
+    color: colors.accountyet,
+    paddingHorizontal: padding.sm,
   },
   becomeCustomerButton: {
     marginBottom: 12,
@@ -272,12 +300,12 @@ const styles = (colors: any) => StyleSheet.create({
   },
   termsText: {
     fontSize: fontSize.sm,
-    color: colors['app-text-secondary'],
+    color: colors['term-Condition-txt-Color'],
 
   },
   termsLink: {
     fontSize: fontSize.xs,
-    color: colors['app-text-primary'],
+    color: colors['term-Condition-txt-Color'],
     fontWeight: fontWeight.semibold,
     textDecorationLine: 'underline',
   },
@@ -285,10 +313,25 @@ const styles = (colors: any) => StyleSheet.create({
     width: '30%',
     height: 1,
     backgroundColor: colors.accountyet,
-    borderWidth: 1,
+    borderWidth: 0.3,
     borderColor: colors.accountyet,
     borderRadius: borderRadius.full,
-  }
+  },
+  bottomBtns: {
+    marginTop: margin.sm,
+    paddingHorizontal: padding.xl,
+    paddingTop: padding.full,
+    marginBottom: margin.full,
+    borderColor: colors['app-input-border'],
+    borderRadius: borderRadius['2xl'],
+    backgroundColor: colors['app-bg'],
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 2,
+  },
+
 });
 
 export default LoginScreen;

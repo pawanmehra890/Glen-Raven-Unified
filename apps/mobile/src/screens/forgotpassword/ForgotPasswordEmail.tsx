@@ -1,4 +1,5 @@
 import { Button } from '@/src/components/ui/Button';
+import { Email } from '@/assets/icons';
 import { StepIndicator } from '@/src/components/ui/StepIndicator';
 import { TextInput } from '@/src/components/ui/TextInput';
 import { borderRadius, margin, padding as paddingTokens, typography } from '@glen-raven/ui';
@@ -34,7 +35,7 @@ export default function ForgotPasswordEmail({ email, setEmail, emailError, onNex
                     placeholder="Enter your registered email"
                     value={email}
                     onChangeText={setEmail}
-                    icon="envelope-o"
+                    icon={<Email />}
                     error={emailError}
                     keyboardType="email-address"
                     containerStyle={dynamicStyles.inputContainer}
@@ -47,10 +48,6 @@ export default function ForgotPasswordEmail({ email, setEmail, emailError, onNex
                     size="large"
                     containerStyle={dynamicStyles.button}
                 />
-            </View>
-
-            <View style={dynamicStyles.footer}>
-                <StepIndicator currentStep={1} totalSteps={3} />
             </View>
         </View>
     );
@@ -69,23 +66,22 @@ const styles = (colors: any) => StyleSheet.create({
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.08,
         shadowRadius: 12,
-        elevation: 3,
+        elevation: 1,
     },
     headingContainer: {
         marginBottom: margin.xl,
-        alignItems: 'center',
+        // alignItems: 'center',
     },
     title: {
         fontSize: fontSize['2xl'],
         fontWeight: fontWeight.bold,
         color: colors['app-login-title'],
         marginBottom: 8,
-        textAlign: 'center',
+        // textAlign: 'center',
     },
     subtitle: {
-        fontSize: fontSize.sm,
-        color: colors['app-login-subtitle'] || '#666666',
-        textAlign: 'center',
+        fontSize: fontSize.base,
+        color: colors['app-text-muted-my-list'],
         lineHeight: 20,
     },
     formContainer: {

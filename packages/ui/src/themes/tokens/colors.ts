@@ -18,6 +18,9 @@ export const lightColors = {
   destructive: '#D3114526',
   'destructive-foreground': '#d31145',
   accountyet: '#A6AAC5',
+  placeHolderColor: '#777C9B',
+  'term-Condition-txt-Color': '#2A3150',
+  textInputBgColor: '#F2F3F7',
 
   // --- Web Component Colors ---
   'input-border': '#CBD5E1',
@@ -114,6 +117,9 @@ export const darkColors = {
   destructive: '#D3114526',
   'destructive-foreground': '#d31145',
   accountyet: '#A6AAC5',
+  placeHolderColor: '#777C9B',
+  'term-Condition-txt-Color': '#2A3150',
+  textInputBgColor: '#F2F3F7',
 
   // --- Web Component Colors ---
   'input-border': '#CBD5E1',

@@ -34,7 +34,7 @@ export default function OtpInput({ value, onChange, length = 4 }: Props) {
                 <TextInput
                     key={idx}
                     ref={ref => { refs.current[idx] = ref; }}
-                    style={[styles(colors).input, focusedIndex === idx && styles(colors).focusedInput]}
+                    style={[styles(colors).input, (focusedIndex === idx || !!value[idx]) && styles(colors).focusedInput]}
                     keyboardType="number-pad"
                     maxLength={1}
                     value={value[idx] || ''}
@@ -58,12 +58,12 @@ export default function OtpInput({ value, onChange, length = 4 }: Props) {
 const styles = (colors: any) => StyleSheet.create({
     row: { flexDirection: 'row', justifyContent: 'center', marginBottom: 16 },
     input: {
-        width: 48,
-        height: 48,
-        borderRadius: 24,
+        width: '16%',
+        height: '100%',
+        borderRadius: 50,
         borderWidth: 1.5,
-        borderColor: colors['app-border'],
-        backgroundColor: colors['app-bg'],
+        borderColor: colors['app-input-border'],
+        backgroundColor: colors.textInputBgColor,
         fontSize: 22,
         marginHorizontal: 8,
         color: colors['app-text'],

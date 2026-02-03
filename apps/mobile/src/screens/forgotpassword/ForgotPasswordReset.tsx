@@ -1,4 +1,5 @@
 import { Button } from '@/src/components/ui/Button';
+import { Password as PasswordIcon } from '@/assets/icons';
 import PasswordStrengthMeter from '@/src/components/ui/PasswordStrengthMeter';
 import { StepIndicator } from '@/src/components/ui/StepIndicator';
 import { TextInput } from '@/src/components/ui/TextInput';
@@ -43,7 +44,7 @@ export default function ForgotPasswordReset({
                     value={password}
                     onChangeText={setPassword}
                     secureTextEntry
-                    icon="lock"
+                    icon={<PasswordIcon />}
                     containerStyle={dynamicStyles.inputContainer}
                 />
 
@@ -52,7 +53,7 @@ export default function ForgotPasswordReset({
                     value={confirmPassword}
                     onChangeText={setConfirmPassword}
                     secureTextEntry
-                    icon="lock"
+                    icon={<PasswordIcon />}
                     containerStyle={dynamicStyles.inputContainer}
                 />
 
@@ -72,9 +73,7 @@ export default function ForgotPasswordReset({
                 />
             </View>
 
-            <View style={dynamicStyles.footer}>
-                <StepIndicator currentStep={3} totalSteps={3} />
-            </View>
+
         </View>
     );
 }
@@ -96,19 +95,19 @@ const styles = (colors: any) => StyleSheet.create({
     },
     headingContainer: {
         marginBottom: margin.xl,
-        alignItems: 'center',
+        // alignItems: 'center',
     },
     title: {
         fontSize: fontSize['2xl'],
         fontWeight: fontWeight.bold,
         color: colors['app-login-title'],
         marginBottom: 8,
-        textAlign: 'center',
+        // textAlign: 'center',
     },
     subtitle: {
-        fontSize: fontSize.sm,
+        fontSize: fontSize.md,
         color: colors['app-login-subtitle'] || '#666666',
-        textAlign: 'center',
+        // textAlign: 'center',
         lineHeight: 20,
     },
     formContainer: {

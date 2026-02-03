@@ -11,7 +11,7 @@ import { ResponsiveSize } from './responsive';
  */
 export const typography = {
   fontFamily: {
-    sans: ['Inter', 'system-ui', 'sans-serif'],
+    sans: ['Inter', 'system-ui', 'sans-serif',],
   },
   fontSize: {
     xs: ResponsiveSize.fontSize(12),

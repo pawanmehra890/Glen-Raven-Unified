@@ -10,9 +10,7 @@ export { TermConditionIcon } from './TermCondition';
 export { ShippingAddressesIcon } from './ShippingAddresses';
 export { Profile } from './Profile';
 export { Password } from './Password';
-
-// export { SecurityIcon } from './Security';
-// export { QuickOrderIcon } from './QuickOrder';
+export { Email } from './Email';
 export { SecurityIcon } from './Security';
 export { QuickOrderIcon } from './QuickOrder';
 export { PoliciesIcon } from './Policies';

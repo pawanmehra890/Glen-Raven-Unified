@@ -8,6 +8,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import ForgotPasswordEmail from './ForgotPasswordEmail';
 import ForgotPasswordOTP from './ForgotPasswordOTP';
 import ForgotPasswordReset from './ForgotPasswordReset';
+import { StepIndicator } from '@/src/components/ui/StepIndicator';
 
 export type ForgotPasswordStep = 'email' | 'otp' | 'verifying' | 'reset';
 
@@ -108,8 +109,16 @@ export default function ForgotPasswordController() {
         }
     };
 
+    const getStepIndex = () => {
+        switch (step) {
+            case 'email': return 1;
+            case 'otp':
+            case 'verifying': return 2;
+            case 'reset': return 3;
+            default: return 1;
+        }
+    };
     const dynamicStyles = styles(colors);
-
     return (
         <SafeAreaView style={dynamicStyles.safeArea}>
             <Header
@@ -127,6 +136,9 @@ export default function ForgotPasswordController() {
                 showsVerticalScrollIndicator={false}
             >
                 {renderStep()}
+                <View style={{ marginTop: margin.xl }}>
+                    <StepIndicator currentStep={getStepIndex()} totalSteps={3} />
+                </View>
             </ScrollView>
         </SafeAreaView>
     );

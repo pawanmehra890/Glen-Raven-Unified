@@ -81,9 +81,6 @@ export default function ForgotPasswordOTP({ email, otp, setOtp, timer, setTimer,
                 </View>
             </View>
 
-            <View style={dynamicStyles.footer}>
-                <StepIndicator currentStep={2} totalSteps={3} />
-            </View>
         </View>
     );
 }
@@ -105,7 +102,7 @@ const styles = (colors: any) => StyleSheet.create({
     },
     headingContainer: {
         marginBottom: margin.xl,
-        alignItems: 'center',
+        // alignItems: 'center',
     },
     title: {
         fontSize: fontSize['2xl'],
@@ -114,15 +111,15 @@ const styles = (colors: any) => StyleSheet.create({
         marginBottom: 8,
     },
     subtitle: {
-        fontSize: fontSize.sm,
+        fontSize: fontSize.md,
         color: colors['app-login-subtitle'] || '#666666',
-        textAlign: 'center',
+        // textAlign: 'center',
         lineHeight: 20,
         marginBottom: 8,
     },
     email: {
         fontSize: fontSize.sm,
-        color: colors['app-login-link'] || '#0A185B',
+        color: colors['app-switch-thumb-on'],
         fontWeight: fontWeight.semibold,
         textDecorationLine: 'underline',
     },
@@ -131,7 +128,7 @@ const styles = (colors: any) => StyleSheet.create({
         alignItems: 'center',
     },
     button: {
-        marginTop: 32,
+        // marginTop: 32,
         width: '100%',
         backgroundColor: colors['app-primary'],
     },
@@ -151,9 +148,9 @@ const styles = (colors: any) => StyleSheet.create({
         fontSize: fontSize.sm,
     },
     resend: {
-        color: colors['app-login-link'] || '#0A185B',
-        fontWeight: fontWeight.bold,
         fontSize: fontSize.sm,
+        color: colors['app-switch-thumb-on'],
+        fontWeight: fontWeight.semibold,
         textDecorationLine: 'underline',
     },
     footer: {

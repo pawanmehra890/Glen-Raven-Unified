@@ -43,7 +43,6 @@ const Menus: React.FC<IMenusProps> = ({ setShowDrawer }) => {
   ) => {
     if (item.id === 'home') {
       goToHome();
-      navigate('/');
       setShowDrawer(false);
     } else {
       const id = child?.id || item.id;

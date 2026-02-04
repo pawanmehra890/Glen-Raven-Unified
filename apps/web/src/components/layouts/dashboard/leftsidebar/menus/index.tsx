@@ -18,7 +18,6 @@ const Menus = () => {
   const handleMenuClick = (item: INavigationItem) => {
     if (item.isHome) {
       goToHome();
-      navigate('/');
     } else if (item.getContent) {
       addTab({
         id: item.id,

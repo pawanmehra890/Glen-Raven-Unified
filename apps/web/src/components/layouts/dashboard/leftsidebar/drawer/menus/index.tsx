@@ -1,12 +1,38 @@
 import { type IDrawerMenuItem } from '@/constants/navigation';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import { useTabsStore } from '@glen-raven/shared';
 import { cn } from '@/lib/utils';
 import { ChevronDownIcon, ChevronUpIcon } from '@/assets/icons';
+import { actionItems, drawerMenuItems } from '@/constants/navigation';
 
 interface IMenusProps {
-  items: IDrawerMenuItem[];
-  expandedItems: number[];
-  toggleExpanded: (index: number) => void;
-  onItemClick: (
+  setShowDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+const Menus: React.FC<IMenusProps> = ({ setShowDrawer }) => {
+  const navigate = useNavigate();
+  const { addTab, activeTabId, goToHome } = useTabsStore();
+  const [expandedItems, setExpandedItems] = useState<number[]>([]);
+
+  const toggleExpanded = (index: number) => {
+    setExpandedItems(prev =>
+      prev.includes(index) ? prev.filter(i => i !== index) : [...prev, index]
+    );
+  };
+
+  const isItemActive = (id: string) => {
+    if (id === 'home') {
+      return activeTabId === null;
+    }
+    return activeTabId === id;
+  };
+
+  const isChildActive = (id: string) => {
+    return activeTabId === id;
+  };
+
+  const handleMenuItemClick = (
     item: IDrawerMenuItem,
     child?: {
       id: string;
@@ -14,22 +40,30 @@ interface IMenusProps {
       path?: string;
       getContent?: () => React.ReactNode;
     }
-  ) => void;
-  isItemActive: (id: string) => boolean;
-  isChildActive: (id: string) => boolean;
-}
+  ) => {
+    if (item.id === 'home') {
+      goToHome();
+      navigate('/');
+      setShowDrawer(false);
+    } else {
+      const id = child?.id || item.id;
+      const title = child?.name || item.name;
+      const getContent = child?.getContent || item.getContent;
 
-const Menus: React.FC<IMenusProps> = ({
-  items,
-  expandedItems,
-  toggleExpanded,
-  onItemClick,
-  isItemActive,
-  isChildActive,
-}) => {
+      if (getContent) {
+        addTab({
+          id: id,
+          title: title,
+          content: getContent(),
+        });
+      }
+      setShowDrawer(false);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-2">
-      {items.map((item, index) => {
+      {drawerMenuItems.map((item, index) => {
         const isExpanded = expandedItems.includes(index);
         const hasChildren = item.children && item.children.length > 0;
         const isActive = isItemActive(item.id);
@@ -75,7 +109,7 @@ const Menus: React.FC<IMenusProps> = ({
               </button>
             ) : (
               <button
-                onClick={() => onItemClick(item)}
+                onClick={() => handleMenuItemClick(item)}
                 className={cn(
                   'p-2 rounded-md flex items-center gap-3 transition-colors w-full text-left',
                   isActive
@@ -103,7 +137,7 @@ const Menus: React.FC<IMenusProps> = ({
                   return (
                     <button
                       key={childIndex}
-                      onClick={() => onItemClick(item, child)}
+                      onClick={() => handleMenuItemClick(item, child)}
                       className={cn(
                         'p-1.5 rounded-md text-sm transition-colors w-full text-left',
                         isChildActiveState

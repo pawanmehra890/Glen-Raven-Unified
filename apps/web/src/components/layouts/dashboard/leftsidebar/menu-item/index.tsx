@@ -1,10 +1,10 @@
-import { type IMenuItem } from '@/constants/navigation';
+import { type INavigationItem } from '@/constants/navigation';
 import { cn } from '@/lib/utils';
 
 interface IMenuItemProps {
-  item: IMenuItem;
+  item: INavigationItem;
   isActive: boolean;
-  onItemClick: (item: IMenuItem) => void;
+  onItemClick: (item: INavigationItem) => void;
   variant?: 'default' | 'bordered' | 'background';
 }
 

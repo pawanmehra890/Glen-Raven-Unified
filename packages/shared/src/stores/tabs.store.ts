@@ -96,7 +96,6 @@ export const useTabsStore = create<TabsState>()(
 
         goToHome: () => {
           set({
-            tabs: [],
             activeTabId: null,
           });
         },

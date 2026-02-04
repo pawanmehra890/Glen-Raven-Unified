@@ -67,8 +67,7 @@ export function useLogin(options?: UseLoginOptions) {
     mutationFn: mockLogin, // TODO: Replace with loginUser when API is ready
     // mutationFn: loginUser,
     onSuccess: async (response, variables) => {
-      // Store auth data in Zustand
-      setAuth(response);
+      setAuth(response); // Store auth data in Zustand
       await options?.onSuccess?.(response, variables as LoginFormData);
     },
     onError: error => {

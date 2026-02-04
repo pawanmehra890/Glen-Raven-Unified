@@ -8,24 +8,13 @@ interface IQuickLinksProps {
 }
 
 const QuickLinks: React.FC<IQuickLinksProps> = ({ setShowDrawer }) => {
-  const { addTab, activeTabId } = useTabsStore();
+  const { activeTabId } = useTabsStore();
 
   const isItemActive = (item: INavigationItem) => {
     if (item.isHome) {
       return activeTabId === null;
     }
     return activeTabId === item.id;
-  };
-
-  const handleQuickLinkClick = (item: INavigationItem) => {
-    if (item.getContent) {
-      addTab({
-        id: item.id,
-        title: item.name,
-        content: item.getContent(),
-      });
-    }
-    setShowDrawer(false);
   };
 
   return (
@@ -42,7 +31,7 @@ const QuickLinks: React.FC<IQuickLinksProps> = ({ setShowDrawer }) => {
               key={index}
               item={item}
               isActive={isActive}
-              onItemClick={handleQuickLinkClick}
+              onAfterClick={() => setShowDrawer(false)}
               variant="bordered"
             />
           );

@@ -18,6 +18,7 @@ import PlanningPersona from '@/pages/dashboard/home/planning';
 import CreditPersona from '@/pages/dashboard/home/credit';
 import InsideSalesPersona from '@/pages/dashboard/home/inside-sales';
 import SearchCommand from '@/components/dashboard/search/search-command';
+import { useTabsStore } from '@glen-raven/shared';
 
 const quickItems = [
   {
@@ -162,6 +163,8 @@ const dummyCustomers = [
   },
 ];
 const Home = () => {
+  const { addTab } = useTabsStore();
+
   return (
     <div className="p-6 space-y-8">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 relative">
@@ -188,6 +191,15 @@ const Home = () => {
             CardComponent={CustomerCard}
             onSelect={customer => {
               console.log('Selected customer:', customer);
+              addTab({
+                id: `customer-${customer.customerId}`,
+                title: customer.companyName || 'Customer',
+                content: (
+                  <div className="p-4">
+                    Customer details for {customer.companyName}
+                  </div>
+                ),
+              });
             }}
             filterFn={(customer, search) => {
               const lowerSearch = search.toLowerCase();

@@ -14,7 +14,7 @@ const OrderLines = React.lazy(
   () => import('@/pages/dashboard/tabs/order-lines')
 );
 const SearchProduct = React.lazy(
-  () => import('@/pages/dashboard/tabs/search-product')
+  () => import('@/pages/dashboard/tabs/product-search-cart')
 );
 const CreateBusiness = React.lazy(
   () => import('@/pages/dashboard/tabs/business/create')

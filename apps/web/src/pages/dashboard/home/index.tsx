@@ -19,55 +19,7 @@ import CreditPersona from '@/pages/dashboard/home/credit';
 import InsideSalesPersona from '@/pages/dashboard/home/inside-sales';
 import SearchCommand from '@/components/dashboard/search/search-command';
 import { useTabsStore } from '@glen-raven/shared';
-
-const quickItems = [
-  {
-    name: 'Create Order',
-    icon: CartPlusIcon,
-    iconProps: { color: '#036FED' },
-    onClick: () => console.log('Create Order'),
-  },
-  {
-    name: 'Search Order',
-    icon: OrderDocumentIcon,
-    iconProps: { color: '#036FED' },
-    onClick: () => console.log('Search Order'),
-  },
-  {
-    name: 'Create Business',
-    icon: UserPlusIcon,
-    iconProps: { color: '#036FED' },
-    onClick: () => console.log('Create Business'),
-  },
-  {
-    name: 'Search Business',
-    icon: UserSearchIcon,
-    iconProps: { color: '#036FED' },
-
-    onClick: () => console.log('Search Business'),
-  },
-  {
-    name: 'Create Return',
-    icon: LogoutIcon,
-    iconProps: { color: '#036FED' },
-
-    onClick: () => console.log('Create Return'),
-  },
-  {
-    name: 'Manage Return',
-    icon: LogoutIcon,
-    iconProps: { color: '#036FED' },
-
-    onClick: () => console.log('Manage Return'),
-  },
-  {
-    name: 'Track Shipment',
-    icon: TruckIcon,
-    iconProps: { color: '#036FED' },
-
-    onClick: () => console.log('Track Shipment'),
-  },
-];
+import { getTabContent } from '@/utils/tabContentMap';
 // Dummy order data
 const dummyOrders = [
   {
@@ -165,6 +117,136 @@ const dummyCustomers = [
 const Home = () => {
   const { addTab } = useTabsStore();
 
+  const quickItems = [
+    {
+      name: 'Create Order',
+      icon: CartPlusIcon,
+      iconProps: { color: '#036FED' },
+      onClick: () => {
+        // TODO: Implement create order functionality
+        // For now, opening orders tab where user can create new orders
+        const tabId = 'orders';
+        const tabContent = getTabContent(tabId);
+        
+        addTab({
+          id: tabId,
+          title: 'Orders',
+          content: tabContent || undefined,
+        });
+      },
+    },
+    {
+      name: 'Search Order',
+      icon: OrderDocumentIcon,
+      iconProps: { color: '#036FED' },
+      onClick: () => {
+        const tabId = 'orders';
+        const tabContent = getTabContent(tabId);
+        
+        addTab({
+          id: tabId,
+          title: 'Orders',
+          content: tabContent || undefined,
+        });
+      },
+    },
+    {
+      name: 'Create Business',
+      icon: UserPlusIcon,
+      iconProps: { color: '#036FED' },
+      onClick: () => {
+        const tabId = 'create-business';
+        const tabContent = getTabContent(tabId);
+        
+        addTab({
+          id: tabId,
+          title: 'Create Business',
+          content: tabContent || undefined,
+        });
+      },
+    },
+    {
+      name: 'Search Business',
+      icon: UserSearchIcon,
+      iconProps: { color: '#036FED' },
+      onClick: () => {
+        const tabId = 'customers';
+        const tabContent = getTabContent(tabId);
+        
+        addTab({
+          id: tabId,
+          title: 'Customers',
+          content: tabContent || undefined,
+        });
+      },
+    },
+    {
+      name: 'Create Return',
+      icon: LogoutIcon,
+      iconProps: { color: '#036FED' },
+      onClick: () => {
+        // TODO: Implement create return functionality when available
+        const tabId = 'create-return';
+        const tabContent = getTabContent(tabId);
+        
+        if (tabContent) {
+          addTab({
+            id: tabId,
+            title: 'Create Return',
+            content: tabContent,
+          });
+        } else {
+          // Placeholder until return functionality is implemented
+          addTab({
+            id: tabId,
+            title: 'Create Return',
+            content: <div className="p-6">Create Return functionality coming soon...</div>,
+          });
+        }
+      },
+    },
+    {
+      name: 'Manage Return',
+      icon: LogoutIcon,
+      iconProps: { color: '#036FED' },
+      onClick: () => {
+        // TODO: Implement manage return functionality when available
+        const tabId = 'manage-return';
+        const tabContent = getTabContent(tabId);
+        
+        if (tabContent) {
+          addTab({
+            id: tabId,
+            title: 'Manage Return',
+            content: tabContent,
+          });
+        } else {
+          // Placeholder until return management functionality is implemented
+          addTab({
+            id: tabId,
+            title: 'Manage Return',
+            content: <div className="p-6">Manage Return functionality coming soon...</div>,
+          });
+        }
+      },
+    },
+    {
+      name: 'Track Shipment',
+      icon: TruckIcon,
+      iconProps: { color: '#036FED' },
+      onClick: () => {
+        const tabId = 'ordertracking';
+        const tabContent = getTabContent(tabId);
+        
+        addTab({
+          id: tabId,
+          title: 'Order Tracking',
+          content: tabContent || undefined,
+        });
+      },
+    },
+  ];
+
   return (
     <div className="p-6 space-y-8">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 relative">
@@ -191,15 +273,6 @@ const Home = () => {
             CardComponent={CustomerCard}
             onSelect={customer => {
               console.log('Selected customer:', customer);
-              addTab({
-                id: `customer-${customer.customerId}`,
-                title: customer.companyName || 'Customer',
-                content: (
-                  <div className="p-4">
-                    Customer details for {customer.companyName}
-                  </div>
-                ),
-              });
             }}
             filterFn={(customer, search) => {
               const lowerSearch = search.toLowerCase();

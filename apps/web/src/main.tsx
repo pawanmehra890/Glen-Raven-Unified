@@ -6,7 +6,7 @@ import { router } from './router';
 import './index.css';
 import './theme.css';
 
-import { Logger } from '@glen-raven/shared';
+import { fetchEnvironmentToken, Logger } from '@glen-raven/shared';
 
 // Configure Shared Logger
 Logger.setRouteGetter(() => window.location.pathname);
@@ -25,10 +25,22 @@ const queryClient = new QueryClient({
   },
 });
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
-  </StrictMode>
-);
+// Initialize app with environment token
+async function initializeApp() {
+  // Fetch environment token (non-blocking)
+  fetchEnvironmentToken()
+    .then(() => Logger.info('App', 'Environment token fetched successfully'))
+    .catch((error) => Logger.error('App', 'Failed to fetch environment token', error));
+
+  // Render app immediately
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </StrictMode>
+  );
+}
+
+// Start initialization
+initializeApp();

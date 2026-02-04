@@ -6,6 +6,8 @@ type Props = {
   onSave: (filterName: string) => void;
   onCancel?: () => void;
   title?: string;
+  initialName?: string;
+  isDuplicateName?: (name: string) => boolean;
 };
 
 const SaveFiltersModal = ({
@@ -14,22 +16,45 @@ const SaveFiltersModal = ({
   onSave,
   onCancel,
   title = 'Save Filter',
+  initialName,
+  isDuplicateName,
 }: Props) => {
   const [filterName, setFilterName] = useState('');
+  const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (open) {
-      setFilterName('');
+      setFilterName(initialName || '');
+      setError(null);
       // Focus input after modal opens
       setTimeout(() => inputRef.current?.focus(), 0);
     }
-  }, [open]);
+  }, [open, initialName]);
 
   function handleSave() {
-    if (filterName.trim()) {
-      onSave(filterName.trim());
-      setFilterName('');
+    const trimmedName = filterName.trim();
+    
+    if (!trimmedName) {
+      setError('Search name is required');
+      return;
+    }
+
+    if (isDuplicateName && isDuplicateName(trimmedName)) {
+      setError('A saved search with this name already exists');
+      return;
+    }
+
+    setError(null);
+    onSave(trimmedName);
+    setFilterName('');
+  }
+
+  function handleNameChange(value: string) {
+    setFilterName(value);
+    // Clear error when user starts typing
+    if (error) {
+      setError(null);
     }
   }
 
@@ -42,15 +67,22 @@ const SaveFiltersModal = ({
         ref={inputRef}
         type="text"
         value={filterName}
-        onChange={e => setFilterName(e.target.value)}
+        onChange={e => handleNameChange(e.target.value)}
         placeholder="Type"
         onKeyDown={e => {
           if (e.key === 'Enter' && filterName.trim()) {
             handleSave();
           }
         }}
-        className="mt-1 block w-full rounded-sm border border-input-border bg-white py-2 px-3 text-sm text-foreground-default placeholder-subtle-foreground focus:outline-none focus:ring-1 focus:ring-blue-500"
+        className={`mt-1 block w-full rounded-sm border ${
+          error ? 'border-red-500' : 'border-input-border'
+        } bg-primary-foreground py-2 px-3 text-sm text-foreground-default placeholder-subtle-foreground focus:outline-none focus:ring-1 ${
+          error ? 'focus:ring-red-500' : 'focus:ring-blue-500'
+        }`}
       />
+      {error && (
+        <p className="text-sm text-red-600 mt-1">{error}</p>
+      )}
     </div>
   );
 

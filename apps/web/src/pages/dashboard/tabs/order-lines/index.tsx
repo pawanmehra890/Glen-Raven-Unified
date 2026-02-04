@@ -5,7 +5,8 @@ import FiltersModal from '@/components/dashboard/modals/filter-modal';
 import ExportModal from '@/components/dashboard/modals/export-modal';
 import SaveFiltersModal from '@/components/dashboard/modals/save-filters-modal';
 import PreferencesModal from '@/components/dashboard/modals/preferences-modal';
-import type { FilterField } from '@/components/dashboard/modals/filter-modal';
+import type { FilterField } from '@glen-raven/shared';
+import { useSavedSearches } from '@glen-raven/shared';
 import SavedSearches from '@/components/dashboard/table/saved-searches';
 import OrderLinesTable from '@/components/dashboard/table/order-lines-table/index';
 const filterFields: FilterField[] = [
@@ -90,10 +91,8 @@ const OrderLines = () => {
   const [saveFiltersOpen, setSaveFiltersOpen] = useState(false);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [filters, setFilters] = useState<Record<string, string | string[]>>({});
-  const [savedSearches, setSavedSearches] = useState<
-    Array<Record<string, string | string[]>>
-  >([]);
   const [searchValue, setSearchValue] = useState('');
+  const [editingSearchId, setEditingSearchId] = useState<string | null>(null);
   const [preferences, setPreferences] = useState<Record<string, boolean>>({
     orderId: true,
     customerId: false,
@@ -105,7 +104,18 @@ const OrderLines = () => {
     orderDate: false,
   });
 
-  console.log('saved searches:', savedSearches);
+  // Use the saved searches hook
+  const {
+    savedSearches,
+    saveSearch,
+    updateSearch,
+    deleteSearch,
+    loadSearch,
+    isDuplicateName,
+  } = useSavedSearches({
+    tableType: 'order-lines',
+    filterFields,
+  });
 
   function handlePreferencesApply(prefs: Record<string, boolean>) {
     setPreferences(prefs);
@@ -134,21 +144,52 @@ const OrderLines = () => {
   }
 
   function handleSaveSearch() {
+    setEditingSearchId(null);
     setSaveFiltersOpen(true);
   }
 
   function handleSaveFilterName(filterName: string) {
-    setSavedSearches(s => [...s, { ...filters, name: filterName }]);
-    console.log('Saved search with name:', filterName, 'Filters:', filters);
+    if (editingSearchId) {
+      // Update existing search
+      const result = updateSearch(editingSearchId, { name: filterName, filters });
+      if (result.success) {
+        setSaveFiltersOpen(false);
+        setEditingSearchId(null);
+      } else {
+        console.error('Failed to update search:', result.error);
+        // TODO: Show error message to user
+      }
+    } else {
+      // Create new search
+      const result = saveSearch(filterName, filters);
+      if (result.success) {
+        setSaveFiltersOpen(false);
+      } else {
+        console.error('Failed to save search:', result.error);
+        // TODO: Show error message to user
+      }
+    }
   }
 
-  function handleDeleteSearch() {
-    setSavedSearches(s => {
-      if (s.length === 0) return s;
-      const next = s.slice(0, -1);
-      console.log('Deleted saved search, remaining:', next);
-      return next;
-    });
+  function handleLoadSearch(searchId: string) {
+    const loadedFilters = loadSearch(searchId);
+    if (loadedFilters) {
+      setFilters(loadedFilters);
+      // TODO: Apply filters to table/API call
+    }
+  }
+
+  function handleDeleteSearch(searchId: string) {
+    deleteSearch(searchId);
+  }
+
+  function handleEditSearch(searchId: string) {
+    const search = savedSearches.find(s => s.id === searchId);
+    if (search) {
+      setFilters(search.filters);
+      setEditingSearchId(searchId);
+      setSaveFiltersOpen(true);
+    }
   }
 
   return (
@@ -166,29 +207,15 @@ const OrderLines = () => {
         filtersApplied={filtersApplied}
         onClearSearch={handleClearSearch}
         onSaveSearch={handleSaveSearch}
-        onDeleteSearch={handleDeleteSearch}
         onExport={() => setExportOpen(true)}
       />
 
       <SavedSearches
         title="Order Lines"
-        savedSearches={[
-          'Saved Search 1',
-          'Saved Search 2',
-          'Saved Search 3',
-          'Saved Search 4',
-          'Saved Search 5',
-          'Saved Search 6',
-          'Saved Search 7',
-          'Saved Search 8',
-          'Saved Search 9',
-          'Saved Search 10',
-          'Saved Search 11',
-          'Saved Search 12',
-          'Saved Search 13',
-          'Saved Search 14',
-          'Saved Search 15',
-        ]}
+        savedSearches={savedSearches}
+        onLoadSearch={handleLoadSearch}
+        onDeleteSearch={handleDeleteSearch}
+        onEditSearch={handleEditSearch}
       />
       <FiltersModal
         open={filterOpen}
@@ -210,8 +237,13 @@ const OrderLines = () => {
 
       <SaveFiltersModal
         open={saveFiltersOpen}
-        onClose={() => setSaveFiltersOpen(false)}
+        onClose={() => {
+          setSaveFiltersOpen(false);
+          setEditingSearchId(null);
+        }}
         onSave={handleSaveFilterName}
+        initialName={editingSearchId ? savedSearches.find(s => s.id === editingSearchId)?.name : undefined}
+        isDuplicateName={name => isDuplicateName(name, editingSearchId || undefined)}
       />
 
       <PreferencesModal

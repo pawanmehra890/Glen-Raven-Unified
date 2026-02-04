@@ -49,9 +49,10 @@ const Tab = forwardRef<HTMLButtonElement, TabProps>(
             : 'border-transparent text-gray-600',
           isDragging && 'opacity-50',
         ])}
+        title={tab.title}
       >
         <div className="w-44 inline-flex justify-between items-center">
-          <p className="justify-center text-gray-700 text-sm font-medium">
+          <p className="justify-center text-gray-700 text-sm font-medium truncate flex-1">
             {tab.title}
           </p>
 

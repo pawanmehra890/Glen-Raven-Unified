@@ -4,23 +4,13 @@ import MenuItem from '@/components/layouts/dashboard/leftsidebar/menu-item';
 import { actionItems } from '@/constants/navigation';
 
 const QuickLinks = () => {
-  const { addTab, activeTabId } = useTabsStore();
+  const { activeTabId } = useTabsStore();
 
   const isItemActive = (item: INavigationItem) => {
     if (item.isHome) {
       return activeTabId === null;
     }
     return activeTabId === item.id;
-  };
-
-  const handleActionClick = (item: INavigationItem) => {
-    if (item.getContent) {
-      addTab({
-        id: item.id,
-        title: item.name,
-        content: item.getContent(),
-      });
-    }
   };
 
   return (
@@ -33,7 +23,6 @@ const QuickLinks = () => {
             key={item.id}
             item={item}
             isActive={isActive}
-            onItemClick={handleActionClick}
             variant="background"
           />
         );

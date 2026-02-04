@@ -1,30 +1,16 @@
 import { type INavigationItem } from '@/constants/navigation';
-import { useNavigate } from 'react-router';
 import { useTabsStore } from '@glen-raven/shared';
 import MenuItem from '@/components/layouts/dashboard/leftsidebar/menu-item';
 import { menuItems } from '@/constants/navigation';
 
 const Menus = () => {
-  const navigate = useNavigate();
-  const { addTab, activeTabId, goToHome } = useTabsStore();
+  const { activeTabId } = useTabsStore();
 
   const isItemActive = (item: INavigationItem) => {
     if (item.isHome) {
       return activeTabId === null;
     }
     return activeTabId === item.id;
-  };
-
-  const handleMenuClick = (item: INavigationItem) => {
-    if (item.isHome) {
-      goToHome();
-    } else if (item.getContent) {
-      addTab({
-        id: item.id,
-        title: item.name.replace('\n', ' '),
-        content: item.getContent(),
-      });
-    }
   };
 
   return (
@@ -36,14 +22,7 @@ const Menus = () => {
       {menuItems.map(item => {
         const isActive = isItemActive(item);
 
-        return (
-          <MenuItem
-            key={item.id}
-            item={item}
-            isActive={isActive}
-            onItemClick={handleMenuClick}
-          />
-        );
+        return <MenuItem key={item.id} item={item} isActive={isActive} />;
       })}
     </div>
   );

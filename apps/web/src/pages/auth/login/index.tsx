@@ -55,7 +55,7 @@ const Login = () => {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <Label htmlFor="email" className="block mb-2">
-                  Email
+                  Email or Username
                 </Label>
                 <Input
                   id="email"

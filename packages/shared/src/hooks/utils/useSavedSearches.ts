@@ -1,7 +1,11 @@
 import { useMemo } from 'react';
-import { useSavedSearchesStore } from '../stores/saved-searches.store';
-import { validateFilters, sanitizeFilters, isDuplicateName } from '../schemas/filter-validator';
-import type { FilterField, FilterValues, SavedSearch } from '../types';
+import { useSavedSearchesStore } from '@glen-raven/shared/stores';
+import {
+  validateFilters,
+  sanitizeFilters,
+  isDuplicateName,
+} from '../../schemas/filter-validator';
+import type { FilterField, FilterValues, SavedSearch } from '../../types';
 
 interface UseSavedSearchesOptions {
   tableType: string;
@@ -10,8 +14,14 @@ interface UseSavedSearchesOptions {
 
 interface UseSavedSearchesReturn {
   savedSearches: SavedSearch[];
-  saveSearch: (name: string, filters: FilterValues) => { success: boolean; id?: string; error?: string };
-  updateSearch: (id: string, updates: { name?: string; filters?: FilterValues }) => { success: boolean; error?: string };
+  saveSearch: (
+    name: string,
+    filters: FilterValues
+  ) => { success: boolean; id?: string; error?: string };
+  updateSearch: (
+    id: string,
+    updates: { name?: string; filters?: FilterValues }
+  ) => { success: boolean; error?: string };
   deleteSearch: (id: string) => void;
   loadSearch: (id: string) => FilterValues | null;
   isDuplicateName: (name: string, excludeId?: string) => boolean;
@@ -41,7 +51,10 @@ export function useSavedSearches({
     [getSearchesByTableType, tableType]
   );
 
-  const saveSearch = (name: string, filters: FilterValues): { success: boolean; id?: string; error?: string } => {
+  const saveSearch = (
+    name: string,
+    filters: FilterValues
+  ): { success: boolean; id?: string; error?: string } => {
     // Validate name
     if (!name || name.trim().length === 0) {
       return { success: false, error: 'Search name is required' };
@@ -49,7 +62,10 @@ export function useSavedSearches({
 
     // Check for duplicate names
     if (isDuplicateName(name, tableType, searches)) {
-      return { success: false, error: 'A saved search with this name already exists' };
+      return {
+        success: false,
+        error: 'A saved search with this name already exists',
+      };
     }
 
     // Validate and sanitize filters using Zod
@@ -85,7 +101,10 @@ export function useSavedSearches({
 
       // Check for duplicate names (excluding current search)
       if (isDuplicateName(updates.name, tableType, searches, id)) {
-        return { success: false, error: 'A saved search with this name already exists' };
+        return {
+          success: false,
+          error: 'A saved search with this name already exists',
+        };
       }
     }
 

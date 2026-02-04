@@ -1,24 +1,29 @@
-import { type IActionItem } from '@/constants/navigation';
+import { type INavigationItem } from '@/constants/navigation';
+import { useTabsStore } from '@glen-raven/shared';
 import MenuItem from '@/components/layouts/dashboard/leftsidebar/menu-item';
+import { actionItems } from '@/constants/navigation';
 
 interface IQuickLinksProps {
-  items: IActionItem[];
-  onItemClick: (item: IActionItem) => void;
-  isItemActive: (item: IActionItem) => boolean;
+  setShowDrawer: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const QuickLinks: React.FC<IQuickLinksProps> = ({
-  items,
-  onItemClick,
-  isItemActive,
-}) => {
+const QuickLinks: React.FC<IQuickLinksProps> = ({ setShowDrawer }) => {
+  const { activeTabId } = useTabsStore();
+
+  const isItemActive = (item: INavigationItem) => {
+    if (item.isHome) {
+      return activeTabId === null;
+    }
+    return activeTabId === item.id;
+  };
+
   return (
     <div className="flex flex-col gap-2">
       <div className="text-gray-500 text-xs font-semibold uppercase tracking-wide mb-2">
         Quick Links
       </div>
       <div className="grid grid-cols-2 gap-3">
-        {items.map((item, index) => {
+        {actionItems.map((item, index) => {
           const isActive = isItemActive(item);
 
           return (
@@ -26,28 +31,10 @@ const QuickLinks: React.FC<IQuickLinksProps> = ({
               key={index}
               item={item}
               isActive={isActive}
-              onItemClick={onItemClick}
+              onAfterClick={() => setShowDrawer(false)}
               variant="bordered"
             />
           );
-          // (
-          //   <button
-          //     key={index}
-          //     onClick={() => onItemClick(item)}
-          //     className="flex flex-col justify-start items-center gap-1 group"
-          //   >
-          //     <div className="p-2.5 bg-white rounded shadow-[0px_0px_5px_0px_rgba(0,0,0,0.08)] flex flex-col justify-start items-start gap-2.5 overflow-hidden group-hover:bg-tertiary">
-          //       <IconComponent
-          //         className={cn(
-          //           'w-5 h-5 group-hover:text-tertiary-foreground transition-all'
-          //         )}
-          //       />
-          //     </div>
-          //     <div className="justify-start text-gray-500 text-[12px] font-medium group-hover:text-tertiary">
-          //       {item.name}
-          //     </div>
-          //   </button>
-          // );
         })}
       </div>
     </div>

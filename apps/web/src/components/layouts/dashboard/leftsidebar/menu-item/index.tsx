@@ -1,24 +1,40 @@
-import { type IMenuItem } from '@/constants/navigation';
+import { type INavigationItem } from '@/constants/navigation';
 import { cn } from '@/lib/utils';
+import { useTabsStore } from '@glen-raven/shared';
 
 interface IMenuItemProps {
-  item: IMenuItem;
+  item: INavigationItem;
   isActive: boolean;
-  onItemClick: (item: IMenuItem) => void;
   variant?: 'default' | 'bordered' | 'background';
+  onAfterClick?: () => void;
 }
 
 const MenuItem: React.FC<IMenuItemProps> = ({
   item,
   isActive,
-  onItemClick,
   variant = 'default',
+  onAfterClick,
 }) => {
+  const { addTab, goToHome } = useTabsStore();
+
   const IconComponent = item.icon;
+
+  const handleMenuClick = (item: INavigationItem) => {
+    if (item.isHome) {
+      goToHome();
+    } else if (item.getContent) {
+      addTab({
+        id: item.id,
+        title: item.name.replace('\n', ' '),
+        content: item.getContent(),
+      });
+    }
+    onAfterClick?.();
+  };
 
   return (
     <button
-      onClick={() => onItemClick(item)}
+      onClick={() => handleMenuClick(item)}
       className="self-stretch flex flex-col justify-start items-center gap-1.5 group"
     >
       <div className="self-stretch inline-flex justify-center items-center gap-1.5">

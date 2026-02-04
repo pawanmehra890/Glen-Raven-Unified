@@ -35,40 +35,54 @@ function stopTurboDaemon() {
   }
 }
 
-function removePath(itemPath) {
+function waitForProcessExit(ms = 2000) {
+  // Give processes time to release file locks
+  const start = Date.now();
+  while (Date.now() - start < ms) {}
+}
+
+const os = require('os');
+
+function fastRemove(itemPath) {
   if (!fs.existsSync(itemPath)) return;
+
+  const isWindows = os.platform() === 'win32';
 
   try {
     const stats = fs.statSync(itemPath);
     if (stats.isDirectory()) {
-      // Retry logic for Windows file locking
-      let retries = 3;
-      while (retries > 0) {
-        try {
-          fs.rmSync(itemPath, {
-            recursive: true,
-            force: true,
-            maxRetries: 5,
-            retryDelay: 500,
-          });
-          log(`Deleted directory: ${itemPath}`);
-          break;
-        } catch (err) {
-          retries--;
-          if (retries === 0) throw err;
-          log(`Retrying delete for ${itemPath}... (${3 - retries}/3)`);
-          // Simple blocking delay
-          const start = Date.now();
-          while (Date.now() - start < 1000) {}
-        }
+      log(`Deleting directory (fast): ${itemPath}`);
+      if (isWindows) {
+        // Windows: rmdir /s /q is much faster than Node's fs.rm
+        execSync(`cmd /c "rmdir /s /q "${itemPath}""`, { stdio: 'ignore' });
+      } else {
+        // Unix: rm -rf
+        execSync(`rm -rf "${itemPath}"`, { stdio: 'ignore' });
       }
     } else {
       fs.unlinkSync(itemPath);
       log(`Deleted file: ${itemPath}`);
     }
   } catch (e) {
-    console.error(`ERROR: Failed to delete ${itemPath}: ${e.message}`);
+    // Fallback to Node.js fs.rm in case of shell errors (permissions, locks)
+    try {
+      log(
+        `Fast delete failed (${e.message}), falling back to standard delete for: ${itemPath}`
+      );
+      fs.rmSync(itemPath, {
+        recursive: true,
+        force: true,
+        maxRetries: 3,
+        retryDelay: 500,
+      });
+    } catch (fallbackErr) {
+      log(`WARNING: Failed to delete ${itemPath}: ${fallbackErr.message}`);
+    }
   }
+}
+
+function removePath(itemPath) {
+  fastRemove(itemPath);
 }
 
 function crawlAndClean(dir, depth = 0) {
@@ -128,6 +142,8 @@ function crawlAndClean(dir, depth = 0) {
 (function main() {
   log(`Starting cleanup in: ${ROOT_DIR}`);
   stopTurboDaemon();
+  // Give the turbo daemon time to fully release all file handles
+  waitForProcessExit(2000);
   crawlAndClean(ROOT_DIR);
   log('Cleanup complete.');
 })();

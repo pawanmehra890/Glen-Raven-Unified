@@ -1,48 +1,27 @@
-import { useState, Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Outlet } from 'react-router';
+import { useTabsStore, type ITab } from '@glen-raven/shared';
 import Header from '@/components/layouts/dashboard/header';
 import LeftSidebar from '@/components/layouts/dashboard/leftsidebar';
-import TabBar, { type ITab } from '@/components/layouts/dashboard/top-bar';
+import TabBar from '@/components/layouts/dashboard/top-bar';
 import LoadingSpinner from '@/components/loading-spinner';
+import { getTabContent } from '@/utils/tabContentMap';
 
 const DashboardLayout = () => {
-  const [tabs, setTabs] = useState<ITab[]>([]);
-  const [activeTabId, setActiveTabId] = useState<string | null>(null);
+  const { tabs, activeTabId, updateTabContent } = useTabsStore();
 
-  const addTab = (tab: ITab) => {
-    // Check if tab already exists
-    const existingTab = tabs.find(t => t.id === tab.id);
-    if (existingTab) {
-      setActiveTabId(tab.id);
-      return;
-    }
-
-    setTabs(prev => [...prev, tab]);
-    setActiveTabId(tab.id);
-  };
-
-  const closeTab = (tabId: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    const tabIndex = tabs.findIndex(t => t.id === tabId);
-
-    setTabs(prev => prev.filter(t => t.id !== tabId));
-
-    // If closing active tab, switch to another tab or home
-    if (activeTabId === tabId) {
-      if (tabs.length > 1) {
-        const newActiveTab =
-          tabIndex > 0 ? tabs[tabIndex - 1] : tabs[tabIndex + 1];
-        setActiveTabId(newActiveTab.id);
-      } else {
-        setActiveTabId(null);
+  // Restore tab content after page refresh
+  useEffect(() => {
+    tabs.forEach((tab: ITab) => {
+      if (!tab.content && tab.id) {
+        const content = getTabContent(tab.id);
+        if (content) {
+          // Use updateTabContent to avoid changing activeTabId
+          updateTabContent(tab.id, content);
+        }
       }
-    }
-  };
-
-  const goToHome = () => {
-    setTabs([]);
-    setActiveTabId(null);
-  };
+    });
+  }, []); // Run only once on mount
 
   return (
     <div className="h-screen flex flex-col">
@@ -50,28 +29,19 @@ const DashboardLayout = () => {
 
       <div className="flex flex-1 overflow-hidden">
         <div className="overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-          <LeftSidebar
-            addTab={addTab}
-            activeTabId={activeTabId}
-            goToHome={goToHome}
-          />
+          <LeftSidebar />
         </div>
 
         <div className="flex-1 flex flex-col overflow-hidden">
-          <TabBar
-            tabs={tabs}
-            activeTabId={activeTabId}
-            onTabSelect={setActiveTabId}
-            onTabClose={closeTab}
-          />
+          <TabBar />
 
           {/* Content Area */}
           <main className="flex-1 overflow-y-auto bg-[#F9FAFB]">
             {activeTabId === null ? (
-              <Outlet context={{ addTab }} />
+              <Outlet />
             ) : (
               <Suspense fallback={<LoadingSpinner />}>
-                {tabs.find(t => t.id === activeTabId)?.content}
+                {tabs.find((t: ITab) => t.id === activeTabId)?.content}
               </Suspense>
             )}
           </main>

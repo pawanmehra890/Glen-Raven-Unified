@@ -96,17 +96,13 @@ const SearchCommand = <T extends SearchItem>({
         </div>
       </PopoverTrigger>
       <PopoverContent
-        className="p-0 border-0 shadow-lg"
-        style={
-          contentWidth
-            ? { width: `${contentWidth}px` }
-            : { width: `${width}px` }
-        }
+        className="p-0 border-0! shadow-lg bg-background"
+        style={{ width: `${width}px` }}
         align="start"
         onOpenAutoFocus={e => e.preventDefault()}
       >
-        <Command className="rounded-lg ">
-          <CommandList className="max-h-[600px]">
+        <Command className="rounded-lg">
+          <CommandList className="max-h-100">
             <CommandEmpty>
               {search ? `No results found.` : emptyMessage}
             </CommandEmpty>
@@ -124,7 +120,7 @@ const SearchCommand = <T extends SearchItem>({
                       setOpen(false);
                       setSearch('');
                     }}
-                    className={`cursor-pointer !bg-transparent hover:!bg-transparent rounded-none ${
+                    className={`cursor-pointer rounded-none ${
                       index < filtered.length - 1
                         ? 'border-b border-border'
                         : ''

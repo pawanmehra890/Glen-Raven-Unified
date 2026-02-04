@@ -38,7 +38,9 @@ const OrderLines = React.lazy(
 const SearchProduct = React.lazy(
   () => import('@/pages/dashboard/tabs/product-details')
 );
-
+const CreateBusiness = React.lazy(
+  () => import('@/pages/dashboard/tabs/business/create')
+);
 export interface INavigationItem {
   id: string;
   name: string;

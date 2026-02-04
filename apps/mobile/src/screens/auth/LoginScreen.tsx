@@ -2,9 +2,14 @@ import { FaceIcon, LogoIcon, Profile, Password } from '@/assets/icons';
 import { Button } from '@/src/components/ui/Button';
 import { CheckBox } from '@/src/components/ui/CheckBox';
 import { TextInput } from '@/src/components/ui/TextInput';
-import { useTheme } from '@glen-raven/ui/themes';
+import {
+  useTheme,
+  borderRadius,
+  typography,
+  padding,
+  margin,
+} from '@glen-raven/ui';
 import { useLogin } from '@glen-raven/shared';
-import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
 import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -18,7 +23,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Controller } from 'react-hook-form';
 import { useRouter } from 'expo-router';
 
-const { fontSize, fontWeight, lineHeight } = typography;
+const { fontSize, fontWeight } = typography;
 
 export const LoginScreen: React.FC = () => {
   const { colors } = useTheme();
@@ -33,12 +38,12 @@ export const LoginScreen: React.FC = () => {
     setValue,
     rememberMeValue,
   } = useLogin({
-    onSuccess: async response => {
+    onSuccess: async (response: any) => {
       console.log('Login Success:', response);
       // await AsyncStorage.setItem('token', response.accessToken);
       router.replace('/');
     },
-    onError: error => {
+    onError: (error: any) => {
       console.error('Login Error:', error);
     },
   });
@@ -114,7 +119,7 @@ export const LoginScreen: React.FC = () => {
 
             <CheckBox
               value={rememberMeValue}
-              onValueChange={val => setValue('rememberMe', val)}
+              onValueChange={(val: any) => setValue('rememberMe', val)}
               label="Remember Me"
             />
           </View>

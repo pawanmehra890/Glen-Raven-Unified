@@ -13,12 +13,9 @@ const levels: Record<LogLevel, number> = {
 let isDev = false;
 
 try {
-  // @ts-ignore - Check for Vite / Modern Web
-  if (
-    typeof import.meta !== 'undefined' &&
-    import.meta.env &&
-    import.meta.env.DEV
-  ) {
+  // Check for React Native first (most common in this codebase)
+  // @ts-ignore
+  if (typeof __DEV__ !== 'undefined' && __DEV__) {
     isDev = true;
   }
 } catch {}
@@ -30,16 +27,6 @@ if (!isDev) {
       typeof process !== 'undefined' &&
       process.env.NODE_ENV === 'development'
     ) {
-      isDev = true;
-    }
-  } catch {}
-}
-
-if (!isDev) {
-  try {
-    // Check for React Native
-    // @ts-ignore
-    if (typeof __DEV__ !== 'undefined' && __DEV__) {
       isDev = true;
     }
   } catch {}

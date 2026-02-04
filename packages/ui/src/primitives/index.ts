@@ -1,7 +1,7 @@
 // UI Primitives - Headless component logic
 // These hooks provide behavior that can be used with any rendering approach
 
-import { useState, useCallback, useMemo, useRef } from 'react';
+import { useState, useCallback } from 'react';
 
 /**
  * Button primitive hook

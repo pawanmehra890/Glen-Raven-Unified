@@ -87,7 +87,6 @@ export const LoginScreen: React.FC = () => {
             name="email"
             render={({ field: { onChange, value } }) => (
               <View>
-                <Text style={dynamicStyles.requiredLabel}>Required *</Text>
                 <TextInput
                   placeholder="Username or Account No."
                   value={value}
@@ -216,9 +215,9 @@ const styles = (colors: any) =>
       borderColor: colors['app-input-border'],
       borderRadius: borderRadius['2xl'],
       backgroundColor: colors['app-bg'],
-      shadowColor: '#000',
+      shadowColor: colors.accountyet,
       shadowOffset: { width: 0, height: 0 },
-      shadowOpacity: 0.1,
+      shadowOpacity: 0.01,
       shadowRadius: 10,
       elevation: 2,
     },
@@ -341,11 +340,11 @@ const styles = (colors: any) =>
       borderColor: colors['app-input-border'],
       borderRadius: borderRadius['2xl'],
       backgroundColor: colors['app-bg'],
-      shadowColor: '#000',
+      shadowColor: colors.accountyet,
       shadowOffset: { width: 0, height: 0 },
-      shadowOpacity: 0.1,
+      shadowOpacity: 0.01,
       shadowRadius: 10,
-      elevation: 2,
+      elevation: 1,
     },
   });
 

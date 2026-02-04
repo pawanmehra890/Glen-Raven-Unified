@@ -29,6 +29,15 @@ export { ArrowDiagonalIcon } from './ArrowDIagonal';
 export { ChatWithUsIcon } from './ChatWithUs';
 export { CompanyDetailsIcon } from './CompanyDetails';
 export { CustomerCareIcon } from './CustomerCare';
+export { TruckIcon } from './Truck';
+// export { SeminarIcon } from './Membership_icon_seminar';
+// export { ShippingMembershipIcon } from './Membership_icon_shipping';
+// export { ReducingFeeIcon } from './Membership_icon_ReducingFee';
+// export { DiscountIcon } from './Membership_icon_discount';
+// export { MarkingOfferIcon } from './Membership_icon_Offer';
+// export { MarkingSupportIcon } from './Membership_icon_support';
+// export { MarkingWarrantyIcon } from './Membership_icon_warranty';
+// export { MarkingSampleMemoIcon } from './Membership_icon_sampleMemo';
 
 export { BiometricAccessIcon } from './BiometricAccess';
 export { TwoFactorIcon } from './TwoFactor';

@@ -10,6 +10,7 @@ interface CategoryCardProps {
   badgeText?: string;
   image: any;
   isSmall?: boolean;
+  subscriptionFlag?: boolean;
 }
 const { fontSize, fontWeight } = typography;
 
@@ -19,6 +20,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
   badgeText,
   image,
   isSmall,
+  subscriptionFlag,
 }) => {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
@@ -30,7 +32,12 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
       <View style={dynamicStyles.overlay}>
         <Text style={dynamicStyles.title}>{title}</Text>
         <Text style={dynamicStyles.subtitle}>{subtitle}</Text>
-        {badgeText && (
+
+        {subscriptionFlag ? (
+          <TouchableOpacity style={dynamicStyles.subscriptionBadge}>
+            <Text style={dynamicStyles.subscriptionBadgeText}>{badgeText}</Text>
+          </TouchableOpacity>
+        ) : (
           <TouchableOpacity style={dynamicStyles.badge}>
             <Text style={dynamicStyles.badgeText}>{badgeText}</Text>
           </TouchableOpacity>
@@ -43,7 +50,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
 const styles = (colors: any) =>
   StyleSheet.create({
     container: {
-      height: 100,
+      height: 110,
       borderRadius: borderRadius.md,
       overflow: 'hidden',
       flex: 1,
@@ -64,27 +71,41 @@ const styles = (colors: any) =>
     },
     title: {
       color: colors['app-bg'],
-      fontSize: fontSize.xs,
+      fontSize: fontSize.base,
       fontWeight: fontWeight.bold,
-      marginBottom: 2,
+      // marginBottom: 2,
     },
     subtitle: {
       color: colors['app-bg'],
       fontSize: fontSize.xs,
-      marginBottom: margin.sm,
+      marginTop: margin.sm,
+      marginBottom: margin.lg,
     },
     badge: {
       backgroundColor: colors['app-bg'],
-      paddingHorizontal: padding.sm,
-      paddingVertical: padding.xs,
-      marginVertical: margin.md,
-      borderRadius: borderRadius.md,
+      paddingHorizontal: padding.md,
+      paddingVertical: padding.sm,
+      marginVertical: margin.xs,
+      borderRadius: borderRadius.xxl,
+      alignSelf: 'flex-start',
+    },
+    subscriptionBadge: {
+      backgroundColor: colors['destructive-foreground'],
+      paddingHorizontal: padding.md,
+      paddingVertical: padding.sm,
+      marginVertical: margin.xs,
+      borderRadius: borderRadius.xxl,
       alignSelf: 'flex-start',
     },
     badgeText: {
       color: '#D1204E',
-      fontSize: fontSize.xs,
-      fontWeight: fontWeight.bold,
+      fontSize: fontSize.sm,
+      fontWeight: fontWeight.medium,
+    },
+    subscriptionBadgeText: {
+      color: colors['primary-foreground'],
+      fontSize: fontSize.sm,
+      fontWeight: fontWeight.medium,
     },
   });
 

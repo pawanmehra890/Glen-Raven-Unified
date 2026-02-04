@@ -20,4 +20,4 @@ export { useTheme } from './native/useTheme.native';
 export type { ColorPalette, ThemeMode } from './tokens/colors';
 export type { Typography } from './tokens/typography';
 export type { Spacing, BorderRadius } from './tokens/spacing';
-export type { Shadows, ZIndex, Animation } from './tokens/utilities';
+export type { Shadows, Animation } from './tokens/utilities';

@@ -1,3 +1,4 @@
+import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
 import { useTheme } from '@glen-raven/ui/themes';
 import { Image } from 'expo-image';
 import React from 'react';
@@ -9,6 +10,7 @@ interface WideBannerProps {
   buttonText: string;
   image: any;
 }
+const { fontSize, fontWeight } = typography;
 
 const WideBanner: React.FC<WideBannerProps> = ({
   title,
@@ -36,10 +38,10 @@ const styles = (colors: any) =>
   StyleSheet.create({
     container: {
       height: 120,
-      marginHorizontal: '5%',
-      borderRadius: 15,
+      marginHorizontal: margin['2xl'],
+      borderRadius: borderRadius.xl,
       overflow: 'hidden',
-      marginVertical: 10,
+      marginTop: margin['2xl'],
     },
     bgImage: {
       width: '100%',
@@ -49,31 +51,31 @@ const styles = (colors: any) =>
     overlay: {
       flex: 1,
       backgroundColor: 'rgba(0, 31, 63, 0.4)',
-      padding: 20,
-      justifyContent: 'center',
+      padding: padding.lg,
     },
     title: {
       color: colors['app-bg'],
-      fontSize: 16,
-      fontWeight: 'bold',
-      marginBottom: 4,
+      fontSize: fontSize.lg,
+      fontWeight: fontWeight.semibold,
     },
     subtitle: {
       color: colors['app-bg'],
-      fontSize: 10,
-      marginBottom: 10,
+      fontSize: fontSize.sm,
+      paddingTop: padding.md,
+      fontWeight: fontWeight.normal,
     },
     button: {
       backgroundColor: colors['app-bg'],
-      paddingHorizontal: 15,
-      paddingVertical: 6,
-      borderRadius: 20,
+      paddingHorizontal: padding.lg,
+      paddingVertical: padding.sm,
+      borderRadius: borderRadius.xxl,
       alignSelf: 'flex-start',
+      marginTop: padding.lg,
     },
     buttonText: {
       color: colors['text-primary'],
-      fontSize: 10,
-      fontWeight: 'bold',
+      fontSize: fontSize.sm,
+      fontWeight: fontWeight.normal,
     },
   });
 

@@ -49,7 +49,7 @@ const SaveFiltersModal = ({
             handleSave();
           }
         }}
-        className="mt-1 block w-full rounded-sm border border-input-border bg-primary-foreground py-2 px-3 text-sm text-foreground-default placeholder-subtle-foreground focus:outline-none focus:ring-1 focus:ring-blue-500"
+        className="mt-1 block w-full rounded-sm border border-input-border bg-white py-2 px-3 text-sm text-foreground-default placeholder-subtle-foreground focus:outline-none focus:ring-1 focus:ring-blue-500"
       />
     </div>
   );

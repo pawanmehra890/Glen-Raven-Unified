@@ -31,6 +31,8 @@ type Props<T extends SearchItem> = {
   title?: string;
   emptyMessage?: string;
   groupHeading?: string;
+  /** Optional fixed width for the popover content (px). If not provided, uses trigger width. */
+  contentWidth?: number;
 };
 
 const SearchCommand = <T extends SearchItem>({
@@ -42,6 +44,7 @@ const SearchCommand = <T extends SearchItem>({
   title = 'Search',
   emptyMessage = 'Start typing to search...',
   groupHeading = 'Suggested',
+  contentWidth,
 }: Props<T>) => {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -94,17 +97,24 @@ const SearchCommand = <T extends SearchItem>({
       </PopoverTrigger>
       <PopoverContent
         className="p-0 border-0 shadow-lg"
-        style={{ width: `${width}px` }}
+        style={
+          contentWidth
+            ? { width: `${contentWidth}px` }
+            : { width: `${width}px` }
+        }
         align="start"
         onOpenAutoFocus={e => e.preventDefault()}
       >
-        <Command className="rounded-lg border">
+        <Command className="rounded-lg ">
           <CommandList className="max-h-[600px]">
             <CommandEmpty>
               {search ? `No results found.` : emptyMessage}
             </CommandEmpty>
             {filtered.length > 0 && (
-              <CommandGroup heading={groupHeading} className="p-3">
+              <CommandGroup
+                heading={groupHeading}
+                className="p-3 text-[12px] font-medium text-muted-text"
+              >
                 {filtered.map((item, index) => (
                   <CommandItem
                     key={item.id}
@@ -116,7 +126,7 @@ const SearchCommand = <T extends SearchItem>({
                     }}
                     className={`cursor-pointer !bg-transparent hover:!bg-transparent rounded-none ${
                       index < filtered.length - 1
-                        ? 'border-b border-[#868686]'
+                        ? 'border-b border-border'
                         : ''
                     }`}
                   >

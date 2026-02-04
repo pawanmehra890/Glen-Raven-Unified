@@ -15,7 +15,8 @@ export type BadgeVariant =
   | 'cancelled'
   | 'trivant'
   | 'active'
-  | 'included';
+  | 'included'
+  | 'inactive';
 
 interface IBadgeProps {
   title: string;
@@ -42,6 +43,7 @@ const variantStyles: Record<BadgeVariant, string> = {
   active: 'bg-[#0B6936] text-white',
   trivant: '', // Handled with inline style for gradient
   included: 'bg-[#E0F5FE] text-[#0277BD]',
+  inactive: 'bg-[#A1A1A126] text-[#71717A]',
 };
 
 const Badge: React.FC<IBadgeProps> = ({

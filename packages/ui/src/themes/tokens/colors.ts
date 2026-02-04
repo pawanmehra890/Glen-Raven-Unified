@@ -30,9 +30,9 @@ export const lightColors = {
   'warning-foreground': '#FFFFFF',
   gray: '#6B7280',
   'gray-foreground': '#FFFFFF',
-
   border: '#E5E7EB',
   accountyet: '#A6AAC5',
+  'gray-text': '#52525B',
 
   // --- Web Component Colors ---
   'input-border': '#CBD5E1',

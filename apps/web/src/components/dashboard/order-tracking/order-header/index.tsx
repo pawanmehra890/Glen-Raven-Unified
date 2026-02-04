@@ -66,7 +66,7 @@ const OrderHeader: React.FC<OrderHeaderProps> = ({
   return (
     <div
       className={cn(
-        'w-full border-b border-[#A4A4A429] px-6 py-4 bg-[#FFFFFF] py-[18px] px-[24px]',
+        'w-full border-b border-[#A4A4A429] px-6 py-4 bg-splashbg  py-[18px] px-[24px]',
         className
       )}
     >

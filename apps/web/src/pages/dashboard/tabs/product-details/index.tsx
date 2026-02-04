@@ -1,9 +1,16 @@
-import {
-  OrderHeader,
-  DeliverAddress,
-} from '@/components/dashboard/order-tracking';
+import { OrderHeader } from '@/components/dashboard/order-tracking';
+import DeliverToDetails, {
+  type DeliverToDetailsData,
+} from '@/components/dashboard/customer-select/deliver-to-details';
+import FulfillMethod, {
+  type FulfillmentMethodData,
+} from '@/components/dashboard/customer-select/fullfill-method';
 import { UserProfileIcon2 } from '@/assets/icons';
-import OrderProductDetail from '@/components/dashboard/order-product-detail';
+import OrderProductDetail from '@/components/dashboard/product-cards/product-cart-details';
+import DiscountedRemnants, {
+  type DiscountedRemnantItem,
+} from '@/components/dashboard/product-cards/discount-remnant-right-bar';
+
 type ContactDetailsSection = {
   title: string;
   details: { label: string; value: string }[];
@@ -44,6 +51,70 @@ const contactDetailsData: ContactDetailsSection = {
     { label: 'Customer Since', value: '10-10-2022' },
   ],
 };
+const deliverToData: DeliverToDetailsData = {
+  address: '123, Street Wall, Bay Wood, New York, DC, USA, 10001',
+};
+
+const defaultFulfillmentMethodData: FulfillmentMethodData = {
+  label: 'Update Fulfillment Method',
+  options: [
+    {
+      value: 'shipping',
+      title: 'Shipping',
+      description: 'Ship directly to the customer’s saved address',
+    },
+    {
+      value: 'pickup',
+      title: 'Pickup',
+      description: 'Customer will pickup from a local store',
+    },
+    {
+      value: 'dropship',
+      title: 'Request Dropship from Vendor',
+      description: 'Ship directly from vendor to customer',
+    },
+  ],
+};
+const fulfillMethodData: FulfillmentMethodData = defaultFulfillmentMethodData;
+
+const discountedRemnantsData: DiscountedRemnantItem[] = [
+  {
+    productName: 'Prestige Velour - Beige',
+    sku: '78655459',
+    yardage: '5.45',
+    discountLabel: '56% OFF',
+    originalPrice: '$329.99',
+    currentPriceRange: '$110.56 - $129.99',
+    unitLabel: 'Yard',
+  },
+  {
+    productName: 'Prestige Velour - Beige',
+    sku: '78655459',
+    yardage: '5.45',
+    discountLabel: '56% OFF',
+    originalPrice: '$329.99',
+    currentPriceRange: '$110.56 - $129.99',
+    unitLabel: 'Yard',
+  },
+  {
+    productName: 'Prestige Velour - Beige',
+    sku: '78655459',
+    yardage: '5.45',
+    discountLabel: '56% OFF',
+    originalPrice: '$329.99',
+    currentPriceRange: '$110.56 - $129.99',
+    unitLabel: 'Yard',
+  },
+  {
+    productName: 'Prestige Velour - Beige',
+    sku: '78655459',
+    yardage: '5.45',
+    discountLabel: '56% OFF',
+    originalPrice: '$329.99',
+    currentPriceRange: '$110.56 - $129.99',
+    unitLabel: 'Yard',
+  },
+];
 
 // Customer notes: note content as value, date as label; "+ Add More" action
 const customerNotesData = [
@@ -80,17 +151,6 @@ const orderData = {
   orderNotes: contactDetailsData.details,
 };
 
-const deliveryAddress = {
-  line1: '123, Street Wall',
-  area: 'Bay Wood',
-  city: 'New York',
-  state: 'DC',
-  country: 'USA',
-  postalCode: '10001',
-  icon: UserProfileIcon2,
-  iconColor: '#4F6BED',
-};
-
 const SearchProduct = () => {
   return (
     <>
@@ -111,15 +171,23 @@ const SearchProduct = () => {
           />
         </div>
         {/* Main Content Grid - Left content and Right sidebar */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px]   ">
+        <div className="py-[9px] px-[24px] flex items-center justify-between border-b border-border bg-[#FFFFFF]">
+          <DeliverToDetails data={deliverToData} />
+          <FulfillMethod data={fulfillMethodData} />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px]   ">
           {/* Left Side - Stepper and Main Content */}
           <div className="space-y-6 border-r border-[#A4A4A429]">
-            <DeliverAddress address={deliveryAddress} />
             <OrderProductDetail {...productDetail} />
           </div>
 
           {/* Right Side - Sidebar */}
-          <div className="space-y-6 p-[20px] bg-[#FFFFFF]"></div>
+          <div className="space-y-6 p-[20px] bg-[#FFFFFF]">
+            <DiscountedRemnants
+              items={discountedRemnantsData}
+              onAddToCart={item => console.log('Add to cart', item)}
+            />
+          </div>
         </div>
       </div>
     </>

@@ -10,7 +10,7 @@ type PriceTier = {
   price: string;
 };
 
-type OrderProductDetailProps = {
+export type OrderProductDetailProps = {
   title: string;
   /** SKU or product ID shown below title (e.g. 87002-0006) */
   sku?: string;
@@ -60,14 +60,15 @@ const ImageGallery: React.FC<{
 };
 
 const PriceTierTable: React.FC<{ tiers: PriceTier[] }> = ({ tiers }) => (
-  <div className="rounded-[12px] border border-input-border p-0 overflow-hidden">
-    <div className="flex justify-between items-center py-2.5 px-3 text-[13px] font-bold text-foreground-default">
-      <span>Quantity</span>
-      <span>Price</span>
+  <div className="rounded-[12px]  p-0 overflow-hidden min-w-[245px]">
+    <div className="flex justify-between items-center py-2.5 px-3 text-[13px] font-bold text-muted-text">
+      <span className="text-muted-text">Quantity</span>
+      <span className="text-muted-text">Price</span>
     </div>
+
     {tiers.map((tier, i) => (
       <>
-        <div className="flex justify-between items-center py-2.5 px-3 text-[13px] text-foreground-default">
+        <div className="flex justify-between items-center py-2.5 px-3 text-[13px] text-muted-text">
           <span>{tier.range}</span>
           <span>{tier.price}</span>
         </div>
@@ -90,7 +91,7 @@ const PriceDisplay: React.FC<PriceDisplayProps> = ({
   currentPriceRange,
   unitLabel = 'Yard',
 }) => (
-  <div className="mt-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+  <div className="mt-4 flex flex-col gap-1  items-end">
     <div className="flex flex-wrap items-center gap-2">
       {discountLabel && (
         <span className="inline-flex items-center rounded-md bg-[#22C55E1A] px-2.5 py-1 text-[11px] font-medium text-[#15803D]">
@@ -121,7 +122,7 @@ const QuantityAndActions: React.FC<{ unitLabel?: string }> = ({
 
   return (
     <div className="flex items-center gap-3">
-      <span className="text-[13px] text-foreground-default">Qty</span>
+      <span className="text-[13px] text-muted-text">Qty</span>
       <div className="flex rounded-md border border-input-border overflow-hidden bg-background">
         <Input
           type="number"
@@ -129,18 +130,16 @@ const QuantityAndActions: React.FC<{ unitLabel?: string }> = ({
           step={0.1}
           value={qty}
           onChange={e => setQty(e.target.value)}
-          className={cn(
-            'w-[80px] h-9 rounded-none border-0 border-r border-input-border rounded-l-md'
-          )}
+          className={cn('w-[80px] h-9 rounded-none border-0  rounded-l-md')}
         />
         <div
-          className="h-9 min-w-[72px] px-3 flex items-center bg-background-muted text-[13px] text-foreground-default rounded-r-md border-l border-input-border"
+          className="h-9 min-w-[44px] font-regular text-center  flex justify-center items-center bg-[#E4E4E7] text-[13px] text-foreground-default rounded-r-md border-l border-input-border"
           aria-hidden
         >
           {unitLabel}
         </div>
       </div>
-      <Button variant="tertiary" size="sm" className="rounded-md">
+      <Button variant="tertiary" size="sm" className="rounded-md h-[36px]">
         Add to Cart
         <PlusIcon className="w-4 h-4" />
       </Button>
@@ -182,7 +181,7 @@ const OrderProductDetail: React.FC<OrderProductDetailProps> = ({
   unitLabel = 'Yard',
 }) => {
   return (
-    <div className="flex flex-col lg:flex-row gap-6 bg-white rounded-[16px] p-6 shadow-sm border border-[#E0E0E0]/50">
+    <div className="flex flex-col lg:flex-row gap-6 bg-white  p-6 shadow-sm border border-[#E0E0E0]/50">
       <ImageGallery mainImage={mainImage} thumbnails={thumbnails} />
 
       <div className="flex-1 flex flex-col gap-4">
@@ -208,24 +207,25 @@ const OrderProductDetail: React.FC<OrderProductDetailProps> = ({
             <SidemarkList sidemarks={sidemarks} />
           )}
         </div>
-
-        <PriceTierTable tiers={priceTiers} />
-
-        <PriceDisplay
-          discountLabel={discountLabel}
-          originalPriceRange={originalPriceRange}
-          currentPriceRange={currentPriceRange}
-          unitLabel={unitLabel}
-        />
-
-        <QuantityAndActions unitLabel={unitLabel} />
+        <div className="flex justify-between items-end">
+          <div className="">
+            <PriceTierTable tiers={priceTiers} />
+          </div>
+          <div className="mt-[20px]">
+            <PriceDisplay
+              discountLabel={discountLabel}
+              originalPriceRange={originalPriceRange}
+              currentPriceRange={currentPriceRange}
+              unitLabel={unitLabel}
+            />
+            <div className="mt-[20px]">
+              <QuantityAndActions unitLabel={unitLabel} />
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
 };
 
-export {
-  OrderProductDetail as default,
-  SidemarkList,
-  type OrderProductDetailProps,
-};
+export { OrderProductDetail as default, SidemarkList, QuantityAndActions };

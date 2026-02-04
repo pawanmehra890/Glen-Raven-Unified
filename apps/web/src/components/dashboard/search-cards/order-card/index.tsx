@@ -1,6 +1,6 @@
 // import orderIcon from "@/assets/icons/orders-tertiary.svg";
 // import arrowIcon from "@/assets/icons/arrow-up-right.svg";
-import { ArrowOutwardIcon } from '@/assets/icons';
+import { ArrowOutwardIcon, CartIcon } from '@/assets/icons';
 import SearchCard from '@/components/dashboard/search/search-card';
 export type OrderCardItem = {
   id?: string | number;
@@ -51,7 +51,7 @@ const OrderCard = ({ item, onClick, searchQuery = '' }: Props) => {
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-50">
-            {/* <img src={orderIcon} alt="Order" className="w-5 h-5" /> */}
+            <CartIcon width={20} height={20} color="#036FED" />
           </div>
           <div>
             <div className="text-lg font-semibold text-[#333333]">

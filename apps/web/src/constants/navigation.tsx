@@ -15,6 +15,16 @@ import {
 import { SvgIconProps } from '@glen-raven/shared';
 
 // Lazy load tab components
+const SearchProduct = React.lazy(
+  () => import('@/pages/dashboard/tabs/product-details')
+);
+const ProductSearchCart = React.lazy(
+  () => import('@/pages/dashboard/tabs/product-search-cart')
+);
+
+const CreateOrder = React.lazy(
+  () => import('@/pages/dashboard/tabs/order-customer-selection')
+);
 const AllOrders = React.lazy(
   () => import('@/pages/dashboard/tabs/orders/order-table')
 );
@@ -73,6 +83,12 @@ export const menuItems: IMenuItem[] = [
     getContent: () => <AllOrders />,
   },
   {
+    id: 'ProductSearchCart',
+    name: 'ProductSearchCart',
+    icon: CartIcon,
+    getContent: () => <ProductSearchCart />,
+  },
+  {
     id: 'ordertracking',
     name: 'Orders Tracking',
     icon: DashboardIcon,
@@ -90,6 +106,7 @@ export const menuItems: IMenuItem[] = [
     icon: DashboardIcon,
     getContent: () => <OrderLines />,
   },
+
   {
     id: 'search-product',
     name: 'Search Product',
@@ -121,12 +138,6 @@ export const menuItems: IMenuItem[] = [
     icon: DollarFileIcon,
     getContent: () => <p>under development</p>,
   },
-  {
-    id: 'search-product',
-    name: 'Search\nProduct',
-    icon: BoxSearchIcon,
-    getContent: () => <p>under development</p>,
-  },
 ];
 
 export const actionItems: IActionItem[] = [
@@ -134,7 +145,7 @@ export const actionItems: IActionItem[] = [
     id: 'create-order',
     name: 'Create Order',
     icon: CartIcon,
-    getContent: () => <p>under development</p>,
+    getContent: () => <CreateOrder />,
   },
   {
     id: 'create-return',

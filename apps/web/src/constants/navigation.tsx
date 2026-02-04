@@ -116,12 +116,6 @@ export const menuItems: INavigationItem[] = [
     icon: DollarFileIcon,
     getContent: () => <p>under development</p>,
   },
-  {
-    id: 'search-product',
-    name: 'Search\nProduct',
-    icon: BoxSearchIcon,
-    getContent: () => <p>under development</p>,
-  },
 ];
 
 export const actionItems: INavigationItem[] = [

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { SearchIcon } from '@/assets/icons';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 interface SearchProps {
   placeholder?: string;
   defaultValue?: string;
@@ -35,20 +37,21 @@ const Search = ({
         }}
         className="flex items-center gap-3"
       >
-        <input
+        <Input
           type="text"
           value={value}
           onChange={handleInputChange}
           placeholder={placeholder}
-          className="flex-1 h-12 rounded-lg border px-4 focus:outline-none focus:ring-2 focus:ring-blue-400 input-border"
+          className="flex-1 h-12"
         />
-        <button
+        <Button
           type="submit"
           aria-label="Search"
-          className="inline-flex items-center justify-center bg-tertiary text-tertiary-foreground hover:bg-tertiary/90 rounded-lg h-12 w-16 focus:outline-none focus:ring-2 focus:ring-tertiary/40 cursor-pointer"
+          variant="tertiary"
+          className="h-12 w-16 flex items-center justify-center shrink-0"
         >
-          <SearchIcon width={28} height={28} />
-        </button>
+          <SearchIcon className="size-6" />
+        </Button>
       </form>
     </div>
   );

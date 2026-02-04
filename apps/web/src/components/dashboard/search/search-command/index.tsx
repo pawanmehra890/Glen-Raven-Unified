@@ -31,6 +31,8 @@ type Props<T extends SearchItem> = {
   title?: string;
   emptyMessage?: string;
   groupHeading?: string;
+  /** Optional fixed width for the popover content (px). If not provided, uses trigger width. */
+  contentWidth?: number;
 };
 
 const SearchCommand = <T extends SearchItem>({
@@ -42,6 +44,7 @@ const SearchCommand = <T extends SearchItem>({
   title = 'Search',
   emptyMessage = 'Start typing to search...',
   groupHeading = 'Suggested',
+  contentWidth,
 }: Props<T>) => {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -104,7 +107,10 @@ const SearchCommand = <T extends SearchItem>({
               {search ? `No results found.` : emptyMessage}
             </CommandEmpty>
             {filtered.length > 0 && (
-              <CommandGroup heading={groupHeading} className="p-3">
+              <CommandGroup
+                heading={groupHeading}
+                className="p-3 text-[12px] font-medium text-muted-text"
+              >
                 {filtered.map((item, index) => (
                   <CommandItem
                     key={item.id}

@@ -40,6 +40,10 @@ export default {
         'destructive-background': 'var(--color-background-muted)',
         'subtle-foreground': 'var(--color-subtle-foreground)',
         'border-subtle': 'var(--color-border-subtle)',
+        splashbg: 'var(--color-app-splash-bg)',
+        'muted-foreground-text': 'var( --color-muted-foreground)',
+        gray: 'var(--color-gray-text)',
+        'muted-text': 'var(--color-app-text-muted)',
 
         // Semantic colors
         'input-border': 'var(--color-input-border)',

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import MultiSelect from '@/components/input/multi-select';
 import Select from '@/components/input/select';
 import Calendar from '@/components/input/calendar';
@@ -19,6 +19,12 @@ export type FilterField = {
     | 'select-component';
   placeholder?: string;
   options?: FilterFieldOption[];
+  disabled?: boolean;
+  readOnly?: boolean;
+  /** Only for `select-component` */
+  showSearch?: boolean;
+  /** Only for `select-component` */
+  showClear?: boolean;
 };
 
 type Props = {
@@ -29,6 +35,10 @@ type Props = {
   fields: FilterField[];
   initialValues?: Record<string, string | string[]>;
   title?: string;
+  confirmText?: string;
+  cancelText?: string;
+  confirmDisabled?: boolean;
+  maxWidth?: string;
 };
 
 const FiltersModal = ({
@@ -39,9 +49,19 @@ const FiltersModal = ({
   fields,
   initialValues = {},
   title = 'Filters',
+  confirmText = 'Apply Filters',
+  cancelText = 'Cancel',
+  confirmDisabled = false,
+  maxWidth,
 }: Props) => {
   const [values, setValues] =
     useState<Record<string, string | string[]>>(initialValues);
+
+  useEffect(() => {
+    if (open) {
+      setValues(initialValues);
+    }
+  }, [open, initialValues]);
 
   function setValue(k: string, v: string | string[]) {
     setValues(s => ({ ...s, [k]: v }));
@@ -57,9 +77,11 @@ const FiltersModal = ({
       onClose={onClose}
       onCancel={onCancel}
       title={title}
+      maxWidth={maxWidth}
       showFooter
-      confirmText="Apply Filters"
-      cancelText="Cancel"
+      confirmText={confirmText}
+      cancelText={cancelText}
+      confirmDisabled={confirmDisabled}
       onConfirm={handleApply}
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -73,6 +95,7 @@ const FiltersModal = ({
               <select
                 value={String(values[f.key] ?? '')}
                 onChange={e => setValue(f.key, e.target.value)}
+                disabled={f.disabled}
                 className="mt-1 block w-full rounded-sm border border-input-border bg-primary-foreground py-2 px-3 text-sm text-destructive-text-color shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
               >
                 <option value="">Select</option>
@@ -96,6 +119,7 @@ const FiltersModal = ({
                 placeholder={f.placeholder ?? 'Select options'}
                 showSearch
                 showSelectAll
+                disabled={f.disabled}
               />
             )}
 
@@ -109,7 +133,9 @@ const FiltersModal = ({
                 }
                 onChange={v => setValue(f.key, v)}
                 placeholder={f.placeholder ?? 'Select option'}
-                showSearch
+                showSearch={f.showSearch ?? true}
+                showClear={f.showClear ?? true}
+                disabled={Boolean(f.disabled)}
               />
             )}
 
@@ -121,6 +147,8 @@ const FiltersModal = ({
                 placeholder={f.placeholder ?? ''}
                 value={String(values[f.key] ?? '')}
                 onChange={e => setValue(f.key, e.target.value)}
+                disabled={f.disabled}
+                readOnly={f.readOnly}
                 className="mt-1 block w-full rounded-sm border border-input-border bg-primary-foreground py-2 px-3 text-sm text-foreground-default placeholder-subtle-foreground focus:outline-none focus:ring-1 focus:ring-blue-500"
               />
             )}
@@ -131,6 +159,7 @@ const FiltersModal = ({
                   values[f.key] ? new Date(values[f.key] as string) : undefined
                 }
                 onChange={date => {
+                  if (f.disabled) return;
                   if (!date) {
                     setValue(f.key, '');
                     return;

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShoppingCart } from 'lucide-react';
+import { CartIcon } from '@/assets/icons';
 import { format } from 'date-fns';
 import DropdownMenu, {
   type DropdownOption,
@@ -12,7 +12,8 @@ export type OrderStatus =
   | 'pending'
   | 'shipped'
   | 'delivered'
-  | 'cancelled';
+  | 'cancelled'
+  | 'inactive';
 
 export interface OrderInfoData {
   orderNumber: string;
@@ -30,6 +31,7 @@ const statusConfig: Record<
   shipped: { label: 'Shipped', variant: 'shipped' },
   delivered: { label: 'Delivered', variant: 'delivered' },
   cancelled: { label: 'Cancelled', variant: 'cancelled' },
+  inactive: { label: 'Inactive', variant: 'inactive' },
 };
 
 /**
@@ -73,33 +75,41 @@ const OrderInfo: React.FC<IOrderInfoProps> = ({
   return (
     <div className={cn('flex items-start gap-4', className)}>
       <div className="flex flex-col items-end gap-2">
-        <div className="flex items-center gap-3">
-          <Badge title={status.label} variant={status.variant} />
-          <div className="flex flex-col items-end">
-            <span className="text-[18px] font-medium text-gray-900">
-              Order #{data.orderNumber}
+        <div className="flex items-start gap-2">
+          <div className="mt-1">
+            <Badge title={status.label} variant={status.variant} />
+            <div className="flex items-center gap-4 mt-1">
+              {data.orderStatus !== 'inactive' &&
+                data.orderNotes &&
+                data.orderNotes.length > 0 && (
+                  <DropdownMenu
+                    trigger={
+                      <span className="text-[12px] font-semibold text-[#3F3F46]">
+                        Order Notes
+                      </span>
+                    }
+                    contentWidth={332}
+                    sectionTitle="Details"
+                    options={data.orderNotes}
+                    onOptionClick={onOrderNotesClick}
+                    align="end"
+                  />
+                )}
+            </div>
+          </div>
+          <div className="">
+            <div className="flex flex-col items-end">
+              <span className="text-[18px] font-medium text-gray-900">
+                Order #{data.orderNumber}
+              </span>
+            </div>
+            <span className="text-[14px] text-input-placeholder">
+              {formattedDate}
             </span>
           </div>
-          <div className="bg-[#B75E001A] rounded-full w-[60px] h-[60px] flex justify-center items-center">
-            <ShoppingCart className="w-5 h-5" color="#B75E00" />
+          <div className="bg-[#B75E001A] rounded-full w-[50px] h-[50px] flex justify-center items-center">
+            <CartIcon width={23} height={23} color="#B75E00" />
           </div>
-        </div>
-        <div className="flex items-center gap-4">
-          {data.orderNotes && data.orderNotes.length > 0 && (
-            <DropdownMenu
-              trigger={
-                <span className="text-[12px] font-semibold text-[#3F3F46]">
-                  Order Notes
-                </span>
-              }
-              contentWidth={332}
-              sectionTitle="Details"
-              options={data.orderNotes}
-              onOptionClick={onOrderNotesClick}
-              align="end"
-            />
-          )}
-          <span className="text-[14px] text-[#71717A]">{formattedDate}</span>
         </div>
       </div>
     </div>

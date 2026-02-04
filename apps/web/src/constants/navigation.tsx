@@ -27,19 +27,14 @@ const AllCustomers = React.lazy(
 const OrderLines = React.lazy(
   () => import('@/pages/dashboard/tabs/order-lines')
 );
+const SearchProduct = React.lazy(
+  () => import('@/pages/dashboard/tabs/search-product')
+);
 const CreateBusiness = React.lazy(
   () => import('@/pages/dashboard/tabs/business/create')
 );
 
-export interface IMenuItem {
-  id: string;
-  name: string;
-  icon: React.ComponentType<SvgIconProps>;
-  isHome?: boolean;
-  getContent?: () => React.ReactNode;
-}
-
-export interface IActionItem {
+export interface INavigationItem {
   id: string;
   name: string;
   icon: React.ComponentType<SvgIconProps>;
@@ -59,7 +54,7 @@ export interface IDrawerMenuItem {
   }[];
 }
 
-export const menuItems: IMenuItem[] = [
+export const menuItems: INavigationItem[] = [
   {
     id: 'home',
     name: 'Home',
@@ -129,7 +124,7 @@ export const menuItems: IMenuItem[] = [
   },
 ];
 
-export const actionItems: IActionItem[] = [
+export const actionItems: INavigationItem[] = [
   {
     id: 'create-order',
     name: 'Create Order',

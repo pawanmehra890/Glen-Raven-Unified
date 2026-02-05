@@ -20,6 +20,7 @@ import InsideSalesPersona from '@/pages/dashboard/home/inside-sales';
 import SearchCommand from '@/components/dashboard/search/search-command';
 import { useTabsStore } from '@glen-raven/shared';
 import { getTabContent } from '@/utils/tabContentMap';
+import { link } from 'fs';
 // Dummy order data
 const dummyOrders = [
   {
@@ -127,7 +128,7 @@ const Home = () => {
         // For now, opening orders tab where user can create new orders
         const tabId = 'orders';
         const tabContent = getTabContent(tabId);
-        
+
         addTab({
           id: tabId,
           title: 'Orders',
@@ -142,7 +143,7 @@ const Home = () => {
       onClick: () => {
         const tabId = 'orders';
         const tabContent = getTabContent(tabId);
-        
+
         addTab({
           id: tabId,
           title: 'Orders',
@@ -157,7 +158,7 @@ const Home = () => {
       onClick: () => {
         const tabId = 'create-business';
         const tabContent = getTabContent(tabId);
-        
+
         addTab({
           id: tabId,
           title: 'Create Business',
@@ -172,7 +173,7 @@ const Home = () => {
       onClick: () => {
         const tabId = 'customers';
         const tabContent = getTabContent(tabId);
-        
+
         addTab({
           id: tabId,
           title: 'Customers',
@@ -188,7 +189,7 @@ const Home = () => {
         // TODO: Implement create return functionality when available
         const tabId = 'create-return';
         const tabContent = getTabContent(tabId);
-        
+
         if (tabContent) {
           addTab({
             id: tabId,
@@ -200,7 +201,11 @@ const Home = () => {
           addTab({
             id: tabId,
             title: 'Create Return',
-            content: <div className="p-6">Create Return functionality coming soon...</div>,
+            content: (
+              <div className="p-6">
+                Create Return functionality coming soon...
+              </div>
+            ),
           });
         }
       },
@@ -213,7 +218,7 @@ const Home = () => {
         // TODO: Implement manage return functionality when available
         const tabId = 'manage-return';
         const tabContent = getTabContent(tabId);
-        
+
         if (tabContent) {
           addTab({
             id: tabId,
@@ -225,7 +230,11 @@ const Home = () => {
           addTab({
             id: tabId,
             title: 'Manage Return',
-            content: <div className="p-6">Manage Return functionality coming soon...</div>,
+            content: (
+              <div className="p-6">
+                Manage Return functionality coming soon...
+              </div>
+            ),
           });
         }
       },
@@ -237,7 +246,7 @@ const Home = () => {
       onClick: () => {
         const tabId = 'ordertracking';
         const tabContent = getTabContent(tabId);
-        
+
         addTab({
           id: tabId,
           title: 'Order Tracking',

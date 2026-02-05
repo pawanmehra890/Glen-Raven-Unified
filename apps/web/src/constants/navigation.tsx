@@ -41,6 +41,15 @@ const SearchProduct = React.lazy(
 const CreateBusiness = React.lazy(
   () => import('@/pages/dashboard/tabs/business/create')
 );
+const EmptyOrder = React.lazy(
+  () => import('@/pages/dashboard/tabs/empty-order')
+);
+const CustomerAllOrders = React.lazy(
+  () => import('@/pages/dashboard/tabs/customer-orders')
+);
+const CustomerDetails = React.lazy(
+  () => import('@/pages/dashboard/tabs/customer-details')
+);
 export interface INavigationItem {
   id: string;
   name: string;
@@ -73,6 +82,24 @@ export const menuItems: INavigationItem[] = [
     name: 'Orders',
     icon: CartIcon,
     getContent: () => <AllOrders />,
+  },
+  {
+    id: 'empty-order',
+    name: 'Empty Order',
+    icon: CartIcon,
+    getContent: () => <EmptyOrder />,
+  },
+  {
+    id: 'customer-details',
+    name: 'Customer Details',
+    icon: DashboardIcon,
+    getContent: () => <CustomerDetails />,
+  },
+  {
+    id: 'customer-orders',
+    name: 'Customer Orders',
+    icon: CartIcon,
+    getContent: () => <CustomerAllOrders />,
   },
   {
     id: 'ProductSearchCart',

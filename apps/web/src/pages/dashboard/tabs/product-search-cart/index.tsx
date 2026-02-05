@@ -11,6 +11,7 @@ import {
   type ProductSearchItem,
 } from '@/components/dashboard/product-cards/product-search-card';
 import type { OrderProductDetailProps } from '@/components/dashboard/product-cards/product-cart-details';
+import { ArchiveIcon } from '@/assets/icons';
 
 type ContactDetailsSection = {
   title: string;
@@ -154,8 +155,9 @@ const products: ProductSearchItem[] = [
 const ProductSearchCart = () => {
   return (
     <>
-      <div className="w-full min-h-screen bg-splashbg">
+      <div className="w-full min-h-screen bg-splashbg flex flex-col">
         {/* Header Section */}
+
         <OrderHeader
           customerName={orderData.customerName}
           customerTags={orderData.customerTags}
@@ -198,8 +200,17 @@ const ProductSearchCart = () => {
               groupHeading="Suggested"
               emptyMessage="Start typing to search products..."
               contentWidth={550}
+              buttonInside={true}
             />
           </div>
+        </div>
+        {/* Centered empty state */}
+
+        <div className="flex-1 flex flex-col items-center justify-center px-4 text-center min-h-0">
+          <ArchiveIcon color="#D1D5DB" width={50} height={50} />
+          <p className="mt-3 text-sm text-[#617589]">
+            Start by searching and adding products to cart
+          </p>
         </div>
       </div>
     </>

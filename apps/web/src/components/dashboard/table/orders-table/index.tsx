@@ -6,35 +6,21 @@ import Pagination from '@/components/dashboard/table/pagination';
 
 import OrdersRightSideDrawer from '@/components/dashboard/table/right-side-drawer/orders-right-side-drawer';
 
-const rowData = [
-  {
-    'Order ID': 'ORD-001',
-    'Customer ID': 'CUST-001',
-    'Customer Name': 'Initech',
-    'Preferred DC': 'DC-01',
-    'Order Total': '$1,200.00',
-    Status: 'Pending',
-    'Order Date': 'Nov 12, 2025 09:15 AM',
-  },
-  {
-    'Order ID': 'ORD-002',
-    'Customer ID': 'CUST-002',
-    'Customer Name': 'Acme corporation',
-    'Preferred DC': 'DC-02',
-    'Order Total': '$850.00',
-    Status: 'In Transit',
-    'Order Date': 'Jan 18, 2024 02:30 PM',
-  },
-  {
-    'Order ID': 'ORD-003',
-    'Customer ID': 'CUST-003',
-    'Customer Name': 'ABC textiles',
-    'Preferred DC': 'DC-01',
-    'Order Total': '$2,300.00',
-    Status: 'Delivered',
-    'Order Date': 'Jan 20, 2024 10:00 AM',
-  },
-];
+export type OrderRow = {
+  'Order ID': string;
+  'Customer ID': string;
+  'Customer Name': string;
+  'Postal Code': string;
+  Address: string;
+  'Order Total': string;
+  Status: string;
+  'Order Date'?: string;
+};
+
+export type OrdersTableProps = {
+  rowData: OrderRow[];
+};
+
 const StatusCellRenderer = (props: { value: string }) => {
   return <Badge variant={getStatusVariant(props.value)} title={props.value} />;
 };
@@ -43,7 +29,8 @@ const colDefs: ColDef[] = [
   { field: 'Order ID' as const, filter: true },
   { field: 'Customer ID' as const, filter: true },
   { field: 'Customer Name' as const, filter: true },
-  { field: 'Preferred DC' as const, filter: true },
+  { field: 'Postal Code' as const, filter: true },
+  { field: 'Address' as const, filter: true },
   { field: 'Order Total' as const, filter: true },
   { field: 'Status' as const, cellRenderer: StatusCellRenderer, filter: true },
   { field: 'Order Date' as const, filter: true },
@@ -62,13 +49,11 @@ const getStatusVariant = (status: string): BadgeVariant => {
   }
 };
 
-const OrdersTable = () => {
+const OrdersTable = ({ rowData }: OrdersTableProps) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [selectedOrder, setSelectedOrder] = useState<
-    (typeof rowData)[0] | null
-  >(null);
+  const [selectedOrder, setSelectedOrder] = useState<OrderRow | null>(null);
 
-  const handleRowClick = (data: (typeof rowData)[0]) => {
+  const handleRowClick = (data: OrderRow) => {
     setSelectedOrder(data);
     setIsDrawerOpen(true);
   };
@@ -76,14 +61,16 @@ const OrdersTable = () => {
   console.log('selectedOrder:', selectedOrder);
 
   return (
-    <div className="p-4 bg-white rounded-lg">
-      <Table
-        rowData={rowData}
-        columnDefs={colDefs}
-        onRowClicked={event => handleRowClick(event.data)}
-      />
+    <div className="p-4 bg-white rounded-lg h-full flex flex-col">
+      <div className="flex-1 overflow-auto">
+        <Table
+          rowData={rowData}
+          columnDefs={colDefs}
+          onRowClicked={event => handleRowClick(event.data)}
+        />
+      </div>
 
-      <div className="mt-5">
+      <div className="mt-5 flex-shrink-0">
         <Pagination
           currentPage={1}
           totalPages={10}

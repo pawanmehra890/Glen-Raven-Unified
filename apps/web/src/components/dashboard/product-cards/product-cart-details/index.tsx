@@ -10,12 +10,17 @@ type PriceTier = {
   price: string;
 };
 
+type SidemarkItem = {
+  label: string;
+  icon?: React.ReactNode;
+};
+
 export type OrderProductDetailProps = {
   title: string;
   /** SKU or product ID shown below title (e.g. 87002-0006) */
   sku?: string;
   description: string;
-  sidemarks?: string[];
+  sidemarks?: SidemarkItem[];
   mainImage: string;
   thumbnails: string[];
   priceTiers: PriceTier[];
@@ -147,22 +152,21 @@ const QuantityAndActions: React.FC<{ unitLabel?: string }> = ({
   );
 };
 
-const SidemarkList: React.FC<{ sidemarks: string[] }> = ({ sidemarks }) => {
+const SidemarkList: React.FC<{ sidemarks: SidemarkItem[] }> = ({
+  sidemarks,
+}) => {
   if (!sidemarks || sidemarks.length === 0) return null;
 
   return (
-    <div className="mt-2 text-[13px] text-foreground-default flex items-center gap-2">
-      <span className="font-normal">Sidemark</span>
-      <div className="flex flex-wrap gap-1.5">
-        {sidemarks.map(mark => (
-          <span
-            key={mark}
-            className="inline-flex items-center justify-center rounded-md border border-tertiary/60 bg-tertiary/10 px-2.5 py-1 text-[12px] font-medium text-tertiary"
-          >
-            {mark.length <= 2 ? mark : mark.charAt(0).toUpperCase()}
-          </span>
-        ))}
-      </div>
+    <div className="mt-2 flex flex-wrap gap-3">
+      {sidemarks.map((sidemark, index) => (
+        <div key={index} className="flex items-center gap-2 text-[13px]">
+          {sidemark.icon && (
+            <span className="flex items-center">{sidemark.icon}</span>
+          )}
+          <span className="font-normal text-[#71717A]">{sidemark.label}</span>
+        </div>
+      ))}
     </div>
   );
 };
@@ -181,7 +185,7 @@ const OrderProductDetail: React.FC<OrderProductDetailProps> = ({
   unitLabel = 'Yard',
 }) => {
   return (
-    <div className="flex flex-col lg:flex-row gap-6 bg-white  p-6 shadow-sm border border-[#E0E0E0]/50">
+    <div className="flex flex-col lg:flex-row gap-6 py-2 ">
       <ImageGallery mainImage={mainImage} thumbnails={thumbnails} />
 
       <div className="flex-1 flex flex-col gap-4">

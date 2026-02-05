@@ -61,3 +61,5 @@ export { UserProfileIcon2 } from './UserProfile2';
 export { FilePlusIcon } from './FilePlus';
 export { ArchiveIcon } from './Archive';
 export { SecureIcon } from './Secure';
+export { EllipsisIcon } from './Ellipsis';
+export { ForwardIcon } from './Forward';

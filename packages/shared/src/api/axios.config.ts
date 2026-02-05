@@ -1,7 +1,7 @@
 // API client and services
 import axios, { AxiosRequestConfig, AxiosError } from 'axios';
 import { API_CONFIG } from '../constants';
-import type { ApiResponse} from '../types';
+import type { ApiResponse } from '../types';
 
 /**
  * Create axios instance with default config

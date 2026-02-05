@@ -5,11 +5,18 @@ import DeliverToDetails, {
 import FulfillMethod, {
   type FulfillmentMethodData,
 } from '@/components/dashboard/customer-select/fullfill-method';
-import { UserProfileIcon2 } from '@/assets/icons';
 import OrderProductDetail from '@/components/dashboard/product-cards/product-cart-details';
 import DiscountedRemnants, {
   type DiscountedRemnantItem,
 } from '@/components/dashboard/product-cards/discount-remnant-right-bar';
+import ProductAccordion, {
+  type AccordionItemType,
+} from '@/components/dashboard/product-cards/product-cart-details/product-accordion';
+import InventoryTable, {
+  type InventoryColumn,
+  type InventoryRow,
+} from '@/components/dashboard/table/inventory-table';
+import { TagIcon } from '@/assets/icons';
 
 type ContactDetailsSection = {
   title: string;
@@ -21,7 +28,12 @@ const productDetail = {
   sku: '87002-0006',
   description:
     'The Sunbrella collection of Awning & Marine Fabric, including Hogan Flame in burnt orange, offers customers …',
-  sidemarks: ['E.g. Project Name'],
+  sidemarks: [
+    {
+      label: 'Sidemark',
+      icon: <TagIcon width={16} height={16} />,
+    },
+  ],
   mainImage:
     'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=800&h=600&fit=crop',
   thumbnails: [
@@ -151,6 +163,118 @@ const orderData = {
   orderNotes: contactDetailsData.details,
 };
 
+// Inventory table columns
+const inventoryColumns: InventoryColumn[] = [
+  { key: 'shipNode', label: 'Ship Node' },
+  { key: 'onHandQty', label: 'On-hand Qty' },
+  { key: 'rgn', label: 'RGN' },
+  { key: 'naftaCertified', label: 'NAFTA Certified' },
+  { key: 'measured', label: 'Measured' },
+  { key: 'grade', label: 'Grade' },
+  { key: 'lot', label: 'Lot#' },
+  { key: 'lotKeyReference', label: 'Lot Key Reference' },
+];
+
+// Inventory table data
+const inventoryData: InventoryRow[] = [
+  {
+    shipNode: 'Dallas DC',
+    onHandQty: 3,
+    rgn: '0000000000114694578724',
+    naftaCertified: 'N',
+    measured: 'N',
+    grade: 'N',
+    lot: '-',
+    lotKeyReference: '0353235',
+  },
+  {
+    shipNode: 'Dallas DC',
+    onHandQty: 3,
+    rgn: '0000000000114694578724',
+    naftaCertified: 'N',
+    measured: 'N',
+    grade: 'N',
+    lot: '-',
+    lotKeyReference: '0353235',
+  },
+  {
+    shipNode: 'Dallas DC',
+    onHandQty: 3,
+    rgn: '0000000000114694578724',
+    naftaCertified: 'N',
+    measured: 'N',
+    grade: 'N',
+    lot: '-',
+    lotKeyReference: '0353235',
+  },
+  {
+    shipNode: 'Dallas DC',
+    onHandQty: 3,
+    rgn: '0000000000114694578724',
+    naftaCertified: 'N',
+    measured: 'N',
+    grade: 'N',
+    lot: '-',
+    lotKeyReference: '0353235',
+  },
+  {
+    shipNode: 'Dallas DC',
+    onHandQty: 3,
+    rgn: '0000000000114694578724',
+    naftaCertified: 'N',
+    measured: 'N',
+    grade: 'N',
+    lot: '-',
+    lotKeyReference: '0353235',
+  },
+];
+
+// Accordion data for product details
+const productAccordionData: AccordionItemType[] = [
+  {
+    title: 'Overview',
+    data: [
+      { key: 'Unit of Measure', value: 'YD' },
+      { key: 'Standard Pack', value: '60' },
+      { key: 'Manufacture/Brand', value: 'Glen Raven Mills Inc' },
+      { key: 'Manufacture Product ID', value: 'FF 6003-00000' },
+      { key: 'Pick Up Allowed', value: 'Yes' },
+      { key: 'Shipping Allowed', value: 'Yes' },
+      { key: 'Is Bundle Product', value: 'No' },
+      { key: 'Is Configurable', value: 'No' },
+      { key: 'Is Preconfigured Product', value: 'No' },
+      { key: 'Warranty', value: '10 Year' },
+      { key: 'Tarriff', value: 'Y' },
+      { key: 'Discounted', value: 'N' },
+      { key: 'Planned', value: '01,02,03,04' },
+    ],
+  },
+  {
+    title: 'Inventory Supply',
+    customContent: (
+      <InventoryTable columns={inventoryColumns} data={inventoryData} />
+    ),
+  },
+  {
+    title: 'Specification',
+    data: [
+      { key: 'Unit of Measure', value: 'YD' },
+      { key: 'Standard Pack', value: '60' },
+      { key: 'Manufacture/Brand', value: 'Glen Raven Mills Inc' },
+      { key: 'Manufacture Product ID', value: 'FF 6003-00000' },
+      { key: 'Pick Up Allowed', value: 'Yes' },
+      { key: 'Shipping Allowed', value: 'Yes' },
+      { key: 'Is Bundle Product', value: 'No' },
+      { key: 'Is Configurable', value: 'No' },
+      { key: 'Is Preconfigured Product', value: 'No' },
+      { key: 'Warranty', value: '10 Year' },
+      { key: 'Tarriff', value: 'Y' },
+      { key: 'Discounted', value: 'N' },
+      { key: 'Planned', value: '01,02,03,04' },
+    ],
+  },
+];
+
 const SearchProduct = () => {
   return (
     <>
@@ -175,10 +299,17 @@ const SearchProduct = () => {
           <DeliverToDetails data={deliverToData} />
           <FulfillMethod data={fulfillMethodData} />
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px]   ">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] bg-[#FFFFFF] p-[12px]   ">
           {/* Left Side - Stepper and Main Content */}
-          <div className="space-y-6 border-r border-[#A4A4A429]">
+          <div className="">
             <OrderProductDetail {...productDetail} />
+            {/* Product Accordion */}
+            <div className="">
+              <ProductAccordion
+                items={productAccordionData}
+                defaultOpen="Overview"
+              />
+            </div>
           </div>
 
           {/* Right Side - Sidebar */}

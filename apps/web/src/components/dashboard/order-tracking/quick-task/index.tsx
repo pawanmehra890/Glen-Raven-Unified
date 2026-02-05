@@ -28,7 +28,7 @@ const QuickTasks = ({
     >
       {/* Header */}
       <div className="flex items-center gap-2 mb-4">
-        <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center">
+        <div className="w-[40px] h-[40px] rounded-full bg-blue-50 flex items-center justify-center">
           <GridCheckIcon color="#167F97" width={20} height={20} />
         </div>
         <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
@@ -39,7 +39,9 @@ const QuickTasks = ({
         {sections.map((section, sectionIndex) => (
           <div key={sectionIndex}>
             {/* Section title */}
-            <p className="text-[12px] text-[#71717A] mb-2">{section.title}</p>
+            <p className="text-[12px] text-[#71717A] font-regular mb-2">
+              {section.title}
+            </p>
 
             {/* Items */}
             <div className="space-y-1">
@@ -48,7 +50,7 @@ const QuickTasks = ({
                   'block w-full text-left text-[14px] font-semibold transition-colors';
 
                 const stateClass = item.isActive
-                  ? 'text-[#036FED]'
+                  ? 'text-[#3F3F46]'
                   : 'text-[#3F3F46] hover:text-blue-600';
 
                 if (item.href) {

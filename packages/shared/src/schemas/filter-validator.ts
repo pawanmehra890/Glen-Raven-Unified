@@ -21,7 +21,10 @@ export function createFilterSchema(filterFields: FilterField[]) {
         // Date fields should be valid ISO date strings (YYYY-MM-DD)
         schemaShape[field.key] = z
           .string()
-          .regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date format. Expected YYYY-MM-DD')
+          .regex(
+            /^\d{4}-\d{2}-\d{2}$/,
+            'Invalid date format. Expected YYYY-MM-DD'
+          )
           .optional()
           .or(z.literal(''));
         break;

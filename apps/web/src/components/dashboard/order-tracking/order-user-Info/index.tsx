@@ -1,10 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Badge, { type BadgeVariant } from '@/components/badge/badge';
 import DropdownMenu, {
   type DropdownOption,
 } from '@/components/ui/DropdownMenu';
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+} from '@/components/ui/popover';
+import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
-import { UserCalendarIcon } from '@/assets/icons';
+import { UserCalendarIcon, ChevronDownIcon, ForwardIcon } from '@/assets/icons';
 export type CustomerTag = {
   label: string;
   variant?: BadgeVariant;
@@ -22,6 +28,10 @@ export interface OrderHeaderLeftProps {
   onCustomerNotesClick?: (option: DropdownOption) => void;
   onChangeContact?: (option: DropdownOption) => void;
   className?: string;
+  /** Optional custom icon for the avatar; defaults to calendar icon */
+  icon?: React.ReactNode;
+  /** Optional custom background color for avatar circle (e.g. '#FDF2E9') */
+  iconBg?: string;
 }
 
 const OrderUserInfo: React.FC<OrderHeaderLeftProps> = ({
@@ -36,11 +46,18 @@ const OrderUserInfo: React.FC<OrderHeaderLeftProps> = ({
   onCustomerNotesClick,
   onChangeContact,
   className,
+  icon,
+  iconBg,
 }) => {
+  const avatarIcon = icon ?? <UserCalendarIcon color="#4F6BED" />;
+  const [additionalInputs, setAdditionalInputs] = useState<string[]>([]);
   return (
     <div className={cn('flex-1 flex items-start gap-4 ', className)}>
-      <div className="shrink-0 w-[60px] h-[60px] rounded-full bg-[#4F6BED]/10 flex items-center justify-center">
-        <UserCalendarIcon color="#4F6BED" />
+      <div
+        className="shrink-0 w-[60px] h-[60px] rounded-full flex items-center justify-center"
+        style={{ backgroundColor: iconBg ?? '#4F6BED1A' }}
+      >
+        {avatarIcon}
       </div>
 
       <div className="flex-1 flex flex-col gap-2">
@@ -100,19 +117,100 @@ const OrderUserInfo: React.FC<OrderHeaderLeftProps> = ({
               className="justify-end"
             />
           )}
+
           {customerNotes && customerNotes.length > 0 && (
-            <DropdownMenu
-              trigger={
-                <span className="text-[12px] font-semibold">
+            <Popover>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  className="flex items-center gap-1 text-[12px] font-semibold text-gray-600 hover:text-gray-900"
+                >
                   Customer Notes
-                </span>
-              }
-              sectionTitle="Notes"
-              contentWidth={500}
-              options={customerNotes}
-              onOptionClick={onCustomerNotesClick}
-              className="justify-start"
-            />
+                  <ChevronDownIcon width={8} height={8} color="#6B7280" />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="start"
+                sideOffset={4}
+                className="w-[500px] rounded-lg border-0 bg-white p-4 text-left shadow-[0_0_2px_rgba(0,0,0,0.12),0_2px_13.1px_rgba(0,0,0,0.14)]"
+              >
+                <p className="text-[10px] text-[#64748B] font-normal mb-3">
+                  Notes
+                </p>
+
+                <div className="flex flex-col gap-3">
+                  {customerNotes
+                    .filter(option => option.value)
+                    .map((option, index) => (
+                      <div
+                        key={option.value || index}
+                        className="space-y-1"
+                        onClick={() => onCustomerNotesClick?.(option)}
+                      >
+                        {/* Main note text */}
+                        <p className="text-[12px] text-[#3F3F46]/700">
+                          {option.label}
+                        </p>
+                        {/* Date / meta */}
+                        {option.value && (
+                          <p className="text-[11px] text-[#64748B]">
+                            {option.value}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                </div>
+
+                {/* Additional input boxes - only show after clicking Add More */}
+                {additionalInputs.map(id => (
+                  <div key={id} className="mt-4">
+                    <Input
+                      type="text"
+                      placeholder="Lorem ipsum"
+                      className="h-9 text-[12px] text-[#111827] placeholder:text-[#9CA3AF]"
+                      icon={
+                        <ForwardIcon width={20} height={20} color="#2E7CF6" />
+                      }
+                      iconPosition="right"
+                      showIcon
+                      onIconClick={e => {
+                        e.preventDefault();
+                        // TODO: hook this up to add-note action when backend is ready
+                      }}
+                    />
+                  </div>
+                ))}
+
+                {/* + Add More link (if present in options) */}
+                {customerNotes.find(
+                  option => !option.value && option.label
+                ) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      // Add a new input box
+                      setAdditionalInputs(prev => [
+                        ...prev,
+                        `input-${Date.now()}`,
+                      ]);
+
+                      // Also call the original onClick if provided
+                      const addMore = customerNotes.find(
+                        option => !option.value && option.onClick
+                      );
+                      if (addMore) {
+                        addMore.onClick?.();
+                        onCustomerNotesClick?.(addMore);
+                      }
+                    }}
+                    className="mt-3 text-[12px] font-semibold text-tertiary hover:underline"
+                  >
+                    {customerNotes.find(option => !option.value && option.label)
+                      ?.label || '+ Add More'}
+                  </button>
+                )}
+              </PopoverContent>
+            </Popover>
           )}
         </div>
       </div>

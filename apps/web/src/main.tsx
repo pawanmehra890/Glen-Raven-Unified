@@ -30,7 +30,9 @@ async function initializeApp() {
   // Fetch environment token (non-blocking)
   fetchEnvironmentToken()
     .then(() => Logger.info('App', 'Environment token fetched successfully'))
-    .catch((error) => Logger.error('App', 'Failed to fetch environment token', error));
+    .catch(error =>
+      Logger.error('App', 'Failed to fetch environment token', error)
+    );
 
   // Render app immediately
   createRoot(document.getElementById('root')!).render(

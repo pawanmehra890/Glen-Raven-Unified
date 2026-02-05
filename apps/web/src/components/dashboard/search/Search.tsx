@@ -8,6 +8,8 @@ interface SearchProps {
   onSearch?: (value: string) => void;
   onChange?: (value: string) => void;
   title?: string;
+  /** If true, shows search button inside input box on left using absolute positioning */
+  buttonInside?: boolean;
 }
 
 const Search = ({
@@ -16,6 +18,7 @@ const Search = ({
   onSearch,
   onChange,
   title = '',
+  buttonInside = false,
 }: SearchProps) => {
   const [value, setValue] = useState(defaultValue);
 
@@ -35,23 +38,35 @@ const Search = ({
           e.preventDefault();
           onSearch?.(value);
         }}
-        className="flex items-center gap-3"
+        className={buttonInside ? 'relative' : 'flex items-center gap-3'}
       >
+        {buttonInside && (
+          <Button
+            type="submit"
+            aria-label="Search"
+            variant="tertiary"
+            className="absolute left-[10px] top-1/2 -translate-y-1/2 h-10 w-14 flex items-center justify-center shrink-0 z-10"
+          >
+            <SearchIcon width={32} height={32} />
+          </Button>
+        )}
         <Input
           type="text"
           value={value}
           onChange={handleInputChange}
           placeholder={placeholder}
-          className="flex-1 h-12"
+          className={buttonInside ? 'h-12 pl-20' : 'flex-1 h-12'}
         />
-        <Button
-          type="submit"
-          aria-label="Search"
-          variant="tertiary"
-          className="h-12 w-16 flex items-center justify-center shrink-0"
-        >
-          <SearchIcon className="size-6" />
-        </Button>
+        {!buttonInside && (
+          <Button
+            type="submit"
+            aria-label="Search"
+            variant="tertiary"
+            className="h-12 w-16 flex items-center justify-center shrink-0"
+          >
+            <SearchIcon width={32} height={32} />
+          </Button>
+        )}
       </form>
     </div>
   );

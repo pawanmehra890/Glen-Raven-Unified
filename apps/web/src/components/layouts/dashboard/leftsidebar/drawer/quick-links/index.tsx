@@ -19,6 +19,10 @@ const QuickLinks: React.FC<IQuickLinksProps> = ({ setShowDrawer }) => {
 
   const actionItems = getActionItems(authUser?.role || '');
 
+  if (!actionItems || actionItems.length === 0) {
+    return null; // Don't render the section if there are no action items
+  }
+
   return (
     <div className="flex flex-col gap-2">
       <div className="text-gray-500 text-xs font-semibold uppercase tracking-wide mb-2">

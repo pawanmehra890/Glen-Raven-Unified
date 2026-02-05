@@ -15,6 +15,10 @@ const QuickLinks = () => {
 
   const actionItems = getActionItems(authUser?.role || '');
 
+  if (!actionItems || actionItems.length === 0) {
+    return null; // Don't render the section if there are no action items
+  }
+
   return (
     <div className="self-stretch flex flex-col justify-start items-center gap-4 mb-2">
       {actionItems &&

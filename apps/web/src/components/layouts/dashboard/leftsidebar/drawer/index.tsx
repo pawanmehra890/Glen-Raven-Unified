@@ -2,6 +2,7 @@ import { ChevronLeftIcon } from '@/assets/icons';
 import QuickLinks from '@/components/layouts/dashboard/leftsidebar/drawer/quick-links';
 import Menus from '@/components/layouts/dashboard/leftsidebar/drawer/menus';
 import Divider from '@/components/divider';
+import Status from '@/components/layouts/dashboard/leftsidebar/status';
 
 interface ILeftSidebarDrawerProps {
   setShowDrawer: React.Dispatch<React.SetStateAction<boolean>>;
@@ -29,6 +30,8 @@ const LeftSidebarDrawer: React.FC<ILeftSidebarDrawerProps> = ({
 
           {/* Quick Links Section */}
           <QuickLinks setShowDrawer={setShowDrawer} />
+
+          <Status variant="horizontal" />
         </div>
 
         {/* Top Right Corner Button */}

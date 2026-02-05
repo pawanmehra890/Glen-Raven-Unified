@@ -9,7 +9,7 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import ForgotPasswordEmail from './ForgotPasswordEmail';
-import ForgotPasswordOTP from './ForgotPasswordOTP';
+import ForgotPasswordOtp from './ForgotPasswordOtp';
 import ForgotPasswordReset from './ForgotPasswordReset';
 import { StepIndicator } from '@/src/components/ui/StepIndicator';
 
@@ -88,7 +88,7 @@ export default function ForgotPasswordController() {
         );
       case 'otp':
         return (
-          <ForgotPasswordOTP
+          <ForgotPasswordOtp
             email={email}
             otp={otp}
             setOtp={v => {
@@ -140,7 +140,7 @@ export default function ForgotPasswordController() {
         title="Forgot Password?"
         onBack={handleBack}
         // rightIcon={<View style={{ width: 40 }} />}
-        onRightPress={() => {}}
+        onRightPress={() => { }}
       />
       <ScrollView
         style={dynamicStyles.container}

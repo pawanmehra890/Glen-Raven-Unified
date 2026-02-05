@@ -73,7 +73,6 @@ const styles = (colors: any) =>
       color: colors['app-bg'],
       fontSize: fontSize.base,
       fontWeight: fontWeight.bold,
-      // marginBottom: 2,
     },
     subtitle: {
       color: colors['app-bg'],

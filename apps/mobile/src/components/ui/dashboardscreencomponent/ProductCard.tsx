@@ -13,8 +13,10 @@ interface ProductCardProps {
   price: string;
   image: any;
   hasPlusBadge?: boolean;
+  hasNewBadge?: boolean;
   hasNewArrivalBadge?: boolean;
   flag: boolean;
+  offer?: string;
 }
 
 const ProductCard: React.FC<ProductCardProps> = ({
@@ -23,7 +25,9 @@ const ProductCard: React.FC<ProductCardProps> = ({
   price,
   image,
   hasPlusBadge,
+  hasNewBadge,
   flag,
+  offer
 }) => {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
@@ -37,11 +41,15 @@ const ProductCard: React.FC<ProductCardProps> = ({
       <View style={dynamicStyles.imageContainer}>
         <Image source={image} style={dynamicStyles.image} contentFit="cover" />
 
-        {hasPlusBadge && (
+        {hasPlusBadge ?
           <View style={dynamicStyles.plusBadge}>
             <Text style={dynamicStyles.plusBadgeText}>Trivantage Plus</Text>
+          </View> :
+          hasNewBadge ? <View style={dynamicStyles.newArrivalBadge}>
+            <Text style={dynamicStyles.plusBadgeText}>New Arrival</Text>
           </View>
-        )}
+            : null
+        }
 
         <View style={dynamicStyles.overlayButtonsContainer}>
           <TouchableOpacity style={dynamicStyles.overlayButton}>
@@ -60,6 +68,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
           <Text style={dynamicStyles.productPrice}>
             {price} <Text style={dynamicStyles.uomText}>/yard</Text>
           </Text>
+          <View style={{ height: 10 }}>
+            {offer ? <Text style={dynamicStyles.offerText}>{offer}  <Text style={dynamicStyles.pricecut}>$12,340</Text></Text> : null}
+          </View>
+
         </View>
 
         <TouchableOpacity style={dynamicStyles.addToCartButton}>
@@ -81,6 +93,7 @@ const styles = (colors: any) =>
       borderColor: '#F0F2F5',
       padding: padding.sm,
       marginBottom: margin.md,
+      // minHeight: 320
     },
     imageContainer: {
       height: 150,
@@ -109,14 +122,23 @@ const styles = (colors: any) =>
       fontSize: fontSize.xs,
       fontWeight: fontWeight.bold,
     },
-    newArrivalBadge: {},
+    newArrivalBadge: {
+      position: 'absolute',
+      top: 20,
+      left: 0,
+      backgroundColor: colors['new-arrival-bg'],
+      paddingHorizontal: padding.md,
+      paddingVertical: padding.xs,
+      borderTopRightRadius: borderRadius.md,
+      borderBottomRightRadius: borderRadius.md,
+    },
     overlayButtonsContainer: {
       position: 'absolute',
       bottom: 0,
       right: 0,
       flexDirection: 'row',
       backgroundColor: colors['app-bg'],
-      borderRadius: borderRadius.xl,
+      borderTopLeftRadius: borderRadius.xl,
       padding: padding.xs,
       paddingHorizontal: padding.sm,
       paddingVertical: padding.sm,
@@ -127,13 +149,14 @@ const styles = (colors: any) =>
       elevation: 3,
     },
     overlayButton: {
-      width: 25,
-      height: 25,
+      width: 30,
+      height: 30,
       borderRadius: borderRadius.md,
       justifyContent: 'center',
       alignItems: 'center',
-      backgroundColor: '#E5E7EB', // Light gray background for icons
+      backgroundColor: '#E5E7EB',
       marginLeft: margin.xs,
+      marginRight: margin.xs,
     },
     infoContainer: {
       width: '100%',
@@ -146,11 +169,12 @@ const styles = (colors: any) =>
       color: colors['app-button-primary-dark'],
     },
     productTitle: {
-      width: '85%',
+      width: '100%',
       fontSize: fontSize.sm,
       color: colors['app-button-primary-dark'],
       fontWeight: fontWeight.semibold,
       marginBottom: margin.sm,
+
     },
     priceContainer: {
       marginBottom: margin.md,
@@ -178,6 +202,19 @@ const styles = (colors: any) =>
       fontSize: fontSize.sm,
       fontWeight: fontWeight.semibold,
     },
+    offerText: {
+      fontSize: fontSize.xs,
+      fontWeight: fontWeight.bold,
+      color: colors['new-arrival-bg'],
+      marginRight: margin.xs,
+      height: 20,
+    },
+    pricecut: {
+      fontSize: fontSize.sm,
+      fontWeight: fontWeight.normal,
+      color: colors['text-muted'] || '#666',
+      textDecorationLine: 'line-through',
+    }
   });
 
 export default ProductCard;

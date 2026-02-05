@@ -23,7 +23,7 @@ interface Props {
   onVerify: () => void;
 }
 
-export default function ForgotPasswordOTP({
+export default function ForgotPasswordOtp({
   email,
   otp,
   setOtp,
@@ -119,7 +119,7 @@ const styles = (colors: any) =>
       marginBottom: 8,
     },
     subtitle: {
-      fontSize: fontSize.md,
+      fontSize: fontSize.sm,
       color: colors['app-login-subtitle'] || '#666666',
       // textAlign: 'center',
       lineHeight: 20,

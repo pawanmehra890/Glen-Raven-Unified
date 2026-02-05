@@ -36,7 +36,10 @@ function RootLayoutNav() {
         <Stack.Screen name="profile" />
         <Stack.Screen name="quickorder" />
         <Stack.Screen name="productdetails" />
+        <Stack.Screen name="shopproduct" />
+        <Stack.Screen name="materialproduct" />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+
       </Stack>
       <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
     </>

@@ -1,9 +1,9 @@
-import HomeHeader from '@/src/screens/dashboardScreen/HomeHeader';
-import PromoCarousel from '@/src/screens/dashboardScreen/PromoCarousel';
-import WideBanner from '@/src/screens/dashboardScreen/WideBanner';
-import ProductCard from '@/src/screens/dashboardScreen/ProductCard';
-import MembershipCard from '@/src/screens/dashboardScreen/MembershipCard';
-import CategoryCard from '@/src/screens/dashboardScreen/CategoryCard';
+import HomeHeader from '@/src/components/ui/dashboardscreencomponent/HomeHeader';
+import PromoCarousel from '@/src/components/ui/dashboardscreencomponent/PromoCarousel';
+import WideBanner from '@/src/components/ui/dashboardscreencomponent/WideBanner';
+import ProductCard from '@/src/components/ui/dashboardscreencomponent/ProductCard';
+import MembershipCard from '@/src/components/ui/dashboardscreencomponent/MembershipCard';
+import CategoryCard from '@/src/components/ui/dashboardscreencomponent/CategoryCard';
 import { typography, padding, margin } from '@glen-raven/ui';
 import React, { useState } from 'react';
 import {

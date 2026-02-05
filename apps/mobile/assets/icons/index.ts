@@ -50,6 +50,7 @@ export { ChatWithUsIcon } from './ChatWithUs';
 export { CompanyDetailsIcon } from './CompanyDetails';
 export { CustomerCareIcon } from './CustomerCare';
 export { TruckIcon } from './Truck';
+export { Filter } from './Filter';
 // export { SeminarIcon } from './Membership_icon_seminar';
 // export { ShippingMembershipIcon } from './Membership_icon_shipping';
 // export { ReducingFeeIcon } from './Membership_icon_ReducingFee';

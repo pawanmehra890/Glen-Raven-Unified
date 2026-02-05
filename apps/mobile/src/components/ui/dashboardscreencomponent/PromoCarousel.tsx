@@ -178,7 +178,6 @@ const styles = (_colors: any) =>
       flexDirection: 'row',
       justifyContent: 'center',
       alignItems: 'center',
-      // marginTop: 16,
       gap: 4,
     },
     dot: {

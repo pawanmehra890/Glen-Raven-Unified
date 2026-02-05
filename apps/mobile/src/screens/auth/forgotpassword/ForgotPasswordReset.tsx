@@ -1,7 +1,6 @@
 import { Button } from '@/src/components/ui/Button';
 import { Password as PasswordIcon } from '@/assets/icons';
 import PasswordStrengthMeter from '@/src/components/ui/PasswordStrengthMeter';
-import { StepIndicator } from '@/src/components/ui/StepIndicator';
 import { TextInput } from '@/src/components/ui/TextInput';
 import {
   borderRadius,
@@ -112,7 +111,7 @@ const styles = (colors: any) =>
       // textAlign: 'center',
     },
     subtitle: {
-      fontSize: fontSize.md,
+      fontSize: fontSize.sm,
       color: colors['app-login-subtitle'] || '#666666',
       // textAlign: 'center',
       lineHeight: 20,

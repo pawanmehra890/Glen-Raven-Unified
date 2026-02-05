@@ -1,12 +1,4 @@
-import {
-  SeminarIcon,
-  ShippingMembershipIcon,
-  ReducingFeeIcon,
-  DiscountIcon,
-  MarkingOfferIcon,
-  MarkingWarrantyIcon,
-  MarkingSampleMemoIcon,
-} from '@/assets/icons';
+
 import { useTheme } from '@glen-raven/ui/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
@@ -70,7 +62,7 @@ const MembershipCard = () => {
               <Ionicons
                 name={benefit.icon as any}
                 size={16}
-                // style={{ marginHorizontal: 3 }}
+                style={{ paddingHorizontal: 3, backgroundColor: '#fff', marginTop: 2 }}
                 color={colors['app-button-text-dark']}
               />
               <Text style={dynamicStyles.benefitText} numberOfLines={2}>
@@ -150,7 +142,6 @@ const styles = (colors: any) =>
       flex: 1,
       flexDirection: 'row',
       flexWrap: 'wrap',
-      // justifyContent: 'space-between',
       marginBottom: margin.md,
       marginTop: margin.xl,
     },
@@ -161,8 +152,6 @@ const styles = (colors: any) =>
       marginBottom: margin.sm,
       gap: 2,
       paddingRight: padding.xs,
-
-      // backgroundColor: 'red'
     },
     benefitText: {
       fontSize: 8.5,

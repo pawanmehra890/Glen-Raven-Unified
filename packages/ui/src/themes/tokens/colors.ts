@@ -43,6 +43,7 @@ export const lightColors = {
   'term-Condition-txt-Color': '#2A3150',
   textInputBgColor: '#F2F3F7',
   'bg-gust-bg': '#010E23',
+  'new-arrival-bg': '#00C40A',
 
   // --- App Component Colors ---
   // Button
@@ -144,6 +145,7 @@ export const darkColors = {
   'term-Condition-txt-Color': '#2A3150',
   textInputBgColor: '#F2F3F7',
   'bg-gust-bg': '#010E23',
+  'new-arrival-bg': '#00C40A',
   // --- App Component Colors ---
   // Button
   'app-button-primary-bg': '#001A4D',

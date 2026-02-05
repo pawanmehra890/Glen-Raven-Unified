@@ -72,7 +72,7 @@ export function useCreateSavedSearchMutation() {
 
   return useMutation({
     mutationFn: (dto: CreateSavedSearchDto) => createSavedSearch(dto),
-    onMutate: async (newSearch) => {
+    onMutate: async newSearch => {
       // Cancel outgoing refetches
       await queryClient.cancelQueries({
         queryKey: savedSearchesKeys.list(newSearch.tableType),
@@ -116,7 +116,7 @@ export function useCreateSavedSearchMutation() {
           queryKey: savedSearchesKeys.list(variables.tableType),
           queryFn: () => getSavedSearches(variables.tableType),
         })
-        .then((searches) => {
+        .then(searches => {
           setSearches(searches);
           syncToLocalStorage(searches, variables.tableType);
         });
@@ -173,8 +173,7 @@ export function useUpdateSavedSearchMutation() {
         // Update in lists
         queryClient.setQueryData<SavedSearch[]>(
           savedSearchesKeys.list(),
-          (old = []) =>
-            old.map((s) => (s.id === id ? optimisticSearch : s))
+          (old = []) => old.map(s => (s.id === id ? optimisticSearch : s))
         );
 
         // Update Zustand store
@@ -183,7 +182,7 @@ export function useUpdateSavedSearchMutation() {
 
       return { previousSearch, previousSearches };
     },
-    onSuccess: (data) => {
+    onSuccess: data => {
       // Invalidate and refetch
       queryClient.invalidateQueries({
         queryKey: savedSearchesKeys.detail(data.id),
@@ -198,7 +197,7 @@ export function useUpdateSavedSearchMutation() {
           queryKey: savedSearchesKeys.list(data.tableType),
           queryFn: () => getSavedSearches(data.tableType),
         })
-        .then((searches) => {
+        .then(searches => {
           setSearches(searches);
           syncToLocalStorage(searches, data.tableType);
         });
@@ -230,7 +229,7 @@ export function useDeleteSavedSearchMutation() {
 
   return useMutation({
     mutationFn: (id: string) => deleteSavedSearch(id),
-    onMutate: async (id) => {
+    onMutate: async id => {
       // Cancel outgoing refetches
       await queryClient.cancelQueries({
         queryKey: savedSearchesKeys.detail(id),
@@ -245,9 +244,9 @@ export function useDeleteSavedSearchMutation() {
       const previousSearch = queryClient.getQueryData<SavedSearch>(
         savedSearchesKeys.detail(id)
       );
-      
+
       let previousSearches: SavedSearch[] | undefined;
-      
+
       // Get previous searches from the table-specific query if tableType is known
       if (tableType) {
         previousSearches = queryClient.getQueryData<SavedSearch[]>(
@@ -259,7 +258,7 @@ export function useDeleteSavedSearchMutation() {
       if (tableType) {
         queryClient.setQueryData<SavedSearch[]>(
           savedSearchesKeys.list(tableType),
-          (old = []) => old.filter((s) => s.id !== id)
+          (old = []) => old.filter(s => s.id !== id)
         );
       }
 
@@ -274,20 +273,20 @@ export function useDeleteSavedSearchMutation() {
     },
     onSuccess: (_data, _id, context) => {
       const tableType = context?.tableType;
-      
+
       // Invalidate and refetch queries
       if (tableType) {
         queryClient.invalidateQueries({
           queryKey: savedSearchesKeys.list(tableType),
         });
-        
+
         // Update store and sync to localStorage
         queryClient
           .fetchQuery({
             queryKey: savedSearchesKeys.list(tableType),
             queryFn: () => getSavedSearches(tableType),
           })
-          .then((searches) => {
+          .then(searches => {
             setSearches(searches);
             syncToLocalStorage(searches, tableType);
           });

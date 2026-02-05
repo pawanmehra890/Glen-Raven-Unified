@@ -27,7 +27,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
   hasPlusBadge,
   hasNewBadge,
   flag,
-  offer
+  offer,
 }) => {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
@@ -41,15 +41,15 @@ const ProductCard: React.FC<ProductCardProps> = ({
       <View style={dynamicStyles.imageContainer}>
         <Image source={image} style={dynamicStyles.image} contentFit="cover" />
 
-        {hasPlusBadge ?
+        {hasPlusBadge ? (
           <View style={dynamicStyles.plusBadge}>
             <Text style={dynamicStyles.plusBadgeText}>Trivantage Plus</Text>
-          </View> :
-          hasNewBadge ? <View style={dynamicStyles.newArrivalBadge}>
+          </View>
+        ) : hasNewBadge ? (
+          <View style={dynamicStyles.newArrivalBadge}>
             <Text style={dynamicStyles.plusBadgeText}>New Arrival</Text>
           </View>
-            : null
-        }
+        ) : null}
 
         <View style={dynamicStyles.overlayButtonsContainer}>
           <TouchableOpacity style={dynamicStyles.overlayButton}>
@@ -69,9 +69,12 @@ const ProductCard: React.FC<ProductCardProps> = ({
             {price} <Text style={dynamicStyles.uomText}>/yard</Text>
           </Text>
           <View style={{ height: 10 }}>
-            {offer ? <Text style={dynamicStyles.offerText}>{offer}  <Text style={dynamicStyles.pricecut}>$12,340</Text></Text> : null}
+            {offer ? (
+              <Text style={dynamicStyles.offerText}>
+                {offer} <Text style={dynamicStyles.pricecut}>$12,340</Text>
+              </Text>
+            ) : null}
           </View>
-
         </View>
 
         <TouchableOpacity style={dynamicStyles.addToCartButton}>
@@ -174,7 +177,6 @@ const styles = (colors: any) =>
       color: colors['app-button-primary-dark'],
       fontWeight: fontWeight.semibold,
       marginBottom: margin.sm,
-
     },
     priceContainer: {
       marginBottom: margin.md,
@@ -214,7 +216,7 @@ const styles = (colors: any) =>
       fontWeight: fontWeight.normal,
       color: colors['text-muted'] || '#666',
       textDecorationLine: 'line-through',
-    }
+    },
   });
 
 export default ProductCard;

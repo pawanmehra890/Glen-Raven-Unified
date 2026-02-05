@@ -140,7 +140,7 @@ export default function ForgotPasswordController() {
         title="Forgot Password?"
         onBack={handleBack}
         // rightIcon={<View style={{ width: 40 }} />}
-        onRightPress={() => { }}
+        onRightPress={() => {}}
       />
       <ScrollView
         style={dynamicStyles.container}

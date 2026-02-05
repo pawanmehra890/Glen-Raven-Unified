@@ -5,19 +5,18 @@ import QuickOrderView from './QuickOrderView';
 
 export type QuickOrderRow = {
   id: string;
-  itemNo: string; 
-  qty: string; 
+  itemNo: string;
+  qty: string;
 };
 
 export type QuickOrderProduct = {
-  itemNo: string; 
+  itemNo: string;
   title: string;
   imageUrl: string;
-  availabilityLabel: string; 
+  availabilityLabel: string;
 };
 
 const makeRowId = () => `qo_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
-
 
 const normalizeDigitsToAscii = (input: string) => {
   if (!input) return '';

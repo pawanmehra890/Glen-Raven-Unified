@@ -9,7 +9,8 @@ import type { FilterValues } from '../../types';
  */
 export function useTableFilters(tableType: string) {
   const config = getTableConfig(tableType);
-  const { data: filterFields = [], isLoading: isLoadingFilters } = useFilterFields(tableType);
+  const { data: filterFields = [], isLoading: isLoadingFilters } =
+    useFilterFields(tableType);
 
   // State
   const [searchValue, setSearchValue] = useState('');
@@ -17,14 +18,18 @@ export function useTableFilters(tableType: string) {
   const [filters, setFilters] = useState<FilterValues>({});
   const [page, setPage] = useState(1);
   const [limit, setLimitState] = useState(config?.defaultPageSize ?? 10);
-  
+
   // Wrapper to reset page when limit changes
   const setLimit = useCallback((newLimit: number) => {
     setLimitState(newLimit);
     setPage(1); // Reset to first page when limit changes
   }, []);
-  const [sortBy, setSortBy] = useState<string | undefined>(config?.defaultSortBy);
-  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>(config?.defaultSortOrder ?? 'asc');
+  const [sortBy, setSortBy] = useState<string | undefined>(
+    config?.defaultSortBy
+  );
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>(
+    config?.defaultSortOrder ?? 'asc'
+  );
 
   // Debounce search input
   useEffect(() => {
@@ -58,28 +63,36 @@ export function useTableFilters(tableType: string) {
     setLimitState(config?.defaultPageSize ?? 10);
   }, [config?.defaultPageSize]);
 
-  const handleSetFiltersAndSearch = useCallback((newFilters: FilterValues, newSearch?: string) => {
-    const searchStr = newSearch || '';
-    setFilters(newFilters);
-    setSearchValue(searchStr);
-    setDebouncedSearch(searchStr); // Sync immediately when loading saved search so queryParams (and table) update without delay
-    setPage(1);
-  }, []);
+  const handleSetFiltersAndSearch = useCallback(
+    (newFilters: FilterValues, newSearch?: string) => {
+      const searchStr = newSearch || '';
+      setFilters(newFilters);
+      setSearchValue(searchStr);
+      setDebouncedSearch(searchStr); // Sync immediately when loading saved search so queryParams (and table) update without delay
+      setPage(1);
+    },
+    []
+  );
 
   const handlePageChange = useCallback((newPage: number) => {
     setPage(newPage);
   }, []);
 
-  const handleSortChange = useCallback((newSortBy: string, newSortOrder?: 'asc' | 'desc') => {
-    setSortBy(newSortBy);
-    if (newSortOrder) {
-      setSortOrder(newSortOrder);
-    } else {
-      // Toggle if same field
-      setSortOrder(prev => (newSortBy === sortBy && prev === 'asc' ? 'desc' : 'asc'));
-    }
-    setPage(1);
-  }, [sortBy]);
+  const handleSortChange = useCallback(
+    (newSortBy: string, newSortOrder?: 'asc' | 'desc') => {
+      setSortBy(newSortBy);
+      if (newSortOrder) {
+        setSortOrder(newSortOrder);
+      } else {
+        // Toggle if same field
+        setSortOrder(prev =>
+          newSortBy === sortBy && prev === 'asc' ? 'desc' : 'asc'
+        );
+      }
+      setPage(1);
+    },
+    [sortBy]
+  );
 
   // Check if any filters are applied (using immediate searchValue for UI responsiveness)
   const hasActiveFilters = useMemo(() => {
@@ -91,15 +104,18 @@ export function useTableFilters(tableType: string) {
   }, [filters, searchValue]);
 
   // Query params for API calls
-  const queryParams = useMemo(() => ({
-    tableType,
-    page,
-    limit,
-    search: debouncedSearch || undefined,
-    filters: Object.keys(filters).length > 0 ? filters : undefined,
-    sortBy,
-    sortOrder,
-  }), [tableType, page, limit, debouncedSearch, filters, sortBy, sortOrder]);
+  const queryParams = useMemo(
+    () => ({
+      tableType,
+      page,
+      limit,
+      search: debouncedSearch || undefined,
+      filters: Object.keys(filters).length > 0 ? filters : undefined,
+      sortBy,
+      sortOrder,
+    }),
+    [tableType, page, limit, debouncedSearch, filters, sortBy, sortOrder]
+  );
 
   return {
     // State

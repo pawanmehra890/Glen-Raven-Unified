@@ -47,7 +47,7 @@ const SaveFiltersModal = ({
 
     setError(null);
     onSave(trimmedName);
-      setFilterName('');
+    setFilterName('');
   }
 
   function handleNameChange(value: string) {

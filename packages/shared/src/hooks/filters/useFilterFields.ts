@@ -9,7 +9,8 @@ import type { FilterField, FilterFieldOption } from '../../types';
 export const filterFieldsKeys = {
   all: [QUERY_KEYS.FILTER_FIELDS] as const,
   lists: () => [...filterFieldsKeys.all, 'list'] as const,
-  list: (tableType: string) => [...filterFieldsKeys.lists(), tableType] as const,
+  list: (tableType: string) =>
+    [...filterFieldsKeys.lists(), tableType] as const,
   options: () => [...filterFieldsKeys.all, 'options'] as const,
   option: (tableType: string, fieldKey: string, search?: string) =>
     [...filterFieldsKeys.options(), tableType, fieldKey, search] as const,

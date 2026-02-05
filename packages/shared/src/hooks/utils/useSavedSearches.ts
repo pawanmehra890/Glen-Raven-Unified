@@ -21,7 +21,11 @@ interface UseSavedSearchesOptions {
 
 interface UseSavedSearchesReturn {
   savedSearches: SavedSearch[];
-  saveSearch: (name: string, filters: FilterValues, search?: string) => Promise<SavedSearch>;
+  saveSearch: (
+    name: string,
+    filters: FilterValues,
+    search?: string
+  ) => Promise<SavedSearch>;
   updateSearch: (
     id: string,
     updates: { name?: string; filters?: FilterValues; search?: string }
@@ -49,8 +53,11 @@ export function useSavedSearches({
   } = useSavedSearchesQuery(tableType);
 
   // Get searches from Zustand store (for immediate UI updates)
-  const { searches: storeSearches, getSearchesByTableType, setSearches } =
-    useSavedSearchesStore();
+  const {
+    searches: storeSearches,
+    getSearchesByTableType,
+    setSearches,
+  } = useSavedSearchesStore();
 
   // Sync API data to store when it arrives
   useEffect(() => {
@@ -75,7 +82,11 @@ export function useSavedSearches({
   const deleteMutation = useDeleteSavedSearchMutation();
 
   const saveSearch = useCallback(
-    async (name: string, filters: FilterValues, search?: string): Promise<SavedSearch> => {
+    async (
+      name: string,
+      filters: FilterValues,
+      search?: string
+    ): Promise<SavedSearch> => {
       // Validate name
       if (!name || name.trim().length === 0) {
         throw new Error('Search name is required');
@@ -109,7 +120,7 @@ export function useSavedSearches({
       id: string,
       updates: { name?: string; filters?: FilterValues; search?: string }
     ): Promise<SavedSearch> => {
-      const search = searches.find((s) => s.id === id);
+      const search = searches.find(s => s.id === id);
       if (!search) {
         throw new Error('Saved search not found');
       }
@@ -142,7 +153,10 @@ export function useSavedSearches({
         dto: {
           name: updates.name?.trim(),
           filters: sanitizedFilters,
-          search: updates.search !== undefined ? updates.search?.trim() || undefined : undefined,
+          search:
+            updates.search !== undefined
+              ? updates.search?.trim() || undefined
+              : undefined,
         },
       });
     },
@@ -158,7 +172,7 @@ export function useSavedSearches({
 
   const loadSearch = useCallback(
     (id: string): { filters: FilterValues; search?: string } | null => {
-      const search = searches.find((s) => s.id === id);
+      const search = searches.find(s => s.id === id);
       if (!search || search.tableType !== tableType) {
         return null;
       }
@@ -198,7 +212,16 @@ export function useSavedSearches({
     deleteSearch,
     loadSearch,
     isDuplicateName: checkDuplicateName,
-    isLoading: isLoadingQuery || createMutation.isPending || updateMutation.isPending || deleteMutation.isPending,
-    error: queryError || createMutation.error || updateMutation.error || deleteMutation.error || null,
+    isLoading:
+      isLoadingQuery ||
+      createMutation.isPending ||
+      updateMutation.isPending ||
+      deleteMutation.isPending,
+    error:
+      queryError ||
+      createMutation.error ||
+      updateMutation.error ||
+      deleteMutation.error ||
+      null,
   };
 }

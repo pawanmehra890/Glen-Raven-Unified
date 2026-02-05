@@ -13,7 +13,12 @@ type CustomerRow = {
   Address: string;
 };
 const colDefs: ColDef[] = [
-  { field: 'Customer ID' as const, filter: true, cellClass: 'text-tertiary', flex: 1 },
+  {
+    field: 'Customer ID' as const,
+    filter: true,
+    cellClass: 'text-tertiary',
+    flex: 1,
+  },
   { field: 'Organization' as const, filter: true, flex: 1 },
   { field: 'Phone' as const, filter: true, flex: 1 },
   { field: 'Email ID' as const, filter: true, flex: 1 },
@@ -29,7 +34,9 @@ const CustomersTable = ({
   onCellClick,
 }: TableComponentProps<CustomerRow>) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [selectedCustomer, setSelectedCustomer] = useState<CustomerRow | null>(null);
+  const [selectedCustomer, setSelectedCustomer] = useState<CustomerRow | null>(
+    null
+  );
 
   const handleCellClick = (event: CellClickedEvent) => {
     const clickedColumn = event.colDef?.field;

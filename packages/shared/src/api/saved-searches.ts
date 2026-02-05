@@ -43,13 +43,13 @@ export async function getSavedSearches(
 
   // Mock implementation - Remove when API is ready
   await new Promise(resolve => setTimeout(resolve, 300));
-  
+
   if (tableType) {
     // Read from table-specific key
     const stored = localStorage.getItem(getMockStorageKey(tableType));
     return stored ? JSON.parse(stored) : [];
   }
-  
+
   // If no tableType, read from all table-specific keys and combine
   const allSearches: SavedSearch[] = [];
   const keys = Object.keys(localStorage);
@@ -66,7 +66,7 @@ export async function getSavedSearches(
       }
     }
   });
-  
+
   return allSearches;
 }
 
@@ -82,7 +82,7 @@ export async function getSavedSearchById(id: string): Promise<SavedSearch> {
 
   // Mock implementation - Remove when API is ready
   await new Promise(resolve => setTimeout(resolve, 200));
-  
+
   // Search across all table-specific keys
   const keys = Object.keys(localStorage);
   for (const key of keys) {
@@ -101,7 +101,7 @@ export async function getSavedSearchById(id: string): Promise<SavedSearch> {
       }
     }
   }
-  
+
   throw new Error('Saved search not found');
 }
 
@@ -120,11 +120,11 @@ export async function createSavedSearch(
 
   // Mock implementation - Remove when API is ready
   await new Promise(resolve => setTimeout(resolve, 400));
-  
+
   const storageKey = getMockStorageKey(dto.tableType);
   const stored = localStorage.getItem(storageKey);
   const allSearches: SavedSearch[] = stored ? JSON.parse(stored) : [];
-  
+
   // Check for duplicate name in same tableType
   const duplicate = allSearches.find(
     s => s.name.toLowerCase() === dto.name.toLowerCase()
@@ -132,7 +132,7 @@ export async function createSavedSearch(
   if (duplicate) {
     throw new Error('A saved search with this name already exists');
   }
-  
+
   const now = Date.now();
   const newSearch: SavedSearch = {
     id: `${now}-${Math.random().toString(36).substr(2, 9)}`,
@@ -143,10 +143,10 @@ export async function createSavedSearch(
     createdAt: now,
     updatedAt: now,
   };
-  
+
   allSearches.push(newSearch);
   localStorage.setItem(storageKey, JSON.stringify(allSearches));
-  
+
   return newSearch;
 }
 
@@ -166,14 +166,14 @@ export async function updateSavedSearch(
 
   // Mock implementation - Remove when API is ready
   await new Promise(resolve => setTimeout(resolve, 350));
-  
+
   // Find the search first to get its tableType
   const keys = Object.keys(localStorage);
   let existingSearch: SavedSearch | null = null;
   let storageKey: string | null = null;
   let allSearches: SavedSearch[] = [];
   let searchIndex = -1;
-  
+
   for (const key of keys) {
     if (key.startsWith('glen_raven_saved_searches_mock_')) {
       const stored = localStorage.getItem(key);
@@ -194,21 +194,25 @@ export async function updateSavedSearch(
       }
     }
   }
-  
+
   if (!existingSearch || !storageKey || searchIndex === -1) {
     throw new Error('Saved search not found');
   }
-  
+
   // Check for duplicate name if name is being updated
-  if (dto.name && dto.name.toLowerCase() !== existingSearch.name.toLowerCase()) {
+  if (
+    dto.name &&
+    dto.name.toLowerCase() !== existingSearch.name.toLowerCase()
+  ) {
     const duplicate = allSearches.find(
-      s => s.id !== id && s.name.toLowerCase() === (dto.name ?? '').toLowerCase()
+      s =>
+        s.id !== id && s.name.toLowerCase() === (dto.name ?? '').toLowerCase()
     );
     if (duplicate) {
       throw new Error('A saved search with this name already exists');
     }
   }
-  
+
   const updatedSearch: SavedSearch = {
     ...existingSearch,
     ...(dto.name && { name: dto.name }),
@@ -216,10 +220,10 @@ export async function updateSavedSearch(
     ...(dto.search !== undefined && { search: dto.search }),
     updatedAt: Date.now(),
   };
-  
+
   allSearches[searchIndex] = updatedSearch;
   localStorage.setItem(storageKey, JSON.stringify(allSearches));
-  
+
   return updatedSearch;
 }
 
@@ -232,12 +236,12 @@ export async function deleteSavedSearch(id: string): Promise<void> {
 
   // Mock implementation - Remove when API is ready
   await new Promise(resolve => setTimeout(resolve, 250));
-  
+
   // Find the search first to get its tableType
   const keys = Object.keys(localStorage);
   let storageKey: string | null = null;
   let allSearches: SavedSearch[] = [];
-  
+
   for (const key of keys) {
     if (key.startsWith('glen_raven_saved_searches_mock_')) {
       const stored = localStorage.getItem(key);
@@ -256,11 +260,11 @@ export async function deleteSavedSearch(id: string): Promise<void> {
       }
     }
   }
-  
+
   if (!storageKey) {
     throw new Error('Saved search not found');
   }
-  
+
   const filteredSearches = allSearches.filter(s => s.id !== id);
   localStorage.setItem(storageKey, JSON.stringify(filteredSearches));
 }

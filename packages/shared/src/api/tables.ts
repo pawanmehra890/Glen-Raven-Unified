@@ -38,7 +38,9 @@ export async function getTableData<T = any>(
   await new Promise(resolve => setTimeout(resolve, 500));
 
   // Get mock data from centralized mock file (create a copy to avoid mutating original)
-  let allData: T[] = JSON.parse(JSON.stringify(getMockTableData(params.tableType))) as T[];
+  let allData: T[] = JSON.parse(
+    JSON.stringify(getMockTableData(params.tableType))
+  ) as T[];
 
   // Apply search filter
   if (params.search && allData.length > 0) {
@@ -77,10 +79,10 @@ export async function getTableData<T = any>(
           fulfillmentMethod: 'Fulfillment Method',
           shipNode: 'Ship Node',
         };
-        
+
         const dataField = fieldMap[key] || key;
         const itemValue = itemObj[dataField];
-        
+
         if (Array.isArray(filterValue)) {
           if (filterValue.length === 0) return true;
           return filterValue.some(fv => {
@@ -91,14 +93,14 @@ export async function getTableData<T = any>(
             return itemStr.includes(fvStr) || itemStr === fvStr;
           });
         }
-        
+
         // Handle single value filters
         if (filterValue) {
           const filterStr = String(filterValue).toLowerCase();
           const itemStr = String(itemValue || '').toLowerCase();
           return itemStr.includes(filterStr) || itemStr === filterStr;
         }
-        
+
         return true;
       });
     });

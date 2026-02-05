@@ -29,6 +29,7 @@ export interface SavedSearch {
   name: string;
   tableType: string;
   filters: FilterValues;
+  search?: string;
   createdAt: number;
   updatedAt: number;
 }

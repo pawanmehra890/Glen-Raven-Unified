@@ -8,3 +8,4 @@ export * from './schemas';
 export * from './logger';
 export * from './formatters';
 export * from './stores';
+export * from './config';

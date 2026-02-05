@@ -1,6 +1,6 @@
-// import ChevronRightIcon from "@/assets/icons/chevron-right.svg";
 import { cn } from '@/lib/utils';
-import { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { SavedSearch } from '@glen-raven/shared';
 
 interface ISearchTabProps {
@@ -12,17 +12,20 @@ interface ISearchTabProps {
 }
 
 interface IArrowButtonProps {
-  icon: string;
-  classname?: string;
   onClick?: () => void;
+  disabled?: boolean;
+  'aria-label': string;
+  children: React.ReactNode;
 }
 
 interface ISavedSearchesProps {
   title: string;
   savedSearches: SavedSearch[];
+  activeSearchId?: string;
   onLoadSearch?: (searchId: string) => void;
   onDeleteSearch?: (searchId: string) => void;
   onEditSearch?: (searchId: string) => void;
+  onAllOrdersClick?: () => void;
 }
 
 const SearchTab: React.FC<ISearchTabProps> = ({
@@ -95,20 +98,22 @@ const SearchTab: React.FC<ISearchTabProps> = ({
 };
 
 const ArrowButton: React.FC<IArrowButtonProps> = ({
-  icon,
-  classname,
   onClick,
+  disabled = false,
+  'aria-label': ariaLabel,
+  children,
 }) => {
   return (
     <button
       onClick={onClick}
-      className="p-2.5 flex justify-center items-center shrink-0 cursor-pointer transition-colors"
+      disabled={disabled}
+      aria-label={ariaLabel}
+      className={cn(
+        'p-2 flex justify-center items-center shrink-0 cursor-pointer transition-colors rounded hover:bg-gray-100',
+        disabled && 'opacity-30 cursor-not-allowed'
+      )}
     >
-      <img
-        src={icon}
-        alt="Previous"
-        className={cn(['w-6 h-6 invert', classname ? classname : ''])}
-      />
+      {children}
     </button>
   );
 };
@@ -116,11 +121,40 @@ const ArrowButton: React.FC<IArrowButtonProps> = ({
 const SavedSearches: React.FC<ISavedSearchesProps> = ({
   title,
   savedSearches,
+  activeSearchId,
   onLoadSearch,
   onDeleteSearch,
   onEditSearch,
+  onAllOrdersClick,
 }) => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const checkScrollability = () => {
+    if (scrollContainerRef.current) {
+      const { scrollLeft, scrollWidth, clientWidth } =
+        scrollContainerRef.current;
+      setCanScrollLeft(scrollLeft > 0);
+      setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 1);
+    }
+  };
+
+  useEffect(() => {
+    checkScrollability();
+    const container = scrollContainerRef.current;
+    if (container) {
+      container.addEventListener('scroll', checkScrollability);
+      // Check on resize
+      const resizeObserver = new ResizeObserver(checkScrollability);
+      resizeObserver.observe(container);
+
+      return () => {
+        container.removeEventListener('scroll', checkScrollability);
+        resizeObserver.disconnect();
+      };
+    }
+  }, [savedSearches]);
 
   const handleScroll = (direction: 'left' | 'right') => {
     if (scrollContainerRef.current) {
@@ -136,14 +170,36 @@ const SavedSearches: React.FC<ISavedSearchesProps> = ({
     }
   };
 
+  const showArrows = canScrollLeft || canScrollRight;
+
   return (
     <div className="h-20 p-4 bg-white rounded-md flex justify-between items-center gap-1 overflow-hidden">
       {/* Active Search */}
-      <SearchTab label={title} isActive={true} />
+      <SearchTab 
+        label={title} 
+        isActive={!activeSearchId}
+        onClick={onAllOrdersClick}
+      />
 
       {/* Divider */}
       {savedSearches.length > 0 && (
-        <div className="w-0.5 h-12 bg-neutral-400/10 shrink-0 ml-5" />
+        <div
+          className={cn(
+            'w-0.5 h-12 bg-neutral-400/10 shrink-0',
+            showArrows ? 'ml-2' : 'mx-2'
+          )}
+        />
+      )}
+
+      {/* Left Arrow */}
+      {showArrows && (
+        <ArrowButton
+          onClick={() => handleScroll('left')}
+          disabled={!canScrollLeft}
+          aria-label="Scroll left"
+        >
+          <ChevronLeft className="w-5 h-5 text-gray-600" />
+        </ArrowButton>
       )}
 
       {/* Scrollable Saved Searches */}
@@ -155,12 +211,26 @@ const SavedSearches: React.FC<ISavedSearchesProps> = ({
           <SearchTab
             key={search.id}
             label={search.name}
+            isActive={activeSearchId === search.id}
             onClick={() => onLoadSearch?.(search.id)}
-            onDelete={onDeleteSearch ? () => onDeleteSearch(search.id) : undefined}
+            onDelete={
+              onDeleteSearch ? () => onDeleteSearch(search.id) : undefined
+            }
             onEdit={onEditSearch ? () => onEditSearch(search.id) : undefined}
           />
         ))}
       </div>
+
+      {/* Right Arrow */}
+      {showArrows && (
+        <ArrowButton
+          onClick={() => handleScroll('right')}
+          disabled={!canScrollRight}
+          aria-label="Scroll right"
+        >
+          <ChevronRight className="w-5 h-5 text-gray-600" />
+        </ArrowButton>
+      )}
     </div>
   );
 };

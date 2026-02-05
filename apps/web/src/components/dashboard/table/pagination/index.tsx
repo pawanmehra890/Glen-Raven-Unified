@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Select from '../../../input/select';
 
 export type PaginationProps = {
@@ -13,14 +13,24 @@ export type PaginationProps = {
 const Pagination: React.FC<PaginationProps> = ({
   currentPage: initialPage,
   totalPages,
-  resultsPerPage: initialResultsPerPage = 15,
+  resultsPerPage: initialResultsPerPage = 10,
   resultsPerPageOptions = [10, 15, 20, 25, 50],
   onPageChange,
   onResultsPerPageChange,
 }) => {
-  // Fully manage local state - don't rely on parent to update props
+  // Sync with parent props - update local state when props change
   const [currentPage, setCurrentPage] = useState(initialPage);
   const [resultsPerPage, setResultsPerPage] = useState(initialResultsPerPage);
+
+  // Sync currentPage when initialPage changes
+  React.useEffect(() => {
+    setCurrentPage(initialPage);
+  }, [initialPage]);
+
+  // Sync resultsPerPage when initialResultsPerPage changes
+  React.useEffect(() => {
+    setResultsPerPage(initialResultsPerPage);
+  }, [initialResultsPerPage]);
 
   const handlePrevious = () => {
     if (currentPage > 1) {

@@ -4,6 +4,9 @@ import { useState, useCallback } from 'react';
 // Category exports
 export * from './auth';
 export * from './utils';
+export * from './saved-searches';
+export * from './tables';
+export * from './filters';
 
 /**
  * Hook for managing boolean state with toggle

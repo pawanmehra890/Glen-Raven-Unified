@@ -3,24 +3,18 @@ import { type ColDef } from 'ag-grid-community';
 import Table from '@/components/dashboard/table/Table';
 import Badge, { type BadgeVariant } from '@/components/badge/badge';
 import Pagination from '@/components/dashboard/table/pagination';
-
+import type { TableComponentProps } from '@glen-raven/shared';
 import OrdersRightSideDrawer from '@/components/dashboard/table/right-side-drawer/orders-right-side-drawer';
 
-export type OrderRow = {
+type OrderRow = {
   'Order ID': string;
   'Customer ID': string;
   'Customer Name': string;
-  'Postal Code': string;
-  Address: string;
+  'Preferred DC': string;
   'Order Total': string;
   Status: string;
-  'Order Date'?: string;
+  'Order Date': string;
 };
-
-export type OrdersTableProps = {
-  rowData: OrderRow[];
-};
-
 const StatusCellRenderer = (props: { value: string }) => {
   return <Badge variant={getStatusVariant(props.value)} title={props.value} />;
 };
@@ -49,16 +43,31 @@ const getStatusVariant = (status: string): BadgeVariant => {
   }
 };
 
-const OrdersTable = ({ rowData }: OrdersTableProps) => {
+const OrdersTable = ({
+  data,
+  loading = false,
+  error,
+  pagination,
+  onRowClick,
+}: TableComponentProps<OrderRow>) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<OrderRow | null>(null);
 
-  const handleRowClick = (data: OrderRow) => {
-    setSelectedOrder(data);
+  const handleRowClick = (rowData: OrderRow) => {
+    setSelectedOrder(rowData);
     setIsDrawerOpen(true);
+    onRowClick?.(rowData);
   };
 
-  console.log('selectedOrder:', selectedOrder);
+  if (error) {
+    return (
+      <div className="p-4 bg-white rounded-lg">
+        <div className="text-center py-8 text-red-500">
+          Error loading orders: {error.message}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="p-4 bg-white rounded-lg h-full flex flex-col">

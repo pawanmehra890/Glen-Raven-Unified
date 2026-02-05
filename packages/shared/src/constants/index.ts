@@ -52,6 +52,11 @@ export const QUERY_KEYS = {
   USERS: 'users',
   PRODUCTS: 'products',
   ORDERS: 'orders',
+  SAVED_SEARCHES: 'saved-searches',
+  SAVED_SEARCH: 'saved-search',
+  TABLES: 'tables',
+  FILTER_FIELDS: 'filter-fields',
+  FILTER_OPTIONS: 'filter-options',
 } as const;
 
 /**

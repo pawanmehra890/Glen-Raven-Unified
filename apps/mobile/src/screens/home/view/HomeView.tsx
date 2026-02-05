@@ -1,9 +1,9 @@
-import HomeHeader from '@/src/screens/dashboardScreen/HomeHeader';
-import PromoCarousel from '@/src/screens/dashboardScreen/PromoCarousel';
-import WideBanner from '@/src/screens/dashboardScreen/WideBanner';
-import ProductCard from '@/src/screens/dashboardScreen/ProductCard';
-import MembershipCard from '@/src/screens/dashboardScreen/MembershipCard';
-import CategoryCard from '@/src/screens/dashboardScreen/CategoryCard';
+import HomeHeader from '@/src/components/ui/dashboardscreencomponent/HomeHeader';
+import PromoCarousel from '@/src/components/ui/dashboardscreencomponent/PromoCarousel';
+import WideBanner from '@/src/components/ui/dashboardscreencomponent/WideBanner';
+import ProductCard from '@/src/components/ui/dashboardscreencomponent/ProductCard';
+import MembershipCard from '@/src/components/ui/dashboardscreencomponent/MembershipCard';
+import CategoryCard from '@/src/components/ui/dashboardscreencomponent/CategoryCard';
 import { typography, padding, margin } from '@glen-raven/ui';
 import React, { useState } from 'react';
 import {
@@ -23,20 +23,27 @@ const HomeView: React.FC = () => {
   const dynamicStyles = styles(colors);
   const carouselList = [
     {
-      label: 'Winter Sale is Live',
+      label: 'Shipping is |50%| Cheaper',
       description:
-        'Enjoy up to 50% off on selected winter collections for a limited time.',
+        'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut et',
       imageUrl: 'https://example.com/images/winter-sale.jpg',
       date: '2026-01-10',
     },
     {
-      label: 'New Arrivals',
+      label: 'New Arrivals |Free| Gift',
       description: 'Check out the latest trends added to our store this week.',
       imageUrl: 'https://example.com/images/new-arrivals.jpg',
       date: '2026-01-15',
     },
     {
-      label: 'Exclusive Member Offer',
+      label: 'Exclusive |Member| Offer',
+      description:
+        'Members get early access to exclusive deals and premium products.',
+      imageUrl: 'https://example.com/images/member-offer.jpg',
+      date: '2026-01-20',
+    },
+    {
+      label: 'Exclusive |Member| Offer',
       description:
         'Members get early access to exclusive deals and premium products.',
       imageUrl: 'https://example.com/images/member-offer.jpg',
@@ -48,27 +55,27 @@ const HomeView: React.FC = () => {
     {
       id: '#503125',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
-      price: '$17.24 - $19.03 /yard',
+      price: '$17.24 - $19.03',
       image: require('@/assets/images/Product_01.png'),
       hasPlusBadge: true,
     },
     {
       id: '#503126',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
-      price: '$17.24 - $19.03 /yard',
+      price: '$17.24 - $19.03',
       image: require('@/assets/images/Product_02.png'),
     },
     {
       id: '#503125',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
-      price: '$17.24 - $19.03 /yard',
+      price: '$17.24 - $19.03',
       image: require('@/assets/images/Product_01.png'),
       hasPlusBadge: true,
     },
     {
       id: '#503126',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
-      price: '$17.24 - $19.03 /yard',
+      price: '$17.24 - $19.03',
       image: require('@/assets/images/Product_01.png'),
     },
   ];
@@ -77,28 +84,28 @@ const HomeView: React.FC = () => {
     {
       id: '#603125',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
-      price: '$1,000 - $1,000 /unit',
+      price: '$1,000 - $1,000',
       image: require('@/assets/images/Product_03.png'),
       hasPlusBadge: true,
     },
     {
       id: '#603126',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
-      price: '$17.24 - $19.03 /yard',
+      price: '$17.24 - $19.03',
       image: require('@/assets/images/Product_04.png'),
       hasPlusBadge: true,
     },
     {
       id: '#603127',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
-      price: '$17.24 - $19.03 /yard',
+      price: '$17.24 - $19.03',
       image: require('@/assets/images/Product_05.png'),
       hasNewArrivalBadge: true,
     },
     {
       id: '#603128',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
-      price: '$17.24 - $19.03 /yard',
+      price: '$17.24 - $19.03',
       image: require('@/assets/images/Product_06.png'),
     },
   ];
@@ -136,17 +143,19 @@ const HomeView: React.FC = () => {
             title="Select Hardware"
             subtitle="Great Deals"
             badgeText="Upto 30% OFF"
+            subscriptionFlag={false}
             image={require('@/assets/images/frame_sec.jpg')}
           />
           <CategoryCard
             title="Marine Vinyls"
             subtitle="Find the best here"
             badgeText="Trivantage Plus"
+            subscriptionFlag={true}
             image={require('@/assets/images/frame_thired.jpg')}
           />
         </View>
 
-        <View style={[dynamicStyles.sectionHeader, { marginTop: 20 }]}>
+        <View style={[dynamicStyles.sectionHeader]}>
           <Text style={dynamicStyles.sectionTitle}>Recommended for you</Text>
           <TouchableOpacity>
             <Text style={dynamicStyles.seeAllText}>see all</Text>
@@ -174,6 +183,8 @@ const styles = (colors: any) =>
     container: {
       flex: 1,
       backgroundColor: colors['app-bg'],
+      paddingBottom: padding['2xl'],
+      marginBottom: margin['2xl'],
     },
     contentContainer: {
       paddingBottom: 100,
@@ -182,12 +193,12 @@ const styles = (colors: any) =>
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      paddingHorizontal: '5%',
-      marginTop: 15,
-      marginBottom: 15,
+      paddingHorizontal: padding['2xl'],
+      marginTop: margin['3xl'],
+      marginBottom: margin.md,
     },
     sectionTitle: {
-      fontSize: fontSize.base,
+      fontSize: fontSize.lg,
       fontWeight: fontWeight.medium,
       color: colors['app-primary'],
     },
@@ -196,25 +207,24 @@ const styles = (colors: any) =>
       color: colors['app-primary'],
     },
     horizontalScroll: {
-      paddingHorizontal: padding.md,
+      paddingHorizontal: padding['2xl'],
       paddingBottom: padding.md,
     },
     categoryRow: {
       flexDirection: 'row',
-      paddingHorizontal: '5%',
-      gap: 10,
+      paddingHorizontal: padding['2xl'],
+      gap: margin.md,
       marginTop: margin.md,
     },
     recommendedGrid: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      paddingHorizontal: padding.md,
-      // gap: 10,
+      paddingLeft: padding.xl,
+      paddingRight: padding.md,
       justifyContent: 'space-between',
     },
     gridItem: {
       width: '50%',
-      // marginBottom: 20,
     },
     loadingContainer: {
       alignItems: 'center',

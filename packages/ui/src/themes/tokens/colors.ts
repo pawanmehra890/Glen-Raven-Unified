@@ -47,18 +47,25 @@ export const lightColors = {
   // ==========================================
 
   // --- App Base Colors ---
+  'gust-bg-default': '#DAE2EA',
   'app-primary': '#001A4D',
   'app-primary-dark': '#1E3A8A',
   'app-secondary': '#E8E8E8',
   'app-bg': '#FFFFFF',
   'app-bg-paper': '#F7F9FC',
   'app-bg-error': '#FFF0F3',
+  accountyet: '#A6AAC5',
+  placeHolderColor: '#777C9B',
+  'term-Condition-txt-Color': '#2A3150',
+  textInputBgColor: '#F2F3F7',
+  'bg-gust-bg': '#010E23',
+  'new-arrival-bg': '#00C40A',
 
   // --- App Component Colors ---
   // Button
   'app-button-primary-bg': '#001A4D',
   'app-button-secondary-bg': '#E8E8E8',
-  'app-button-text-light': '#FFFFFF',
+  'app-button-text-light': '#FAFAFA',
   'app-button-text-dark': '#333333',
   'app-button-primary-dark': '#00012B',
   'app-button-primary-light': '#000391',
@@ -134,7 +141,6 @@ export const darkColors = {
   'tertiary-foreground': '#FFFFFF',
   destructive: '#D3114526',
   'destructive-foreground': '#d31145',
-  accountyet: '#A6AAC5',
 
   // --- Web Component Colors ---
   'input-border': '#CBD5E1',
@@ -149,18 +155,24 @@ export const darkColors = {
   // ==========================================
 
   // --- App Base Colors ---
+  'gust-bg-default': '#DAE2EA',
   'app-primary': '#001A4D',
   'app-primary-dark': '#1E3A8A',
   'app-secondary': '#E8E8E8',
   'app-bg': '#FFFFFF',
   'app-bg-paper': '#F7F9FC',
   'app-bg-error': '#FFF0F3',
-
+  accountyet: '#A6AAC5',
+  placeHolderColor: '#777C9B',
+  'term-Condition-txt-Color': '#2A3150',
+  textInputBgColor: '#F2F3F7',
+  'bg-gust-bg': '#010E23',
+  'new-arrival-bg': '#00C40A',
   // --- App Component Colors ---
   // Button
   'app-button-primary-bg': '#001A4D',
   'app-button-secondary-bg': '#E8E8E8',
-  'app-button-text-light': '#FFFFFF',
+  'app-button-text-light': '#FAFAFA',
   'app-button-text-dark': '#333333',
   'app-button-primary-dark': '#00012B',
   'app-button-primary-light': '#000391',

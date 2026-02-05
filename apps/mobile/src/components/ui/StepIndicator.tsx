@@ -42,8 +42,8 @@ const styles = (colors: any) =>
       gap: margin.md,
     },
     step: {
-      width: 24,
-      height: 4,
+      width: '10%',
+      height: 2.5,
       borderRadius: borderRadius.sm,
     },
     activeStep: {

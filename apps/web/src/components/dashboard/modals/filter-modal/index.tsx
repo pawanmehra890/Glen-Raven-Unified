@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import MultiSelect from '@/components/input/multi-select';
 import Select from '@/components/input/select';
 import Calendar from '@/components/input/calendar';
@@ -30,6 +30,13 @@ const FiltersModal = ({
 }: Props) => {
   const [values, setValues] =
     useState<Record<string, string | string[]>>(initialValues);
+
+  // Reset values when modal opens or initialValues change
+  useEffect(() => {
+    if (open) {
+      setValues(initialValues);
+    }
+  }, [open, initialValues]);
 
   function setValue(k: string, v: string | string[]) {
     setValues(s => ({ ...s, [k]: v }));

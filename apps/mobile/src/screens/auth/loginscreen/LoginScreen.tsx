@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Controller, useWatch } from 'react-hook-form';
 import { useRouter } from 'expo-router';
 
-const { fontSize, fontWeight, lineHeight } = typography;
+const { fontSize, fontWeight } = typography;
 
 export const LoginScreen: React.FC = () => {
   const { colors } = useTheme();
@@ -27,7 +27,7 @@ export const LoginScreen: React.FC = () => {
 
   const {
     control,
-    handleSubmit,
+    // handleSubmit,
     errors,
     isSubmitting,
     setValue,
@@ -50,6 +50,10 @@ export const LoginScreen: React.FC = () => {
   });
 
   const isEmailEntered = emailValue && emailValue.trim().length > 0;
+
+  const handleSubmit = () => {
+    router.replace({ pathname: '/(tabs)', params: { isGuest: 'false' } })
+  };
 
   const handleForgotPassword = () => {
     router.push('/forgotpassword');
@@ -170,7 +174,7 @@ export const LoginScreen: React.FC = () => {
           />
           <Button
             title="Browse as a Guest"
-            onPress={() => router.replace('/(tabs)')}
+            onPress={() => router.replace({ pathname: '/(tabs)', params: { isGuest: 'true' } })}
             variant="secondary"
             fullWidth
             size="large"

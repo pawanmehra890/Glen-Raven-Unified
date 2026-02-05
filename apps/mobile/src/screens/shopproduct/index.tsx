@@ -15,9 +15,13 @@ const categories = [
     { title: 'Shade Sail', image: require('@/assets/images/shop_product_04img.jpg') },
 ];
 
-const { fontSize, fontWeight, lineHeight } = typography;
+const { fontSize, fontWeight } = typography;
 
-export default function ShopScreen() {
+interface ShopScreenProps {
+    isGuest?: boolean;
+}
+
+export default function ShopScreen({ isGuest = false }: ShopScreenProps) {
     const { colors } = useTheme();
     const dynamicStyles = styles(colors);
     const router = useRouter();
@@ -113,7 +117,7 @@ export default function ShopScreen() {
                     <View style={dynamicStyles.recommendedGrid}>
                         {recommendedData.map((item, index) => (
                             <View key={index} style={dynamicStyles.gridItem}>
-                                <ProductCard {...item} flag={false} />
+                                <ProductCard {...item} flag={false} isGuest={isGuest} />
                             </View>
                         ))}
                     </View>

@@ -5,7 +5,7 @@ import ProductCard from '@/src/components/ui/dashboardscreencomponent/ProductCar
 import MembershipCard from '@/src/components/ui/dashboardscreencomponent/MembershipCard';
 import CategoryCard from '@/src/components/ui/dashboardscreencomponent/CategoryCard';
 import { typography, padding, margin } from '@glen-raven/ui';
-import React, { useState } from 'react';
+import React from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -16,9 +16,13 @@ import {
 import { useTheme } from '@glen-raven/ui/themes';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-const { fontSize, fontWeight, lineHeight } = typography;
+const { fontSize, fontWeight } = typography;
 
-const HomeView: React.FC = () => {
+interface HomeViewProps {
+  isGuest?: boolean;
+}
+
+const HomeView: React.FC<HomeViewProps> = ({ isGuest = false }) => {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
   const carouselList = [
@@ -128,7 +132,7 @@ const HomeView: React.FC = () => {
           contentContainerStyle={dynamicStyles.horizontalScroll}
         >
           {continueShoppingData.map((item, index) => (
-            <ProductCard key={index} {...item} flag={true} />
+            <ProductCard key={index} {...item} flag={true} isGuest={isGuest} />
           ))}
         </ScrollView>
         <MembershipCard />
@@ -165,7 +169,7 @@ const HomeView: React.FC = () => {
         <View style={dynamicStyles.recommendedGrid}>
           {recommendedData.map((item, index) => (
             <View key={index} style={dynamicStyles.gridItem}>
-              <ProductCard {...item} flag={false} />
+              <ProductCard {...item} flag={false} isGuest={isGuest} />
             </View>
           ))}
         </View>

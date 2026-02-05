@@ -1,5 +1,7 @@
-import ShopProduct from "@/src/screens/shopproduct/index";
+import ShopProduct from "@/src/screens/shopproduct";
+import { useLocalSearchParams } from "expo-router";
 
 export default function ShopScreen() {
-  return <ShopProduct />;
+  const { isGuest } = useLocalSearchParams();
+  return <ShopProduct isGuest={isGuest === 'true'} />;
 }

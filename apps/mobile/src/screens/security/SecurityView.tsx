@@ -13,12 +13,8 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
+import FontAwesome from '@expo/vector-icons/FontAwesome';
 
-import {
-  ArrowForwardIcon,
-  BiometricAccessIcon,
-  TwoFactorIcon,
-} from '@/assets/icons';
 import { Header } from '@/src/components/ui/Header';
 
 import {
@@ -39,7 +35,7 @@ export default function SecurityView({ onChangePassword }: Props) {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
 
-  const [biometricsEnabled, setBiometricsEnabled] = useState(false);
+  const [biometricsEnabled, setBiometricsEnabled] = useState(true);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
 
   const switchTrack = useMemo(
@@ -49,10 +45,14 @@ export default function SecurityView({ onChangePassword }: Props) {
     }),
     [colors]
   );
-  const switchThumbColor = colors['app-switch-thumb-on'] ?? '#FFFFFF';
+  const switchThumbColor = '#FFFFFF';
 
   const onLogoutAllDevices = () => {
     console.log('[Security] Logout all devices pressed');
+  };
+
+  const handleBack = () => {
+    router.replace('/profile');
   };
 
   return (
@@ -60,15 +60,15 @@ export default function SecurityView({ onChangePassword }: Props) {
       style={dynamicStyles.safeArea}
       edges={['top', 'left', 'right']}
     >
-      <Header title="Security" onBack={() => router.back()} />
+      <Header title="Security" onBack={handleBack} />
 
       <ScrollView
+        style={dynamicStyles.scroll}
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           dynamicStyles.content,
           { paddingBottom: insets.bottom + paddingTokens.xl },
         ]}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
       >
         <Pressable
           onPress={onChangePassword}
@@ -84,11 +84,10 @@ export default function SecurityView({ onChangePassword }: Props) {
                 Update your account password
               </Text>
             </View>
-
-            <ArrowForwardIcon
-              width={18}
-              height={18}
-              color={colors['app-text-primary']}
+            <FontAwesome
+              name="chevron-right"
+              size={14}
+              color={colors['app-text-primary'] ?? colors['app-login-title']}
             />
           </View>
         </Pressable>
@@ -97,13 +96,8 @@ export default function SecurityView({ onChangePassword }: Props) {
           <View style={dynamicStyles.cardRow}>
             <View style={dynamicStyles.leftRow}>
               <View style={dynamicStyles.iconCircle}>
-                <BiometricAccessIcon
-                  width={20}
-                  height={20}
-                  color={colors['app-bg']}
-                />
+                <FontAwesome name="fingerprint" size={20} color="#111318" />
               </View>
-
               <View style={dynamicStyles.textCol}>
                 <Text style={dynamicStyles.cardTitle}>Enable Biometrics</Text>
                 <Text style={dynamicStyles.cardSubTitle}>
@@ -111,7 +105,6 @@ export default function SecurityView({ onChangePassword }: Props) {
                 </Text>
               </View>
             </View>
-
             <Switch
               value={biometricsEnabled}
               onValueChange={setBiometricsEnabled}
@@ -127,13 +120,8 @@ export default function SecurityView({ onChangePassword }: Props) {
           <View style={dynamicStyles.cardRow}>
             <View style={dynamicStyles.leftRow}>
               <View style={dynamicStyles.iconCircle}>
-                <TwoFactorIcon
-                  width={20}
-                  height={20}
-                  color={colors['app-bg']}
-                />
+                <FontAwesome name="shield" size={20} color="#111318" />
               </View>
-
               <View style={dynamicStyles.textCol}>
                 <Text style={dynamicStyles.cardTitle}>
                   Two Factor Authentication
@@ -143,7 +131,6 @@ export default function SecurityView({ onChangePassword }: Props) {
                 </Text>
               </View>
             </View>
-
             <Switch
               value={twoFactorEnabled}
               onValueChange={setTwoFactorEnabled}
@@ -157,11 +144,11 @@ export default function SecurityView({ onChangePassword }: Props) {
 
         <View style={dynamicStyles.card}>
           <Pressable
+            onPress={() => console.log('[Security] Active Sessions pressed')}
             style={({ pressed }) => [
               dynamicStyles.cardPressArea,
               pressed && dynamicStyles.pressed,
             ]}
-            onPress={() => console.log('[Security] Active Sessions pressed')}
           >
             <View style={dynamicStyles.cardRow}>
               <View style={dynamicStyles.textCol}>
@@ -170,20 +157,18 @@ export default function SecurityView({ onChangePassword }: Props) {
                   Device Currently Logged In
                 </Text>
               </View>
-
-              <ArrowForwardIcon
-                width={18}
-                height={18}
-                color={colors['app-text-primary']}
+              <FontAwesome
+                name="chevron-right"
+                size={14}
+                color={colors['app-text-primary'] ?? colors['app-login-title']}
               />
             </View>
           </Pressable>
-
           <Pressable
             onPress={onLogoutAllDevices}
             style={({ pressed }) => [
               dynamicStyles.logoutAllBtn,
-              pressed && dynamicStyles.logoutAllPressed,
+              pressed && dynamicStyles.pressed,
             ]}
           >
             <Text style={dynamicStyles.logoutAllText}>Logout all devices</Text>
@@ -201,25 +186,25 @@ export default function SecurityView({ onChangePassword }: Props) {
   );
 }
 
-const styles = (colors: any) =>
+const styles = (colors: Record<string, string>) =>
   StyleSheet.create({
     safeArea: {
       flex: 1,
       backgroundColor: colors['app-bg'],
     },
-
+    scroll: {
+      flex: 1,
+    },
     content: {
       paddingHorizontal: paddingTokens.xl,
       paddingTop: margin.lg,
-      rowGap: margin.lg,
     },
-
     card: {
-      width: '100%',
-      borderRadius: borderRadius.lg,
-      backgroundColor: colors['app-bg-paper'],
-      padding: paddingTokens.xl,
-
+      alignSelf: 'stretch',
+      backgroundColor: colors['app-bg'],
+      borderRadius: borderRadius.xl,
+      padding: paddingTokens.lg,
+      marginBottom: margin.lg,
       ...Platform.select({
         ios: {
           shadowColor: colors.foreground,
@@ -230,18 +215,14 @@ const styles = (colors: any) =>
         android: { elevation: 3 },
       }),
     },
-
     cardPressArea: {},
-
     pressed: { opacity: 0.85 },
-
     cardRow: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
       columnGap: 12,
     },
-
     leftRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -249,75 +230,72 @@ const styles = (colors: any) =>
       flex: 1,
       minWidth: 0,
     },
-
     iconCircle: {
-      width: 42,
-      height: 42,
-      borderRadius: 21,
-      backgroundColor: colors['app-primary-dark'],
-      alignItems: 'center',
+      width: 40,
+      height: 40,
+      borderRadius: 10,
+      backgroundColor: '#F0F2F4',
       justifyContent: 'center',
+      alignItems: 'center',
     },
-
     textCol: {
       flex: 1,
       minWidth: 0,
       rowGap: 8,
     },
-
     cardTitle: {
       fontSize: typography.fontSize.xs,
       fontWeight: typography.fontWeight.medium,
-      color: colors['app-text-primary'],
+      color: colors['app-text-primary'] ?? colors['app-login-title'],
       letterSpacing: -0.5,
     },
-
     cardSubTitle: {
       fontSize: typography.fontSize.xs,
       fontWeight: typography.fontWeight.regular,
-      color: colors['app-text-muted'],
+      color: colors['app-text-muted'] ?? colors['app-login-subtitle'],
       letterSpacing: -0.5,
     },
-
     switchSm: {
       transform: [{ scaleX: 0.85 }, { scaleY: 0.85 }],
     },
-
     logoutAllBtn: {
       marginTop: margin.md,
-      alignSelf: 'flex-start',
       paddingVertical: paddingTokens.xs,
       paddingHorizontal: 2,
     },
-
-    logoutAllPressed: { opacity: 0.85 },
-
-    logoutAllText: {
-      fontSize: typography.fontSize.xs,
-      fontWeight: typography.fontWeight.medium,
-      color: colors['app-danger-text'],
-      letterSpacing: -0.5,
-    },
-
     lastLoginCard: {
       width: '100%',
       borderRadius: borderRadius.lg,
-      backgroundColor: colors['app-last-login-bg'],
+      backgroundColor: colors['app-last-login-bg'] ?? '#E6E6E6',
       padding: paddingTokens.lg,
+      marginBottom: margin.lg,
+      ...Platform.select({
+        ios: {
+          shadowColor: colors.foreground,
+          shadowOffset: { width: 0, height: 0 },
+          shadowOpacity: 0.08,
+          shadowRadius: 5,
+        },
+        android: { elevation: 3 },
+      }),
     },
-
+    logoutAllText: {
+      fontSize: typography.fontSize.xs,
+      fontWeight: typography.fontWeight.medium,
+      color: colors['app-danger-text'] ?? '#E11C3F',
+      letterSpacing: -0.5,
+    },
     lastLoginLabel: {
       fontSize: typography.fontSize.xs,
       fontWeight: typography.fontWeight.regular,
       color: colors['app-text-muted'],
       letterSpacing: -0.5,
     },
-
     lastLoginValue: {
       marginTop: margin.sm,
       fontSize: typography.fontSize.xs,
       fontWeight: typography.fontWeight.medium,
-      color: colors['app-text-primary'],
+      color: colors['app-text-primary'] ?? colors['app-login-title'],
       letterSpacing: -0.5,
     },
   });

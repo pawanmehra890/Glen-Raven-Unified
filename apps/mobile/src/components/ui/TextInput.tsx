@@ -29,6 +29,8 @@ export interface TextInputProps {
   onBlur?: () => void;
   /** 'filled' = background #F2F3F7, no border */
   appearance?: TextInputAppearance;
+  /** Custom color for the eye icon (when secureTextEntry is true) */
+  eyeIconColor?: string;
 }
 
 const { fontSize } = typography;
@@ -49,6 +51,7 @@ export const TextInput: React.FC<TextInputProps> = ({
   onFocus,
   onBlur,
   appearance = 'default',
+  eyeIconColor,
 }) => {
   const { colors } = useTheme();
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -116,7 +119,7 @@ export const TextInput: React.FC<TextInputProps> = ({
             <FontAwesome
               name={isPasswordVisible ? 'eye' : 'eye-slash'}
               size={16}
-              color={colors['app-input-placeholder']}
+              color={eyeIconColor ?? colors['app-input-placeholder']}
             />
           </TouchableOpacity>
         )}

@@ -17,6 +17,7 @@ import SearchCommand from '@/components/dashboard/search/search-command';
 import QuickActions from '@/components/dashboard/quick-action/QuickActions';
 import OrderCard from '@/components/dashboard/search-cards/order-card';
 import CustomerCard from '@/components/dashboard/search-cards/custom-card';
+import AddLineLevelCharges from '@/components/dashboard/modals/create-order/add-line-level-charges';
 
 // Dummy order data
 const dummyOrders = [
@@ -303,6 +304,8 @@ const CallCenterPersona = () => {
           <AlertListCard />
           <SavedSearches />
         </div>
+
+        <AddLineLevelCharges />
       </div>
     </>
   );

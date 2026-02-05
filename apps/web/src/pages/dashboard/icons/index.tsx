@@ -64,6 +64,53 @@ const iconList = [
   { name: 'Wallet', Component: IconComponents.WalletIcon },
   { name: 'Warehouse', Component: IconComponents.WarehouseIcon },
   { name: 'X', Component: IconComponents.XIcon },
+  { name: 'Box', Component: IconComponents.BoxIcon },
+  { name: 'File', Component: IconComponents.FileIcon },
+  { name: 'FileSearch', Component: IconComponents.FileSearchIcon },
+  { name: 'PersonWalking', Component: IconComponents.PersonWalkingIcon },
+  { name: 'PaperWithPencil', Component: IconComponents.PaperWithPencilIcon },
+  { name: 'PlusInBox', Component: IconComponents.PlusInBoxIcon },
+  { name: 'DollarInHome', Component: IconComponents.DollarInHomeIcon },
+  {
+    name: 'CircleThreeDivision',
+    Component: IconComponents.CircleThreeDivisionIcon,
+  },
+  {
+    name: 'TwoUser',
+    Component: IconComponents.TwoUserIcon,
+  },
+  {
+    name: 'TriangleWithExclamationMark',
+    Component: IconComponents.TriangleWithExclamationMarkIcon,
+  },
+  {
+    name: 'PaperWithTick',
+    Component: IconComponents.PaperWithTickIcon,
+  },
+  {
+    name: 'CircleWithExclamationMark',
+    Component: IconComponents.CircleWithExclamationMarkIcon,
+  },
+  {
+    name: 'UserSetting',
+    Component: IconComponents.UserSettingIcon,
+  },
+  {
+    name: 'LeftRightArrow',
+    Component: IconComponents.LeftRightArrowIcon,
+  },
+  {
+    name: 'PlusInsideCircle',
+    Component: IconComponents.PlusInsideCircleIcon,
+  },
+  {
+    name: 'TickLoop',
+    Component: IconComponents.TickLoopIcon,
+  },
+  {
+    name: 'Calculator',
+    Component: IconComponents.CalculatorIcon,
+  },
 ];
 
 import { Logger } from '@glen-raven/shared';

@@ -20,13 +20,14 @@ const StatusCellRenderer = (props: { value: string }) => {
 };
 
 const colDefs: ColDef[] = [
-  { field: 'Order ID' as const, filter: true, flex: 1 },
-  { field: 'Customer ID' as const, filter: true, flex: 1 },
-  { field: 'Customer Name' as const, filter: true, flex: 1 },
-  { field: 'Preferred DC' as const, filter: true, flex: 1 },
-  { field: 'Order Total' as const, filter: true, flex: 1 },
-  { field: 'Status' as const, cellRenderer: StatusCellRenderer, filter: true, flex: 1 },
-  { field: 'Order Date' as const, filter: true, flex: 1 },
+  { field: 'Order ID' as const, filter: true },
+  { field: 'Customer ID' as const, filter: true },
+  { field: 'Customer Name' as const, filter: true },
+  { field: 'Postal Code' as const, filter: true },
+  { field: 'Address' as const, filter: true },
+  { field: 'Order Total' as const, filter: true },
+  { field: 'Status' as const, cellRenderer: StatusCellRenderer, filter: true },
+  { field: 'Order Date' as const, filter: true },
 ];
 
 const getStatusVariant = (status: string): BadgeVariant => {
@@ -69,25 +70,22 @@ const OrdersTable = ({
   }
 
   return (
-    <div className="p-4 bg-white rounded-lg">
-      <Table
-        rowData={data}
-        columnDefs={colDefs}
-        loading={loading}
-        onRowClicked={event => handleRowClick(event.data)}
-      />
+    <div className="p-4 bg-white rounded-lg h-full flex flex-col">
+      <div className="flex-1 overflow-auto">
+        <Table
+          rowData={rowData}
+          columnDefs={colDefs}
+          onRowClicked={event => handleRowClick(event.data)}
+        />
+      </div>
 
-      {pagination && (
-        <div className="mt-5">
-          <Pagination
-            currentPage={pagination.page}
-            totalPages={pagination.totalPages}
-            resultsPerPage={pagination.limit}
-            onPageChange={pagination.onPageChange}
-            onResultsPerPageChange={pagination.onLimitChange}
-          />
-        </div>
-      )}
+      <div className="mt-5 flex-shrink-0">
+        <Pagination
+          currentPage={1}
+          totalPages={10}
+          onPageChange={page => console.log('Page changed to:', page)}
+        />
+      </div>
 
       <OrdersRightSideDrawer
         isOpen={isDrawerOpen}

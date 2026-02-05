@@ -1,4 +1,4 @@
-import { CreditCardIcon } from '@/assets/icons';
+import { CreditCardIcon, EllipsisIcon } from '@/assets/icons';
 import { cn } from '@/lib/utils';
 
 export type PaymentDetailsProps = {
@@ -18,20 +18,14 @@ const PaymentDetails: React.FC<PaymentDetailsProps> = ({
     <div className={cn('bg-white rounded-lg p-4  shadow-sm', className)}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-blue-50 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-full bg-[#002D721A] flex items-center justify-center">
             <CreditCardIcon color="#002D72" width={15} height={15} />
           </div>
           <div className="flex flex-col gap-1">
             <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
           </div>
         </div>
-        <button
-          type="button"
-          className="inline-flex items-center justify-center h-8 w-8 rounded-full hover:bg-gray-100 text-gray-500"
-          aria-label="More actions"
-        >
-          {/* <MoreHorizontal className="w-4 h-4" /> */}
-        </button>
+        <EllipsisIcon color="#424242" width={13} height={13} />
       </div>
 
       <div className="mt-[6px] pl-[10px]">

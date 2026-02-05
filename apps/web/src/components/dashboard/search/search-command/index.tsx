@@ -33,6 +33,8 @@ type Props<T extends SearchItem> = {
   groupHeading?: string;
   /** Optional fixed width for the popover content (px). If not provided, uses trigger width. */
   contentWidth?: number;
+  /** If true, shows search button inside input box on left. Default false. */
+  buttonInside?: boolean;
 };
 
 const SearchCommand = <T extends SearchItem>({
@@ -45,6 +47,7 @@ const SearchCommand = <T extends SearchItem>({
   emptyMessage = 'Start typing to search...',
   groupHeading = 'Suggested',
   contentWidth,
+  buttonInside = false,
 }: Props<T>) => {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -92,12 +95,13 @@ const SearchCommand = <T extends SearchItem>({
             onSearch={value => {
               console.log('Search submitted:', value);
             }}
+            buttonInside={buttonInside}
           />
         </div>
       </PopoverTrigger>
       <PopoverContent
         className="p-0 border-0! shadow-lg bg-background"
-        style={{ width: `${width}px` }}
+        style={{ width: `${contentWidth || width}px` }}
         align="start"
         onOpenAutoFocus={e => e.preventDefault()}
       >

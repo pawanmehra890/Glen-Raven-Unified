@@ -55,7 +55,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
           <div className="flex-1 flex flex-col justify-between gap-2">
             <div className="text-[12px] text-[#4B5563] space-y-0.5">
               <p>
-                <span className=" text-muted-text">Product ID :</span>{' '}
+                <span className=" text-muted-text ">Product ID :</span>{' '}
                 <span className="text-muted-text">{productId}</span>
               </p>
               <p>

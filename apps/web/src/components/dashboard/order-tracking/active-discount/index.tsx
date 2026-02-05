@@ -19,8 +19,8 @@ const ActiveDiscounts: React.FC<ActiveDiscountsProps> = ({
 }) => {
   const renderIcon = (icon?: 'tag' | 'truck') => {
     if (icon === 'truck')
-      return <DeliverTruckIcon2 width={15} height={15} color="#0B6936" />;
-    return <TagIcon width={15} height={15} color="#0B6936" />;
+      return <DeliverTruckIcon2 width={20} height={20} color="#0B6936" />;
+    return <TagIcon width={20} height={20} color="#0B6936" />;
   };
 
   return (
@@ -31,7 +31,7 @@ const ActiveDiscounts: React.FC<ActiveDiscountsProps> = ({
       )}
     >
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-full bg-white/80 flex items-center justify-center border border-green-200">
+        <div className="w-9 h-9 rounded-full bg-[#16A34A1A] flex items-center justify-center">
           {/* simple settings-like icon built from Tag */}
           <DiscountIcon width={15} height={15} color="#0B6936" />
         </div>
@@ -45,8 +45,12 @@ const ActiveDiscounts: React.FC<ActiveDiscountsProps> = ({
           <div key={idx} className="flex items-center gap-[13px]">
             <div className="mt-1">{renderIcon(item.icon)}</div>
             <div className="flex flex-col">
-              <p className="text-sm font-medium text-[#0B6936]">{item.title}</p>
-              <p className="text-xs text-[#333333]">{item.description}</p>
+              <p className="text-[12px] font-medium text-[#0B6936]">
+                {item.title}
+              </p>
+              <p className="text-[12px] font-medium text-[#333333]">
+                {item.description}
+              </p>
             </div>
           </div>
         ))}

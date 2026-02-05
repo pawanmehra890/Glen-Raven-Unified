@@ -98,7 +98,7 @@ const contacts = [
     href: '#',
   },
 ];
-const Contacts = () => {
+export const Contacts = () => {
   return (
     <RightSideDrawerCard
       title="Contacts"

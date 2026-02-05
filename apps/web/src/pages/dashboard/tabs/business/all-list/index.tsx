@@ -101,7 +101,7 @@ const exportColumns = [
   { key: 'orderValue', label: 'Order Value' },
   { key: 'status', label: 'Status' },
 ];
-const AllCustomers = () => {
+const AllBusiness = () => {
   const tableType = 'customers';
 
   // Fetch filter fields from API
@@ -416,4 +416,4 @@ const AllCustomers = () => {
   );
 };
 
-export default AllCustomers;
+export default AllBusiness;

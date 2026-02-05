@@ -16,11 +16,13 @@ import {
 } from '@/assets/icons';
 import { INavigationItem } from '@/constants/navigation';
 
+
 // Lazy load tab components
 const AllOrders = lazy(
   () => import('@/pages/dashboard/tabs/orders/order-table')
 );
-const AllCustomers = lazy(() => import('@/pages/dashboard/tabs/customers'));
+const AllBusiness = lazy(() => import('@/pages/dashboard/tabs/business/all-list'));
+
 const SearchProduct = lazy(
   () => import('@/pages/dashboard/tabs/product-details')
 );
@@ -64,7 +66,7 @@ export const callCenterMenuItems: INavigationItem[] = [
     id: 'business',
     name: 'Business',
     icon: UserIcon,
-    getContent: () => <AllCustomers />,
+    getContent: () => <AllBusiness />,
     children: [
       {
         id: 'create-business',

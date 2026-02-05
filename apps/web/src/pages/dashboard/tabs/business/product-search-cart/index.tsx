@@ -12,6 +12,8 @@ import {
 } from '@/components/dashboard/product-cards/product-search-card';
 import type { OrderProductDetailProps } from '@/components/dashboard/product-cards/product-cart-details';
 import { ArchiveIcon } from '@/assets/icons';
+import { useTabsStore } from '@glen-raven/shared';
+import { getTabContent } from '@/utils/tabContentMap';
 
 type ContactDetailsSection = {
   title: string;
@@ -153,11 +155,12 @@ const products: ProductSearchItem[] = [
 ];
 
 const ProductSearchCart = () => {
+  const { activeTabId, updateTabContent } = useTabsStore();
   return (
     <>
       <div className="w-full min-h-screen bg-splashbg flex flex-col">
         {/* Header Section */}
-
+        
         <OrderHeader
           customerName={orderData.customerName}
           customerTags={orderData.customerTags}
@@ -185,6 +188,14 @@ const ProductSearchCart = () => {
               CardComponent={ProductSearchCommandCard}
               onSelect={item => {
                 console.log('Selected product', item);
+                // When a product is selected, open product-cart-details
+                // in the SAME tab (draft order), keeping the tab title.
+                const tabId = activeTabId || 'product-search-cart';
+                const content = getTabContent('product-cart-details');
+
+                if (content && tabId) {
+                  updateTabContent(tabId, content);
+                }
               }}
               filterFn={(item, query) => {
                 const q = query.toLowerCase();
@@ -204,14 +215,15 @@ const ProductSearchCart = () => {
             />
           </div>
         </div>
-        {/* Centered empty state */}
+             {/* Centered empty state */}
 
-        <div className="flex-1 flex flex-col items-center justify-center px-4 text-center min-h-0">
+             <div className="flex-1 flex flex-col items-center justify-center px-4 text-center min-h-0">
           <ArchiveIcon color="#D1D5DB" width={50} height={50} />
           <p className="mt-3 text-sm text-[#617589]">
             Start by searching and adding products to cart
           </p>
         </div>
+         
       </div>
     </>
   );

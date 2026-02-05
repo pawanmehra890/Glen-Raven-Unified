@@ -5,7 +5,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -98,7 +98,8 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
   chargeNameOptions = defaultChargeNameOptions,
   contactTypeOptions = defaultContactTypeOptions,
 }) => {
-  const [addedCharges, setAddedCharges] = useState<AddedCharge[]>(initialCharges);
+  const [addedCharges, setAddedCharges] =
+    useState<AddedCharge[]>(initialCharges);
   const [contactInfo, setContactInfo] = useState<ContactInfo>({
     contactType: '',
     contactDetails: '',
@@ -116,16 +117,10 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
       chargeName: '',
       chargeAmount: '',
       note: '',
-      highPriority: false,
-      internal: false,
+      highPriority: true,
+      internal: true,
     },
   });
-
-  useEffect(() => {
-    if (open) {
-      setAddedCharges(initialCharges);
-    }
-  }, [open, initialCharges]);
 
   const handleClose = () => {
     reset();
@@ -155,6 +150,8 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
     });
   };
 
+  // console.log('Added Charges:', addedCharges);
+
   const handleRemoveCharge = (id: string) => {
     setAddedCharges(prev => prev.filter(charge => charge.id !== id));
   };
@@ -170,212 +167,208 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
       cancelText="Cancel"
       onConfirm={handleApply}
     >
-        <div className="space-y-6">
-          <form
-            className="grid grid-cols-12 gap-4"
-            onSubmit={handleSubmit(onAddCharge)}
-          >
-            {/* item details */}
-            <div className="col-span-12">
-              <div className="px-4 py-4 bg-gray-50 rounded-md border border-gray-200 flex flex-col gap-2.5">
-                <div className="flex justify-between items-center">
-                  <div className="flex items-center gap-3">
-                    {itemDetails.image && (
-                      <img
-                        className="w-20 h-11 rounded-md object-cover"
-                        src={itemDetails.image}
-                        alt={itemDetails.name}
-                      />
-                    )}
-                    <div className="text-gray-700 text-sm font-medium">
-                      {itemDetails.name}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="text-gray-500 text-sm font-normal leading-6">
-                      {itemDetails.sku}
-                    </div>
+      <div className="space-y-6">
+        <form
+          className="grid grid-cols-12 gap-4"
+          onSubmit={handleSubmit(onAddCharge)}
+        >
+          {/* item details */}
+          <div className="col-span-12">
+            <div className="px-4 py-4 bg-gray-50 rounded-md border border-gray-200 flex flex-col gap-2.5">
+              <div className="flex justify-between items-center">
+                <div className="flex items-center gap-3">
+                  {itemDetails.image && (
+                    <img
+                      className="w-20 h-11 rounded-md object-cover"
+                      src={itemDetails.image}
+                      alt={itemDetails.name}
+                    />
+                  )}
+                  <div className="text-gray-700 text-sm font-medium">
+                    {itemDetails.name}
                   </div>
                 </div>
-              </div>
-            </div>
-
-            <div className="col-span-12 md:col-span-6 lg:col-span-4 space-y-2">
-              <Label htmlFor="charge-category" className="block">
-                Charge Category{' '}
-                <span className="text-destructive-foreground">*</span>
-              </Label>
-              <Controller
-                name="chargeCategory"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    options={chargeCategoryOptions}
-                    value={field.value}
-                    onChange={v => field.onChange(v)}
-                    placeholder={'Select option'}
-                    showSearch
-                  />
-                )}
-              />
-              {errors.chargeCategory && (
-                <p className="text-destructive-foreground text-xs mt-1">
-                  {errors.chargeCategory.message}
-                </p>
-              )}
-            </div>
-
-            <div className="col-span-12 md:col-span-6 lg:col-span-4 space-y-2">
-              <Label htmlFor="charge-name" className="block">
-                Charge Name{' '}
-                <span className="text-destructive-foreground">*</span>
-              </Label>
-              <Controller
-                name="chargeName"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    options={chargeNameOptions}
-                    value={field.value}
-                    onChange={v => field.onChange(v)}
-                    placeholder={'Select option'}
-                    showSearch
-                  />
-                )}
-              />
-              {errors.chargeName && (
-                <p className="text-destructive-foreground text-xs mt-1">
-                  {errors.chargeName.message}
-                </p>
-              )}
-            </div>
-
-            <div className="col-span-12 md:col-span-6 lg:col-span-4 space-y-2">
-              <Label htmlFor="charge-amount" className="block">
-                Charge Amount{' '}
-                <span className="text-destructive-foreground">*</span>
-              </Label>
-              <Controller
-                name="chargeAmount"
-                control={control}
-                render={({ field }) => (
-                  <Input
-                    id="charge-amount"
-                    placeholder="Enter Value"
-                    {...field}
-                  />
-                )}
-              />
-              {errors.chargeAmount && (
-                <p className="text-destructive-foreground text-xs mt-1">
-                  {errors.chargeAmount.message}
-                </p>
-              )}
-            </div>
-
-            <div className="col-span-12 space-y-2">
-              <div className="text-Neutral-Foreground-1-Rest text-sm font-semibold leading-5">
-                Add Note
-              </div>
-              <div className="text-Neutral-Foreground-1-Rest text-sm font-semibold leading-5">
-                Note
-                <span className="text-destructive-foreground">*</span>
-              </div>
-              <Controller
-                name="note"
-                control={control}
-                render={({ field }) => (
-                  <Textarea
-                    placeholder="Type instructions here..."
-                    {...field}
-                  />
-                )}
-              />
-              {errors.note && (
-                <p className="text-destructive-foreground text-xs mt-1">
-                  {errors.note.message}
-                </p>
-              )}
-            </div>
-
-            <div className="col-span-12 space-y-2">
-              <div className="flex items-center gap-5">
-                <div className="flex items-center gap-2">
-                  <Controller
-                    name="highPriority"
-                    control={control}
-                    render={({ field }) => (
-                      <Checkbox
-                        id="high-priority"
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    )}
-                  />
-                  <Label htmlFor="high-priority" className="block">
-                    High Priority
-                  </Label>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Controller
-                    name="internal"
-                    control={control}
-                    render={({ field }) => (
-                      <Checkbox
-                        id="internal"
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    )}
-                  />
-                  <Label htmlFor="internal" className="block">
-                    Internal
-                  </Label>
+                <div className="flex items-center gap-3">
+                  <div className="text-gray-500 text-sm font-normal leading-6">
+                    {itemDetails.sku}
+                  </div>
                 </div>
               </div>
             </div>
+          </div>
 
-            <div className="col-span-12 space-y-2 text-end">
-              <Button type="submit" variant={'outline'}>
-                Add Charges
-              </Button>
-            </div>
-          </form>
+          <div className="col-span-12 md:col-span-6 lg:col-span-4 space-y-2">
+            <Label htmlFor="charge-category" className="block">
+              Charge Category{' '}
+              <span className="text-destructive-foreground">*</span>
+            </Label>
+            <Controller
+              name="chargeCategory"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  options={chargeCategoryOptions}
+                  value={field.value}
+                  onChange={v => field.onChange(v)}
+                  placeholder={'Select option'}
+                  showSearch
+                />
+              )}
+            />
+            {errors.chargeCategory && (
+              <p className="text-destructive-foreground text-xs mt-1">
+                {errors.chargeCategory.message}
+              </p>
+            )}
+          </div>
 
-          <div className="grid grid-cols-12 gap-4">
-            <div className="col-span-12 md:col-span-6 space-y-2">
-              <Label htmlFor="contact-type" className="block">
-                Contact Type{' '}
-              </Label>
-              <Select
-                options={contactTypeOptions}
-                value={contactInfo.contactType}
-                onChange={v =>
-                  setContactInfo(prev => ({ ...prev, contactType: v }))
-                }
-                placeholder={'Select option'}
-                showSearch
-              />
-            </div>
-            <div className="col-span-12 md:col-span-6 space-y-2">
-              <Label htmlFor="contact-details" className="block">
-                Contact Details{' '}
-              </Label>
-              <Input
-                id="contact-details"
-                placeholder="Enter Value"
-                value={contactInfo.contactDetails}
-                onChange={e =>
-                  setContactInfo(prev => ({
-                    ...prev,
-                    contactDetails: e.target.value,
-                  }))
-                }
-              />
-            </div>
+          <div className="col-span-12 md:col-span-6 lg:col-span-4 space-y-2">
+            <Label htmlFor="charge-name" className="block">
+              Charge Name <span className="text-destructive-foreground">*</span>
+            </Label>
+            <Controller
+              name="chargeName"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  options={chargeNameOptions}
+                  value={field.value}
+                  onChange={v => field.onChange(v)}
+                  placeholder={'Select option'}
+                  showSearch
+                />
+              )}
+            />
+            {errors.chargeName && (
+              <p className="text-destructive-foreground text-xs mt-1">
+                {errors.chargeName.message}
+              </p>
+            )}
+          </div>
 
-            {/* added items list */}
-            {type === 'line-level' && (
+          <div className="col-span-12 md:col-span-6 lg:col-span-4 space-y-2">
+            <Label htmlFor="charge-amount" className="block">
+              Charge Amount{' '}
+              <span className="text-destructive-foreground">*</span>
+            </Label>
+            <Controller
+              name="chargeAmount"
+              control={control}
+              render={({ field }) => (
+                <Input
+                  id="charge-amount"
+                  placeholder="Enter Value"
+                  {...field}
+                />
+              )}
+            />
+            {errors.chargeAmount && (
+              <p className="text-destructive-foreground text-xs mt-1">
+                {errors.chargeAmount.message}
+              </p>
+            )}
+          </div>
+
+          <div className="col-span-12 space-y-2">
+            <div className="text-Neutral-Foreground-1-Rest text-sm font-semibold leading-5">
+              Add Note
+            </div>
+            <div className="text-Neutral-Foreground-1-Rest text-sm font-semibold leading-5">
+              Note
+              <span className="text-destructive-foreground">*</span>
+            </div>
+            <Controller
+              name="note"
+              control={control}
+              render={({ field }) => (
+                <Textarea placeholder="Type instructions here..." {...field} />
+              )}
+            />
+            {errors.note && (
+              <p className="text-destructive-foreground text-xs mt-1">
+                {errors.note.message}
+              </p>
+            )}
+          </div>
+
+          <div className="col-span-12 space-y-2">
+            <div className="flex items-center gap-5">
+              <div className="flex items-center gap-2">
+                <Controller
+                  name="highPriority"
+                  control={control}
+                  render={({ field }) => (
+                    <Checkbox
+                      id="high-priority"
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  )}
+                />
+                <Label htmlFor="high-priority" className="block">
+                  High Priority
+                </Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Controller
+                  name="internal"
+                  control={control}
+                  render={({ field }) => (
+                    <Checkbox
+                      id="internal"
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  )}
+                />
+                <Label htmlFor="internal" className="block">
+                  Internal
+                </Label>
+              </div>
+            </div>
+          </div>
+
+          <div className="col-span-12 space-y-2 text-end">
+            <Button type="submit" variant={'outline'}>
+              Add Charge
+            </Button>
+          </div>
+        </form>
+
+        <div className="grid grid-cols-12 gap-4">
+          <div className="col-span-12 md:col-span-6 space-y-2">
+            <Label htmlFor="contact-type" className="block">
+              Contact Type{' '}
+            </Label>
+            <Select
+              options={contactTypeOptions}
+              value={contactInfo.contactType}
+              onChange={v =>
+                setContactInfo(prev => ({ ...prev, contactType: v }))
+              }
+              placeholder={'Select option'}
+              showSearch
+            />
+          </div>
+          <div className="col-span-12 md:col-span-6 space-y-2">
+            <Label htmlFor="contact-details" className="block">
+              Contact Details{' '}
+            </Label>
+            <Input
+              id="contact-details"
+              placeholder="Enter Value"
+              value={contactInfo.contactDetails}
+              onChange={e =>
+                setContactInfo(prev => ({
+                  ...prev,
+                  contactDetails: e.target.value,
+                }))
+              }
+            />
+          </div>
+
+          {/* added items list */}
+          {type === 'line-level' && (
             <div className="col-span-12 space-y-2">
               <div className="p-4 bg-gray-50 rounded-md flex flex-col gap-3">
                 <div className="flex items-center justify-between">
@@ -476,10 +469,10 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
                 </div>
               </div>
             </div>
-            )}
-          </div>
+          )}
         </div>
-      </Modal>
+      </div>
+    </Modal>
   );
 };
 

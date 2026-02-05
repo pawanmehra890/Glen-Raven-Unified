@@ -2,7 +2,12 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Platform, StyleSheet, TextInput, View } from 'react-native';
 
-import { borderRadius, margin, padding as paddingTokens, typography } from '@glen-raven/ui';
+import {
+  borderRadius,
+  margin,
+  padding as paddingTokens,
+  typography,
+} from '@glen-raven/ui';
 import { useTheme } from '@glen-raven/ui/themes';
 
 type Props = {
@@ -36,7 +41,9 @@ export default function UAInput({
       <Ionicons
         name={iconName}
         size={18}
-        color={isFocused ? colors['app-primary-dark'] : colors['app-text-muted']}
+        color={
+          isFocused ? colors['app-primary-dark'] : colors['app-text-muted']
+        }
       />
 
       <TextInput

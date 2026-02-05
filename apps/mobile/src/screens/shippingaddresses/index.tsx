@@ -20,7 +20,8 @@ export default function ShippingAddressesScreen() {
         name: 'Alex Hartman',
         companyName: 'Innovatech Solutions Inc.',
         isDefault: true,
-        addressText: '123 Business Rd, Suite 400 Commerce City, CA 90210 United States',
+        addressText:
+          '123 Business Rd, Suite 400 Commerce City, CA 90210 United States',
       },
       {
         id: 'addr_2',
@@ -41,7 +42,7 @@ export default function ShippingAddressesScreen() {
   };
 
   const onDelete = (id: string) => {
-    setAddresses((prev) => prev.filter((a) => a.id !== id));
+    setAddresses(prev => prev.filter(a => a.id !== id));
   };
 
   return (

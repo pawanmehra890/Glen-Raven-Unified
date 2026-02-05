@@ -1,3 +1,10 @@
+import { TruckSmallIcon } from './TruckSmall';
+import { ShareIcon } from './Share';
+import { SelectedIcon } from './Selected';
+import { LocationBlueIcon } from './LocationBlue';
+import { ListAddIcon } from './ListAdd';
+import { EditLocationIcon } from './EditLocation';
+import { BoxIcon } from './Box';
 export { ShoppingBagBlackIcon } from './ShoppingBagBlack';
 export { UserProfileIcon } from './UserProfile';
 export { SHoppingBagGreyIcon } from './ShoppingBagGrey';
@@ -10,6 +17,17 @@ export { TermConditionIcon } from './TermCondition';
 export { ShippingAddressesIcon } from './ShippingAddresses';
 export { Profile } from './Profile';
 export { DeleteRedIcon } from './DeleteRed';
+export { CloseIcon } from './Close';
+export { AddAddressIcon } from './AddAddress';
+export { AddIcon } from './Add';
+export { BoxIcon } from './Box';
+export { EditLocationIcon } from './EditLocation';
+export { ListAddIcon } from './ListAdd';
+export { LocationBlueIcon } from './LocationBlue';
+export { LocationIcon } from './Location';
+export { SelectedIcon } from './Selected';
+export { ShareIcon } from './Share';
+export { TruckSmallIcon } from './TruckSmall';
 
 export { Password } from './Password';
 export { Email } from './Email';

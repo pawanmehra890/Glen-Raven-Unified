@@ -1,12 +1,27 @@
 import React from 'react';
 import { useRouter } from 'expo-router';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 
 import { DeleteRedIcon, EditIcon, PlusIcon } from '@/assets/icons';
 import { Header } from '@/src/components/ui/Header';
 
-import { borderRadius, margin, padding as paddingTokens, typography } from '@glen-raven/ui';
+import {
+  borderRadius,
+  margin,
+  padding as paddingTokens,
+  typography,
+} from '@glen-raven/ui';
 import { useTheme } from '@glen-raven/ui/themes';
 
 import type { ShippingAddress } from './index';
@@ -18,7 +33,12 @@ interface Props {
   onDelete?: (id: string) => void;
 }
 
-export default function ShippingAddressesView({ addresses, onAdd, onEdit, onDelete }: Props) {
+export default function ShippingAddressesView({
+  addresses,
+  onAdd,
+  onEdit,
+  onDelete,
+}: Props) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
@@ -30,14 +50,23 @@ export default function ShippingAddressesView({ addresses, onAdd, onEdit, onDele
   };
 
   return (
-    <SafeAreaView style={dynamicStyles.safeArea} edges={['top', 'left', 'right']}>
+    <SafeAreaView
+      style={dynamicStyles.safeArea}
+      edges={['top', 'left', 'right']}
+    >
       <Header
         title="Shipping Addresses"
         onBack={() => router.back()}
         {...(onAdd
           ? {
               onRightPress: onAdd,
-              rightIcon: <PlusIcon width={14} height={14} color={colors['app-primary-dark']} />,
+              rightIcon: (
+                <PlusIcon
+                  width={14}
+                  height={14}
+                  color={colors['app-primary-dark']}
+                />
+              ),
             }
           : {})}
       />
@@ -49,12 +78,14 @@ export default function ShippingAddressesView({ addresses, onAdd, onEdit, onDele
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {addresses.map((addr) => (
+        {addresses.map(addr => (
           <View key={addr.id} style={dynamicStyles.card}>
             <View style={dynamicStyles.topSection}>
               <View style={dynamicStyles.leftInfo}>
                 <Text style={dynamicStyles.nameText}>{addr.name}</Text>
-                <Text style={dynamicStyles.companyText}>{addr.companyName}</Text>
+                <Text style={dynamicStyles.companyText}>
+                  {addr.companyName}
+                </Text>
               </View>
 
               {addr.isDefault ? (
@@ -74,18 +105,32 @@ export default function ShippingAddressesView({ addresses, onAdd, onEdit, onDele
               <View style={dynamicStyles.iconActions}>
                 <Pressable
                   onPress={() => handleEdit(addr.id)}
-                  style={({ pressed }) => [dynamicStyles.iconBtn, pressed && dynamicStyles.pressed]}
+                  style={({ pressed }) => [
+                    dynamicStyles.iconBtn,
+                    pressed && dynamicStyles.pressed,
+                  ]}
                   hitSlop={10}
                 >
-                  <EditIcon width={18} height={18} color={colors['app-text-muted']} />
+                  <EditIcon
+                    width={18}
+                    height={18}
+                    color={colors['app-text-muted']}
+                  />
                 </Pressable>
 
                 <Pressable
                   onPress={() => onDelete?.(addr.id)}
-                  style={({ pressed }) => [dynamicStyles.iconBtn, pressed && dynamicStyles.pressed]}
+                  style={({ pressed }) => [
+                    dynamicStyles.iconBtn,
+                    pressed && dynamicStyles.pressed,
+                  ]}
                   hitSlop={10}
                 >
-                  <DeleteRedIcon width={18} height={18} color={colors['app-danger']} />
+                  <DeleteRedIcon
+                    width={18}
+                    height={18}
+                    color={colors['app-danger']}
+                  />
                 </Pressable>
               </View>
             </View>

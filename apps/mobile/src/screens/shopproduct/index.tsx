@@ -69,7 +69,7 @@ export default function ShopScreen() {
     ];
 
     const movetoMaterialProduct = (item: any) => {
-        router.push('/materialproduct', item);
+        router.push({ pathname: '/materialproduct', params: item });
     }
 
     return (

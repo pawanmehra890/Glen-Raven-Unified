@@ -5,7 +5,7 @@ import { borderRadius, margin, useTheme } from '@glen-raven/ui/themes';
 type Props = {
     title: string;
     image: any;
-    onPress: () => void;
+    onPress?: () => void;
 };
 const CategoryCard: React.FC<Props> = ({ title, image, onPress }) => {
     const { colors } = useTheme();

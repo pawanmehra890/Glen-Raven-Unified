@@ -1,7 +1,6 @@
-import { type INavigationItem } from '@/constants/navigation';
-import { useTabsStore } from '@glen-raven/shared';
+import { getActionItems, type INavigationItem } from '@/constants/navigation';
+import { useAuthStore, useTabsStore } from '@glen-raven/shared';
 import MenuItem from '@/components/layouts/dashboard/leftsidebar/menu-item';
-import { actionItems } from '@/constants/navigation';
 
 interface IQuickLinksProps {
   setShowDrawer: React.Dispatch<React.SetStateAction<boolean>>;
@@ -9,6 +8,7 @@ interface IQuickLinksProps {
 
 const QuickLinks: React.FC<IQuickLinksProps> = ({ setShowDrawer }) => {
   const { activeTabId } = useTabsStore();
+  const authUser = useAuthStore(state => state.user);
 
   const isItemActive = (item: INavigationItem) => {
     if (item.isHome) {
@@ -17,25 +17,28 @@ const QuickLinks: React.FC<IQuickLinksProps> = ({ setShowDrawer }) => {
     return activeTabId === item.id;
   };
 
+  const actionItems = getActionItems(authUser?.role || '');
+
   return (
     <div className="flex flex-col gap-2">
       <div className="text-gray-500 text-xs font-semibold uppercase tracking-wide mb-2">
         Quick Links
       </div>
       <div className="grid grid-cols-2 gap-3">
-        {actionItems.map((item, index) => {
-          const isActive = isItemActive(item);
+        {actionItems &&
+          actionItems.map((item, index) => {
+            const isActive = isItemActive(item);
 
-          return (
-            <MenuItem
-              key={index}
-              item={item}
-              isActive={isActive}
-              onAfterClick={() => setShowDrawer(false)}
-              variant="bordered"
-            />
-          );
-        })}
+            return (
+              <MenuItem
+                key={index}
+                item={item}
+                isActive={isActive}
+                onAfterClick={() => setShowDrawer(false)}
+                variant="bordered"
+              />
+            );
+          })}
       </div>
     </div>
   );

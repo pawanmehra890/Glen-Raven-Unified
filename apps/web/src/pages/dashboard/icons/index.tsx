@@ -111,6 +111,34 @@ const iconList = [
     name: 'Calculator',
     Component: IconComponents.CalculatorIcon,
   },
+  {
+    name: 'LeftRightArrowOverlaps',
+    Component: IconComponents.LeftRightArrowOverlapsIcon,
+  },
+  {
+    name: 'TwoUserChat',
+    Component: IconComponents.TwoUserChatIcon,
+  },
+  {
+    name: 'DbBox',
+    Component: IconComponents.DbBoxIcon,
+  },
+  {
+    name: 'PaperOnPad',
+    Component: IconComponents.PaperOnPadIcon,
+  },
+  {
+    name: 'Eye',
+    Component: IconComponents.EyeIcon,
+  },
+  {
+    name: 'DeviceUpdate',
+    Component: IconComponents.DeviceUpdateIcon,
+  },
+  {
+    name: 'Export',
+    Component: IconComponents.ExportIcon,
+  },
 ];
 
 import { Logger } from '@glen-raven/shared';

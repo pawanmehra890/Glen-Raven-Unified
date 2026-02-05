@@ -16,7 +16,7 @@ const QuickLinks = () => {
   const actionItems = getActionItems(authUser?.role || '');
 
   return (
-    <div className="self-stretch flex flex-col justify-start items-center gap-2 mb-2">
+    <div className="self-stretch flex flex-col justify-start items-center gap-4 mb-2">
       {actionItems &&
         actionItems.map(item => {
           const isActive = isItemActive(item);

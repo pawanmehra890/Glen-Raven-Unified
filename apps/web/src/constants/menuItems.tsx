@@ -37,24 +37,82 @@ export const callCenterMenuItems: INavigationItem[] = [
     name: 'Orders',
     icon: CartIcon,
     getContent: () => <AllOrders />,
+    children: [
+      {
+        id: 'create-order',
+        name: 'Create Order',
+        getContent: () => <p>under development</p>,
+      },
+      {
+        id: 'edit-order',
+        name: 'Edit Order',
+        getContent: () => <p>under development</p>,
+      },
+      {
+        id: 'order-summary',
+        name: 'Order Summary',
+        getContent: () => <p>under development</p>,
+      },
+      {
+        id: 'order-line',
+        name: 'Order Line',
+        getContent: () => <p>under development</p>,
+      },
+    ],
   },
   {
     id: 'business',
     name: 'Business',
-    icon: DashboardIcon,
+    icon: UserIcon,
     getContent: () => <AllCustomers />,
+    children: [
+      {
+        id: 'create-business',
+        name: 'Create Business',
+        getContent: () => <p>under development</p>,
+      },
+      {
+        id: 'business-list',
+        name: 'Business List',
+        getContent: () => <p>under development</p>,
+      },
+    ],
   },
   {
     id: 'returns',
     name: 'Returns',
     icon: DeliveryReturnIcon,
     getContent: () => <p>under development</p>,
+    children: [
+      {
+        id: 'create-return',
+        name: 'Create Return',
+        getContent: () => <p>under development</p>,
+      },
+      {
+        id: 'return-summary',
+        name: 'Return Summary',
+        getContent: () => <p>under development</p>,
+      },
+    ],
   },
   {
     id: 'inventory',
     name: 'Inventory',
     icon: WarehouseIcon,
     getContent: () => <p>under development</p>,
+    children: [
+      {
+        id: 'inventory-console',
+        name: 'Inventory Console',
+        getContent: () => <p>under development</p>,
+      },
+      {
+        id: 'adjust-inventory',
+        name: 'Adjust Inventory',
+        getContent: () => <p>under development</p>,
+      },
+    ],
   },
   {
     id: 'quote-creation',
@@ -64,7 +122,7 @@ export const callCenterMenuItems: INavigationItem[] = [
   },
   {
     id: 'search-product',
-    name: 'Search Product',
+    name: 'Search\nProduct',
     icon: BoxSearchIcon,
     getContent: () => <SearchProduct />,
   },
@@ -144,16 +202,35 @@ export const planningMenuItems: INavigationItem[] = [
     isHome: true,
   },
   {
-    id: 'orders',
-    name: 'Orders',
+    id: 'purchase-orders',
+    name: ' Purchase\nOrders',
     icon: CartIcon,
-    getContent: () => <AllOrders />,
+    getContent: () => <p>under development</p>,
+    children: [
+      {
+        id: 'create-purchase-order',
+        name: 'Create Purchase Order',
+        getContent: () => <p>under development</p>,
+      },
+      {
+        id: 'purchase-shipment-control',
+        name: 'Purchase Shipment Control',
+        getContent: () => <p>under development</p>,
+      },
+    ],
   },
   {
     id: 'transfer-order',
     name: 'Transfer\nOrder',
     icon: LeftRightArrowOverlapsIcon,
-    getContent: () => <AllOrders />,
+    getContent: () => <p>under development</p>,
+    children: [
+      {
+        id: 'transfer-order-shipments',
+        name: 'Transfer Order Shipments',
+        getContent: () => <p>under development</p>,
+      },
+    ],
   },
   {
     id: 'sales-order',
@@ -199,12 +276,31 @@ export const creditControlMenuItems: INavigationItem[] = [
     name: 'Business',
     icon: UserIcon,
     getContent: () => <p>under development</p>,
+    children: [
+      {
+        id: 'create-business',
+        name: 'Create Business',
+        getContent: () => <p>under development</p>,
+      },
+      {
+        id: 'business-list',
+        name: 'Business List',
+        getContent: () => <p>under development</p>,
+      },
+    ],
   },
   {
     id: 'payments',
     name: 'Payments',
     icon: DollarIcon,
     getContent: () => <AllOrders />,
+    children: [
+      {
+        id: 'create-payment-method',
+        name: 'Create Payment Method',
+        getContent: () => <p>under development</p>,
+      },
+    ],
   },
   {
     id: 'reports',

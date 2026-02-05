@@ -58,7 +58,7 @@ const MenuItem: React.FC<IMenuItemProps> = ({
       </div>
       <p
         className={cn(
-          'self-stretch text-center justify-center text-[12px] uppercase leading-3 tracking-wide transition-colors whitespace-pre-line',
+          'self-stretch text-center justify-center text-[12px] uppercase leading-tight tracking-wide transition-colors whitespace-pre-line',
           isActive
             ? 'text-tertiary font-semibold'
             : 'text-gray-500 font-normal group-hover:text-tertiary group-hover:font-semibold'

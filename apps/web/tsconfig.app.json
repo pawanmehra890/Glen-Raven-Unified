@@ -11,10 +11,10 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@glen-raven/shared": ["../../packages/shared/src"],
       "@glen-raven/shared/*": ["../../packages/shared/src/*"],
-      "@glen-raven/ui": ["../../packages/ui/src"],
-      "@glen-raven/ui/*": ["../../packages/ui/src/*"]
+      "@glen-raven/shared": ["../../packages/shared/src"],
+      "@glen-raven/ui/*": ["../../packages/ui/src/*"],
+      "@glen-raven/ui": ["../../packages/ui/src"]
     }
   },
   "include": ["src"],

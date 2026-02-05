@@ -9,6 +9,13 @@ export const lightColors = {
   // --- Web Base Colors ---
   background: '#FFFFFF',
   foreground: '#000000',
+  text: '#000000',
+  'text-foreground': '#FFFFFF',
+  'foreground-default': '#111827', // gray-900
+  'background-muted': '#F9FAFB', // gray-50
+  'muted-foreground': '#374151', // gray-700
+  'subtle-foreground': '#707070', // custom gray text
+  'border-subtle': '#E0E0E0', // light border
   primary: '#01176A',
   'primary-foreground': '#FFFFFF',
   secondary: '#012080',
@@ -16,7 +23,16 @@ export const lightColors = {
   tertiary: '#036FED',
   'tertiary-foreground': '#FFFFFF',
   destructive: '#D3114526',
-  'destructive-foreground': '#d31145',
+  'destructive-foreground': '#DC2626',
+  success: '#22C55E',
+  'success-foreground': '#FFFFFF',
+  warning: '#FBBF24',
+  'warning-foreground': '#FFFFFF',
+  gray: '#6B7280',
+  'gray-foreground': '#FFFFFF',
+  border: '#E5E7EB',
+  accountyet: '#A6AAC5',
+  'gray-text': '#52525B',
 
   // --- Web Component Colors ---
   'input-border': '#CBD5E1',
@@ -111,6 +127,12 @@ export const darkColors = {
   // --- Web Base Colors ---
   background: '#FFFFFF',
   foreground: '#000000',
+  'foreground-default': '#111827', // gray-900
+  'background-muted': '#F9FAFB', // gray-50
+  'muted-foreground': '#374151', // gray-700
+  'subtle-foreground': '#707070', // custom gray text
+  'border-subtle': '#E0E0E0', // light border
+
   primary: '#01176A',
   'primary-foreground': '#FFFFFF',
   secondary: '#012080',

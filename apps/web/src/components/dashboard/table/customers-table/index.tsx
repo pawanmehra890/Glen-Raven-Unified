@@ -1,0 +1,94 @@
+import { useState } from 'react';
+import { type CellClickedEvent, type ColDef } from 'ag-grid-community';
+import Table from '@/components/dashboard/table/Table';
+import Pagination from '@/components/dashboard/table/pagination';
+import type { TableComponentProps } from '@glen-raven/shared';
+import CustomersRightSideDrawer from '@/components/dashboard/table/right-side-drawer/customers-right-siderawer';
+
+type CustomerRow = {
+  'Customer ID': string;
+  Organization: string;
+  Phone: string;
+  'Email ID': string;
+  Address: string;
+};
+const colDefs: ColDef[] = [
+  {
+    field: 'Customer ID' as const,
+    filter: true,
+    cellClass: 'text-tertiary',
+    flex: 1,
+  },
+  { field: 'Organization' as const, filter: true, flex: 1 },
+  { field: 'Phone' as const, filter: true, flex: 1 },
+  { field: 'Email ID' as const, filter: true, flex: 1 },
+  { field: 'Address' as const, filter: true, flex: 1 },
+];
+
+const CustomersTable = ({
+  data,
+  loading = false,
+  error,
+  pagination,
+  onRowClick,
+  onCellClick,
+}: TableComponentProps<CustomerRow>) => {
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [selectedCustomer, setSelectedCustomer] = useState<CustomerRow | null>(
+    null
+  );
+
+  const handleCellClick = (event: CellClickedEvent) => {
+    const clickedColumn = event.colDef?.field;
+    const rowData = event.data as CustomerRow;
+
+    if (clickedColumn === 'Customer ID') {
+      console.log('Customer ID clicked:', rowData['Customer ID']);
+      onCellClick?.(rowData, 'Customer ID');
+    } else {
+      setSelectedCustomer(rowData);
+      setIsDrawerOpen(true);
+      onRowClick?.(rowData);
+    }
+  };
+
+  if (error) {
+    return (
+      <div className="p-4 bg-white rounded-lg">
+        <div className="text-center py-8 text-red-500">
+          Error loading customers: {error.message}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-4 bg-white rounded-lg">
+      <Table
+        rowData={data}
+        columnDefs={colDefs}
+        loading={loading}
+        onCellClicked={handleCellClick}
+      />
+
+      {pagination && (
+        <div className="mt-5">
+          <Pagination
+            currentPage={pagination.page}
+            totalPages={pagination.totalPages}
+            resultsPerPage={pagination.limit}
+            onPageChange={pagination.onPageChange}
+            onResultsPerPageChange={pagination.onLimitChange}
+          />
+        </div>
+      )}
+
+      <CustomersRightSideDrawer
+        isOpen={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+      />
+    </div>
+  );
+};
+
+export default CustomersTable;

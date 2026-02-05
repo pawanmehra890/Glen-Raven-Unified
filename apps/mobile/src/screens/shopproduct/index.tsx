@@ -9,10 +9,16 @@ import ProductCard from '@/src/components/ui/dashboardscreencomponent/ProductCar
 import { useRouter } from 'expo-router';
 
 const categories = [
-    { title: 'Awning', image: require('@/assets/images/shop_product_01img.jpg') },
-    { title: 'Upholstery', image: require('@/assets/images/shop_product_02img.jpg') },
-    { title: 'Marine', image: require('@/assets/images/shop_product_03img.jpg') },
-    { title: 'Shade Sail', image: require('@/assets/images/shop_product_04img.jpg') },
+  { title: 'Awning', image: require('@/assets/images/shop_product_01img.jpg') },
+  {
+    title: 'Upholstery',
+    image: require('@/assets/images/shop_product_02img.jpg'),
+  },
+  { title: 'Marine', image: require('@/assets/images/shop_product_03img.jpg') },
+  {
+    title: 'Shade Sail',
+    image: require('@/assets/images/shop_product_04img.jpg'),
+  },
 ];
 
 const { fontSize, fontWeight } = typography;
@@ -81,38 +87,39 @@ export default function ShopScreen({ isGuest = false }: ShopScreenProps) {
             <ScrollView style={dynamicStyles.container} showsVerticalScrollIndicator={false}>
                 <Text style={dynamicStyles.header}>Shop Products</Text>
 
-                <Text style={dynamicStyles.sectionTitle}>Shop By Market</Text>
-                <View style={dynamicStyles.productsHeaderRow}>
-                    <FlatList
-                        data={categories}
-                        numColumns={2}
-                        style={{ marginRight: margin.md }}
-                        scrollEnabled={false}
-                        keyExtractor={(item) => item.title}
-                        renderItem={({ item }) => (
-                            <CategoryCard title={item.title} image={item.image} onPress={() => movetoMaterialProduct(item)} />
-                        )}
-                    />
+  const movetoMaterialProduct = (item: any) => {
+    router.push('/materialproduct', item);
+  };
 
-                    <WideBannerCard
-                        title="Designer and workrooms"
-                        image={require('@/assets/images/shop_product_05img.jpg')}
-                    />
+  return (
+    <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
+      <ScrollView
+        style={dynamicStyles.container}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={dynamicStyles.header}>Shop Products</Text>
 
-                    <View style={dynamicStyles.shopbytext}>
-                        <Text style={dynamicStyles.sectionTitle}>Shop by Products</Text>
-                        <Filter />
-                    </View>
-                    <View>
-                        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10 }}>
-                            <FilterChip label="All" active />
-                            <FilterChip label="Fabric" />
-                            <FilterChip label="Hardware" />
-                            <FilterChip label="Trim & Cord" />
-                            <FilterChip label="Clean, Protect Adhere" />
-                        </ScrollView>
-                    </View>
+        <Text style={dynamicStyles.sectionTitle}>Shop By Market</Text>
+        <View style={dynamicStyles.productsHeaderRow}>
+          <FlatList
+            data={categories}
+            numColumns={2}
+            style={{ marginRight: margin.md }}
+            scrollEnabled={false}
+            keyExtractor={item => item.title}
+            renderItem={({ item }) => (
+              <CategoryCard
+                title={item.title}
+                image={item.image}
+                onPress={() => movetoMaterialProduct(item)}
+              />
+            )}
+          />
 
+          <WideBannerCard
+            title="Designer and workrooms"
+            image={require('@/assets/images/shop_product_05img.jpg')}
+          />
 
                     <View style={dynamicStyles.recommendedGrid}>
                         {recommendedData.map((item, index) => (
@@ -124,51 +131,64 @@ export default function ShopScreen({ isGuest = false }: ShopScreenProps) {
                 </View>
                 <View style={{ height: 50 }}></View>
             </ScrollView>
-        </SafeAreaView>
-    );
+          </View>
+
+          <View style={dynamicStyles.recommendedGrid}>
+            {recommendedData.map((item, index) => (
+              <View key={index} style={dynamicStyles.gridItem}>
+                <ProductCard {...item} flag={false} />
+              </View>
+            ))}
+          </View>
+        </View>
+        <View style={{ height: 50 }}></View>
+      </ScrollView>
+    </SafeAreaView>
+  );
 }
 
-const styles = (colors: any) => StyleSheet.create({
+const styles = (colors: any) =>
+  StyleSheet.create({
     safeArea: {
-        flex: 1,
-        backgroundColor: colors['app-bg'],
-        marginBottom: margin.xl
+      flex: 1,
+      backgroundColor: colors['app-bg'],
+      marginBottom: margin.xl,
     },
     container: {
-        flex: 1,
-        backgroundColor: colors.background,
+      flex: 1,
+      backgroundColor: colors.background,
     },
     header: {
-        fontSize: fontSize.xl,
-        fontWeight: fontWeight.medium,
-        textAlign: 'center',
-        marginBottom: margin.lg,
-        marginTop: margin.lg,
-
-
+      fontSize: fontSize.xl,
+      fontWeight: fontWeight.medium,
+      textAlign: 'center',
+      marginBottom: margin.lg,
+      marginTop: margin.lg,
     },
     sectionTitle: {
-        fontSize: fontSize.lg,
-        fontWeight: fontWeight.medium,
-        marginBottom: margin.lg,
-        marginTop: margin['2xl'],
-        marginHorizontal: margin.xl
+      fontSize: fontSize.lg,
+      fontWeight: fontWeight.medium,
+      marginBottom: margin.lg,
+      marginTop: margin['2xl'],
+      marginHorizontal: margin.xl,
     },
     productsHeaderRow: {
-        paddingLeft: padding.xl,
+      paddingLeft: padding.xl,
     },
     shopbytext: {
-        flexDirection: 'row', justifyContent: 'space-between',
-        marginRight: margin.xl, alignItems: 'center'
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginRight: margin.xl,
+      alignItems: 'center',
     },
     recommendedGrid: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        paddingRight: padding.md,
-        justifyContent: 'space-between',
-        marginTop: margin.xl
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      paddingRight: padding.md,
+      justifyContent: 'space-between',
+      marginTop: margin.xl,
     },
     gridItem: {
-        width: '50%',
+      width: '50%',
     },
-});
+  });

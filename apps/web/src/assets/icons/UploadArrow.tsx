@@ -2,8 +2,8 @@ import { JSX } from 'react';
 import { SvgIconProps } from '@glen-raven/shared/types';
 
 export const UploadArrowIcon = ({
-  width = 24,
-  height = 24,
+  width = 14,
+  height = 13,
   color = 'currentColor',
   className = '',
   ...props
@@ -12,7 +12,7 @@ export const UploadArrowIcon = ({
     <svg
       width={width}
       height={height}
-      viewBox="0 0 24 24"
+      viewBox="0 0 14 13"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}

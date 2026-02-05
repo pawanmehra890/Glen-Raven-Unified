@@ -1,0 +1,63 @@
+import axios from 'axios';
+import type { EnvTokenResponse } from '../types';
+
+// Environment variables - platform-specific access
+// Vite (web) uses import.meta.env, Expo (mobile) uses process.env
+declare const process: any;
+
+const ENV_TOKEN_URL = process.env.VITE_ENV_TOKEN_URL || '';
+const ENV_CLIENT_ID = process.env.VITE_ENV_CLIENT_ID || '';
+const ENV_USERNAME = process.env.VITE_ENV_USERNAME || '';
+const ENV_PASSWORD = process.env.VITE_ENV_PASSWORD || '';
+
+let currentToken: string | null = null;
+
+/**
+ * Fetches the environment access token for the application.
+ * This token is required for all API calls to the backend.
+ */
+export async function fetchEnvironmentToken(): Promise<string> {
+  if (!ENV_TOKEN_URL || !ENV_CLIENT_ID || !ENV_USERNAME || !ENV_PASSWORD) {
+    throw new Error(
+      'Missing required environment variables. Please check your .env file.'
+    );
+  }
+
+  try {
+    const response = await axios.post<EnvTokenResponse>(
+      ENV_TOKEN_URL,
+      new URLSearchParams({
+        client_id: ENV_CLIENT_ID,
+        username: ENV_USERNAME,
+        password: ENV_PASSWORD,
+        grant_type: 'password',
+      }),
+      {
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+      }
+    );
+
+    currentToken = response.data.access_token;
+    return currentToken;
+  } catch (error) {
+    console.error('[EnvAuth] Failed to fetch environment token:', error);
+    throw new Error('Failed to authenticate with environment');
+  }
+}
+
+/**
+ * Gets the current environment token.
+ * Returns null if no token has been fetched yet.
+ */
+export function getCurrentToken(): string | null {
+  return currentToken;
+}
+
+/**
+ * Clears the current environment token.
+ */
+export function clearToken(): void {
+  currentToken = null;
+}

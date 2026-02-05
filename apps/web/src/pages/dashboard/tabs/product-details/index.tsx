@@ -1,0 +1,328 @@
+import { OrderHeader } from '@/components/dashboard/order-tracking';
+import DeliverToDetails, {
+  type DeliverToDetailsData,
+} from '@/components/dashboard/customer-select/deliver-to-details';
+import FulfillMethod, {
+  type FulfillmentMethodData,
+} from '@/components/dashboard/customer-select/fullfill-method';
+import OrderProductDetail from '@/components/dashboard/product-cards/product-cart-details';
+import DiscountedRemnants, {
+  type DiscountedRemnantItem,
+} from '@/components/dashboard/product-cards/discount-remnant-right-bar';
+import ProductAccordion, {
+  type AccordionItemType,
+} from '@/components/dashboard/product-cards/product-cart-details/product-accordion';
+import InventoryTable, {
+  type InventoryColumn,
+  type InventoryRow,
+} from '@/components/dashboard/table/inventory-table';
+import { TagIcon } from '@/assets/icons';
+
+type ContactDetailsSection = {
+  title: string;
+  details: { label: string; value: string }[];
+};
+
+const productDetail = {
+  title: 'Sunbrella® Transcend Upholstery 54" Overdraw Neon',
+  sku: '87002-0006',
+  description:
+    'The Sunbrella collection of Awning & Marine Fabric, including Hogan Flame in burnt orange, offers customers …',
+  sidemarks: [
+    {
+      lable: 'Sidemark',
+      icon: <TagIcon width={16} height={16} />,
+    },
+  ],
+  mainImage:
+    'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=800&h=600&fit=crop',
+  thumbnails: [
+    'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=200&h=200&fit=crop',
+    'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&h=200&fit=crop',
+    'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=200&h=200&fit=crop',
+    'https://images.unsplash.com/photo-1545239351-1141bd82e8a6?w=200&h=200&fit=crop',
+  ],
+  priceTiers: [
+    { range: '1 - 4', price: '$47.57 /Yard' },
+    { range: '5 - 9', price: '$45.19 /Yard' },
+    { range: '10+', price: '$42.81 /Yard' },
+  ],
+  discountLabel: '-20%',
+  originalPriceRange: '$32.00 – $45.00',
+  currentPriceRange: '$110.56 – $129.99',
+  unitLabel: 'Yard',
+};
+
+// Same details data for Contact Details and Order Notes – change per order later
+const contactDetailsData: ContactDetailsSection = {
+  title: 'Details',
+  details: [
+    { label: 'Email ID', value: 'Ashisharma@gmail.com' },
+    { label: 'Contact No', value: '+266-236-214' },
+    { label: 'Billing Address', value: '123 high street road, New York' },
+    { label: 'Customer Since', value: '10-10-2022' },
+  ],
+};
+const deliverToData: DeliverToDetailsData = {
+  address: '123, Street Wall, Bay Wood, New York, DC, USA, 10001',
+};
+
+const defaultFulfillmentMethodData: FulfillmentMethodData = {
+  label: 'Update Fulfillment Method',
+  options: [
+    {
+      value: 'shipping',
+      title: 'Shipping',
+      description: 'Ship directly to the customer’s saved address',
+    },
+    {
+      value: 'pickup',
+      title: 'Pickup',
+      description: 'Customer will pickup from a local store',
+    },
+    {
+      value: 'dropship',
+      title: 'Request Dropship from Vendor',
+      description: 'Ship directly from vendor to customer',
+    },
+  ],
+};
+const fulfillMethodData: FulfillmentMethodData = defaultFulfillmentMethodData;
+
+const discountedRemnantsData: DiscountedRemnantItem[] = [
+  {
+    productName: 'Prestige Velour - Beige',
+    sku: '78655459',
+    yardage: '5.45',
+    discountLabel: '56% OFF',
+    originalPrice: '$329.99',
+    currentPriceRange: '$110.56 - $129.99',
+    unitLabel: 'Yard',
+  },
+  {
+    productName: 'Prestige Velour - Beige',
+    sku: '78655459',
+    yardage: '5.45',
+    discountLabel: '56% OFF',
+    originalPrice: '$329.99',
+    currentPriceRange: '$110.56 - $129.99',
+    unitLabel: 'Yard',
+  },
+  {
+    productName: 'Prestige Velour - Beige',
+    sku: '78655459',
+    yardage: '5.45',
+    discountLabel: '56% OFF',
+    originalPrice: '$329.99',
+    currentPriceRange: '$110.56 - $129.99',
+    unitLabel: 'Yard',
+  },
+  {
+    productName: 'Prestige Velour - Beige',
+    sku: '78655459',
+    yardage: '5.45',
+    discountLabel: '56% OFF',
+    originalPrice: '$329.99',
+    currentPriceRange: '$110.56 - $129.99',
+    unitLabel: 'Yard',
+  },
+];
+
+// Customer notes: note content as value, date as label; "+ Add More" action
+const customerNotesData = [
+  {
+    label:
+      'Customer prefers email communication for all order updates. Avoid calling during working hours (9 AM–6 PM).',
+    value: '12-10-2024',
+  },
+  {
+    label:
+      'Customer prefers email communication for all order updates. Avoid calling during working hours (9 AM–6 PM).',
+    value: '12-10-2024',
+  },
+  {
+    label: '+ Add More',
+    value: '',
+    onClick: () => console.log('Add note'),
+  },
+];
+
+const orderData = {
+  customerName: 'Anya Sharma',
+  customerTags: [
+    { label: 'Trivantage +', variant: 'trivant' as const },
+    { label: 'Active', variant: 'active' as const },
+  ],
+  paymentTerms: 'Net 30',
+  orderNumber: '4445636',
+  poNumber: '#315156465',
+  orderStatus: 'confirmed',
+  orderDate: new Date('2024-05-28T10:30:00'),
+  contactDetails: contactDetailsData.details,
+  customerNotes: customerNotesData,
+  orderNotes: contactDetailsData.details,
+};
+
+// Inventory table columns
+const inventoryColumns: InventoryColumn[] = [
+  { key: 'shipNode', label: 'Ship Node' },
+  { key: 'onHandQty', label: 'On-hand Qty' },
+  { key: 'rgn', label: 'RGN' },
+  { key: 'naftaCertified', label: 'NAFTA Certified' },
+  { key: 'measured', label: 'Measured' },
+  { key: 'grade', label: 'Grade' },
+  { key: 'lot', label: 'Lot#' },
+  { key: 'lotKeyReference', label: 'Lot Key Reference' },
+];
+
+// Inventory table data
+const inventoryData: InventoryRow[] = [
+  {
+    shipNode: 'Dallas DC',
+    onHandQty: 3,
+    rgn: '0000000000114694578724',
+    naftaCertified: 'N',
+    measured: 'N',
+    grade: 'N',
+    lot: '-',
+    lotKeyReference: '0353235',
+  },
+  {
+    shipNode: 'Dallas DC',
+    onHandQty: 3,
+    rgn: '0000000000114694578724',
+    naftaCertified: 'N',
+    measured: 'N',
+    grade: 'N',
+    lot: '-',
+    lotKeyReference: '0353235',
+  },
+  {
+    shipNode: 'Dallas DC',
+    onHandQty: 3,
+    rgn: '0000000000114694578724',
+    naftaCertified: 'N',
+    measured: 'N',
+    grade: 'N',
+    lot: '-',
+    lotKeyReference: '0353235',
+  },
+  {
+    shipNode: 'Dallas DC',
+    onHandQty: 3,
+    rgn: '0000000000114694578724',
+    naftaCertified: 'N',
+    measured: 'N',
+    grade: 'N',
+    lot: '-',
+    lotKeyReference: '0353235',
+  },
+  {
+    shipNode: 'Dallas DC',
+    onHandQty: 3,
+    rgn: '0000000000114694578724',
+    naftaCertified: 'N',
+    measured: 'N',
+    grade: 'N',
+    lot: '-',
+    lotKeyReference: '0353235',
+  },
+];
+
+// Accordion data for product details
+const productAccordionData: AccordionItemType[] = [
+  {
+    title: 'Overview',
+    data: [
+      { key: 'Unit of Measure', value: 'YD' },
+      { key: 'Standard Pack', value: '60' },
+      { key: 'Manufacture/Brand', value: 'Glen Raven Mills Inc' },
+      { key: 'Manufacture Product ID', value: 'FF 6003-00000' },
+      { key: 'Pick Up Allowed', value: 'Yes' },
+      { key: 'Shipping Allowed', value: 'Yes' },
+      { key: 'Is Bundle Product', value: 'No' },
+      { key: 'Is Configurable', value: 'No' },
+      { key: 'Is Preconfigured Product', value: 'No' },
+      { key: 'Warranty', value: '10 Year' },
+      { key: 'Tarriff', value: 'Y' },
+      { key: 'Discounted', value: 'N' },
+      { key: 'Planned', value: '01,02,03,04' },
+    ],
+  },
+  {
+    title: 'Inventory Supply',
+    customContent: (
+      <InventoryTable columns={inventoryColumns} data={inventoryData} />
+    ),
+  },
+  {
+    title: 'Specification',
+    data: [
+      { key: 'Unit of Measure', value: 'YD' },
+      { key: 'Standard Pack', value: '60' },
+      { key: 'Manufacture/Brand', value: 'Glen Raven Mills Inc' },
+      { key: 'Manufacture Product ID', value: 'FF 6003-00000' },
+      { key: 'Pick Up Allowed', value: 'Yes' },
+      { key: 'Shipping Allowed', value: 'Yes' },
+      { key: 'Is Bundle Product', value: 'No' },
+      { key: 'Is Configurable', value: 'No' },
+      { key: 'Is Preconfigured Product', value: 'No' },
+      { key: 'Warranty', value: '10 Year' },
+      { key: 'Tarriff', value: 'Y' },
+      { key: 'Discounted', value: 'N' },
+      { key: 'Planned', value: '01,02,03,04' },
+    ],
+  },
+];
+
+const SearchProduct = () => {
+  return (
+    <>
+      <div className="w-full  min-h-screen">
+        {/* Header Section */}
+        <div className="">
+          <OrderHeader
+            customerName={orderData.customerName}
+            customerTags={orderData.customerTags}
+            poNumber={orderData.poNumber}
+            paymentTerms={orderData.paymentTerms}
+            contactDetails={orderData.contactDetails}
+            customerNotes={orderData.customerNotes}
+            orderNumber={orderData.orderNumber}
+            orderStatus={orderData.orderStatus as any}
+            orderDate={orderData.orderDate}
+            orderNotes={orderData.orderNotes}
+          />
+        </div>
+        {/* Main Content Grid - Left content and Right sidebar */}
+        <div className="py-[9px] px-[24px] flex items-center justify-between border-b border-border bg-[#FFFFFF]">
+          <DeliverToDetails data={deliverToData} />
+          <FulfillMethod data={fulfillMethodData} />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] bg-[#FFFFFF] p-[12px]   ">
+          {/* Left Side - Stepper and Main Content */}
+          <div className="">
+            <OrderProductDetail {...productDetail} />
+            {/* Product Accordion */}
+            <div className="">
+              <ProductAccordion
+                items={productAccordionData}
+                defaultOpen="Overview"
+              />
+            </div>
+          </div>
+
+          {/* Right Side - Sidebar */}
+          <div className="space-y-6 p-[20px] bg-[#FFFFFF]">
+            <DiscountedRemnants
+              items={discountedRemnantsData}
+              onAddToCart={item => console.log('Add to cart', item)}
+            />
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default SearchProduct;

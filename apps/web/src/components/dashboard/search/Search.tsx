@@ -1,21 +1,25 @@
 import React, { useState } from 'react';
-import { Search as SearchIcon } from 'lucide-react';
-
+import { SearchIcon } from '@/assets/icons';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 interface SearchProps {
   placeholder?: string;
   defaultValue?: string;
   onSearch?: (value: string) => void;
   onChange?: (value: string) => void;
   title?: string;
+  /** If true, shows search button inside input box on left using absolute positioning */
+  buttonInside?: boolean;
 }
 
-export default function Search({
+const Search = ({
   placeholder = '',
   defaultValue = '',
   onSearch,
   onChange,
   title = '',
-}: SearchProps) {
+  buttonInside = false,
+}: SearchProps) => {
   const [value, setValue] = useState(defaultValue);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -34,23 +38,37 @@ export default function Search({
           e.preventDefault();
           onSearch?.(value);
         }}
-        className="flex items-center gap-3"
+        className={buttonInside ? 'relative' : 'flex items-center gap-3'}
       >
-        <input
+        {buttonInside && (
+          <Button
+            type="submit"
+            aria-label="Search"
+            variant="tertiary"
+            className="absolute left-[10px] top-1/2 -translate-y-1/2 h-10 w-14 flex items-center justify-center shrink-0 z-10"
+          >
+            <SearchIcon width={32} height={32} />
+          </Button>
+        )}
+        <Input
           type="text"
           value={value}
           onChange={handleInputChange}
           placeholder={placeholder}
-          className="flex-1 h-12 rounded-lg border px-4 focus:outline-none focus:ring-2 focus:ring-blue-400 input-border"
+          className={buttonInside ? 'h-12 pl-20' : 'flex-1 h-12'}
         />
-        <button
-          type="submit"
-          aria-label="Search"
-          className="inline-flex items-center justify-center bg-tertiary text-tertiary-foreground hover:bg-tertiary/90 rounded-lg h-12 w-16 focus:outline-none focus:ring-2 focus:ring-tertiary/40 cursor-pointer"
-        >
-          <SearchIcon size={18} />
-        </button>
+        {!buttonInside && (
+          <Button
+            type="submit"
+            aria-label="Search"
+            variant="tertiary"
+            className="h-12 w-16 flex items-center justify-center shrink-0"
+          >
+            <SearchIcon width={32} height={32} />
+          </Button>
+        )}
       </form>
     </div>
   );
-}
+};
+export default Search;

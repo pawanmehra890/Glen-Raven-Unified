@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLogin } from '@glen-raven/shared';
+import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import loginBg from '@/assets/images/login-bg.svg';
 import logo from '@/assets/images/logo.png';
@@ -8,21 +9,26 @@ import { LockIcon, MailIcon, UnlockIcon } from '@/assets/icons';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState<boolean>(false);
+  const navigate = useNavigate();
 
   const { register, handleSubmit, errors, isSubmitting, agreeValue, setValue } =
     useLogin({
       isWeb: true,
-      onSuccess: (response, variables) => {
-        // TODO: Navigate to dashboard or handle successful login
+      onSuccess: response => {
+        toast.success(`Welcome back, ${response.user.firstName}!`);
         console.log('Login successful:', response);
-        // localStorage.setItem('token', response.accessToken);
+        navigate('/');
       },
       onError: error => {
-        // This will now be called on API errors
+        const errorMessage =
+          error instanceof Error
+            ? error.message
+            : 'Login failed. Please try again.';
+        toast.error(errorMessage);
         console.error('Login failed:', error);
       },
     });
@@ -56,7 +62,7 @@ const Login = () => {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <Label htmlFor="email" className="block mb-2">
-                  Email
+                  Email or Username
                 </Label>
                 <Input
                   id="email"

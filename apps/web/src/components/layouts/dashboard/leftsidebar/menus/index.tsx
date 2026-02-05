@@ -1,31 +1,32 @@
-import { type IMenuItem } from '@/constants/navigation';
+import { getMenuItems, type INavigationItem } from '@/constants/navigation';
+import { useAuthStore, useTabsStore } from '@glen-raven/shared';
 import MenuItem from '@/components/layouts/dashboard/leftsidebar/menu-item';
 
-interface IMenusProps {
-  items: IMenuItem[];
-  onItemClick: (item: IMenuItem) => void;
-  isItemActive: (item: IMenuItem) => boolean;
-}
+const Menus = () => {
+  const { activeTabId } = useTabsStore();
+  const authUser = useAuthStore(state => state.user);
 
-const Menus: React.FC<IMenusProps> = ({ items, onItemClick, isItemActive }) => {
+  const isItemActive = (item: INavigationItem) => {
+    if (item.isHome) {
+      return activeTabId === null;
+    }
+    return activeTabId === item.id;
+  };
+
+  const menuItems = getMenuItems(authUser?.role || '');
+
   return (
     <div className="self-stretch flex flex-col justify-start items-center gap-1.5">
       <div className="opacity-50 justify-start text-Grey-600 text-xs font-normal leading-3 tracking-wide">
         MENU
       </div>
 
-      {items.map((item, index) => {
-        const isActive = isItemActive(item);
+      {menuItems &&
+        menuItems.map(item => {
+          const isActive = isItemActive(item);
 
-        return (
-          <MenuItem
-            key={index}
-            item={item}
-            isActive={isActive}
-            onItemClick={onItemClick}
-          />
-        );
-      })}
+          return <MenuItem key={item.id} item={item} isActive={isActive} />;
+        })}
     </div>
   );
 };

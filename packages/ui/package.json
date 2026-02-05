@@ -3,23 +3,23 @@
   "version": "1.0.0",
   "private": true,
   "description": "Cross-platform UI primitives and design tokens",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts",
-    "./primitives": "./src/primitives/index.ts",
-    "./themes": "./src/themes/index.ts"
+    ".": "./dist/index.js",
+    "./primitives": "./dist/primitives/index.js",
+    "./themes": "./dist/themes/index.js"
   },
   "scripts": {
-    "lint": "eslint src/",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage",
     "clean": "rimraf dist",
+    "build": "tsc -b",
     "generate:theme": "tsx src/themes/utils/generateCss.ts",
     "watch:theme": "tsx src/themes/utils/generateCss.ts --watch"
   },
-  "dependencies": {},
+  "dependencies": {
+    "react": "19.1.0",
+    "react-native": "0.81.5"
+  },
   "peerDependencies": {
     "react": ">=18.0.0",
     "react-native": ">=0.70.0"
@@ -29,9 +29,7 @@
     "@testing-library/react": "^16.0.0",
     "@types/jest": "^29.5.0",
     "@types/node": "^22.0.0",
-    "@types/react": "^19.2.5",
-    "react": "19.1.0",
-    "react-native": "0.81.5",
+    "@types/react": "19.1.0",
     "chokidar": "^4.0.3",
     "jest": "^29.7.0",
     "jest-environment-jsdom": "^29.7.0",

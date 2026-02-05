@@ -143,49 +143,50 @@ export default function MaterialProductScreen({ isGuest = false }: MaterialProdu
     );
 }
 
-const styles = (colors: any) => StyleSheet.create({
+const styles = (colors: any) =>
+  StyleSheet.create({
     safeArea: {
-        flex: 1,
-        backgroundColor: colors['app-bg'],
-        marginBottom: margin.xl
+      flex: 1,
+      backgroundColor: colors['app-bg'],
+      marginBottom: margin.xl,
     },
     container: {
-        flex: 1,
-        backgroundColor: colors.background,
+      flex: 1,
+      backgroundColor: colors.background,
     },
     header: {
-        fontSize: fontSize.xl,
-        fontWeight: fontWeight.medium,
-        textAlign: 'center',
-        marginBottom: margin.lg,
-        marginTop: margin.lg,
-
-
+      fontSize: fontSize.xl,
+      fontWeight: fontWeight.medium,
+      textAlign: 'center',
+      marginBottom: margin.lg,
+      marginTop: margin.lg,
     },
     sectionTitle: {
-        fontSize: fontSize.lg,
-        fontWeight: fontWeight.medium,
-        marginBottom: margin.lg,
-        marginTop: margin['2xl'],
-        marginHorizontal: margin.xl
+      fontSize: fontSize.lg,
+      fontWeight: fontWeight.medium,
+      marginBottom: margin.lg,
+      marginTop: margin['2xl'],
+      marginHorizontal: margin.xl,
     },
     productsHeaderRow: {
         paddingLeft: padding.xl,
 
     },
     shopbytext: {
-        flexDirection: 'row', justifyContent: 'space-between',
-        marginRight: margin.xl, alignItems: 'center'
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginRight: margin.xl,
+      alignItems: 'center',
     },
     recommendedGrid: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        paddingRight: padding.md,
-        justifyContent: 'space-between',
-        marginTop: margin.xl
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      paddingRight: padding.md,
+      justifyContent: 'space-between',
+      marginTop: margin.xl,
     },
     gridItem: {
-        width: '50%',
+      width: '50%',
     },
 
     wrapper: {

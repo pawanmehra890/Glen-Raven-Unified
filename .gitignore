@@ -18,7 +18,6 @@ build/
 *.mobileprovision
 *.orig.*
 web-build/
-android/
 ios/
 
 # Android Gradle Build

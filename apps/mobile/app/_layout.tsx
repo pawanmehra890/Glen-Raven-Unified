@@ -2,6 +2,8 @@ import { ThemeProvider, useTheme } from '@glen-raven/ui/themes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { fetchEnvironmentToken } from '@glen-raven/shared';
 
 const queryClient = new QueryClient();
 
@@ -10,7 +12,18 @@ export const unstable_settings = {
 };
 
 function RootLayout() {
-  console.log('[Mobile] Rendering RootLayout');
+  useEffect(() => {
+    // Fire and forget environment token fetch
+    console.log('[Mobile] Fetching environment token...');
+    fetchEnvironmentToken()
+      .then(() =>
+        console.log('[Mobile] Environment token fetched successfully')
+      )
+      .catch(err =>
+        console.error('[Mobile] Failed to fetch environment token:', err)
+      );
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
@@ -39,7 +52,6 @@ function RootLayoutNav() {
         <Stack.Screen name="shopproduct" />
         <Stack.Screen name="materialproduct" />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-
       </Stack>
       <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
     </>

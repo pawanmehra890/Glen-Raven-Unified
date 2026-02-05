@@ -150,7 +150,10 @@ const AllOrders = () => {
   function handleSaveFilterName(filterName: string) {
     if (editingSearchId) {
       // Update existing search
-      const result = updateSearch(editingSearchId, { name: filterName, filters });
+      const result = updateSearch(editingSearchId, {
+        name: filterName,
+        filters,
+      });
       if (result.success) {
         setSaveFiltersOpen(false);
         setEditingSearchId(null);
@@ -242,8 +245,14 @@ const AllOrders = () => {
           setEditingSearchId(null);
         }}
         onSave={handleSaveFilterName}
-        initialName={editingSearchId ? savedSearches.find(s => s.id === editingSearchId)?.name : undefined}
-        isDuplicateName={name => isDuplicateName(name, editingSearchId || undefined)}
+        initialName={
+          editingSearchId
+            ? savedSearches.find(s => s.id === editingSearchId)?.name
+            : undefined
+        }
+        isDuplicateName={name =>
+          isDuplicateName(name, editingSearchId || undefined)
+        }
       />
 
       <PreferencesModal

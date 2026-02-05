@@ -18,7 +18,7 @@ import PlanningPersona from '@/pages/dashboard/home/planning';
 import CreditPersona from '@/pages/dashboard/home/credit';
 import InsideSalesPersona from '@/pages/dashboard/home/inside-sales';
 import SearchCommand from '@/components/dashboard/search/search-command';
-import { useTabsStore } from '@glen-raven/shared';
+import { useTabsStore, useAuthStore } from '@glen-raven/shared';
 import { getTabContent } from '@/utils/tabContentMap';
 // Dummy order data
 const dummyOrders = [
@@ -116,6 +116,27 @@ const dummyCustomers = [
 ];
 const Home = () => {
   const { addTab } = useTabsStore();
+  const authUser = useAuthStore(state => state.user);
+
+  // Map user roles to their corresponding persona components
+  const getPersonaComponent = () => {
+    switch (authUser?.role) {
+      case 'call-center':
+        return <CallCenterPersona />;
+      case 'inventory-control':
+        return <InventoryPersona />;
+      case 'it-team':
+        return <ItTeamPersona />;
+      case 'planning':
+        return <PlanningPersona />;
+      case 'credit-control':
+        return <CreditPersona />;
+      case 'inside-sales':
+        return <InsideSalesPersona />;
+      default:
+        return null;
+    }
+  };
 
   const quickItems = [
     {
@@ -127,7 +148,7 @@ const Home = () => {
         // For now, opening orders tab where user can create new orders
         const tabId = 'orders';
         const tabContent = getTabContent(tabId);
-        
+
         addTab({
           id: tabId,
           title: 'Orders',
@@ -142,7 +163,7 @@ const Home = () => {
       onClick: () => {
         const tabId = 'orders';
         const tabContent = getTabContent(tabId);
-        
+
         addTab({
           id: tabId,
           title: 'Orders',
@@ -157,7 +178,7 @@ const Home = () => {
       onClick: () => {
         const tabId = 'create-business';
         const tabContent = getTabContent(tabId);
-        
+
         addTab({
           id: tabId,
           title: 'Create Business',
@@ -172,7 +193,7 @@ const Home = () => {
       onClick: () => {
         const tabId = 'customers';
         const tabContent = getTabContent(tabId);
-        
+
         addTab({
           id: tabId,
           title: 'Customers',
@@ -188,7 +209,7 @@ const Home = () => {
         // TODO: Implement create return functionality when available
         const tabId = 'create-return';
         const tabContent = getTabContent(tabId);
-        
+
         if (tabContent) {
           addTab({
             id: tabId,
@@ -200,7 +221,11 @@ const Home = () => {
           addTab({
             id: tabId,
             title: 'Create Return',
-            content: <div className="p-6">Create Return functionality coming soon...</div>,
+            content: (
+              <div className="p-6">
+                Create Return functionality coming soon...
+              </div>
+            ),
           });
         }
       },
@@ -213,7 +238,7 @@ const Home = () => {
         // TODO: Implement manage return functionality when available
         const tabId = 'manage-return';
         const tabContent = getTabContent(tabId);
-        
+
         if (tabContent) {
           addTab({
             id: tabId,
@@ -225,7 +250,11 @@ const Home = () => {
           addTab({
             id: tabId,
             title: 'Manage Return',
-            content: <div className="p-6">Manage Return functionality coming soon...</div>,
+            content: (
+              <div className="p-6">
+                Manage Return functionality coming soon...
+              </div>
+            ),
           });
         }
       },
@@ -237,7 +266,7 @@ const Home = () => {
       onClick: () => {
         const tabId = 'ordertracking';
         const tabContent = getTabContent(tabId);
-        
+
         addTab({
           id: tabId,
           title: 'Order Tracking',
@@ -298,23 +327,8 @@ const Home = () => {
 
       <QuickActions items={quickItems} />
 
-      {/* Call Center Persona */}
-      <CallCenterPersona />
-
-      {/* Inventory Persona */}
-      <InventoryPersona />
-
-      {/* IT Team Persona */}
-      <ItTeamPersona />
-
-      {/* Planning Persona */}
-      <PlanningPersona />
-
-      {/* Credit Persona */}
-      <CreditPersona />
-
-      {/* Inside Sales Persona */}
-      <InsideSalesPersona />
+      {/* Render persona based on user role */}
+      {getPersonaComponent()}
     </div>
   );
 };

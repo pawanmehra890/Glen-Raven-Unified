@@ -156,7 +156,9 @@ const SavedSearches: React.FC<ISavedSearchesProps> = ({
             key={search.id}
             label={search.name}
             onClick={() => onLoadSearch?.(search.id)}
-            onDelete={onDeleteSearch ? () => onDeleteSearch(search.id) : undefined}
+            onDelete={
+              onDeleteSearch ? () => onDeleteSearch(search.id) : undefined
+            }
             onEdit={onEditSearch ? () => onEditSearch(search.id) : undefined}
           />
         ))}

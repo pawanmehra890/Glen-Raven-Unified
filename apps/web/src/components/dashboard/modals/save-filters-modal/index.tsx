@@ -34,7 +34,7 @@ const SaveFiltersModal = ({
 
   function handleSave() {
     const trimmedName = filterName.trim();
-    
+
     if (!trimmedName) {
       setError('Search name is required');
       return;
@@ -80,9 +80,7 @@ const SaveFiltersModal = ({
           error ? 'focus:ring-red-500' : 'focus:ring-blue-500'
         }`}
       />
-      {error && (
-        <p className="text-sm text-red-600 mt-1">{error}</p>
-      )}
+      {error && <p className="text-sm text-red-600 mt-1">{error}</p>}
     </div>
   );
 

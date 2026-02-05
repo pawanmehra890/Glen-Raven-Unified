@@ -6,8 +6,15 @@ interface SavedSearchesState {
   searches: SavedSearch[];
 
   // Actions
-  saveSearch: (name: string, tableType: string, filters: FilterValues) => string;
-  updateSearch: (id: string, updates: { name?: string; filters?: FilterValues }) => void;
+  saveSearch: (
+    name: string,
+    tableType: string,
+    filters: FilterValues
+  ) => string;
+  updateSearch: (
+    id: string,
+    updates: { name?: string; filters?: FilterValues }
+  ) => void;
   deleteSearch: (id: string) => void;
   getSearchesByTableType: (tableType: string) => SavedSearch[];
   loadSearch: (id: string) => SavedSearch | undefined;
@@ -27,7 +34,11 @@ export const useSavedSearchesStore = create<SavedSearchesState>()(
       (set, get) => ({
         searches: [],
 
-        saveSearch: (name: string, tableType: string, filters: FilterValues) => {
+        saveSearch: (
+          name: string,
+          tableType: string,
+          filters: FilterValues
+        ) => {
           const id = generateId();
           const now = Date.now();
           const newSearch: SavedSearch = {
@@ -46,7 +57,10 @@ export const useSavedSearchesStore = create<SavedSearchesState>()(
           return id;
         },
 
-        updateSearch: (id: string, updates: { name?: string; filters?: FilterValues }) => {
+        updateSearch: (
+          id: string,
+          updates: { name?: string; filters?: FilterValues }
+        ) => {
           set(state => ({
             searches: state.searches.map(search =>
               search.id === id
@@ -67,7 +81,9 @@ export const useSavedSearchesStore = create<SavedSearchesState>()(
         },
 
         getSearchesByTableType: (tableType: string) => {
-          return get().searches.filter(search => search.tableType === tableType);
+          return get().searches.filter(
+            search => search.tableType === tableType
+          );
         },
 
         loadSearch: (id: string) => {

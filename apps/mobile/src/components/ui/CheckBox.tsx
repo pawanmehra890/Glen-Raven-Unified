@@ -1,4 +1,5 @@
-import { useTheme, typography, borderRadius } from '@glen-raven/ui';
+import { useTheme } from '@glen-raven/ui/themes';
+import { typography, borderRadius } from '@glen-raven/ui/themes/tokens';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import React from 'react';
 

@@ -3,50 +3,30 @@ import { type ColDef } from 'ag-grid-community';
 import Table from '@/components/dashboard/table/Table';
 import Badge, { type BadgeVariant } from '@/components/badge/badge';
 import Pagination from '@/components/dashboard/table/pagination';
-
+import type { TableComponentProps } from '@glen-raven/shared';
 import OrdersRightSideDrawer from '@/components/dashboard/table/right-side-drawer/orders-right-side-drawer';
 
-const rowData = [
-  {
-    'Order ID': 'ORD-001',
-    'Customer ID': 'CUST-001',
-    'Customer Name': 'Initech',
-    'Preferred DC': 'DC-01',
-    'Order Total': '$1,200.00',
-    Status: 'Pending',
-    'Order Date': 'Nov 12, 2025 09:15 AM',
-  },
-  {
-    'Order ID': 'ORD-002',
-    'Customer ID': 'CUST-002',
-    'Customer Name': 'Acme corporation',
-    'Preferred DC': 'DC-02',
-    'Order Total': '$850.00',
-    Status: 'In Transit',
-    'Order Date': 'Jan 18, 2024 02:30 PM',
-  },
-  {
-    'Order ID': 'ORD-003',
-    'Customer ID': 'CUST-003',
-    'Customer Name': 'ABC textiles',
-    'Preferred DC': 'DC-01',
-    'Order Total': '$2,300.00',
-    Status: 'Delivered',
-    'Order Date': 'Jan 20, 2024 10:00 AM',
-  },
-];
+type OrderRow = {
+  'Order ID': string;
+  'Customer ID': string;
+  'Customer Name': string;
+  'Preferred DC': string;
+  'Order Total': string;
+  Status: string;
+  'Order Date': string;
+};
 const StatusCellRenderer = (props: { value: string }) => {
   return <Badge variant={getStatusVariant(props.value)} title={props.value} />;
 };
 
 const colDefs: ColDef[] = [
-  { field: 'Order ID' as const, filter: true },
-  { field: 'Customer ID' as const, filter: true },
-  { field: 'Customer Name' as const, filter: true },
-  { field: 'Preferred DC' as const, filter: true },
-  { field: 'Order Total' as const, filter: true },
-  { field: 'Status' as const, cellRenderer: StatusCellRenderer, filter: true },
-  { field: 'Order Date' as const, filter: true },
+  { field: 'Order ID' as const, filter: true, flex: 1 },
+  { field: 'Customer ID' as const, filter: true, flex: 1 },
+  { field: 'Customer Name' as const, filter: true, flex: 1 },
+  { field: 'Preferred DC' as const, filter: true, flex: 1 },
+  { field: 'Order Total' as const, filter: true, flex: 1 },
+  { field: 'Status' as const, cellRenderer: StatusCellRenderer, filter: true, flex: 1 },
+  { field: 'Order Date' as const, filter: true, flex: 1 },
 ];
 
 const getStatusVariant = (status: string): BadgeVariant => {
@@ -62,34 +42,52 @@ const getStatusVariant = (status: string): BadgeVariant => {
   }
 };
 
-const OrdersTable = () => {
+const OrdersTable = ({
+  data,
+  loading = false,
+  error,
+  pagination,
+  onRowClick,
+}: TableComponentProps<OrderRow>) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [selectedOrder, setSelectedOrder] = useState<
-    (typeof rowData)[0] | null
-  >(null);
+  const [selectedOrder, setSelectedOrder] = useState<OrderRow | null>(null);
 
-  const handleRowClick = (data: (typeof rowData)[0]) => {
-    setSelectedOrder(data);
+  const handleRowClick = (rowData: OrderRow) => {
+    setSelectedOrder(rowData);
     setIsDrawerOpen(true);
+    onRowClick?.(rowData);
   };
 
-  console.log('selectedOrder:', selectedOrder);
+  if (error) {
+    return (
+      <div className="p-4 bg-white rounded-lg">
+        <div className="text-center py-8 text-red-500">
+          Error loading orders: {error.message}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="p-4 bg-white rounded-lg">
       <Table
-        rowData={rowData}
+        rowData={data}
         columnDefs={colDefs}
+        loading={loading}
         onRowClicked={event => handleRowClick(event.data)}
       />
 
-      <div className="mt-5">
-        <Pagination
-          currentPage={1}
-          totalPages={10}
-          onPageChange={page => console.log('Page changed to:', page)}
-        />
-      </div>
+      {pagination && (
+        <div className="mt-5">
+          <Pagination
+            currentPage={pagination.page}
+            totalPages={pagination.totalPages}
+            resultsPerPage={pagination.limit}
+            onPageChange={pagination.onPageChange}
+            onResultsPerPageChange={pagination.onLimitChange}
+          />
+        </div>
+      )}
 
       <OrdersRightSideDrawer
         isOpen={isDrawerOpen}

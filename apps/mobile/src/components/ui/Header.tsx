@@ -108,7 +108,8 @@ const styles = (colors: any) =>
       height: 0,
     },
     headerTitle: {
-      fontSize: typography.fontSize.base,
+      fontSize: typography.fontSize.lg,
+      fontWeight: typography.fontWeight.semibold,
       color: colors['app-text-primary'],
     },
     titleRight: {

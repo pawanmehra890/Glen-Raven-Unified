@@ -1,54 +1,30 @@
 import { useState } from 'react';
 import { type ColDef } from 'ag-grid-community';
 import Table from '@/components/dashboard/table/Table';
-
 import Pagination from '@/components/dashboard/table/pagination';
+import type { TableComponentProps } from '@glen-raven/shared';
 import OrderLinesRightSideDrawer from '@/components/dashboard/table/right-side-drawer/order-lines-right-sidedrawer';
 import Badge, { type BadgeVariant } from '@/components/badge/badge';
 
-const rowData = [
-  {
-    'Product ID': '295782',
-    Product: 'Awning Molding #555 Aluminium 90 degree 7\'-6"',
-    'Order ID': '295782',
-    'Order Date': 'Nov 12, 2025 09:15 AM',
-    Quantity: '10.00 Each',
-    'Line Total': '$14.97',
-    'Fulfillment Method': 'Shipping',
-    'Ship Node': 'Dallas DC',
-    Status: 'Included In Shipment',
-  },
-  {
-    'Product ID': '295783',
-    Product: 'Awning Molding #555 Aluminium 90 degree 7\'-6"',
-    'Order ID': '295783',
-    'Order Date': 'Nov 12, 2025 09:15 AM',
-    Quantity: '10.00 Each',
-    'Line Total': '$14.97',
-    'Fulfillment Method': 'Shipping',
-    'Ship Node': 'Dallas DC',
-    Status: 'Included In Shipment',
-  },
-  {
-    'Product ID': '95784',
-    Product: 'Awning Molding #555 Aluminium 90 degree 7\'-6"',
-    'Order ID': '95784',
-    'Order Date': 'Nov 12, 2025 09:15 AM',
-    Quantity: '10.00 Each',
-    'Line Total': '$14.97',
-    'Fulfillment Method': 'Shipping',
-    'Ship Node': 'Dallas DC',
-    Status: 'Included In Shipment',
-  },
-];
+type OrderLineRow = {
+  'Product ID': string;
+  Product: string;
+  'Order ID': string;
+  'Order Date': string;
+  Quantity: string;
+  'Line Total': string;
+  'Fulfillment Method': string;
+  'Ship Node': string;
+  Status: string;
+};
 const colDefs: ColDef[] = [
-  { field: 'Product ID' as const, filter: true },
-  { field: 'Product' as const, filter: true },
-  { field: 'Order ID' as const, filter: true },
-  { field: 'Order Date' as const, filter: true },
-  { field: 'Quantity' as const, filter: true },
-  { field: 'Line Total' as const, filter: true },
-  { field: 'Fulfillment Method' as const, filter: true },
+  { field: 'Product ID' as const, filter: true, flex: 1 },
+  { field: 'Product' as const, filter: true, flex: 1 },
+  { field: 'Order ID' as const, filter: true, flex: 1 },
+  { field: 'Order Date' as const, filter: true, flex: 1 },
+  { field: 'Quantity' as const, filter: true, flex: 1 },
+  { field: 'Line Total' as const, filter: true, flex: 1 },
+  { field: 'Fulfillment Method' as const, filter: true, flex: 1 },
 ];
 const getStatusVariant = (status: string): BadgeVariant => {
   switch (status) {
@@ -67,35 +43,52 @@ const StatusCellRenderer = (props: { value: string }) => {
   return <Badge variant={getStatusVariant(props.value)} title={props.value} />;
 };
 
-const OrderLinesTable = () => {
+const OrderLinesTable = ({
+  data,
+  loading = false,
+  error,
+  pagination,
+  onRowClick,
+}: TableComponentProps<OrderLineRow>) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [selectedOrderLine, setSelectedOrderLine] = useState<
-    (typeof rowData)[0] | null
-  >(null);
+  const [selectedOrderLine, setSelectedOrderLine] = useState<OrderLineRow | null>(null);
 
-  const handleRowClick = (data: (typeof rowData)[0]) => {
-    setSelectedOrderLine(data);
+  const handleRowClick = (rowData: OrderLineRow) => {
+    setSelectedOrderLine(rowData);
     setIsDrawerOpen(true);
-    console.log('Selected order line:', data);
+    onRowClick?.(rowData);
   };
 
-  console.log('selectedOrderLine: ', selectedOrderLine);
+  if (error) {
+    return (
+      <div className="p-4 bg-white rounded-lg">
+        <div className="text-center py-8 text-red-500">
+          Error loading order lines: {error.message}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="p-4 bg-white rounded-lg">
       <Table
-        rowData={rowData}
+        rowData={data}
         columnDefs={colDefs}
+        loading={loading}
         onRowClicked={event => handleRowClick(event.data)}
       />
 
-      <div className="mt-5">
-        <Pagination
-          currentPage={1}
-          totalPages={10}
-          onPageChange={page => console.log('Page changed to:', page)}
-        />
-      </div>
+      {pagination && (
+        <div className="mt-5">
+          <Pagination
+            currentPage={pagination.page}
+            totalPages={pagination.totalPages}
+            resultsPerPage={pagination.limit}
+            onPageChange={pagination.onPageChange}
+            onResultsPerPageChange={pagination.onLimitChange}
+          />
+        </div>
+      )}
 
       <OrderLinesRightSideDrawer
         isOpen={isDrawerOpen}

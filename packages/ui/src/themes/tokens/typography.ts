@@ -14,6 +14,7 @@ export const typography = {
     sans: ['Inter', 'system-ui', 'sans-serif'],
   },
   fontSize: {
+    xxs: ResponsiveSize.fontSize(11),
     xs: ResponsiveSize.fontSize(12),
     sm: ResponsiveSize.fontSize(14),
     base: ResponsiveSize.fontSize(16),

@@ -17,7 +17,7 @@ export interface TextInputProps {
   value: string;
   onChangeText: (text: string) => void;
   secureTextEntry?: boolean;
-  icon?: string | React.ElementType;
+  icon?: React.ReactNode;
   error?: string;
   editable?: boolean;
   keyboardType?: 'default' | 'email-address' | 'numeric' | 'phone-pad';
@@ -34,7 +34,7 @@ export const TextInput: React.FC<TextInputProps> = ({
   value,
   onChangeText,
   secureTextEntry = false,
-  icon: Icon,
+  icon,
   error,
   editable = true,
   keyboardType = 'default',
@@ -70,33 +70,6 @@ export const TextInput: React.FC<TextInputProps> = ({
 
   const dynamicStyles = styles(colors);
 
-  const renderIcon = () => {
-    if (!Icon) return null;
-
-    const iconColor = error
-      ? colors['app-input-border-error']
-      : isFocused
-        ? colors['app-primary']
-        : colors['app-input-placeholder'];
-
-    if (typeof Icon === 'string') {
-      return (
-        <FontAwesome
-          name={Icon as any}
-          size={fontSize.base}
-          color={iconColor}
-          style={dynamicStyles.icon}
-        />
-      );
-    }
-
-    return (
-      <View style={dynamicStyles.icon}>
-        <Icon width={fontSize.base} height={fontSize.base} color={iconColor} />
-      </View>
-    );
-  };
-
   return (
     <View style={containerStyle}>
       <View
@@ -108,12 +81,12 @@ export const TextInput: React.FC<TextInputProps> = ({
           },
         ]}
       >
-        {renderIcon()}
+        {icon && <View style={dynamicStyles.icon}>{icon}</View>}
         <RNTextInput
           style={[dynamicStyles.input, inputStyle]}
           placeholder={placeholder}
-          placeholderTextColor={colors['app-input-placeholder']}
-          value={value}
+          placeholderTextColor={colors.placeHolderColor}
+          value={value || ''}
           onChangeText={onChangeText}
           secureTextEntry={secureTextEntry && !isPasswordVisible}
           editable={editable}
@@ -153,8 +126,8 @@ const styles = (colors: any) =>
     container: {
       flexDirection: 'row',
       alignItems: 'center',
-      borderRadius: borderRadius['2xl'],
-      paddingHorizontal: padding['2xl'],
+      borderRadius: borderRadius.xl,
+      paddingHorizontal: padding.xl,
       height: 50,
       borderWidth: 1,
     },
@@ -163,7 +136,7 @@ const styles = (colors: any) =>
     },
     input: {
       flex: 1,
-      fontSize: fontSize.base,
+      fontSize: fontSize.lg,
       color: colors['app-input-text'],
       fontFamily: 'System',
     },

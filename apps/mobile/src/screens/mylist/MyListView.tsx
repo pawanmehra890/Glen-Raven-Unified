@@ -101,11 +101,11 @@ export default function MyListView({
         onBack={() => router.back()}
         {...(onAdd
           ? {
-              onRightPress: onAdd,
-              rightIcon: ({ size, color }) => (
-                <PlusIcon width={size} height={size} color={color} />
-              ),
-            }
+            onRightPress: onAdd,
+            rightIcon: ({ size, color }) => (
+              <PlusIcon width={size} height={size} color={color} />
+            ),
+          }
           : {})}
       />
 
@@ -186,11 +186,8 @@ export default function MyListView({
                   style={({ pressed }) => [
                     dynamicStyles.actionBtn,
                     pressed && dynamicStyles.pressed,
-                  ]}
-                >
-                  <Text
-                    style={[dynamicStyles.actionText, dynamicStyles.removeText]}
-                  >
+                  ]}>
+                  <Text style={[dynamicStyles.actionText, dynamicStyles.removeText]} >
                     Remove List
                   </Text>
                 </Pressable>
@@ -202,20 +199,16 @@ export default function MyListView({
                   style={({ pressed }) => [
                     dynamicStyles.actionBtn,
                     pressed && dynamicStyles.pressed,
-                  ]}
-                >
+                  ]}>
                   <Text style={dynamicStyles.actionText}>Duplicate List</Text>
                 </Pressable>
-
                 <View style={dynamicStyles.actionDivider} />
-
                 <Pressable
                   onPress={() => onAddToCart?.(list.id)}
                   style={({ pressed }) => [
                     dynamicStyles.actionBtn,
                     pressed && dynamicStyles.pressed,
-                  ]}
-                >
+                  ]} >
                   <Text style={dynamicStyles.actionText}>Add to Cart</Text>
                 </Pressable>
               </View>

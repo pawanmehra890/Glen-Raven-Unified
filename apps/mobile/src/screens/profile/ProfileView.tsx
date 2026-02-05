@@ -56,21 +56,25 @@ type GeneralRowProps = {
 
 interface Props {
   profile: ProfileData | null;
+  onGoToAppPreference?: () => void;
   onGoToCompanyDetails: () => void;
   onGoToShippingAddresses: () => void;
   onGoToMyList: () => void;
   onGoToQuickOrder: () => void;
   onGoToSecurity: () => void;
+  onGoToProfileDetails: () => void;
   onLogout: () => void;
 }
 
 export default function ProfileView({
   profile,
+  onGoToAppPreference,
   onGoToCompanyDetails,
   onGoToShippingAddresses,
   onGoToMyList,
   onGoToQuickOrder,
   onGoToSecurity,
+  onGoToProfileDetails,
   onLogout,
 }: Props) {
   const { colors } = useTheme();
@@ -142,7 +146,7 @@ export default function ProfileView({
       <Text style={dynamicStyles.title}>My Profile</Text>
 
       <Pressable
-        onPress={onGoToCompanyDetails}
+        onPress={onGoToProfileDetails}
         style={({ pressed }) => pressed && dynamicStyles.cardPressed}
       >
         <LinearGradient
@@ -220,7 +224,7 @@ export default function ProfileView({
         <GeneralRow
           title="App Preferences"
           icon={<AppPreferenceIcon width={24} height={24} />}
-          onPress={onGoToCompanyDetails}
+          onPress={onGoToAppPreference ?? onGoToCompanyDetails}
         />
         <GeneralRow
           title="Security"

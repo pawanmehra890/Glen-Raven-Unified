@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useRouter } from 'expo-router';
 import CompanyDetailsView from './CompanyDetailsView';
 
 export type CompanyDetailsData = {
@@ -17,6 +18,7 @@ export type CompanyDetailsData = {
 };
 
 export default function CompanyDetailsController() {
+  const router = useRouter();
   const [company, setCompany] = useState<CompanyDetailsData | null>(null);
 
   useEffect(() => {
@@ -38,7 +40,22 @@ export default function CompanyDetailsController() {
   }, []);
 
   const handleEdit = () => {
-    // TODO: navigate to edit screen later
+    if (!company) return;
+    router.push({
+      pathname: '/editcompanydetails',
+      params: {
+        companyName: company.companyName,
+        account: company.account,
+        email: company.email,
+        dayPhone: company.dayPhone,
+        eveningPhone: company.eveningPhone,
+        mobileNumber: company.mobileNumber,
+        country: company.country,
+        city: company.city,
+        state: company.state,
+        zip: company.zip,
+      },
+    });
   };
 
   return <CompanyDetailsView company={company} onEdit={handleEdit} />;

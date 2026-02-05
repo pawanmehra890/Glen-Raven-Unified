@@ -7,6 +7,8 @@ import {
 
 import { Header } from '@/src/components/ui/Header';
 import { Button } from '@/src/components/ui/Button';
+import { TextInput } from '@/src/components/ui/TextInput';
+import { Dropdown } from '@/src/components/ui/Dropdown';
 
 import {
   borderRadius,
@@ -16,8 +18,29 @@ import {
 } from '@glen-raven/ui';
 import { useTheme } from '@glen-raven/ui/themes';
 
-import UAInput from './components/UAInput';
+import { Profile, LocationIcon, Email } from '@/assets/icons';
+import { PhoneIcon, CityIcon } from '@/assets/icons/ProfileIcons';
+import type { DropdownOption } from '@/src/components/ui/Dropdown';
 import type { UpdateAddressData } from './index';
+
+const ICON_COLOR = '#000000';
+
+const COUNTRY_OPTIONS: DropdownOption[] = [
+  { value: 'United States', label: 'United States' },
+  { value: 'Canada', label: 'Canada' },
+  { value: 'Mexico', label: 'Mexico' },
+  { value: 'United Kingdom', label: 'United Kingdom' },
+  { value: 'Australia', label: 'Australia' },
+];
+
+const STATE_OPTIONS: DropdownOption[] = [
+  { value: 'CA', label: 'CA' },
+  { value: 'NY', label: 'NY' },
+  { value: 'TX', label: 'TX' },
+  { value: 'FL', label: 'FL' },
+  { value: 'WA', label: 'WA' },
+  { value: 'CO', label: 'CO' },
+];
 
 type FocusField = keyof UpdateAddressData | null;
 
@@ -37,8 +60,6 @@ export default function UpdateAddressView({
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
-
-  const [focusedField, setFocusedField] = useState<FocusField>(null);
 
   const values = useMemo<UpdateAddressData>(() => {
     return (
@@ -74,155 +95,177 @@ export default function UpdateAddressView({
       <Header title="Update Address" onBack={onBack} />
 
       <ScrollView
-        contentContainerStyle={[
-          dynamicStyles.content,
-          { paddingBottom: insets.bottom + paddingTokens.xl },
-        ]}
+        style={dynamicStyles.scroll}
         showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[
+          dynamicStyles.scrollContent,
+          { paddingBottom: insets.bottom + paddingTokens['2xl'] },
+        ]}
       >
-        <UAInput
-          iconName="business-outline"
-          placeholder="Company Name"
-          value={values.companyName}
-          onChangeText={v => setField('companyName', v)}
-          isFocused={focusedField === 'companyName'}
-          onFocusField={() => setFocusedField('companyName')}
-          onBlurField={() => setFocusedField(null)}
-        />
+        <View style={dynamicStyles.inputWrap}>
+          <TextInput
+            placeholder="Company Name"
+            value={values.companyName}
+            onChangeText={text => setField('companyName', text)}
+            icon={<Profile width={20} height={20} color={ICON_COLOR} />}
+            appearance="filled"
+            containerStyle={dynamicStyles.inputContainer}
+          />
+        </View>
 
-        <UAInput
-          iconName="person-outline"
-          placeholder="First Name"
-          value={values.firstName}
-          onChangeText={v => setField('firstName', v)}
-          isFocused={focusedField === 'firstName'}
-          onFocusField={() => setFocusedField('firstName')}
-          onBlurField={() => setFocusedField(null)}
-        />
+        <View style={dynamicStyles.inputWrap}>
+          <TextInput
+            placeholder="First Name"
+            value={values.firstName}
+            onChangeText={text => setField('firstName', text)}
+            icon={<Profile width={20} height={20} color={ICON_COLOR} />}
+            appearance="filled"
+            containerStyle={dynamicStyles.inputContainer}
+          />
+        </View>
 
-        <UAInput
-          iconName="person-outline"
-          placeholder="Last Name"
-          value={values.lastName}
-          onChangeText={v => setField('lastName', v)}
-          isFocused={focusedField === 'lastName'}
-          onFocusField={() => setFocusedField('lastName')}
-          onBlurField={() => setFocusedField(null)}
-        />
+        <View style={dynamicStyles.inputWrap}>
+          <TextInput
+            placeholder="Last Name"
+            value={values.lastName}
+            onChangeText={text => setField('lastName', text)}
+            icon={<Profile width={20} height={20} color={ICON_COLOR} />}
+            appearance="filled"
+            containerStyle={dynamicStyles.inputContainer}
+          />
+        </View>
 
-        <UAInput
-          iconName="call-outline"
-          placeholder="Phone No"
-          value={values.phoneNo}
-          onChangeText={v => setField('phoneNo', v)}
-          keyboardType="phone-pad"
-          isFocused={focusedField === 'phoneNo'}
-          onFocusField={() => setFocusedField('phoneNo')}
-          onBlurField={() => setFocusedField(null)}
-        />
+        <View style={dynamicStyles.inputWrap}>
+          <TextInput
+            placeholder="Phone Number"
+            value={values.phoneNo}
+            onChangeText={text => setField('phoneNo', text)}
+            keyboardType="phone-pad"
+            icon={<PhoneIcon width={20} height={20} color={ICON_COLOR} />}
+            appearance="filled"
+            containerStyle={dynamicStyles.inputContainer}
+          />
+        </View>
 
-        <UAInput
-          iconName="mail-outline"
-          placeholder="Email Address"
-          value={values.emailAddress}
-          onChangeText={v => setField('emailAddress', v)}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          isFocused={focusedField === 'emailAddress'}
-          onFocusField={() => setFocusedField('emailAddress')}
-          onBlurField={() => setFocusedField(null)}
-        />
+        <View style={dynamicStyles.inputWrap}>
+          <TextInput
+            placeholder="Email Address"
+            value={values.emailAddress}
+            onChangeText={text => setField('emailAddress', text)}
+            keyboardType="email-address"
+            icon={<Email width={20} height={20} color={ICON_COLOR} />}
+            appearance="filled"
+            containerStyle={dynamicStyles.inputContainer}
+          />
+        </View>
 
-        <UAInput
-          iconName="globe-outline"
-          placeholder="Country/Region"
-          value={values.countryRegion}
-          onChangeText={v => setField('countryRegion', v)}
-          isFocused={focusedField === 'countryRegion'}
-          onFocusField={() => setFocusedField('countryRegion')}
-          onBlurField={() => setFocusedField(null)}
-        />
+        <View style={dynamicStyles.inputWrap}>
+          <Dropdown
+            placeholder="Country"
+            value={values.countryRegion}
+            onSelect={value => setField('countryRegion', value)}
+            options={COUNTRY_OPTIONS}
+            icon={<LocationIcon width={20} height={20} color={ICON_COLOR} />}
+            containerStyle={dynamicStyles.inputContainer}
+          />
+        </View>
 
-        <UAInput
-          iconName="location-outline"
-          placeholder="Street Address"
-          value={values.streetAddress}
-          onChangeText={v => setField('streetAddress', v)}
-          isFocused={focusedField === 'streetAddress'}
-          onFocusField={() => setFocusedField('streetAddress')}
-          onBlurField={() => setFocusedField(null)}
-        />
+        <View style={dynamicStyles.inputWrap}>
+          <TextInput
+            placeholder="Street Address"
+            value={values.streetAddress}
+            onChangeText={text => setField('streetAddress', text)}
+            icon={<LocationIcon width={20} height={20} color={ICON_COLOR} />}
+            appearance="filled"
+            containerStyle={dynamicStyles.inputContainer}
+          />
+        </View>
 
-        <UAInput
-          iconName="home-outline"
-          placeholder="Address Line 1"
-          value={values.addressLine1}
-          onChangeText={v => setField('addressLine1', v)}
-          isFocused={focusedField === 'addressLine1'}
-          onFocusField={() => setFocusedField('addressLine1')}
-          onBlurField={() => setFocusedField(null)}
-        />
+        <View style={dynamicStyles.inputWrap}>
+          <TextInput
+            placeholder="Address Line 1"
+            value={values.addressLine1}
+            onChangeText={text => setField('addressLine1', text)}
+            icon={<LocationIcon width={20} height={20} color={ICON_COLOR} />}
+            appearance="filled"
+            containerStyle={dynamicStyles.inputContainer}
+          />
+        </View>
 
-        <UAInput
-          iconName="business-outline"
-          placeholder="City"
-          value={values.city}
-          onChangeText={v => setField('city', v)}
-          isFocused={focusedField === 'city'}
-          onFocusField={() => setFocusedField('city')}
-          onBlurField={() => setFocusedField(null)}
-        />
+        <View style={dynamicStyles.inputWrap}>
+          <TextInput
+            placeholder="City"
+            value={values.city}
+            onChangeText={text => setField('city', text)}
+            icon={<CityIcon width={20} height={20} color={ICON_COLOR} />}
+            appearance="filled"
+            containerStyle={dynamicStyles.inputContainer}
+          />
+        </View>
 
-        <UAInput
-          iconName="map-outline"
-          placeholder="State"
-          value={values.state}
-          onChangeText={v => setField('state', v)}
-          isFocused={focusedField === 'state'}
-          onFocusField={() => setFocusedField('state')}
-          onBlurField={() => setFocusedField(null)}
-        />
+        <View style={dynamicStyles.inputWrap}>
+          <Dropdown
+            placeholder="State"
+            value={values.state}
+            onSelect={value => setField('state', value)}
+            options={STATE_OPTIONS}
+            icon={<CityIcon width={20} height={20} color={ICON_COLOR} />}
+            containerStyle={dynamicStyles.inputContainer}
+          />
+        </View>
 
-        <UAInput
-          iconName="mail-open-outline"
-          placeholder="Zip/Postal Code"
-          value={values.zipPostalCode}
-          onChangeText={v => setField('zipPostalCode', v)}
-          keyboardType="number-pad"
-          isFocused={focusedField === 'zipPostalCode'}
-          onFocusField={() => setFocusedField('zipPostalCode')}
-          onBlurField={() => setFocusedField(null)}
-        />
+        <View style={dynamicStyles.inputWrap}>
+          <TextInput
+            placeholder="Zip Code"
+            value={values.zipPostalCode}
+            onChangeText={text => setField('zipPostalCode', text)}
+            keyboardType="numeric"
+            icon={<LocationIcon width={20} height={20} color={ICON_COLOR} />}
+            appearance="filled"
+            containerStyle={dynamicStyles.inputContainer}
+          />
+        </View>
 
-        <Button
-          title="Submit"
-          onPress={handleSubmit}
-          variant="primary"
-          size="medium"
-          fullWidth
-          containerStyle={dynamicStyles.submitBtn}
-        />
+        <View style={dynamicStyles.buttonWrap}>
+          <Button
+            title="Submit"
+            onPress={handleSubmit}
+            variant="primarySolid"
+            size="large"
+            fullWidth
+            containerStyle={dynamicStyles.submitBtn}
+          />
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-const styles = (colors: any) =>
+const styles = (colors: Record<string, string>) =>
   StyleSheet.create({
     safeArea: {
       flex: 1,
       backgroundColor: colors['app-bg'],
     },
-
-    content: {
+    scroll: {
+      flex: 1,
+    },
+    scrollContent: {
       paddingHorizontal: paddingTokens.xl,
       paddingTop: margin.lg,
-      rowGap: margin.md,
     },
-
+    inputWrap: {
+      marginBottom: margin.xl,
+      position: 'relative',
+    },
+    inputContainer: {
+      marginBottom: 0,
+    },
+    buttonWrap: {
+      marginTop: margin.xl,
+      alignSelf: 'stretch',
+    },
     submitBtn: {
-      marginTop: margin.sm,
       borderRadius: borderRadius.lg,
     },
   });

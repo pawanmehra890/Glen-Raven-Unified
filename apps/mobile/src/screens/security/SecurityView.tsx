@@ -44,11 +44,12 @@ export default function SecurityView({ onChangePassword }: Props) {
 
   const switchTrack = useMemo(
     () => ({
-      false: colors['app-switch-track'],
-      true: colors['app-switch-track'],
+      false: colors['app-switch-track-off'] ?? '#E2E4E8',
+      true: colors['app-switch-track-on'] ?? colors['app-button-primary-dark'] ?? '#001A4D',
     }),
     [colors]
   );
+  const switchThumbColor = colors['app-switch-thumb-on'] ?? '#FFFFFF';
 
   const onLogoutAllDevices = () => {
     console.log('[Security] Logout all devices pressed');
@@ -114,13 +115,9 @@ export default function SecurityView({ onChangePassword }: Props) {
             <Switch
               value={biometricsEnabled}
               onValueChange={setBiometricsEnabled}
-              thumbColor={
-                biometricsEnabled
-                  ? colors['app-switch-thumb-on']
-                  : colors['app-switch-thumb-off']
-              }
+              thumbColor={switchThumbColor}
               trackColor={switchTrack}
-              ios_backgroundColor={colors['app-switch-track']}
+              ios_backgroundColor={switchTrack.false}
               style={dynamicStyles.switchSm}
             />
           </View>
@@ -150,13 +147,9 @@ export default function SecurityView({ onChangePassword }: Props) {
             <Switch
               value={twoFactorEnabled}
               onValueChange={setTwoFactorEnabled}
-              thumbColor={
-                twoFactorEnabled
-                  ? colors['app-switch-thumb-on']
-                  : colors['app-switch-thumb-off']
-              }
+              thumbColor={switchThumbColor}
               trackColor={switchTrack}
-              ios_backgroundColor={colors['app-switch-track']}
+              ios_backgroundColor={switchTrack.false}
               style={dynamicStyles.switchSm}
             />
           </View>

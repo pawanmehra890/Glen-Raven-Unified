@@ -24,7 +24,7 @@ interface GradientConfig {
 export interface ButtonProps {
   title?: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'ghost' | 'circular';
+  variant?: 'primary' | 'primarySolid' | 'secondary' | 'ghost' | 'circular';
   size?: 'small' | 'medium' | 'large';
   disabled?: boolean;
   loading?: boolean;
@@ -54,7 +54,7 @@ export const Button: React.FC<ButtonProps> = ({
   const buttonContent = loading ? (
     <ActivityIndicator
       color={
-        variant === 'primary'
+        variant === 'primary' || variant === 'primarySolid'
           ? colors['app-button-text-light']
           : colors['app-button-text-dark']
       }
@@ -147,6 +147,9 @@ const styles = (colors: any) =>
     primary: {
       backgroundColor: colors['app-button-primary-bg'],
     },
+    primarySolid: {
+      backgroundColor: colors['app-button-primary-dark'],
+    },
     secondary: {
       backgroundColor: colors['app-button-secondary-bg'],
     },
@@ -179,6 +182,11 @@ const styles = (colors: any) =>
       minHeight: 56,
     },
     text_primary: {
+      color: colors['app-button-text-light'],
+      fontSize: typography.fontSize.base,
+      fontWeight: typography.fontWeight.semibold,
+    },
+    text_primarySolid: {
       color: colors['app-button-text-light'],
       fontSize: typography.fontSize.base,
       fontWeight: typography.fontWeight.semibold,

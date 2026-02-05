@@ -44,9 +44,13 @@ function RootLayoutNav() {
         <Stack.Screen name="index" />
         <Stack.Screen name="forgotpassword" />
         <Stack.Screen name="companydetails" />
+        <Stack.Screen name="editcompanydetails" />
         <Stack.Screen name="mylist" />
         <Stack.Screen name="security" />
+        <Stack.Screen name="apppreference" />
         <Stack.Screen name="profile" />
+        <Stack.Screen name="profiledetails" />
+        <Stack.Screen name="editprofile" />
         <Stack.Screen name="quickorder" />
         <Stack.Screen name="productdetails" />
         <Stack.Screen name="shopproduct" />

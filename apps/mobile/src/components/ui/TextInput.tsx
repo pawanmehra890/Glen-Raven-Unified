@@ -12,6 +12,8 @@ import {
   ViewStyle,
 } from 'react-native';
 
+export type TextInputAppearance = 'default' | 'filled';
+
 export interface TextInputProps {
   placeholder?: string;
   value: string;
@@ -25,9 +27,13 @@ export interface TextInputProps {
   inputStyle?: TextStyle;
   onFocus?: () => void;
   onBlur?: () => void;
+  /** 'filled' = background #F2F3F7, no border */
+  appearance?: TextInputAppearance;
 }
 
 const { fontSize } = typography;
+
+const FILLED_BACKGROUND = '#F2F3F7';
 
 export const TextInput: React.FC<TextInputProps> = ({
   placeholder,
@@ -42,6 +48,7 @@ export const TextInput: React.FC<TextInputProps> = ({
   inputStyle,
   onFocus,
   onBlur,
+  appearance = 'default',
 }) => {
   const { colors } = useTheme();
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -57,7 +64,10 @@ export const TextInput: React.FC<TextInputProps> = ({
     if (onBlur) onBlur();
   };
 
+  const isFilled = appearance === 'filled';
+
   const getBorderColor = () => {
+    if (isFilled) return 'transparent';
     if (error) return colors['app-input-border-error'];
     if (isFocused) return colors['app-input-border-focused'];
     return colors['app-input-border'];
@@ -65,8 +75,11 @@ export const TextInput: React.FC<TextInputProps> = ({
 
   const getBackgroundColor = () => {
     if (error) return colors['app-input-bg-error'];
+    if (isFilled) return FILLED_BACKGROUND;
     return '#FFFFFF';
   };
+
+  const getBorderWidth = () => (isFilled ? 0 : 1);
 
   const dynamicStyles = styles(colors);
 
@@ -78,6 +91,7 @@ export const TextInput: React.FC<TextInputProps> = ({
           {
             borderColor: getBorderColor(),
             backgroundColor: getBackgroundColor(),
+            borderWidth: getBorderWidth(),
           },
         ]}
       >

@@ -46,7 +46,7 @@ export async function getFilterOptions(
   // Get filter fields first
   const fields = await getFilterFields(tableType);
   const field = fields.find(f => f.key === fieldKey);
-  
+
   if (!field || !field.options) {
     return [];
   }
@@ -54,9 +54,10 @@ export async function getFilterOptions(
   // Filter options by search if provided
   if (search) {
     const searchLower = search.toLowerCase();
-    return field.options.filter(opt =>
-      opt.label.toLowerCase().includes(searchLower) ||
-      opt.value.toLowerCase().includes(searchLower)
+    return field.options.filter(
+      opt =>
+        opt.label.toLowerCase().includes(searchLower) ||
+        opt.value.toLowerCase().includes(searchLower)
     );
   }
 

@@ -12,7 +12,10 @@ function getCacheKey(tableType?: string): string {
 /**
  * Sync searches to localStorage cache
  */
-export function syncToLocalStorage(searches: SavedSearch[], tableType?: string): void {
+export function syncToLocalStorage(
+  searches: SavedSearch[],
+  tableType?: string
+): void {
   try {
     if (tableType) {
       // Store in table-specific key
@@ -26,7 +29,7 @@ export function syncToLocalStorage(searches: SavedSearch[], tableType?: string):
         }
         searchesByTable[search.tableType].push(search);
       });
-      
+
       Object.entries(searchesByTable).forEach(([type, typeSearches]) => {
         localStorage.setItem(getCacheKey(type), JSON.stringify(typeSearches));
       });

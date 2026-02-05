@@ -27,7 +27,8 @@ export const useSavedSearchesStore = create<SavedSearchesState>()(
         set(state => {
           // Get existing searches from other table types
           const otherTableSearches = state.searches.filter(
-            s => !searches.some(newSearch => newSearch.tableType === s.tableType)
+            s =>
+              !searches.some(newSearch => newSearch.tableType === s.tableType)
           );
           // Combine with new searches (replace searches for the same table type)
           return { searches: [...otherTableSearches, ...searches] };

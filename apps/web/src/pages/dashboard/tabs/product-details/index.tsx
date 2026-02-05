@@ -30,7 +30,7 @@ const productDetail = {
     'The Sunbrella collection of Awning & Marine Fabric, including Hogan Flame in burnt orange, offers customers …',
   sidemarks: [
     {
-      label: 'Sidemark',
+      lable: 'Sidemark',
       icon: <TagIcon width={16} height={16} />,
     },
   ],

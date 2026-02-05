@@ -175,8 +175,8 @@ const SavedSearches: React.FC<ISavedSearchesProps> = ({
   return (
     <div className="h-20 p-4 bg-white rounded-md flex justify-between items-center gap-1 overflow-hidden">
       {/* Active Search */}
-      <SearchTab 
-        label={title} 
+      <SearchTab
+        label={title}
         isActive={!activeSearchId}
         onClick={onAllOrdersClick}
       />

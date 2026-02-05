@@ -5,7 +5,12 @@ import ExportModal from '@/components/dashboard/modals/export-modal';
 import SaveFiltersModal from '@/components/dashboard/modals/save-filters-modal';
 import PreferencesModal from '@/components/dashboard/modals/preferences-modal';
 import type { FilterField } from '@glen-raven/shared';
-import { useSavedSearches, useTableFilters, useTableData, useFilterFields } from '@glen-raven/shared';
+import {
+  useSavedSearches,
+  useTableFilters,
+  useTableData,
+  useFilterFields,
+} from '@glen-raven/shared';
 import SavedSearches from '@/components/dashboard/table/saved-searches';
 import CustomersTable from '@/components/dashboard/table/customers-table';
 
@@ -98,19 +103,28 @@ const exportColumns = [
 ];
 const AllCustomers = () => {
   const tableType = 'customers';
-  
+
   // Fetch filter fields from API
-  const { data: filterFields = fallbackFilterFields, isLoading: isLoadingFilters } = useFilterFields(tableType);
-  
+  const {
+    data: filterFields = fallbackFilterFields,
+    isLoading: isLoadingFilters,
+  } = useFilterFields(tableType);
+
   // Use table filters hook
   const tableFilters = useTableFilters(tableType);
-  
+
   // Fetch table data with filters and search
-  const { data: tableData, isLoading: isLoadingData, isFetching: isFetchingData, error: dataError, refetch: refetchTableData } = useTableData<CustomerRow>(tableFilters.queryParams);
-  
+  const {
+    data: tableData,
+    isLoading: isLoadingData,
+    isFetching: isFetchingData,
+    error: dataError,
+    refetch: refetchTableData,
+  } = useTableData<CustomerRow>(tableFilters.queryParams);
+
   // Active search state
   const [activeSearchId, setActiveSearchId] = useState<string | null>(null);
-  
+
   // Saved searches hook
   const {
     savedSearches,
@@ -200,7 +214,7 @@ const AllCustomers = () => {
     if (activeSearchId === searchId) {
       return; // Already active, no need to reload
     }
-    
+
     const loadedData = loadSearch(searchId);
     if (loadedData) {
       setActiveSearchId(searchId); // Update tab highlight immediately
@@ -212,10 +226,10 @@ const AllCustomers = () => {
   async function handleDeleteSearch(searchId: string) {
     try {
       const wasActive = activeSearchId === searchId;
-      
+
       // Delete the search (this will automatically remove it from the savedSearches list via React Query)
       await deleteSearch(searchId);
-      
+
       // If the deleted search was active, reset to default state (All Orders)
       if (wasActive) {
         setActiveSearchId(null);
@@ -243,28 +257,34 @@ const AllCustomers = () => {
   // Check if active saved search has been modified
   const hasActiveSearchChanged = useMemo(() => {
     if (!activeSearchId) return false;
-    
+
     const activeSearch = savedSearches.find(s => s.id === activeSearchId);
     if (!activeSearch) return false;
 
     // Compare filters
     const currentFilters = tableFilters.filters;
     const savedFilters = activeSearch.filters;
-    
+
     // Check if filters are different
-    const filtersChanged = JSON.stringify(currentFilters) !== JSON.stringify(savedFilters);
-    
+    const filtersChanged =
+      JSON.stringify(currentFilters) !== JSON.stringify(savedFilters);
+
     // Check if search value is different
     const currentSearch = tableFilters.searchValue || '';
     const savedSearch = activeSearch.search || '';
     const searchChanged = currentSearch !== savedSearch;
-    
+
     return filtersChanged || searchChanged;
-  }, [activeSearchId, savedSearches, tableFilters.filters, tableFilters.searchValue]);
+  }, [
+    activeSearchId,
+    savedSearches,
+    tableFilters.filters,
+    tableFilters.searchValue,
+  ]);
 
   async function handleUpdateSearch() {
     if (!activeSearchId) return;
-    
+
     try {
       await updateSearch(activeSearchId, {
         filters: tableFilters.filters,
@@ -282,7 +302,7 @@ const AllCustomers = () => {
     if (activeSearchId === null && !tableFilters.hasActiveFilters) {
       return; // Already on "All Orders" with no filters, no need to reload
     }
-    
+
     // Clear activeSearchId first to prevent button flash
     setActiveSearchId(null);
     // Then clear filters and search
@@ -298,7 +318,7 @@ const AllCustomers = () => {
         placeholder="Search customers"
         value={tableFilters.searchValue}
         searchValue={tableFilters.searchValue}
-        onChange={(value) => {
+        onChange={value => {
           tableFilters.setSearchValue(value);
           // Don't clear activeSearchId - let hasActiveSearchChanged handle the update button
         }}
@@ -313,7 +333,9 @@ const AllCustomers = () => {
         onClearSearch={handleClearSearch}
         onSaveSearch={handleSaveSearch}
         onUpdateSearch={handleUpdateSearch}
-        onDeleteSearch={activeSearchId ? () => handleDeleteSearch(activeSearchId) : undefined}
+        onDeleteSearch={
+          activeSearchId ? () => handleDeleteSearch(activeSearchId) : undefined
+        }
         activeSearchId={activeSearchId}
         showUpdateButton={hasActiveSearchChanged}
         onExport={() => setExportOpen(true)}
@@ -375,16 +397,20 @@ const AllCustomers = () => {
         data={tableData?.items || []}
         loading={isLoadingData || isFetchingData || isLoadingFilters}
         error={dataError}
-        pagination={tableData ? {
-          page: tableData.page,
-          limit: tableData.limit,
-          total: tableData.total,
-          totalPages: tableData.totalPages,
-          hasNext: tableData.hasNext,
-          hasPrev: tableData.hasPrev,
-          onPageChange: tableFilters.setPage,
-          onLimitChange: tableFilters.setLimit,
-        } : undefined}
+        pagination={
+          tableData
+            ? {
+                page: tableData.page,
+                limit: tableData.limit,
+                total: tableData.total,
+                totalPages: tableData.totalPages,
+                hasNext: tableData.hasNext,
+                hasPrev: tableData.hasPrev,
+                onPageChange: tableFilters.setPage,
+                onLimitChange: tableFilters.setLimit,
+              }
+            : undefined
+        }
       />
     </div>
   );

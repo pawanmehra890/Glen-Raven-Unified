@@ -53,7 +53,7 @@ const Table: React.FC<TableProps> = ({
   // Create column definitions with skeleton cell renderer when loading
   const columnsWithSkeleton = useMemo(() => {
     if (!loading) return columnDefs;
-    
+
     return columnDefs.map(col => ({
       ...col,
       cellRenderer: loading ? SkeletonCellRenderer : col.cellRenderer,

@@ -1,4 +1,3 @@
-
 import { useTheme } from '@glen-raven/ui/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
@@ -62,7 +61,11 @@ const MembershipCard = () => {
               <Ionicons
                 name={benefit.icon as any}
                 size={16}
-                style={{ paddingHorizontal: 3, backgroundColor: '#fff', marginTop: 2 }}
+                style={{
+                  paddingHorizontal: 3,
+                  backgroundColor: '#fff',
+                  marginTop: 2,
+                }}
                 color={colors['app-button-text-dark']}
               />
               <Text style={dynamicStyles.benefitText} numberOfLines={2}>

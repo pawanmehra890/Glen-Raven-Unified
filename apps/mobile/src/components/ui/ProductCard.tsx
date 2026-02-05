@@ -88,7 +88,7 @@ const styles = (colors: any) =>
       position: 'relative',
       backgroundColor: '#F0F2F5',
       borderRadius: borderRadius.xxl,
-      overflow: 'hidden', 
+      overflow: 'hidden',
     },
     image: {
       height: '100%',
@@ -132,7 +132,7 @@ const styles = (colors: any) =>
       borderRadius: borderRadius.md,
       justifyContent: 'center',
       alignItems: 'center',
-      backgroundColor: '#E5E7EB',  
+      backgroundColor: '#E5E7EB',
       marginLeft: margin.xs,
     },
     infoContainer: {

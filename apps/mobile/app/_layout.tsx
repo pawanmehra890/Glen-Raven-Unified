@@ -16,8 +16,12 @@ function RootLayout() {
     // Fire and forget environment token fetch
     console.log('[Mobile] Fetching environment token...');
     fetchEnvironmentToken()
-      .then(() => console.log('[Mobile] Environment token fetched successfully'))
-      .catch((err) => console.error('[Mobile] Failed to fetch environment token:', err));
+      .then(() =>
+        console.log('[Mobile] Environment token fetched successfully')
+      )
+      .catch(err =>
+        console.error('[Mobile] Failed to fetch environment token:', err)
+      );
   }, []);
 
   return (

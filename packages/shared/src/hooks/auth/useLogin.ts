@@ -3,28 +3,89 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { loginSchema, webLoginSchema, type LoginFormData } from '../../schemas';
 // import { loginUser } from '../../api/auth'; // TODO: Uncomment when API is ready
-import type { AuthResponse } from '../../types';
+import type { AuthResponse, UserRole } from '../../types';
 import { useAuthStore } from '../../stores';
+
+// Mock users for development
+const mockUsers: Array<{
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: UserRole;
+}> = [
+  {
+    id: '1',
+    email: 'call-center@acuver.com',
+    firstName: 'Call Center',
+    lastName: 'User',
+    role: 'call-center',
+  },
+  {
+    id: '2',
+    email: 'inventory-control@acuver.com',
+    firstName: 'Inventory Control',
+    lastName: 'User',
+    role: 'inventory-control',
+  },
+  {
+    id: '3',
+    email: 'planning@acuver.com',
+    firstName: 'Planning',
+    lastName: 'User',
+    role: 'planning',
+  },
+  {
+    id: '4',
+    email: 'credit-control@acuver.com',
+    firstName: 'Credit Control',
+    lastName: 'User',
+    role: 'credit-control',
+  },
+  {
+    id: '5',
+    email: 'inside-sales@acuver.com',
+    firstName: 'Inside Sales',
+    lastName: 'User',
+    role: 'inside-sales',
+  },
+  {
+    id: '6',
+    email: 'it-team@acuver.com',
+    firstName: 'IT Team',
+    lastName: 'User',
+    role: 'it-team',
+  },
+];
 
 // Hardcoded mock login for development
 const mockLogin = async (data: LoginFormData): Promise<AuthResponse> => {
   // Simulate API delay
   await new Promise(resolve => setTimeout(resolve, 1000));
 
+  // Find user by email
+  const user = mockUsers.find(u => u.email === data.email);
+
+  // If user not found, throw error
+  if (!user) {
+    throw new Error('Invalid email or password');
+  }
+
+  // Accept any password for mock login
   // Mock successful response
   return {
     user: {
-      id: '1',
-      email: data.email,
-      firstName: 'John',
-      lastName: 'Doe',
-      role: 'user',
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      role: user.role,
       avatar: undefined,
       createdAt: new Date(),
       updatedAt: new Date(),
     },
-    accessToken: 'mock-access-token-123',
-    refreshToken: 'mock-refresh-token-456',
+    accessToken: `mock-access-token-${user.id}`,
+    refreshToken: `mock-refresh-token-${user.id}`,
     expiresAt: Date.now() + 3600000, // 1 hour from now
   };
 };

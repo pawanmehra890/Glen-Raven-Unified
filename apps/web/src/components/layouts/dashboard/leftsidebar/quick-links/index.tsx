@@ -1,10 +1,10 @@
-import { type INavigationItem } from '@/constants/navigation';
-import { useTabsStore } from '@glen-raven/shared';
+import { getActionItems, type INavigationItem } from '@/constants/navigation';
+import { useAuthStore, useTabsStore } from '@glen-raven/shared';
 import MenuItem from '@/components/layouts/dashboard/leftsidebar/menu-item';
-import { actionItems } from '@/constants/navigation';
 
 const QuickLinks = () => {
   const { activeTabId } = useTabsStore();
+  const authUser = useAuthStore(state => state.user);
 
   const isItemActive = (item: INavigationItem) => {
     if (item.isHome) {
@@ -13,20 +13,27 @@ const QuickLinks = () => {
     return activeTabId === item.id;
   };
 
-  return (
-    <div className="self-stretch flex flex-col justify-start items-center gap-2 mb-2">
-      {actionItems.map(item => {
-        const isActive = isItemActive(item);
+  const actionItems = getActionItems(authUser?.role || '');
 
-        return (
-          <MenuItem
-            key={item.id}
-            item={item}
-            isActive={isActive}
-            variant="background"
-          />
-        );
-      })}
+  if (!actionItems || actionItems.length === 0) {
+    return null; // Don't render the section if there are no action items
+  }
+
+  return (
+    <div className="self-stretch flex flex-col justify-start items-center gap-4 mb-2">
+      {actionItems &&
+        actionItems.map(item => {
+          const isActive = isItemActive(item);
+
+          return (
+            <MenuItem
+              key={item.id}
+              item={item}
+              isActive={isActive}
+              variant="background"
+            />
+          );
+        })}
     </div>
   );
 };

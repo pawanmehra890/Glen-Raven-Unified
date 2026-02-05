@@ -360,8 +360,14 @@ const OrderLines = () => {
           setEditingSearchId(null);
         }}
         onSave={handleSaveFilterName}
-        initialName={editingSearchId ? savedSearches.find(s => s.id === editingSearchId)?.name : undefined}
-        isDuplicateName={name => isDuplicateName(name, editingSearchId || undefined)}
+        initialName={
+          editingSearchId
+            ? savedSearches.find(s => s.id === editingSearchId)?.name
+            : undefined
+        }
+        isDuplicateName={name =>
+          isDuplicateName(name, editingSearchId || undefined)
+        }
       />
 
       <PreferencesModal

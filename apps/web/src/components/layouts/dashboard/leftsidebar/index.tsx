@@ -5,6 +5,7 @@ import Menus from '@/components/layouts/dashboard/leftsidebar/menus';
 import QuickLinks from '@/components/layouts/dashboard/leftsidebar/quick-links';
 import Divider from '@/components/divider';
 import { ChevronRightIcon } from '@/assets/icons';
+import Status from '@/components/layouts/dashboard/leftsidebar/status';
 
 const LeftSidebar = () => {
   const [showDrawer, setShowDrawer] = useState<boolean>(false);
@@ -18,6 +19,8 @@ const LeftSidebar = () => {
         <Divider className="my-5" />
 
         <QuickLinks />
+
+        <Status />
       </div>
 
       {/* Top Right Corner Button */}

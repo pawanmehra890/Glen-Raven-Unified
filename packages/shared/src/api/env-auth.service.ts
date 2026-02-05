@@ -18,7 +18,9 @@ let currentToken: string | null = null;
  */
 export async function fetchEnvironmentToken(): Promise<string> {
   if (!ENV_TOKEN_URL || !ENV_CLIENT_ID || !ENV_USERNAME || !ENV_PASSWORD) {
-    throw new Error('Missing required environment variables. Please check your .env file.');
+    throw new Error(
+      'Missing required environment variables. Please check your .env file.'
+    );
   }
 
   try {

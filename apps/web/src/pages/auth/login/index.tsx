@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLogin } from '@glen-raven/shared';
+import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import loginBg from '@/assets/images/login-bg.svg';
 import logo from '@/assets/images/logo.png';
@@ -17,11 +18,17 @@ const Login = () => {
   const { register, handleSubmit, errors, isSubmitting, agreeValue, setValue } =
     useLogin({
       isWeb: true,
-      onSuccess: (response, variables) => {
+      onSuccess: response => {
+        toast.success(`Welcome back, ${response.user.firstName}!`);
         console.log('Login successful:', response);
         navigate('/');
       },
       onError: error => {
+        const errorMessage =
+          error instanceof Error
+            ? error.message
+            : 'Login failed. Please try again.';
+        toast.error(errorMessage);
         console.error('Login failed:', error);
       },
     });

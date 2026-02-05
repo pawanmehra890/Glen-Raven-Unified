@@ -64,6 +64,81 @@ const iconList = [
   { name: 'Wallet', Component: IconComponents.WalletIcon },
   { name: 'Warehouse', Component: IconComponents.WarehouseIcon },
   { name: 'X', Component: IconComponents.XIcon },
+  { name: 'Box', Component: IconComponents.BoxIcon },
+  { name: 'File', Component: IconComponents.FileIcon },
+  { name: 'FileSearch', Component: IconComponents.FileSearchIcon },
+  { name: 'PersonWalking', Component: IconComponents.PersonWalkingIcon },
+  { name: 'PaperWithPencil', Component: IconComponents.PaperWithPencilIcon },
+  { name: 'PlusInBox', Component: IconComponents.PlusInBoxIcon },
+  { name: 'DollarInHome', Component: IconComponents.DollarInHomeIcon },
+  {
+    name: 'CircleThreeDivision',
+    Component: IconComponents.CircleThreeDivisionIcon,
+  },
+  {
+    name: 'TwoUser',
+    Component: IconComponents.TwoUserIcon,
+  },
+  {
+    name: 'TriangleWithExclamationMark',
+    Component: IconComponents.TriangleWithExclamationMarkIcon,
+  },
+  {
+    name: 'PaperWithTick',
+    Component: IconComponents.PaperWithTickIcon,
+  },
+  {
+    name: 'CircleWithExclamationMark',
+    Component: IconComponents.CircleWithExclamationMarkIcon,
+  },
+  {
+    name: 'UserSetting',
+    Component: IconComponents.UserSettingIcon,
+  },
+  {
+    name: 'LeftRightArrow',
+    Component: IconComponents.LeftRightArrowIcon,
+  },
+  {
+    name: 'PlusInsideCircle',
+    Component: IconComponents.PlusInsideCircleIcon,
+  },
+  {
+    name: 'TickLoop',
+    Component: IconComponents.TickLoopIcon,
+  },
+  {
+    name: 'Calculator',
+    Component: IconComponents.CalculatorIcon,
+  },
+  {
+    name: 'LeftRightArrowOverlaps',
+    Component: IconComponents.LeftRightArrowOverlapsIcon,
+  },
+  {
+    name: 'TwoUserChat',
+    Component: IconComponents.TwoUserChatIcon,
+  },
+  {
+    name: 'DbBox',
+    Component: IconComponents.DbBoxIcon,
+  },
+  {
+    name: 'PaperOnPad',
+    Component: IconComponents.PaperOnPadIcon,
+  },
+  {
+    name: 'Eye',
+    Component: IconComponents.EyeIcon,
+  },
+  {
+    name: 'DeviceUpdate',
+    Component: IconComponents.DeviceUpdateIcon,
+  },
+  {
+    name: 'Export',
+    Component: IconComponents.ExportIcon,
+  },
 ];
 
 import { Logger } from '@glen-raven/shared';

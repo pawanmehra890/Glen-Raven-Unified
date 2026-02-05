@@ -9,6 +9,8 @@ export { BackArrowIcon } from './BackArrow';
 export { TermConditionIcon } from './TermCondition';
 export { ShippingAddressesIcon } from './ShippingAddresses';
 export { Profile } from './Profile';
+export { DeleteRedIcon } from './DeleteRed';
+
 export { Password } from './Password';
 export { Email } from './Email';
 export { SecurityIcon } from './Security';

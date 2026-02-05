@@ -1,13 +1,26 @@
+
 import { useTheme } from '@glen-raven/ui/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, Image, TouchableOpacity, View } from 'react-native';
 
 const { fontSize, fontWeight } = typography;
 
 const MembershipCard = () => {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
+
+  //  const benefits = [
+  //     { icon: <SeminarIcon />, text: 'MEMBER-ONLY VIRTUAL SEMINARS' },
+  //     { icon: <ShippingMembershipIcon />, text: 'FLAT RATE & SAME DAY SHIPPING' },
+  //     { icon: <ReducingFeeIcon />, text: 'REDUCED RESTOCKING FEES' },
+  //     { icon: <DiscountIcon />, text: 'DISCOUNTS ON PRODUCTS' },
+  //     { icon: <MarkingOfferIcon />, text: 'MARKETING SUPPORT*' },
+  //     { icon: <MarkingOfferIcon />, text: 'EXCLUSIVE PARTNER OFFERS' },
+  //     { icon: <MarkingWarrantyIcon />, text: 'ENHANCED WARRANTY*' },
+  //     { icon: <MarkingSampleMemoIcon />, text: 'COMPLIMENTARY VIDEO SAMPLES' },
+  //   ];
+
   const benefits = [
     { icon: 'videocam-outline', text: 'MEMBER-ONLY VIRTUAL SEMINARS' },
     { icon: 'airplane-outline', text: 'FLAT RATE & SAME DAY SHIPPING' },
@@ -22,6 +35,10 @@ const MembershipCard = () => {
   return (
     <View style={dynamicStyles.container}>
       <View style={dynamicStyles.accentBorder} />
+      <Image
+        source={require('@/assets/images/MemberShipCart.png')}
+        style={dynamicStyles.bgImage}
+      />
       <View style={dynamicStyles.content}>
         <View style={dynamicStyles.header}>
           <Text style={dynamicStyles.plusText}>
@@ -45,9 +62,12 @@ const MembershipCard = () => {
               <Ionicons
                 name={benefit.icon as any}
                 size={16}
+                style={{ paddingHorizontal: 3, backgroundColor: '#fff', marginTop: 2 }}
                 color={colors['app-button-text-dark']}
               />
-              <Text style={dynamicStyles.benefitText}>{benefit.text}</Text>
+              <Text style={dynamicStyles.benefitText} numberOfLines={2}>
+                {benefit.text}
+              </Text>
             </View>
           ))}
         </View>
@@ -70,20 +90,27 @@ const styles = (colors: any) =>
     container: {
       backgroundColor: colors['app-bg'],
       borderRadius: borderRadius['2xl'],
-      borderWidth: borderRadius.md,
+      borderWidth: borderRadius.xss,
       borderColor: '#F0F2F5',
-      marginHorizontal: margin.md,
-      marginVertical: margin.md,
+      marginHorizontal: margin.xl,
+      // marginVertical: margin.md,
       overflow: 'hidden',
       flexDirection: 'row',
     },
     accentBorder: {
-      width: 6,
+      width: 8,
       backgroundColor: colors['destructive-foreground'],
+    },
+    bgImage: {
+      width: '2%',
+      height: '100%',
+      position: 'absolute',
     },
     content: {
       flex: 1,
       padding: padding.md,
+      backgroundColor: colors['app-bg'],
+      paddingVertical: padding['2xl'],
     },
     header: {
       marginBottom: margin.md,
@@ -98,10 +125,12 @@ const styles = (colors: any) =>
       color: colors['destructive-foreground'],
     },
     title: {
-      fontSize: fontSize.lg,
+      marginRight: margin['2xl'],
+      fontSize: fontSize.sm,
       fontWeight: fontWeight.medium,
       color: colors['app-button-text-dark'],
       marginBottom: margin.md,
+      letterSpacing: 0.7,
     },
     description: {
       fontSize: fontSize.sm,
@@ -110,24 +139,26 @@ const styles = (colors: any) =>
       marginBottom: margin.md,
     },
     benefitsGrid: {
+      flex: 1,
       flexDirection: 'row',
       flexWrap: 'wrap',
-      justifyContent: 'space-between',
       marginBottom: margin.md,
-      marginTop: margin.md,
+      marginTop: margin.xl,
     },
     benefitItem: {
-      width: '48%',
+      width: '50%',
       flexDirection: 'row',
       alignItems: 'center',
-      marginBottom: margin.md,
-      gap: 8,
+      marginBottom: margin.sm,
+      gap: 2,
+      paddingRight: padding.xs,
     },
     benefitText: {
-      fontSize: fontSize.xs,
-      fontWeight: fontWeight.bold,
+      fontSize: 8.5,
+      fontWeight: fontWeight.semibold,
       color: colors['app-button-text-dark'],
-      flex: 1,
+      width: '98%',
+      paddingHorizontal: padding.xs,
     },
     buttonRow: {
       flexDirection: 'row',

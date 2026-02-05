@@ -41,7 +41,8 @@ export default function OtpInput({ value, onChange, length = 4 }: Props) {
           }}
           style={[
             styles(colors).input,
-            focusedIndex === idx && styles(colors).focusedInput,
+            (focusedIndex === idx || !!value[idx]) &&
+              styles(colors).focusedInput,
           ]}
           keyboardType="number-pad"
           maxLength={1}
@@ -67,12 +68,12 @@ const styles = (colors: any) =>
   StyleSheet.create({
     row: { flexDirection: 'row', justifyContent: 'center', marginBottom: 16 },
     input: {
-      width: 48,
-      height: 48,
-      borderRadius: 24,
+      width: '16%',
+      height: '100%',
+      borderRadius: 50,
       borderWidth: 1.5,
-      borderColor: colors['app-border'],
-      backgroundColor: colors['app-bg'],
+      borderColor: colors['app-input-border'],
+      backgroundColor: colors.textInputBgColor,
       fontSize: 22,
       marginHorizontal: 8,
       color: colors['app-text'],

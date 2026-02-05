@@ -78,7 +78,6 @@ export const Button: React.FC<ButtonProps> = ({
     containerStyle,
   ];
 
-  // Determine if we should use a gradient (explicit or default for primary)
   const activeGradient =
     gradient ||
     (variant === 'primary'
@@ -143,7 +142,7 @@ const styles = (colors: any) =>
     container: {
       justifyContent: 'center',
       alignItems: 'center',
-      borderRadius: borderRadius.lg,
+      borderRadius: borderRadius.xl,
     },
     primary: {
       backgroundColor: colors['app-button-primary-bg'],

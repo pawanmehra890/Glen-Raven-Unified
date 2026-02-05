@@ -2,14 +2,9 @@ import { FaceIcon, LogoIcon, Profile, Password } from '@/assets/icons';
 import { Button } from '@/src/components/ui/Button';
 import { CheckBox } from '@/src/components/ui/CheckBox';
 import { TextInput } from '@/src/components/ui/TextInput';
-import {
-  useTheme,
-  borderRadius,
-  typography,
-  padding,
-  margin,
-} from '@glen-raven/ui';
+import { useTheme } from '@glen-raven/ui/themes';
 import { useLogin } from '@glen-raven/shared';
+import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
 import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -20,10 +15,10 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Controller } from 'react-hook-form';
+import { Controller, useWatch } from 'react-hook-form';
 import { useRouter } from 'expo-router';
 
-const { fontSize, fontWeight } = typography;
+const { fontSize, fontWeight, lineHeight } = typography;
 
 export const LoginScreen: React.FC = () => {
   const { colors } = useTheme();
@@ -38,15 +33,24 @@ export const LoginScreen: React.FC = () => {
     setValue,
     rememberMeValue,
   } = useLogin({
-    onSuccess: async (response: any) => {
+    onSuccess: async response => {
       console.log('Login Success:', response);
       // await AsyncStorage.setItem('token', response.accessToken);
       router.replace('/');
     },
-    onError: (error: any) => {
+    onError: error => {
       console.error('Login Error:', error);
     },
   });
+
+  const emailValue = useWatch({
+    control,
+    name: 'email',
+    defaultValue: '',
+  });
+
+  const isEmailEntered = emailValue && emailValue.trim().length > 0;
+
   const handleForgotPassword = () => {
     router.push('/forgotpassword');
   };
@@ -82,15 +86,17 @@ export const LoginScreen: React.FC = () => {
             control={control}
             name="email"
             render={({ field: { onChange, value } }) => (
-              <TextInput
-                placeholder="Username or Account No."
-                value={value}
-                onChangeText={onChange}
-                icon={Profile}
-                error={errors.email?.message}
-                keyboardType="email-address"
-                containerStyle={dynamicStyles.inputContainer}
-              />
+              <View>
+                <TextInput
+                  placeholder="Username or Account No."
+                  value={value}
+                  onChangeText={onChange}
+                  icon={<Profile />}
+                  error={errors.email?.message}
+                  keyboardType="email-address"
+                  containerStyle={dynamicStyles.inputContainer}
+                />
+              </View>
             )}
           />
 
@@ -102,7 +108,7 @@ export const LoginScreen: React.FC = () => {
                 placeholder="Password"
                 value={value}
                 onChangeText={onChange}
-                icon={Password}
+                icon={<Password />}
                 secureTextEntry
                 error={errors.password?.message}
                 containerStyle={dynamicStyles.passwordContainer}
@@ -119,7 +125,7 @@ export const LoginScreen: React.FC = () => {
 
             <CheckBox
               value={rememberMeValue}
-              onValueChange={(val: any) => setValue('rememberMe', val)}
+              onValueChange={val => setValue('rememberMe', val)}
               label="Remember Me"
             />
           </View>
@@ -131,12 +137,13 @@ export const LoginScreen: React.FC = () => {
               loading={isSubmitting}
               fullWidth
               size="large"
+              variant={isEmailEntered ? 'primary' : 'secondary'}
               containerStyle={dynamicStyles.continueButton}
             />
             <Button
               icon={FaceIcon}
               onPress={() => {
-                router.push('/profile');
+                router.push('/productdetails');
               }}
               loading={isSubmitting}
               variant="circular"
@@ -151,23 +158,26 @@ export const LoginScreen: React.FC = () => {
           <View style={dynamicStyles.line}></View>
         </View>
 
-        <Button
-          title="Become a Customer"
-          onPress={() => {
-            /* Navigation */
-          }}
-          fullWidth
-          size="large"
-          containerStyle={dynamicStyles.becomeCustomerButton}
-        />
-        <Button
-          title="Browse as Guest"
-          onPress={() => router.replace('/(tabs)')}
-          variant="secondary"
-          fullWidth
-          size="large"
-          containerStyle={dynamicStyles.guestButton}
-        />
+        <View style={dynamicStyles.bottomBtns}>
+          <Button
+            title="Become a Customer"
+            onPress={() => {
+              /* Navigation */
+            }}
+            fullWidth
+            size="large"
+            containerStyle={dynamicStyles.becomeCustomerButton}
+          />
+          <Button
+            title="Browse as a Guest"
+            onPress={() => router.replace('/(tabs)')}
+            variant="secondary"
+            fullWidth
+            size="large"
+            containerStyle={dynamicStyles.guestButton}
+          />
+        </View>
+
         <View style={dynamicStyles.termsContainer}>
           <Text style={dynamicStyles.termsText}>
             By clicking the "Continue", i have read and agree with the
@@ -205,9 +215,9 @@ const styles = (colors: any) =>
       borderColor: colors['app-input-border'],
       borderRadius: borderRadius['2xl'],
       backgroundColor: colors['app-bg'],
-      shadowColor: '#000',
+      shadowColor: colors.accountyet,
       shadowOffset: { width: 0, height: 0 },
-      shadowOpacity: 0.1,
+      shadowOpacity: 0.01,
       shadowRadius: 10,
       elevation: 2,
     },
@@ -330,11 +340,11 @@ const styles = (colors: any) =>
       borderColor: colors['app-input-border'],
       borderRadius: borderRadius['2xl'],
       backgroundColor: colors['app-bg'],
-      shadowColor: '#000',
+      shadowColor: colors.accountyet,
       shadowOffset: { width: 0, height: 0 },
-      shadowOpacity: 0.1,
+      shadowOpacity: 0.01,
       shadowRadius: 10,
-      elevation: 2,
+      elevation: 1,
     },
   });
 

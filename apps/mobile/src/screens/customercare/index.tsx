@@ -8,9 +8,5 @@ export default function CustomerCareController() {
     router.replace('/profile');
   };
 
-  return (
-    <CustomerCareView
-      onBack={handleBack}
-    />
-  );
+  return <CustomerCareView onBack={handleBack} />;
 }

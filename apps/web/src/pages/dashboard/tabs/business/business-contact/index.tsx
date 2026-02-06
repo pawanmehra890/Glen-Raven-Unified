@@ -116,40 +116,38 @@ const BusinessContact = () => {
     <>
       {/* Order User Info Section */}
       <div className="flex items-center justify-between bg-[#FFFFFF] py-[18px] px-[24px] border-b border-[#A4A4A429]">
-            <OrderUserInfo
-              customerName={orderData.customerName}
-              customerTags={orderData.customerTags}
-              poNumber={orderData.poNumber}
-              paymentTerms={orderData.paymentTerms}
-              contactDetails={orderData.contactDetails}
-              customerNotes={orderData.customerNotes}
-            />
-            <div className="">
-              <Button
-                variant="tertiary"
-                size="default"
-                onClick={() => {
-                  const content = getTabContent('product-search-cart');
-                  const draftOrderId = orderData.orderNumber;
-                  // Use current tab (do NOT create new), just change title + content
-                  const tabId = activeTabId;
-                  const tabTitle = `Draft Order ID #${draftOrderId}`;
-                  if (content && tabId) {
-                    // Replace existing tab content and title only
-                    updateTabContent(tabId, content, tabTitle);
-                  }
-                }}
-                className="gap-2"
-              >
-                Create Order
-                <PlusIcon className="w-4 h-4" />
-              </Button>
-            </div>
-          </div>
+        <OrderUserInfo
+          customerName={orderData.customerName}
+          customerTags={orderData.customerTags}
+          poNumber={orderData.poNumber}
+          paymentTerms={orderData.paymentTerms}
+          contactDetails={orderData.contactDetails}
+          customerNotes={orderData.customerNotes}
+        />
+        <div className="">
+          <Button
+            variant="tertiary"
+            size="default"
+            onClick={() => {
+              const content = getTabContent('product-search-cart');
+              const draftOrderId = orderData.orderNumber;
+              // Use current tab (do NOT create new), just change title + content
+              const tabId = activeTabId;
+              const tabTitle = `Draft Order ID #${draftOrderId}`;
+              if (content && tabId) {
+                // Replace existing tab content and title only
+                updateTabContent(tabId, content, tabTitle);
+              }
+            }}
+            className="gap-2"
+          >
+            Create Order
+            <PlusIcon className="w-4 h-4" />
+          </Button>
+        </div>
+      </div>
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] h-[calc(100vh-100px)]">
         <div className="flex flex-col overflow-hidden">
-     
-
           <div className="mt-[12px]">
             <TableSearchHeader
               title="All Orders"

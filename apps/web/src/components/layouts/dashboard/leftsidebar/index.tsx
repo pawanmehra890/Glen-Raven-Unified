@@ -11,8 +11,8 @@ const LeftSidebar = () => {
   const [showDrawer, setShowDrawer] = useState<boolean>(false);
 
   return (
-    <aside className="w-32 relative bg-white inline-flex flex-col justify-start items-center gap-7 h-screen">
-      <div className="flex-1 flex flex-col justify-between items-center w-full px-3 py-5  border-r-[0.50px] border-slate-200">
+    <aside className="w-32 relative bg-white">
+      <div className="h-[calc(100vh-48px)] px-3 py-5 border-r-[0.50px] border-slate-200 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         <Menus />
 
         {/* Divider */}
@@ -25,7 +25,7 @@ const LeftSidebar = () => {
 
       {/* Top Right Corner Button */}
       <button
-        className="w-6 h-6 top-0 right-0 absolute bg-tertiary rounded-bl-[10px] flex flex-col justify-center items-center gap-2.5 hover:bg-tertiary/90 transition-colors"
+        className="w-6 h-6 top-0 right-0 absolute bg-tertiary rounded-bl-[10px] flex flex-col justify-center items-center gap-2.5 hover:bg-tertiary/90 transition-colors z-10"
         onClick={() => setShowDrawer(prev => !prev)}
       >
         <ChevronRightIcon className="w-5 h-5 text-tertiary-foreground" />

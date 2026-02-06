@@ -116,11 +116,17 @@ export const TextInput: React.FC<TextInputProps> = ({
           {
             borderColor: getBorderColor(),
             backgroundColor: getBackgroundColor(),
-            borderWidth: getBorderWidth(),
-            borderTopWidth: getBorderTopWidth(),
-            borderBottomWidth: getBorderBottomWidth(),
-            borderLeftWidth: getBorderLeftWidth(),
-            borderRightWidth: getBorderRightWidth(),
+            ...(!(isUnderlined || borderColor) && {
+              borderWidth: getBorderWidth(),
+            }),
+            ...(isUnderlined || borderColor
+              ? {
+                  borderTopWidth: getBorderTopWidth(),
+                  borderBottomWidth: getBorderBottomWidth(),
+                  borderLeftWidth: getBorderLeftWidth(),
+                  borderRightWidth: getBorderRightWidth(),
+                }
+              : {}),
             ...(borderRadius !== undefined && { borderRadius }),
           },
         ]}

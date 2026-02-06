@@ -24,25 +24,26 @@ const DiscountedRemnants: React.FC<DiscountedRemnantsProps> = ({
   onAddToCart,
 }) => {
   return (
-    <div className="rounded-lg bg-[#FFFFFF] p-2 shadow-sm">
-      {/* Header */}
-      <div className="flex items-center gap-2">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-tertiary/15 text-tertiary">
-          <SecureIcon width={18} height={18} color="var(--color-tertiary)" />
+    <div className="border-l border-border w-ma">
+      {/* Inner: 24px padding + shadow (not on parent) */}
+      <div className="p-6  shadow-[0_0_2px_0_rgba(0,0,0,0.12),0_2px_4px_0_rgba(0,0,0,0.14)] bg-[#FFFFFF]">
+        <div className="flex items-center gap-2">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-tertiary/15 text-tertiary">
+            <SecureIcon width={18} height={18} color="var(--color-tertiary)" />
+          </div>
+          <h3 className="text-lg font-bold text-foreground-default">
+            Discounted Remnants
+          </h3>
         </div>
-        <h3 className="text-lg font-bold text-foreground-default">
-          Discounted Remnants
-        </h3>
-      </div>
-      <Divider className="my-4" />
+        <Divider className="my-4" />
 
-      {/* List */}
-      <div className="flex flex-col">
-        {items.map((item, index) => (
-          <React.Fragment key={`${item.sku}-${index}`}>
-            <div className=" py-4">
-              {/* Product swatch - rounded, light beige, horizontal orientation */}
-              <div className="flex gap-[10px] items-center">
+        {/* List - card divs full width, no extra horizontal padding */}
+        <div className="flex flex-col">
+          {items.map((item, index) => (
+            <React.Fragment key={`${item.sku}-${index}`}>
+              <div className="w-full py-4">
+                {/* Product swatch + details row */}
+                <div className="flex gap-[10px] items-center">
                 <div className="h-[50px] w-[80px] shrink-0 overflow-hidden rounded-lg bg-[#DCD8CE]">
                   {item.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -63,10 +64,10 @@ const DiscountedRemnants: React.FC<DiscountedRemnantsProps> = ({
                     </p>
                   </div>
                 </div>
-              </div>
+                </div>
 
-              {/* Product details & pricing - name/ID top, discount/prices bottom */}
-              <div className="min-w-0 flex-1 flex  justify-between items-end">
+                {/* Product details & pricing + Add to Cart */}
+                <div className="min-w-0 flex-1 flex justify-between items-end mt-1">
                 <div className="flex flex-col gap-1 mt-1">
                   {item.discountLabel && (
                     <span className="inline-flex w-fit text-[10px] font-medium text-[#4CAF50]">
@@ -95,11 +96,11 @@ const DiscountedRemnants: React.FC<DiscountedRemnantsProps> = ({
                 </Button>
               </div>
 
-              {/* Add to Cart - blue, white text, plus icon right */}
-            </div>
-            {index < items.length - 1 && <Divider />}
-          </React.Fragment>
-        ))}
+              </div>
+              {index < items.length - 1 && <Divider />}
+            </React.Fragment>
+          ))}
+        </div>
       </div>
     </div>
   );

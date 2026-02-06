@@ -128,7 +128,7 @@ const QuantityAndActions: React.FC<{ unitLabel?: string }> = ({
   return (
     <div className="flex items-center gap-3">
       <span className="text-[13px] text-muted-text">Qty</span>
-      <div className="flex rounded-md border border-input-border overflow-hidden bg-background">
+      <div className="flex rounded-md border border-[#A1A1A13B]/23 overflow-hidden bg-background">
         <Input
           type="number"
           min={0}
@@ -222,6 +222,7 @@ const OrderProductDetail: React.FC<OrderProductDetailProps> = ({
               currentPriceRange={currentPriceRange}
               unitLabel={unitLabel}
             />
+
             <div className="mt-[20px]">
               <QuantityAndActions unitLabel={unitLabel} />
             </div>

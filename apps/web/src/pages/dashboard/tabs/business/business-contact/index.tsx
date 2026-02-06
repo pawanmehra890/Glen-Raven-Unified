@@ -5,10 +5,10 @@ import {
 } from '@/components/dashboard/order-tracking';
 import TableSearchHeader from '@/components/dashboard/search/table-search-header';
 import { Button } from '@/components/ui/button';
-import OrdersTable from '@/components/dashboard/table/orders-table';
 import { PlusIcon } from '@/assets/icons';
 import { useTabsStore } from '@glen-raven/shared';
 import { getTabContent } from '@/utils/tabContentMap';
+import ContactDetailsTable from '@/components/dashboard/table/contact-details-table';
 type ContactDetailsSection = {
   title: string;
   details: { label: string; value: string }[];
@@ -167,7 +167,7 @@ const BusinessContact = () => {
             />
           </div>
           <div className="mt-[12px] flex-1 overflow-hidden">
-            {/* <OrdersTable rowData={rowData} /> */}
+            <ContactDetailsTable  rowData={rowData} />
           </div>
         </div>
         <div className="bg-[#FFFFFF] border-l border-[#E4E4E7] p-[20px] overflow-y-auto">

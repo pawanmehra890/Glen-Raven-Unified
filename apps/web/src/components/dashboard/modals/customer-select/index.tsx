@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
-import FiltersModal, {
-  type FilterField,
-} from '@/components/dashboard/modals/filter-modal';
+import { useState, useEffect } from 'react';
+import Modal from '@/components/dashboard/Modal';
+import Select from '@/components/input/select';
 import type { SelectOption } from '@/components/input/select';
+import { Input } from '@/components/ui/input';
 
 export type CustomerContactValue = string;
 
@@ -41,54 +41,70 @@ const CustomerSelectModal = ({
   onAttach,
 }: Props) => {
   const isControlled = value !== undefined;
-  const [internal, setInternal] = useState<CustomerContactValue>(defaultValue);
+  const [customerName, setCustomerName] = useState(data.customerName);
+  const [contactName, setContactName] = useState<CustomerContactValue>(
+    isControlled ? (value as string) : defaultValue
+  );
 
-  const selected = isControlled ? (value as string) : internal;
+  useEffect(() => {
+    if (open) {
+      setCustomerName(data.customerName);
+      setContactName(isControlled ? (value as string) : defaultValue);
+    }
+  }, [open, data.customerName, data.contacts, isControlled, value, defaultValue]);
 
-  const canAttach = useMemo(() => Boolean(selected), [selected]);
+  const selected = isControlled ? (value as string) : contactName;
 
-  const fields: FilterField[] = [
-    {
-      key: 'customerName',
-      label: 'Customer Name',
-      type: 'input',
-      disabled: false,
-      placeholder: '',
-    },
-    {
-      key: 'contactName',
-      label: 'Contact Name',
-      type: 'select-component',
-      placeholder: 'Select',
-      options: data.contacts,
-      showSearch: false,
-      showClear: false,
-    },
-  ];
+  function handleAttach() {
+    const next = String(selected ?? '').trim();
+    if (!next) return;
+    if (!isControlled) setContactName(next);
+    onAttach?.(next);
+    onClose();
+  }
 
   return (
-    <FiltersModal
+    <Modal
       open={open}
       onClose={onClose}
       onCancel={onCancel}
       title={title}
       maxWidth="max-w-3xl"
+      showFooter
       confirmText="Attach"
       cancelText="Cancel"
-      // confirmDisabled={!canAttach}
-      fields={fields}
-      initialValues={{
-        customerName: data.customerName,
-        contactName: selected,
-      }}
-      onApply={values => {
-        const next = String(values.contactName ?? '');
-        if (!isControlled) setInternal(next);
-        if (!next) return;
-        onAttach?.(next);
-        onClose();
-      }}
-    />
+      onConfirm={handleAttach}
+      confirmDisabled={!selected?.trim()}
+    >
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-destructive-text-color">
+            Customer Name
+          </label>
+          <Input
+            value={customerName}
+            onChange={e => setCustomerName(e.target.value)}
+            placeholder="Customer Name"
+            className="w-full"
+          />
+        </div>
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-destructive-text-color">
+            Contact Name
+          </label>
+          <Select
+            options={data.contacts}
+            value={selected}
+            onChange={v => {
+              if (!isControlled) setContactName(v ?? '');
+            }}
+            placeholder="Select"
+            showSearch={false}
+            showClear={false}
+          />
+        </div>
+      </div>
+    </Modal>
   );
 };
 

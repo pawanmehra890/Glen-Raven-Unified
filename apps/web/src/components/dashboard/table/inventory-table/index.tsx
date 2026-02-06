@@ -22,7 +22,7 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
   return (
     <div className={`overflow-x-auto ${className}`}>
       <table className="w-full text-left">
-        <thead className="bg-[#F9FAFB] border-b border-[#E4E4E7]">
+        <thead className="bg-[#F9FAFB] border-b border-[#F4F4F5]">
           <tr>
             {columns.map(column => (
               <th
@@ -37,7 +37,7 @@ const InventoryTable: React.FC<InventoryTableProps> = ({
         </thead>
         <tbody>
           {data.map((row, index) => (
-            <tr key={index} className="border-b border-[#E4E4E7]">
+            <tr key={index} className="border-b border-[#F4F4F5]">
               {columns.map(column => (
                 <td
                   key={`${index}-${column.key}`}

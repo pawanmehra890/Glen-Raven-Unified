@@ -27,13 +27,7 @@ const AllBusiness = lazy(
 const SearchProduct = lazy(
   () => import('@/pages/dashboard/tabs/business/product-search-cart')
 );
-const CartInProducts = lazy(
-  () => import('@/pages/dashboard/tabs/business/cart-in-products')
-);
 
-const Allocation = lazy(
-  () => import('@/pages/dashboard/tabs/business/allocation')
-);
 
 export const callCenterMenuItems: INavigationItem[] = [
   {

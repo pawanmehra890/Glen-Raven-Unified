@@ -130,7 +130,7 @@ const CallCenterPersona = () => {
       onClick: () => {
         // TODO: Implement create order functionality
         // For now, opening orders tab where user can create new orders
-        const tabId = 'orders';
+        const tabId = 'create-order';
         const tabContent = getTabContent(tabId);
 
         addTab({

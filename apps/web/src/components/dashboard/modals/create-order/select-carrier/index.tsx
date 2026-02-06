@@ -134,9 +134,9 @@ const SelectCarrierModal: React.FC<ISelectCarrierModalProps> = ({
   return (
     <>
     {/* onClick={() => setOpen(true)} */}
-      <Button variant={'tertiary'} >
+      {/* <Button variant={'tertiary'} >
         Open Select Carrier Modal
-      </Button>
+      </Button> */}
       <Modal
         open={open}
         onClose={handleClose}

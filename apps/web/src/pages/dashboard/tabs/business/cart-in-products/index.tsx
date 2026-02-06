@@ -276,11 +276,9 @@ const CartInProducts = () => {
       if (task.id === 'discounts') {
         return { ...task, onAction: () => setShowHeaderDiscounts(true) };
       }
-      return task;
-    }
-    if (task.id === 'carrier-selection') {
-      return { ...task, onAction: () => setShowCarrierSelection(true) };
-    }
+        if (task.id === 'carrier-selection') {
+          return { ...task, onAction: () => setShowCarrierSelection(true) };
+        }
     return task;
   });
   return (

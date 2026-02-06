@@ -4,12 +4,65 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
+import { OrderHeader } from '@/components/dashboard/order-tracking';
+
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import RightSideBarWithBottomBarLayout from '@/layouts/right-sidebar-with-bottom-bar';
 import { Pencil } from 'lucide-react';
 import { useState } from 'react';
+
+type ContactDetailsSection = {
+  title: string;
+  details: { label: string; value: string }[];
+};
+
+// Same details data for Contact Details and Order Notes – change per order later
+const contactDetailsData: ContactDetailsSection = {
+  title: 'Details',
+  details: [
+    { label: 'Email ID', value: 'Ashisharma@gmail.com' },
+    { label: 'Contact No', value: '+266-236-214' },
+    { label: 'Billing Address', value: '123 high street road, New York' },
+    { label: 'Customer Since', value: '10-10-2022' },
+  ],
+};
+
+// Customer notes: note content as value, date as label; "+ Add More" action
+const customerNotesData = [
+  {
+    label:
+      'Customer prefers email communication for all order updates. Avoid calling during working hours (9 AM–6 PM).',
+    value: '12-10-2024',
+  },
+  {
+    label:
+      'Customer prefers email communication for all order updates. Avoid calling during working hours (9 AM–6 PM).',
+    value: '12-10-2024',
+  },
+  {
+    label: '+ Add More',
+    value: '',
+    onClick: () => console.log('Add note'),
+  },
+];
+
+const orderData = {
+  customerName: 'Anya Sharma',
+  customerTags: [
+    { label: 'Trivantage +', variant: 'trivant' as const },
+    { label: 'Active', variant: 'active' as const },
+  ],
+  paymentTerms: 'Net 30',
+  orderNumber: '4445636',
+  poNumber: '#315156465',
+  orderStatus: 'confirmed',
+  orderDate: new Date('2024-05-28T10:30:00'),
+  contactDetails: contactDetailsData.details,
+  customerNotes: customerNotesData,
+  orderNotes: contactDetailsData.details,
+};
 
 type RollData = {
   rollId: string;
@@ -309,6 +362,18 @@ const Allocation = ({ nodes: initialNodes }: AllocationProps) => {
 
   return (
     <>
+      <OrderHeader
+          customerName={orderData.customerName}
+          customerTags={orderData.customerTags}
+          poNumber={orderData.poNumber}
+          paymentTerms={orderData.paymentTerms}
+          contactDetails={orderData.contactDetails}
+          customerNotes={orderData.customerNotes}
+          orderNumber={orderData.orderNumber}
+          orderStatus={orderData.orderStatus as any}
+          orderDate={orderData.orderDate}
+          orderNotes={orderData.orderNotes}
+        />
       <RightSideBarWithBottomBarLayout
         rightSidebar={<RightSideBarContent selectedRolls={selectedRolls} />}
         bottomBar={

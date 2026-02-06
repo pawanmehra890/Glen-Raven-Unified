@@ -35,7 +35,8 @@ import AddHeaderLevelChargesModal from '@/components/dashboard/modals/create-ord
 import AddHeaderLevelDiscountsModal from '@/components/dashboard/modals/create-order/add-header-level-discounts';
 import AddLineLevelChargesModal from '@/components/dashboard/modals/create-order/add-line-level-charges';
 import AddLineLevelDiscountsModal from '@/components/dashboard/modals/create-order/add-line-level-discounts';
-
+import SelectCarrierModal from '@/components/dashboard/modals/create-order/select-carrier';
+import SummaryModal from '@/components/dashboard/modals/create-order/summary';
 type ContactDetailsSection = {
   title: string;
   details: { label: string; value: string }[];
@@ -260,13 +261,9 @@ const CartInProducts = () => {
   const [showHeaderDiscounts, setShowHeaderDiscounts] = useState(false);
   const [showLineCharges, setShowLineCharges] = useState(false);
   const [showLineDiscounts, setShowLineDiscounts] = useState(false);
-
-  const itemDetails = {
-    image: 'https://placehold.co/80x44',
-    name: 'Sunbrella® Transcend Upholstery54\" Overdraw Neon 87002-0006',
-    sku: '743969',
-  };
-
+ const [showCarrierSelection, setShowCarrierSelection] = useState(false);
+ const [showSummary, setShowSummary] = useState(false);
+ 
   // Map base tasks to tasks with behavior (open modals)
   const createOrderTasks: CreateOrderTaskItem[] = baseCreateOrderTasks.map(
     task => {
@@ -281,7 +278,11 @@ const CartInProducts = () => {
       }
       return task;
     }
-  );
+    if (task.id === 'carrier-selection') {
+      return { ...task, onAction: () => setShowCarrierSelection(true) };
+    }
+    return task;
+  });
   return (
     <>
       <div className="w-full min-h-screen bg-splashbg flex flex-col">
@@ -356,6 +357,13 @@ const CartInProducts = () => {
                     key={item.id}
                     item={item}
                     onChipClick={label => {
+                      if (label === 'Allocation') {
+                        const tabId = activeTabId;
+                        const content = getTabContent('allocation');
+                        if (tabId && content) {
+                          updateTabContent(tabId, content);
+                        }
+                      }
                       if (label === 'Charge') {
                         setShowLineCharges(true);
                       }
@@ -373,7 +381,7 @@ const CartInProducts = () => {
               <Button variant="outline" className="h-9 px-4 text-sm">
                 Cancel
               </Button>
-              <Button className="h-9 px-5 text-sm bg-[#4B5563] hover:bg-[#374151] text-white">
+              <Button className="h-9 px-5 text-sm bg-[#4B5563] hover:bg-[#374151] text-white" onClick={() => setShowSummary(true)}>
                 Next
               </Button>
             </div>
@@ -422,6 +430,22 @@ const CartInProducts = () => {
             onClose={() => setShowLineDiscounts(false)}
           />
         )}
+        {
+          showCarrierSelection && (
+            <SelectCarrierModal
+              open={showCarrierSelection}
+              onClose={() => setShowCarrierSelection(false)}
+            />
+          )
+        }
+        {
+          showSummary && (
+            <SummaryModal
+              open={showSummary}
+              onClose={() => setShowSummary(false)}
+            />
+          )
+        }
       </div>
     </>
   );

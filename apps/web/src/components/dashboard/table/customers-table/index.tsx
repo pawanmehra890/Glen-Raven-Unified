@@ -4,6 +4,8 @@ import Table from '@/components/dashboard/table/Table';
 import Pagination from '@/components/dashboard/table/pagination';
 import type { TableComponentProps } from '@glen-raven/shared';
 import CustomersRightSideDrawer from '@/components/dashboard/table/right-side-drawer/customers-right-siderawer';
+import { useTabsStore } from '@glen-raven/shared';
+import { getTabContent } from '@/utils/tabContentMap';
 
 type CustomerRow = {
   'Customer ID': string;
@@ -37,6 +39,7 @@ const CustomersTable = ({
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerRow | null>(
     null
   );
+  const { activeTabId, updateTabContent } = useTabsStore();
 
   const handleCellClick = (event: CellClickedEvent) => {
     const clickedColumn = event.colDef?.field;
@@ -44,6 +47,18 @@ const CustomersTable = ({
 
     if (clickedColumn === 'Customer ID') {
       console.log('Customer ID clicked:', rowData['Customer ID']);
+
+      // Replace the CURRENT tab instead of creating a new one.
+      // Use the active tab id and show organization name as the tab title.
+      const tabId = activeTabId || 'business';
+      const tabTitle = rowData.Organization;
+      const content = getTabContent('business-details');
+
+      // updateTabContent keeps the same tab and just swaps content + title.
+      if (content && tabId) {
+        updateTabContent(tabId, content, tabTitle);
+      }
+
       onCellClick?.(rowData, 'Customer ID');
     } else {
       setSelectedCustomer(rowData);

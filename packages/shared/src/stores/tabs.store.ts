@@ -13,7 +13,11 @@ interface TabsState {
 
   // Actions
   addTab: (tab: ITab) => void;
-  updateTabContent: (tabId: string, content: React.ReactNode) => void;
+  updateTabContent: (
+    tabId: string,
+    content: React.ReactNode,
+    title?: string
+  ) => void;
   closeTab: (tabId: string) => void;
   setActiveTabId: (tabId: string | null) => void;
   reorderTabs: (fromIndex: number, toIndex: number) => void;
@@ -51,10 +55,20 @@ export const useTabsStore = create<TabsState>()(
           });
         },
 
-        updateTabContent: (tabId: string, content: React.ReactNode) => {
+        updateTabContent: (
+          tabId: string,
+          content: React.ReactNode,
+          title?: string
+        ) => {
           const { tabs } = get();
           const updatedTabs = tabs.map(t =>
-            t.id === tabId ? { ...t, content } : t
+            t.id === tabId
+              ? {
+                  ...t,
+                  content,
+                  ...(title ? { title } : {}),
+                }
+              : t
           );
           set({ tabs: updatedTabs });
         },

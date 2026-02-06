@@ -56,7 +56,7 @@ const ProductAccordion: React.FC<ProductAccordionProps> = ({
                 {item.data.map(dataItem => (
                   <div key={dataItem.key} className="flex  gap-1">
                     <span className="text-[12px] font-semibold text-[#3F3F46]">
-                      {dataItem.key}
+                      {dataItem.key}:
                     </span>
                     <span className="text-[14px] text-[#71717A]">
                       {dataItem.value}

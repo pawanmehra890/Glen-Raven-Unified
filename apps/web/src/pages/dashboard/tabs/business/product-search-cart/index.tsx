@@ -12,6 +12,8 @@ import {
 } from '@/components/dashboard/product-cards/product-search-card';
 import type { OrderProductDetailProps } from '@/components/dashboard/product-cards/product-cart-details';
 import { ArchiveIcon } from '@/assets/icons';
+import { useTabsStore } from '@glen-raven/shared';
+import { getTabContent } from '@/utils/tabContentMap';
 
 type ContactDetailsSection = {
   title: string;
@@ -153,6 +155,7 @@ const products: ProductSearchItem[] = [
 ];
 
 const ProductSearchCart = () => {
+  const { activeTabId, updateTabContent } = useTabsStore();
   return (
     <>
       <div className="w-full min-h-screen bg-splashbg flex flex-col">
@@ -185,6 +188,14 @@ const ProductSearchCart = () => {
               CardComponent={ProductSearchCommandCard}
               onSelect={item => {
                 console.log('Selected product', item);
+                // When a product is selected, open product-cart-details
+                // in the SAME tab (draft order), keeping the tab title.
+                const tabId = activeTabId || 'product-search-cart';
+                const content = getTabContent('product-cart-details');
+
+                if (content && tabId) {
+                  updateTabContent(tabId, content);
+                }
               }}
               filterFn={(item, query) => {
                 const q = query.toLowerCase();

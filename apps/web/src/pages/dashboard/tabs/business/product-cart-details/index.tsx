@@ -12,6 +12,9 @@ import DiscountedRemnants, {
 import ProductAccordion, {
   type AccordionItemType,
 } from '@/components/dashboard/product-cards/product-cart-details/product-accordion';
+import RelatedProducts, {
+  type RelatedProductItem,
+} from '@/components/dashboard/product-cards/product-cart-details/related-products';
 import InventoryTable, {
   type InventoryColumn,
   type InventoryRow,
@@ -30,7 +33,7 @@ const productDetail = {
     'The Sunbrella collection of Awning & Marine Fabric, including Hogan Flame in burnt orange, offers customers …',
   sidemarks: [
     {
-      lable: 'Sidemark',
+      label: 'Sidemark',
       icon: <TagIcon width={16} height={16} />,
     },
   ],
@@ -229,6 +232,64 @@ const inventoryData: InventoryRow[] = [
   },
 ];
 
+// Related products data (badges, image, title, item info, pricing, unit)
+const relatedProductsData: RelatedProductItem[] = [
+  {
+    id: '1',
+    badges: [
+      { label: 'Shipping Allowed', variant: 'success' },
+      { label: 'Pickup Allowed', variant: 'success' },
+      { label: 'Discounted Price', variant: 'discount' },
+    ],
+    imageUrl:
+      'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=200&h=200&fit=crop',
+    title: 'Sunbrella® Awning / Marine',
+    color: 'Jockey Red',
+    itemNumber: '546677',
+    standardPackSize: 'Standard Pack of 43.475 yard',
+    discountLabel: '56% OFF',
+    originalPrice: '$329.99',
+    currentPriceRange: '$110.56 - $129.99',
+    unitLabel: 'Yard',
+  },
+  {
+    id: '2',
+    badges: [
+      { label: 'Shipping Allowed', variant: 'success' },
+      { label: 'Pickup Allowed', variant: 'success' },
+      { label: 'Discounted Price', variant: 'discount' },
+    ],
+    imageUrl:
+      'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&h=200&fit=crop',
+    title: 'Sunbrella® Awning / Marine',
+    color: 'Marine Blue',
+    itemNumber: '456234',
+    standardPackSize: 'Standard Pack of 43.475 yard',
+    discountLabel: '56% OFF',
+    originalPrice: '$329.99',
+    currentPriceRange: '$110.56 - $129.99',
+    unitLabel: 'Yard',
+  },
+  {
+    id: '3',
+    badges: [
+      { label: 'Shipping Allowed', variant: 'success' },
+      { label: 'Pickup Allowed', variant: 'success' },
+      { label: 'Discounted Price', variant: 'discount' },
+    ],
+    imageUrl:
+      'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=200&h=200&fit=crop',
+    title: 'Sunbrella® Awning / Marine',
+    color: 'Marine Blue',
+    itemNumber: '127456',
+    standardPackSize: 'Standard Pack of 43.475 yard',
+    discountLabel: '56% OFF',
+    originalPrice: '$329.99',
+    currentPriceRange: '$110.56 - $129.99',
+    unitLabel: 'Yard',
+  },
+];
+
 // Accordion data for product details
 const productAccordionData: AccordionItemType[] = [
   {
@@ -299,9 +360,9 @@ const SearchProduct = () => {
           <DeliverToDetails data={deliverToData} />
           <FulfillMethod data={fulfillMethodData} />
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] bg-[#FFFFFF] p-[12px]   ">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px]   ">
           {/* Left Side - Stepper and Main Content */}
-          <div className="">
+          <div className=" p-[12px] ">
             <OrderProductDetail {...productDetail} />
             {/* Product Accordion */}
             <div className="">
@@ -310,10 +371,13 @@ const SearchProduct = () => {
                 defaultOpen="Overview"
               />
             </div>
+            <div className="mt-6">
+              <RelatedProducts items={relatedProductsData} />
+            </div>
           </div>
 
           {/* Right Side - Sidebar */}
-          <div className="space-y-6 p-[20px] bg-[#FFFFFF]">
+          <div className="space-y-6  bg-[#FFFFFF]">
             <DiscountedRemnants
               items={discountedRemnantsData}
               onAddToCart={item => console.log('Add to cart', item)}

@@ -122,7 +122,7 @@ const customerNotesData = [
 ];
 
 const orderData = {
-  customerName: 'Anya Sharma',
+  customerName: 'Acme Corporation',
   customerTags: [
     { label: 'Trivantage +', variant: 'trivant' as const },
     { label: 'Active', variant: 'active' as const },
@@ -138,36 +138,6 @@ const orderData = {
   icon: <BuildingIcon color="#D97706" width={40} height={32} />,
   iconBg: '#FDF2E9',
 };
-
-const rowData = [
-  {
-    'Order ID': '#295782',
-    'Customer ID': '123457',
-    'Customer Name': 'Initech',
-    'Postal Code': '40041',
-    Address: '456 Silicon Valley',
-    'Order Total': '$350.75',
-    Status: 'Pending',
-  },
-  {
-    'Order ID': '#295783',
-    'Customer ID': '123458',
-    'Customer Name': 'Acme Corporation',
-    'Postal Code': '10001',
-    Address: '123 Business St, NYC',
-    'Order Total': '$850.00',
-    Status: 'In Transit',
-  },
-  {
-    'Order ID': '#295784',
-    'Customer ID': '123459',
-    'Customer Name': 'ABC Textiles',
-    'Postal Code': '02101',
-    'Order Total': '$2,300.00',
-    Address: '789 Innovation Dr, Boston',
-    Status: 'Delivered',
-  },
-];
 
 const contactsData: ContactRow[] = [
   {

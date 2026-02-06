@@ -52,6 +52,8 @@ function RootLayoutNav() {
         <Stack.Screen name="termsandconditions" />
         <Stack.Screen name="policies" />
         <Stack.Screen name="chatwithus" />
+        <Stack.Screen name="paymentmethods" />
+        <Stack.Screen name="addcard" />
         <Stack.Screen name="profile" />
         <Stack.Screen name="profiledetails" />
         <Stack.Screen name="editprofile" />

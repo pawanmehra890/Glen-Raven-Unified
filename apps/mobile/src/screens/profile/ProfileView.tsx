@@ -66,6 +66,7 @@ interface Props {
   onGoToTermsAndConditions?: () => void;
   onGoToPolicies?: () => void;
   onGoToChatWithUs?: () => void;
+  onGoToPaymentMethods?: () => void;
   onGoToProfileDetails: () => void;
   onLogout: () => void;
 }
@@ -82,6 +83,7 @@ export default function ProfileView({
   onGoToTermsAndConditions,
   onGoToPolicies,
   onGoToChatWithUs,
+  onGoToPaymentMethods,
   onGoToProfileDetails,
   onLogout,
 }: Props) {
@@ -203,7 +205,7 @@ export default function ProfileView({
           <AccountCard
             title="Payment Details"
             icon={<PaymentMethodsIcon width={24} height={24} />}
-            onPress={onGoToCompanyDetails}
+            onPress={onGoToPaymentMethods ?? onGoToCompanyDetails}
           />
           <AccountCard
             title="Orders"

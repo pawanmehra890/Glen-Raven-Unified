@@ -36,6 +36,7 @@ export default function ProfileController() {
       onGoToTermsAndConditions={() => router.push('/termsandconditions')}
       onGoToPolicies={() => router.push('/policies')}
       onGoToChatWithUs={() => router.push('/chatwithus')}
+      onGoToPaymentMethods={() => router.push('/paymentmethods')}
       onGoToProfileDetails={() => router.push('/profiledetails')}
       onLogout={() => router.replace('/login')}
     />

@@ -3,7 +3,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
   View,
 } from 'react-native';
@@ -14,6 +13,7 @@ import {
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 
 import { Header } from '@/src/components/ui/Header';
+import { Toggle } from '@/src/components/ui/Toggle';
 import {
   borderRadius,
   margin,
@@ -51,11 +51,8 @@ export default function AppPreferenceView({
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
 
-  const switchTrack = {
-    false: colors['app-switch-track-off'] ?? '#E2E4E8',
-    true: colors['app-switch-track-on'] ?? colors['app-button-primary-dark'] ?? '#001A4D',
-  };
-  const switchThumbColor = '#FFFFFF';
+  const toggleActiveColor = colors['app-button-primary-dark'] ?? '#00012B';
+  const toggleInactiveColor = colors['app-switch-track-off'] ?? '#E2E4E8';
 
   return (
     <SafeAreaView
@@ -79,12 +76,12 @@ export default function AppPreferenceView({
               <FontAwesome name="bell" size={20} color="#111318" />
             </View>
             <Text style={dynamicStyles.rowLabel}>Notifications</Text>
-            <Switch
+            <Toggle
               value={notifications}
               onValueChange={onNotificationsChange}
-              thumbColor={switchThumbColor}
-              trackColor={switchTrack}
-              ios_backgroundColor={switchTrack.false}
+              size="small"
+              activeColor={toggleActiveColor}
+              inactiveColor={toggleInactiveColor}
             />
           </View>
           <Pressable
@@ -117,12 +114,12 @@ export default function AppPreferenceView({
               <FontAwesome name="refresh" size={18} color="#111318" />
             </View>
             <Text style={dynamicStyles.rowLabel}>Low Data Mode</Text>
-            <Switch
+            <Toggle
               value={lowDataMode}
               onValueChange={onLowDataModeChange}
-              thumbColor={switchThumbColor}
-              trackColor={switchTrack}
-              ios_backgroundColor={switchTrack.false}
+              size="small"
+              activeColor={toggleActiveColor}
+              inactiveColor={toggleInactiveColor}
             />
           </View>
           <View style={dynamicStyles.row}>
@@ -130,12 +127,12 @@ export default function AppPreferenceView({
               <FontAwesome name="exchange" size={18} color="#111318" />
             </View>
             <Text style={dynamicStyles.rowLabel}>Sync over Wi-Fi</Text>
-            <Switch
+            <Toggle
               value={syncOverWifi}
               onValueChange={onSyncOverWifiChange}
-              thumbColor={switchThumbColor}
-              trackColor={switchTrack}
-              ios_backgroundColor={switchTrack.false}
+              size="small"
+              activeColor={toggleActiveColor}
+              inactiveColor={toggleInactiveColor}
             />
           </View>
         </View>

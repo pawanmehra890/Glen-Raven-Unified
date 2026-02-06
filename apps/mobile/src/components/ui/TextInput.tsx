@@ -31,6 +31,12 @@ export interface TextInputProps {
   appearance?: TextInputAppearance;
   /** Custom color for the eye icon (when secureTextEntry is true) */
   eyeIconColor?: string;
+  /** Custom border color */
+  borderColor?: string;
+  /** Custom background color */
+  backgroundColor?: string;
+  /** Custom border radius */
+  borderRadius?: number;
 }
 
 const { fontSize } = typography;
@@ -52,6 +58,9 @@ export const TextInput: React.FC<TextInputProps> = ({
   onBlur,
   appearance = 'default',
   eyeIconColor,
+  borderColor,
+  backgroundColor,
+  borderRadius,
 }) => {
   const { colors } = useTheme();
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -71,6 +80,7 @@ export const TextInput: React.FC<TextInputProps> = ({
   const isUnderlined = appearance === 'underlined';
 
   const getBorderColor = () => {
+    if (borderColor) return borderColor;
     if (isFilled) return 'transparent';
     if (error) return colors['app-input-border-error'];
     if (isFocused) return colors['app-input-border-focused'];
@@ -78,6 +88,7 @@ export const TextInput: React.FC<TextInputProps> = ({
   };
 
   const getBackgroundColor = () => {
+    if (backgroundColor) return backgroundColor;
     if (error) return colors['app-input-bg-error'];
     if (isUnderlined) return '#FFFFFF';
     if (isFilled) return FILLED_BACKGROUND;
@@ -86,11 +97,14 @@ export const TextInput: React.FC<TextInputProps> = ({
 
   const getBorderWidth = () => {
     if (isUnderlined) return 0;
-    if (isFilled) return 0;
+    if (isFilled && !borderColor) return 0;
     return 1;
   };
 
+  const getBorderTopWidth = () => (isUnderlined ? 1 : 0);
   const getBorderBottomWidth = () => (isUnderlined ? 1 : 0);
+  const getBorderLeftWidth = () => (isUnderlined ? 1 : 0);
+  const getBorderRightWidth = () => (isUnderlined ? 1 : 0);
 
   const dynamicStyles = styles(colors);
 
@@ -103,7 +117,11 @@ export const TextInput: React.FC<TextInputProps> = ({
             borderColor: getBorderColor(),
             backgroundColor: getBackgroundColor(),
             borderWidth: getBorderWidth(),
+            borderTopWidth: getBorderTopWidth(),
             borderBottomWidth: getBorderBottomWidth(),
+            borderLeftWidth: getBorderLeftWidth(),
+            borderRightWidth: getBorderRightWidth(),
+            ...(borderRadius !== undefined && { borderRadius }),
           },
         ]}
       >

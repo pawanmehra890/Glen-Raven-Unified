@@ -110,7 +110,7 @@ export default function MaterialProductScreen() {
     <TouchableOpacity
       style={dynamicStyles.itemContainer}
       activeOpacity={0.8}
-      //   onPress={() => onPressItem?.(item)}
+    //   onPress={() => onPressItem?.(item)}
     >
       <Image source={item.image} style={dynamicStyles.image} />
       <Text style={dynamicStyles.title} numberOfLines={2}>
@@ -129,7 +129,7 @@ export default function MaterialProductScreen() {
           onBack={() => {
             router.back();
           }}
-          onRightPress={() => {}}
+          onRightPress={() => { }}
         />
         <View style={dynamicStyles.productsHeaderRow}>
           <FlatList
@@ -147,7 +147,7 @@ export default function MaterialProductScreen() {
             <Text style={dynamicStyles.sectionTitle}>Shop {item.title}</Text>
             <Filter />
           </View>
-          <View></View>
+          {/* <View></View> */}
 
           <View style={dynamicStyles.recommendedGrid}>
             {recommendedData.map((item, index) => (
@@ -186,7 +186,7 @@ const styles = (colors: any) =>
       fontWeight: fontWeight.medium,
       marginBottom: margin.lg,
       marginTop: margin['2xl'],
-      marginHorizontal: margin.xl,
+      // marginHorizontal: margin.xl,
     },
     productsHeaderRow: {
       paddingLeft: padding.xl,
@@ -202,7 +202,7 @@ const styles = (colors: any) =>
       flexWrap: 'wrap',
       paddingRight: padding.md,
       justifyContent: 'space-between',
-      marginTop: margin.xl,
+      // marginTop: margin.xl,
     },
     gridItem: {
       width: '50%',

@@ -21,7 +21,14 @@ import CreateOrderRightBar, {
 import type { OrderSummaryItem } from '@/components/dashboard/order-tracking/order-summary';
 import { useTabsStore } from '@glen-raven/shared';
 import { getTabContent } from '@/utils/tabContentMap';
-import { DocumentAddIcon, GridIcon, DollarIcon, DiscountIcon, Truck2Icon, PencilIcon } from '@/assets/icons';
+import {
+  DocumentAddIcon,
+  GridIcon,
+  DollarIcon,
+  DiscountIcon,
+  Truck2Icon,
+  PencilIcon,
+} from '@/assets/icons';
 import { Button } from '@/components/ui/button';
 import SpecialServicesModalBase from '@/components/dashboard/modals/create-order/special-services';
 import AddHeaderLevelChargesModal from '@/components/dashboard/modals/create-order/add-header-level-charges';
@@ -184,12 +191,11 @@ const cartItems: CartInProductItem[] = [
     originalPrice: '$32.00 – $45.00',
     currentPrice: '$130.00',
     status: 'In Stock',
-    sidemarks: [{ label: '743969' },
-    { label: 'Sea green' },
-    { label: 'Sidemarks', icon: <DocumentAddIcon className="w-4 h-4" /> },
-    { label: 'Line Notes', icon: <DocumentAddIcon className="w-4 h-4" /> }
-
-
+    sidemarks: [
+      { label: '743969' },
+      { label: 'Sea green' },
+      { label: 'Sidemarks', icon: <DocumentAddIcon className="w-4 h-4" /> },
+      { label: 'Line Notes', icon: <DocumentAddIcon className="w-4 h-4" /> },
     ],
     actionChips: ['Allocation', 'Charge', 'Discounts'],
   },
@@ -206,9 +212,11 @@ const cartItems: CartInProductItem[] = [
     originalPrice: '$229.99 – $320.01',
     currentPrice: '$110.56 – $129.99',
     status: 'In Stock',
-    sidemarks: [{ label: 'Sidemarks', icon: <PencilIcon className="w-4 h-4" /> }],
+    sidemarks: [
+      { label: 'Sidemarks', icon: <PencilIcon className="w-4 h-4" /> },
+    ],
     actionChips: ['Allocation', 'Charge', 'Discounts'],
-  }
+  },
 ];
 
 // Simple static order summary data for now
@@ -257,19 +265,20 @@ const CartInProducts = () => {
  const [showSummary, setShowSummary] = useState(false);
  
   // Map base tasks to tasks with behavior (open modals)
-  const createOrderTasks: CreateOrderTaskItem[] = baseCreateOrderTasks.map(task => {
-    if (task.id === 'special-services') {
-      return { ...task, onAction: () => setShowSpecialServices(true) };
-    }
-    if (task.id === 'charges') {
-      return { ...task, onAction: () => setShowHeaderCharges(true) };
-    }
-    if (task.id === 'discounts') {
-      return { ...task, onAction: () => setShowHeaderDiscounts(true) };
-    }
-    if (task.id === 'carrier-selection') {
-      return { ...task, onAction: () => setShowCarrierSelection(true) };
-    }
+  const createOrderTasks: CreateOrderTaskItem[] = baseCreateOrderTasks.map(
+    task => {
+      if (task.id === 'special-services') {
+        return { ...task, onAction: () => setShowSpecialServices(true) };
+      }
+      if (task.id === 'charges') {
+        return { ...task, onAction: () => setShowHeaderCharges(true) };
+      }
+      if (task.id === 'discounts') {
+        return { ...task, onAction: () => setShowHeaderDiscounts(true) };
+      }
+        if (task.id === 'carrier-selection') {
+          return { ...task, onAction: () => setShowCarrierSelection(true) };
+        }
     return task;
   });
   return (
@@ -336,9 +345,9 @@ const CartInProducts = () => {
 
               {/* Cart line items */}
               <div className="px-[24px] pb-6 space-y-4 bg-[#F9FAFB]">
-                <div className=''>
-                  <p className='text-[13px] pt-[12px] font-medium text-[#52525B] font-semibold'>
-                  Add to Cart
+                <div className="">
+                  <p className="text-[13px] pt-[12px] font-medium text-[#52525B] font-semibold">
+                    Add to Cart
                   </p>
                 </div>
                 {cartItems.map(item => (
@@ -395,29 +404,24 @@ const CartInProducts = () => {
             onClose={() => setShowSpecialServices(false)}
           />
         )}
-        {
-          showHeaderCharges && (
-            <AddHeaderLevelChargesModal
-              open={showHeaderCharges}
-              onClose={() => setShowHeaderCharges(false)}
-            />
-          )}
-        {
-          showHeaderDiscounts && (
-            <AddHeaderLevelDiscountsModal
-              open={showHeaderDiscounts}
-              onClose={() => setShowHeaderDiscounts(false)}
-            />
-          )
-        }
-        {
-          showLineCharges && (
-            <AddLineLevelChargesModal
-              open={showLineCharges}
-              onClose={() => setShowLineCharges(false)}
-            />
-          )
-        }
+        {showHeaderCharges && (
+          <AddHeaderLevelChargesModal
+            open={showHeaderCharges}
+            onClose={() => setShowHeaderCharges(false)}
+          />
+        )}
+        {showHeaderDiscounts && (
+          <AddHeaderLevelDiscountsModal
+            open={showHeaderDiscounts}
+            onClose={() => setShowHeaderDiscounts(false)}
+          />
+        )}
+        {showLineCharges && (
+          <AddLineLevelChargesModal
+            open={showLineCharges}
+            onClose={() => setShowLineCharges(false)}
+          />
+        )}
         {showLineDiscounts && (
           <AddLineLevelDiscountsModal
             open={showLineDiscounts}

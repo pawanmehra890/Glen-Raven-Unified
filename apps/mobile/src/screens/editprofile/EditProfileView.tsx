@@ -106,16 +106,14 @@ export default function EditProfileView({
       >
         {INPUT_CONFIG.map(
           ({ key, placeholder, Icon, keyboardType, isDropdown }) => {
-            const iconNode = (
-              <Icon width={20} height={20} color={ICON_COLOR} />
-            );
+            const iconNode = <Icon width={20} height={20} color={ICON_COLOR} />;
             if (isDropdown) {
               return (
                 <View key={key} style={dynamicStyles.inputWrap}>
                   <Dropdown
                     placeholder={placeholder}
                     value={form[key] ?? ''}
-                    onSelect={(value) => onUpdateField(key, value)}
+                    onSelect={value => onUpdateField(key, value)}
                     options={CITY_OPTIONS}
                     icon={iconNode}
                     containerStyle={dynamicStyles.inputContainer}
@@ -128,7 +126,7 @@ export default function EditProfileView({
                 <TextInput
                   placeholder={placeholder}
                   value={form[key] ?? ''}
-                  onChangeText={(text) => onUpdateField(key, text)}
+                  onChangeText={text => onUpdateField(key, text)}
                   keyboardType={keyboardType}
                   icon={iconNode}
                   appearance="filled"

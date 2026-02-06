@@ -29,14 +29,12 @@ import type { ShippingAddress } from './index';
 interface Props {
   addresses: ShippingAddress[];
   onAdd?: () => void;
-  onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
 }
 
 export default function ShippingAddressesView({
   addresses,
   onAdd,
-  onEdit,
   onDelete,
 }: Props) {
   const router = useRouter();
@@ -45,8 +43,16 @@ export default function ShippingAddressesView({
   const dynamicStyles = styles(colors);
 
   const handleEdit = (id: string) => {
-    router.push('/updateaddress'); // keep your existing route
-    onEdit?.(id);
+    const addressToEdit = addresses.find(a => a.id === id);
+    if (addressToEdit) {
+      router.push({
+        pathname: '/updateaddress',
+        params: {
+          addressId: id,
+          addressData: JSON.stringify(addressToEdit),
+        },
+      });
+    }
   };
 
   return (

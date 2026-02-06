@@ -47,7 +47,7 @@ export type SpecialServicesModalBaseProps = {
 };
 
 // Base modal component (controlled via props)
- const SpecialServicesModalBase = ({
+const SpecialServicesModalBase = ({
   open,
   onClose,
 }: SpecialServicesModalBaseProps) => {
@@ -59,8 +59,6 @@ export type SpecialServicesModalBaseProps = {
 
   return (
     <>
-    
-
       <Modal
         open={open}
         onClose={onClose}

@@ -301,7 +301,7 @@ const styles = (colors: any) =>
     content: {
       paddingHorizontal: paddingTokens.xl,
       paddingTop: margin.lg,
-      paddingBottom: margin.xl,
+      paddingBottom: 80,
     },
 
     title: {

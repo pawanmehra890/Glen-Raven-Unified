@@ -107,7 +107,10 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             </p>
           )}
         </div>
-        <QuantityAndActions unitLabel={unitLabel} onAddToCart={handleAddToCart} />
+        <QuantityAndActions
+          unitLabel={unitLabel}
+          onAddToCart={handleAddToCart}
+        />
       </div>
     </div>
   );

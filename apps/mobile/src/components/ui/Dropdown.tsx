@@ -42,7 +42,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
   const [open, setOpen] = useState(false);
   const dynamicStyles = styles(colors);
 
-  const selectedOption = options.find((o) => o.value === value);
+  const selectedOption = options.find(o => o.value === value);
   const displayText = selectedOption?.label ?? (value || '');
   const showPlaceholder = !displayText;
 
@@ -56,10 +56,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
       <TouchableOpacity
         activeOpacity={0.8}
         onPress={() => setOpen(true)}
-        style={[
-          dynamicStyles.container,
-          error && dynamicStyles.containerError,
-        ]}
+        style={[dynamicStyles.container, error && dynamicStyles.containerError]}
       >
         {icon && <View style={dynamicStyles.icon}>{icon}</View>}
         <Text
@@ -106,7 +103,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
               style={dynamicStyles.optionsScroll}
               keyboardShouldPersistTaps="handled"
             >
-              {options.map((option) => (
+              {options.map(option => (
                 <TouchableOpacity
                   key={option.value}
                   style={dynamicStyles.optionRow}

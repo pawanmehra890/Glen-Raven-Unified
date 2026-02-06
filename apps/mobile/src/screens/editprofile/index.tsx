@@ -18,27 +18,42 @@ export type EditProfileFormState = ProfileDetailsData;
 
 export default function EditProfileController() {
   const router = useRouter();
-  const params = useLocalSearchParams<Partial<Record<keyof ProfileDetailsData, string>>>();
+  const params =
+    useLocalSearchParams<Partial<Record<keyof ProfileDetailsData, string>>>();
   const [form, setForm] = useState<EditProfileFormState>({ ...MOCK_PROFILE });
 
   useEffect(() => {
     const keys: (keyof ProfileDetailsData)[] = [
-      'firstName', 'lastName', 'email', 'phone',
-      'country', 'city', 'state', 'zipCode',
+      'firstName',
+      'lastName',
+      'email',
+      'phone',
+      'country',
+      'city',
+      'state',
+      'zipCode',
     ];
     const fromParams: Partial<EditProfileFormState> = {};
-    keys.forEach((key) => {
+    keys.forEach(key => {
       const v = params[key];
       if (v != null && typeof v === 'string') fromParams[key] = v;
     });
-    setForm((prev) =>
-      Object.keys(fromParams).length > 0 ? { ...prev, ...fromParams } : { ...MOCK_PROFILE }
+    setForm(prev =>
+      Object.keys(fromParams).length > 0
+        ? { ...prev, ...fromParams }
+        : { ...MOCK_PROFILE }
     );
   }, []);
 
-  const updateField = useCallback(<K extends keyof EditProfileFormState>(key: K, value: EditProfileFormState[K]) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
-  }, []);
+  const updateField = useCallback(
+    <K extends keyof EditProfileFormState>(
+      key: K,
+      value: EditProfileFormState[K]
+    ) => {
+      setForm(prev => ({ ...prev, [key]: value }));
+    },
+    []
+  );
 
   const handleSaveAndExit = useCallback(() => {
     // TODO: Replace with real API call to save profile

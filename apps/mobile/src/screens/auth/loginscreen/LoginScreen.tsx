@@ -17,6 +17,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Controller, useWatch } from 'react-hook-form';
 import { useRouter } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const { fontSize, fontWeight } = typography;
 
@@ -51,8 +52,14 @@ export const LoginScreen: React.FC = () => {
 
   const isEmailEntered = emailValue && emailValue.trim().length > 0;
 
-  const handleSubmit = () => {
-    router.replace({ pathname: '/(tabs)', params: { isGuest: 'false' } })
+  const handleSubmit = async () => {
+    await AsyncStorage.setItem('isGuest', 'false');
+    router.replace({ pathname: '/(tabs)', params: { isGuest: 'false' } });
+  };
+
+  const handleBrowseAsGuest = async () => {
+    await AsyncStorage.setItem('isGuest', 'true');
+    router.replace({ pathname: '/(tabs)', params: { isGuest: 'true' } });
   };
 
   const handleForgotPassword = () => {
@@ -174,7 +181,7 @@ export const LoginScreen: React.FC = () => {
           />
           <Button
             title="Browse as a Guest"
-            onPress={() => router.replace({ pathname: '/(tabs)', params: { isGuest: 'true' } })}
+            onPress={handleBrowseAsGuest}
             variant="secondary"
             fullWidth
             size="large"
@@ -260,13 +267,13 @@ const styles = (colors: any) =>
     passwordContainer: {
       marginBottom: 16,
       shadowColor: '#000',
-      shadowOffset: {
-        width: 0,
-        height: 2,
-      },
-      shadowOpacity: 0.12,
-      shadowRadius: 6,
-      elevation: 4,
+      // shadowOffset: {
+      //   width: 0,
+      //   height: 2,
+      // },
+      // shadowOpacity: 0.12,
+      // shadowRadius: 6,
+      // elevation: 4,
     },
     optionsContainer: {
       flexDirection: 'row',

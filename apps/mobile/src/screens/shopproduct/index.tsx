@@ -1,3 +1,4 @@
+import { Filter } from '@/assets/icons';
 import { typography, margin, padding, useTheme } from '@glen-raven/ui/themes';
 import { View, Text, StyleSheet, FlatList, ScrollView } from 'react-native';
 import CategoryCard from './CategoryCard';
@@ -5,6 +6,7 @@ import WideBannerCard from './WideBannerCard';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ProductCard from '@/src/components/ui/dashboardscreencomponent/ProductCard';
 import { useRouter } from 'expo-router';
+import FilterChip from './FilterChip';
 
 const categories = [
   { title: 'Awning', image: require('@/assets/images/shop_product_01img.jpg') },
@@ -74,6 +76,14 @@ export default function ShopScreen({ }: ShopScreenProps) {
     },
   ];
 
+  const filter = [
+    "All",
+    "Fabric",
+    "Hardware",
+    "Trim & Cord",
+    "Clean, Protect, Adhere",
+  ]
+
   const movetoMaterialProduct = (item: any) => {
     router.push({ pathname: '/materialproduct', params: item });
   };
@@ -107,7 +117,20 @@ export default function ShopScreen({ }: ShopScreenProps) {
             title="Designer and workrooms"
             image={require('@/assets/images/shop_product_05img.jpg')}
           />
+          <View style={dynamicStyles.shopbytext}>
+            <Text style={dynamicStyles.sectionTitle}>Shop by Products</Text>
+            <Filter />
 
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {/* {filter.map((item, index) => ( */}
+            <FilterChip label={"All"} active />
+            <FilterChip label={"Fabric"} />
+            <FilterChip label={"Hardware"} />
+            <FilterChip label={"Trim & Cord"} />
+            <FilterChip label={"Clean, Protect, Adhere"} />
+            {/* ))} */}
+          </ScrollView>
           <View style={dynamicStyles.recommendedGrid}>
             {recommendedData.map((item, index) => (
               <View key={index} style={dynamicStyles.gridItem}>
@@ -149,7 +172,7 @@ const styles = (colors: any) =>
       fontWeight: fontWeight.medium,
       marginBottom: margin.lg,
       marginTop: margin['2xl'],
-      marginHorizontal: margin.xl,
+
     },
     productsHeaderRow: {
       paddingLeft: padding.xl,
@@ -157,7 +180,7 @@ const styles = (colors: any) =>
     shopbytext: {
       flexDirection: 'row',
       justifyContent: 'space-between',
-      marginRight: margin.xl,
+      marginRight: margin['2xl'],
       alignItems: 'center',
     },
     recommendedGrid: {

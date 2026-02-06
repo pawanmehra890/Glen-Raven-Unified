@@ -51,7 +51,14 @@ const CustomerSelectModal = ({
       setCustomerName(data.customerName);
       setContactName(isControlled ? (value as string) : defaultValue);
     }
-  }, [open, data.customerName, data.contacts, isControlled, value, defaultValue]);
+  }, [
+    open,
+    data.customerName,
+    data.contacts,
+    isControlled,
+    value,
+    defaultValue,
+  ]);
 
   const selected = isControlled ? (value as string) : contactName;
 

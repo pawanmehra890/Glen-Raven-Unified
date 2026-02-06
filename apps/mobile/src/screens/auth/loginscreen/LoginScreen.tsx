@@ -52,7 +52,7 @@ export const LoginScreen: React.FC = () => {
   const isEmailEntered = emailValue && emailValue.trim().length > 0;
 
   const handleSubmit = () => {
-    router.replace({ pathname: '/(tabs)', params: { isGuest: 'false' } })
+    router.replace({ pathname: '/(tabs)', params: { isGuest: 'false' } });
   };
 
   const handleForgotPassword = () => {
@@ -174,7 +174,12 @@ export const LoginScreen: React.FC = () => {
           />
           <Button
             title="Browse as a Guest"
-            onPress={() => router.replace({ pathname: '/(tabs)', params: { isGuest: 'true' } })}
+            onPress={() =>
+              router.replace({
+                pathname: '/(tabs)',
+                params: { isGuest: 'true' },
+              })
+            }
             variant="secondary"
             fullWidth
             size="large"

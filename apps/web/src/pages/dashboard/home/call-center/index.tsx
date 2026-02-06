@@ -18,11 +18,12 @@ import QuickActions from '@/components/dashboard/quick-action/QuickActions';
 import OrderCard from '@/components/dashboard/search-cards/order-card';
 import CustomerCard from '@/components/dashboard/search-cards/custom-card';
 import SpecialServicesModal from '@/components/dashboard/modals/create-order/special-services';
-import AddChargesModal from '@/components/dashboard/modals/create-order/charges';
 import AddLineLevelChargesModal from '@/components/dashboard/modals/create-order/add-line-level-charges';
 import AddHeaderLevelChargesModal from '@/components/dashboard/modals/create-order/add-header-level-charges';
 import AddHeaderLevelDiscountsModal from '@/components/dashboard/modals/create-order/add-header-level-discounts';
 import AddLineLevelDiscountsModal from '@/components/dashboard/modals/create-order/add-line-level-discounts';
+import SelectCarrierModal from '@/components/dashboard/modals/create-order/select-carrier';
+import SummaryModal from '@/components/dashboard/modals/create-order/summary';
 
 // Dummy order data
 const dummyOrders = [
@@ -276,14 +277,13 @@ const CallCenterPersona = () => {
 
           <div className="relative">
             <SearchCommand
-
               items={dummyCustomers}
               CardComponent={CustomerCard}
               onSelect={customer => {
                 console.log('Selected customer:', customer);
                 const tabId = `customer-orders-${customer.customerId}`;
                 const tabContent = getTabContent('customer-orders');
-                
+
                 addTab({
                   id: tabId,
                   title: customer.companyName || 'Customer Orders',
@@ -329,6 +329,10 @@ const CallCenterPersona = () => {
           <AddLineLevelDiscountsModal />
 
           <SpecialServicesModal />
+
+          <SelectCarrierModal />
+
+          <SummaryModal />
         </div>
       </div>
     </>

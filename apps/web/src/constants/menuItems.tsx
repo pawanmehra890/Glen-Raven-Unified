@@ -28,6 +28,10 @@ const SearchProduct = lazy(
   () => import('@/pages/dashboard/tabs/business/product-search-cart')
 );
 
+const Allocation = lazy(
+  () => import('@/pages/dashboard/tabs/business/allocation')
+);
+
 export const callCenterMenuItems: INavigationItem[] = [
   {
     id: 'home',
@@ -85,7 +89,8 @@ export const callCenterMenuItems: INavigationItem[] = [
     id: 'returns',
     name: 'Returns',
     icon: DeliveryReturnIcon,
-    getContent: () => <p>under development</p>,
+    // getContent: () => <p>under development</p>,
+    getContent: () => <Allocation />,
     children: [
       {
         id: 'create-return',

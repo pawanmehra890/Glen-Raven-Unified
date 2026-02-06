@@ -18,6 +18,7 @@ interface ProductCardProps {
   flag: boolean;
   offer?: string;
   isGuest?: boolean;
+  onPress?: () => void;
 }
 
 const ProductCard: React.FC<ProductCardProps> = ({
@@ -30,6 +31,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
   flag,
   offer,
   isGuest,
+  onPress
 }) => {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
@@ -79,10 +81,8 @@ const ProductCard: React.FC<ProductCardProps> = ({
           </View>
         </View>
 
-        <TouchableOpacity style={dynamicStyles.addToCartButton}>
-          <Text style={dynamicStyles.addToCartText}>
-            {isGuest ? 'Login for Price' : 'ADD TO CART +'}
-          </Text>
+        <TouchableOpacity onPress={onPress} style={dynamicStyles.addToCartButton}>
+          <Text style={dynamicStyles.addToCartText}>{isGuest ? "Login for Price" : "ADD TO CART +"}</Text>
         </TouchableOpacity>
       </View>
     </View>

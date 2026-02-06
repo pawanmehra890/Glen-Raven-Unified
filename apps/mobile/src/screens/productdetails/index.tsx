@@ -94,14 +94,14 @@ export default function ProductDetailsScreen() {
       {
         id: '# 875618',
         title: 'Sunbrella® Awning / Marine 46" Canvas Navy 12345-0000',
-        price: '$39.00 - $41.23 /yard',
+        price: '$39.00 - $41.23 ',
         imageUrl: images[4],
         hasPlusBadge: true,
       },
       {
         id: '# 875619',
         title: 'Sunbrella® Awning / Marine 46" Stripe Coral 67890-0000',
-        price: '$67.50 - $87.45 /yard',
+        price: '$67.50 - $87.45',
         imageUrl: images[1],
         hasNewArrivalBadge: true,
       },
@@ -111,13 +111,13 @@ export default function ProductDetailsScreen() {
       {
         id: '# 875610',
         title: 'Sunbrella® Awning / Marine 46" Stone Grey 11111-0000',
-        price: '$21.00 - $34.44 /yard',
+        price: '$21.00 - $34.44',
         imageUrl: images[2],
       },
       {
         id: '# 875611',
         title: 'Sunbrella® Awning / Marine 46" Flame Red 22222-0000',
-        price: '$31 - $45.00 /yard',
+        price: '$31 - $45.00 ',
         imageUrl: images[3],
       },
     ];

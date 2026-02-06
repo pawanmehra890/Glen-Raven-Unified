@@ -95,7 +95,7 @@ const styles = (colors: any) =>
       borderRadius: borderRadius['2xl'],
       borderWidth: borderRadius.xss,
       borderColor: '#F0F2F5',
-      marginHorizontal: margin.xl,
+      marginHorizontal: margin['2xl'],
       // marginVertical: margin.md,
       overflow: 'hidden',
       flexDirection: 'row',

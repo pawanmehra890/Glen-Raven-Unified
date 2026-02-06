@@ -24,72 +24,63 @@ const categories = [
 const { fontSize, fontWeight } = typography;
 
 interface ShopScreenProps {
-    isGuest?: boolean;
+  isGuest?: boolean;
 }
 
 export default function ShopScreen({ isGuest = false }: ShopScreenProps) {
-    const { colors } = useTheme();
-    const dynamicStyles = styles(colors);
-    const router = useRouter();
-    const recommendedData = [
-        {
-            id: '#603125',
-            title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
-            price: '$1,000 - $1,000',
-            image: require('@/assets/images/Product_03.png'),
-            hasNewBadge: true,
-            offer: '56% off',
-        },
-        {
-            id: '#603126',
-            title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
-            price: '$17.24 - $19.03',
-            image: require('@/assets/images/Product_04.png'),
-            hasPlusBadge: true,
-        },
-        {
-            id: '#603127',
-            title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
-            price: '$17.24 - $19.03',
-            image: require('@/assets/images/Product_05.png'),
-            hasNewBadge: true,
-        },
-        {
-            id: '#603128',
-            title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
-            price: '$17.24 - $19.03',
-            image: require('@/assets/images/Product_06.png'),
-        },
-        {
-            id: '#603125',
-            title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
-            price: '$1,000 - $1,000',
-            image: require('@/assets/images/Product_03.png'),
-            hasPlusBadge: true,
-        },
-        {
-            id: '#603126',
-            title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
-            price: '$17.24 - $19.03',
-            image: require('@/assets/images/Product_04.png'),
-            hasNewBadge: true,
-            offer: '56% off',
-        },
+  const { colors } = useTheme();
+  const dynamicStyles = styles(colors);
+  const router = useRouter();
+  const recommendedData = [
+    {
+      id: '#603125',
+      title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
+      price: '$1,000 - $1,000',
+      image: require('@/assets/images/Product_03.png'),
+      hasNewBadge: true,
+      offer: '56% off',
+    },
+    {
+      id: '#603126',
+      title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
+      price: '$17.24 - $19.03',
+      image: require('@/assets/images/Product_04.png'),
+      hasPlusBadge: true,
+    },
+    {
+      id: '#603127',
+      title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
+      price: '$17.24 - $19.03',
+      image: require('@/assets/images/Product_05.png'),
+      hasNewBadge: true,
+    },
+    {
+      id: '#603128',
+      title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
+      price: '$17.24 - $19.03',
+      image: require('@/assets/images/Product_06.png'),
+    },
+    {
+      id: '#603125',
+      title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
+      price: '$1,000 - $1,000',
+      image: require('@/assets/images/Product_03.png'),
+      hasPlusBadge: true,
+    },
+    {
+      id: '#603126',
+      title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
+      price: '$17.24 - $19.03',
+      image: require('@/assets/images/Product_04.png'),
+      hasNewBadge: true,
+      offer: '56% off',
+    },
 
-    ];
-
-    const movetoMaterialProduct = (item: any) => {
-        router.push({ pathname: '/materialproduct', params: item });
-    }
-
-    return (
-        <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}    >
-            <ScrollView style={dynamicStyles.container} showsVerticalScrollIndicator={false}>
-                <Text style={dynamicStyles.header}>Shop Products</Text>
+  ];
 
   const movetoMaterialProduct = (item: any) => {
-    router.push('/materialproduct', item);
-  };
+    router.push({ pathname: '/materialproduct', params: item });
+  }
 
   return (
     <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
@@ -121,28 +112,20 @@ export default function ShopScreen({ isGuest = false }: ShopScreenProps) {
             image={require('@/assets/images/shop_product_05img.jpg')}
           />
 
-                    <View style={dynamicStyles.recommendedGrid}>
-                        {recommendedData.map((item, index) => (
-                            <View key={index} style={dynamicStyles.gridItem}>
-                                <ProductCard {...item} flag={false} isGuest={isGuest} />
-                            </View>
-                        ))}
-                    </View>
-                </View>
-                <View style={{ height: 50 }}></View>
-            </ScrollView>
-          </View>
-
           <View style={dynamicStyles.recommendedGrid}>
             {recommendedData.map((item, index) => (
               <View key={index} style={dynamicStyles.gridItem}>
-                <ProductCard {...item} flag={false} />
+                <ProductCard {...item} flag={false} isGuest={isGuest} />
               </View>
             ))}
           </View>
         </View>
         <View style={{ height: 50 }}></View>
       </ScrollView>
+
+
+
+
     </SafeAreaView>
   );
 }

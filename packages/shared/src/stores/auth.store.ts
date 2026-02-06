@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist, createJSONStorage, devtools } from 'zustand/middleware';
+import { devtools } from 'zustand/middleware';
 import type { User, AuthResponse } from '../types';
 
 interface AuthState {
@@ -16,51 +16,39 @@ interface AuthState {
 
 export const useAuthStore = create<AuthState>()(
   devtools(
-    persist(
-      (set, get) => ({
-        user: null,
-        accessToken: null,
-        refreshToken: null,
-        isAuthenticated: false,
+    (set, get) => ({
+      user: null,
+      accessToken: null,
+      refreshToken: null,
+      isAuthenticated: false,
 
-        setAuth: (data: AuthResponse) => {
+      setAuth: (data: AuthResponse) => {
+        set({
+          user: data.user,
+          accessToken: data.accessToken,
+          refreshToken: data.refreshToken,
+          isAuthenticated: true,
+        });
+      },
+
+      clearAuth: () => {
+        set({
+          user: null,
+          accessToken: null,
+          refreshToken: null,
+          isAuthenticated: false,
+        });
+      },
+
+      updateUser: (userData: Partial<User>) => {
+        const currentUser = get().user;
+        if (currentUser) {
           set({
-            user: data.user,
-            accessToken: data.accessToken,
-            refreshToken: data.refreshToken,
-            isAuthenticated: true,
+            user: { ...currentUser, ...userData },
           });
-        },
-
-        clearAuth: () => {
-          set({
-            user: null,
-            accessToken: null,
-            refreshToken: null,
-            isAuthenticated: false,
-          });
-        },
-
-        updateUser: (userData: Partial<User>) => {
-          const currentUser = get().user;
-          if (currentUser) {
-            set({
-              user: { ...currentUser, ...userData },
-            });
-          }
-        },
-      }),
-      {
-        name: 'auth-storage',
-        storage: createJSONStorage(() => localStorage),
-        partialize: state => ({
-          user: state.user,
-          accessToken: state.accessToken,
-          refreshToken: state.refreshToken,
-          isAuthenticated: state.isAuthenticated,
-        }),
-      }
-    ),
+        }
+      },
+    }),
     { name: 'AuthStore' }
   )
 );

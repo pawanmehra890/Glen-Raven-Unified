@@ -1,11 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'expo-router';
 import {
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
   View,
 } from 'react-native';
@@ -16,6 +15,7 @@ import {
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 
 import { Header } from '@/src/components/ui/Header';
+import { Toggle } from '@/src/components/ui/Toggle';
 
 import {
   borderRadius,
@@ -37,15 +37,6 @@ export default function SecurityView({ onChangePassword }: Props) {
 
   const [biometricsEnabled, setBiometricsEnabled] = useState(true);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
-
-  const switchTrack = useMemo(
-    () => ({
-      false: colors['app-switch-track-off'] ?? '#E2E4E8',
-      true: colors['app-switch-track-on'] ?? colors['app-button-primary-dark'] ?? '#001A4D',
-    }),
-    [colors]
-  );
-  const switchThumbColor = '#FFFFFF';
 
   const onLogoutAllDevices = () => {
     console.log('[Security] Logout all devices pressed');
@@ -105,13 +96,12 @@ export default function SecurityView({ onChangePassword }: Props) {
                 </Text>
               </View>
             </View>
-            <Switch
+            <Toggle
               value={biometricsEnabled}
               onValueChange={setBiometricsEnabled}
-              thumbColor={switchThumbColor}
-              trackColor={switchTrack}
-              ios_backgroundColor={switchTrack.false}
-              style={dynamicStyles.switchSm}
+              size="small"
+              activeColor="#00012B"
+              inactiveColor="#E5E7EB"
             />
           </View>
         </View>
@@ -131,13 +121,12 @@ export default function SecurityView({ onChangePassword }: Props) {
                 </Text>
               </View>
             </View>
-            <Switch
+            <Toggle
               value={twoFactorEnabled}
               onValueChange={setTwoFactorEnabled}
-              thumbColor={switchThumbColor}
-              trackColor={switchTrack}
-              ios_backgroundColor={switchTrack.false}
-              style={dynamicStyles.switchSm}
+              size="small"
+              activeColor="#135BEC"
+              inactiveColor="#E5E7EB"
             />
           </View>
         </View>
@@ -254,9 +243,6 @@ const styles = (colors: Record<string, string>) =>
       fontWeight: typography.fontWeight.regular,
       color: colors['app-text-muted'] ?? colors['app-login-subtitle'],
       letterSpacing: -0.5,
-    },
-    switchSm: {
-      transform: [{ scaleX: 0.85 }, { scaleY: 0.85 }],
     },
     logoutAllBtn: {
       marginTop: margin.md,

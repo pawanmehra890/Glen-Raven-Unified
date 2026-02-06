@@ -24,13 +24,14 @@ interface GradientConfig {
 export interface ButtonProps {
   title?: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'ghost' | 'circular';
+  variant?: 'primary' | 'primarySolid' | 'secondary' | 'ghost' | 'circular';
   size?: 'small' | 'medium' | 'large';
   disabled?: boolean;
   loading?: boolean;
   icon?: React.ElementType;
   containerStyle?: ViewStyle;
   textStyle?: TextStyle;
+  textColor?: string;
   fullWidth?: boolean;
   gradient?: GradientConfig;
 }
@@ -44,6 +45,7 @@ export const Button: React.FC<ButtonProps> = ({
   loading = false,
   containerStyle,
   textStyle,
+  textColor,
   fullWidth = false,
   gradient,
   icon: Icon,
@@ -54,7 +56,7 @@ export const Button: React.FC<ButtonProps> = ({
   const buttonContent = loading ? (
     <ActivityIndicator
       color={
-        variant === 'primary'
+        variant === 'primary' || variant === 'primarySolid'
           ? colors['app-button-text-light']
           : colors['app-button-text-dark']
       }
@@ -63,7 +65,12 @@ export const Button: React.FC<ButtonProps> = ({
     <Icon />
   ) : (
     <Text
-      style={[dynamicStyles.text, dynamicStyles[`text_${variant}`], textStyle]}
+      style={[
+        dynamicStyles.text,
+        dynamicStyles[`text_${variant}`],
+        textColor && { color: textColor },
+        textStyle,
+      ]}
     >
       {title}
     </Text>
@@ -147,6 +154,9 @@ const styles = (colors: any) =>
     primary: {
       backgroundColor: colors['app-button-primary-bg'],
     },
+    primarySolid: {
+      backgroundColor: colors['app-button-primary-dark'],
+    },
     secondary: {
       backgroundColor: colors['app-button-secondary-bg'],
     },
@@ -179,6 +189,11 @@ const styles = (colors: any) =>
       minHeight: 56,
     },
     text_primary: {
+      color: colors['app-button-text-light'],
+      fontSize: typography.fontSize.base,
+      fontWeight: typography.fontWeight.semibold,
+    },
+    text_primarySolid: {
       color: colors['app-button-text-light'],
       fontSize: typography.fontSize.base,
       fontWeight: typography.fontWeight.semibold,

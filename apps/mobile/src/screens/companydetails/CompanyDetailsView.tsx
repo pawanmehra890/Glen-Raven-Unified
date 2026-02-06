@@ -30,6 +30,10 @@ export default function CompanyDetailsView({ company, onEdit }: Props) {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
 
+  const handleBack = () => {
+    router.replace('/profile');
+  };
+
   const cityStateZip = [
     company?.city?.trim(),
     company?.state?.trim(),
@@ -45,7 +49,7 @@ export default function CompanyDetailsView({ company, onEdit }: Props) {
     >
       <Header
         title="Company Details"
-        onBack={() => router.back()}
+        onBack={handleBack}
         {...(onEdit
           ? {
               onRightPress: onEdit,

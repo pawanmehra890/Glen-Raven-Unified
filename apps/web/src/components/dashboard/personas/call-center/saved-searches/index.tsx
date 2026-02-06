@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import DashboardCard, {
   CardPrimaryText,
+  CardSecondaryText,
 } from '@/components/dashboard/DashboardCard';
 
 interface SavedItem {
@@ -63,9 +64,9 @@ const SavedSearches = () => {
             {items.map(it => (
               <li key={it.id} className="flex items-center justify-between">
                 <div className="flex-1">
-                  <CardPrimaryText color="text-grey-500">
+                  <CardSecondaryText color="text-grey-500 text-sm">
                     {it.label}
-                  </CardPrimaryText>
+                  </CardSecondaryText>
                 </div>
                 <button
                   onClick={() => console.log('run', it.label)}

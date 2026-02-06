@@ -41,7 +41,7 @@ const styles = (colors: any) =>
       backgroundColor: colors['app-button-primary-dark'],
     },
     text: {
-      fontSize: 14,
+      fontSize: 13,
       fontWeight: '500',
       color: colors.foreground,
     },

@@ -16,12 +16,13 @@ import {
 } from '@/assets/icons';
 import { INavigationItem } from '@/constants/navigation';
 
-
 // Lazy load tab components
 const AllOrders = lazy(
   () => import('@/pages/dashboard/tabs/orders/order-table')
 );
-const AllBusiness = lazy(() => import('@/pages/dashboard/tabs/business/all-list'));
+const AllBusiness = lazy(
+  () => import('@/pages/dashboard/tabs/business/all-list')
+);
 
 const SearchProduct = lazy(
   () => import('@/pages/dashboard/tabs/business/product-search-cart')
@@ -29,6 +30,11 @@ const SearchProduct = lazy(
 const CartInProducts = lazy(
   () => import('@/pages/dashboard/tabs/business/cart-in-products')
 );
+
+const Allocation = lazy(
+  () => import('@/pages/dashboard/tabs/business/allocation')
+);
+
 export const callCenterMenuItems: INavigationItem[] = [
   {
     id: 'home',
@@ -93,7 +99,8 @@ export const callCenterMenuItems: INavigationItem[] = [
     id: 'returns',
     name: 'Returns',
     icon: DeliveryReturnIcon,
-    getContent: () => <p>under development</p>,
+    // getContent: () => <p>under development</p>,
+    getContent: () => <Allocation />,
     children: [
       {
         id: 'create-return',

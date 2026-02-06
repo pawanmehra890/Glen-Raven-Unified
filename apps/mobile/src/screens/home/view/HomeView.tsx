@@ -4,27 +4,22 @@ import WideBanner from '@/src/components/ui/dashboardscreencomponent/WideBanner'
 import ProductCard from '@/src/components/ui/dashboardscreencomponent/ProductCard';
 import MembershipCard from '@/src/components/ui/dashboardscreencomponent/MembershipCard';
 import CategoryCard from '@/src/components/ui/dashboardscreencomponent/CategoryCard';
+import AddQuantityPopup from '@/src/components/ui/AddQuantityPopup';
 import { typography, padding, margin } from '@glen-raven/ui';
-import React from 'react';
-import {
-  ScrollView,
-  StyleSheet,
-  View,
-  Text,
-  TouchableOpacity,
-} from 'react-native';
+import BottomSheet from '@/src/components/ui/BottomSheet';
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, View, Text, TouchableOpacity, } from 'react-native';
 import { useTheme } from '@glen-raven/ui/themes';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const { fontSize, fontWeight } = typography;
 
-interface HomeViewProps {
-  isGuest?: boolean;
-}
 
-const HomeView: React.FC<HomeViewProps> = ({ isGuest = false }) => {
+const HomeView: React.FC<HomeViewProps> = () => {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
+
+  const [isAddressSheetOpen, setIsAddressSheetOpen] = useState(false);
   const carouselList = [
     {
       label: 'Shipping is |50%| Cheaper',
@@ -114,6 +109,19 @@ const HomeView: React.FC<HomeViewProps> = ({ isGuest = false }) => {
     },
   ];
 
+  const onCloseAddressSheet = () => {
+    setIsAddressSheetOpen(false);
+  }
+
+  const handleProductCardPress = () => {
+    console.log('handleProductCardPress called');
+
+    console.log('Current isAddressSheetOpen:', isAddressSheetOpen);
+
+    console.log('Setting isAddressSheetOpen to true');
+    setIsAddressSheetOpen(true);
+  }
+
   return (
     <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
       <ScrollView
@@ -132,7 +140,7 @@ const HomeView: React.FC<HomeViewProps> = ({ isGuest = false }) => {
           contentContainerStyle={dynamicStyles.horizontalScroll}
         >
           {continueShoppingData.map((item, index) => (
-            <ProductCard key={index} {...item} flag={true} isGuest={isGuest} />
+            <ProductCard key={index} {...item} flag={true} onPress={handleProductCardPress} />
           ))}
         </ScrollView>
         <MembershipCard />
@@ -169,11 +177,25 @@ const HomeView: React.FC<HomeViewProps> = ({ isGuest = false }) => {
         <View style={dynamicStyles.recommendedGrid}>
           {recommendedData.map((item, index) => (
             <View key={index} style={dynamicStyles.gridItem}>
-              <ProductCard {...item} flag={false} isGuest={isGuest} />
+              <ProductCard {...item} flag={false} />
             </View>
           ))}
         </View>
+        <BottomSheet
+          visible={isAddressSheetOpen}
+          onClose={onCloseAddressSheet}
+          title=""
+          leftActionLabel=""
+          onLeftActionPress={onCloseAddressSheet}
+          handleColor="#626262"
+          maxHeightPct={0.78}
+        >
+
+          <AddQuantityPopup onClose={onCloseAddressSheet} />
+
+        </BottomSheet>
       </ScrollView>
+
     </SafeAreaView>
   );
 };

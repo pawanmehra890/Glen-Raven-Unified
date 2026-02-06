@@ -44,58 +44,57 @@ const DiscountedRemnants: React.FC<DiscountedRemnantsProps> = ({
               <div className="w-full py-4">
                 {/* Product swatch + details row */}
                 <div className="flex gap-[10px] items-center">
-                <div className="h-[50px] w-[80px] shrink-0 overflow-hidden rounded-lg bg-[#DCD8CE]">
-                  {item.imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={item.imageUrl}
-                      alt=""
-                      className="h-full w-full object-cover"
-                    />
-                  ) : null}
-                </div>
-                <div className="">
-                  <p className="text-[12px] font-semibold text-foreground-default leading-tight">
-                    {item.productName}
-                  </p>
-                  <div>
-                    <p className="text-[10px] text-muted-text mt-0.5">
-                      {item.sku} {item.yardage} {item.unitLabel ?? 'Yard'}
-                    </p>
+                  <div className="h-[50px] w-[80px] shrink-0 overflow-hidden rounded-lg bg-[#DCD8CE]">
+                    {item.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={item.imageUrl}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                    ) : null}
                   </div>
-                </div>
+                  <div className="">
+                    <p className="text-[12px] font-semibold text-foreground-default leading-tight">
+                      {item.productName}
+                    </p>
+                    <div>
+                      <p className="text-[10px] text-muted-text mt-0.5">
+                        {item.sku} {item.yardage} {item.unitLabel ?? 'Yard'}
+                      </p>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Product details & pricing + Add to Cart */}
                 <div className="min-w-0 flex-1 flex justify-between items-end mt-1">
-                <div className="flex flex-col gap-1 mt-1">
-                  {item.discountLabel && (
-                    <span className="inline-flex w-fit text-[10px] font-medium text-[#4CAF50]">
-                      {item.discountLabel}
-                    </span>
-                  )}
-                  <div className="flex  items-baseline gap-2">
-                    {item.originalPrice && (
-                      <span className="text-[10px] text-red-600 line-through">
-                        {item.originalPrice}
+                  <div className="flex flex-col gap-1 mt-1">
+                    {item.discountLabel && (
+                      <span className="inline-flex w-fit text-[10px] font-medium text-[#4CAF50]">
+                        {item.discountLabel}
                       </span>
                     )}
-                    <span className="text-[10px] font-medium text-foreground-default">
-                      {item.currentPriceRange} /{item.unitLabel ?? 'Yard'}
-                    </span>
+                    <div className="flex  items-baseline gap-2">
+                      {item.originalPrice && (
+                        <span className="text-[10px] text-red-600 line-through">
+                          {item.originalPrice}
+                        </span>
+                      )}
+                      <span className="text-[10px] font-medium text-foreground-default">
+                        {item.currentPriceRange} /{item.unitLabel ?? 'Yard'}
+                      </span>
+                    </div>
                   </div>
+                  <Button
+                    variant="tertiary"
+                    size="sm"
+                    className="h-[28px] text-[12px] shrink-0 rounded-sm  text-white hover:bg-[#2563EB]"
+                    onClick={() => onAddToCart?.(item)}
+                  >
+                    Add to Cart
+                    <PlusIcon className="w-4 h-4" />
+                  </Button>
                 </div>
-                <Button
-                  variant="tertiary"
-                  size="sm"
-                  className="h-[28px] text-[12px] shrink-0 rounded-sm  text-white hover:bg-[#2563EB]"
-                  onClick={() => onAddToCart?.(item)}
-                >
-                  Add to Cart
-                  <PlusIcon className="w-4 h-4" />
-                </Button>
-              </div>
-
               </div>
               {index < items.length - 1 && <Divider />}
             </React.Fragment>

@@ -16,21 +16,28 @@ export default function ProfileController() {
   useEffect(() => {
     // TODO: Replace with real API call here
     setProfile({
-      firstName: 'Ufran',
-      lastName: 'Shaikh',
-      email: 'contact@companyname.com',
-      phone: '707-123-2343',
+      firstName: 'Alexander',
+      lastName: 'Sterling',
+      email: 'alex.sterling@enterprise.com',
+      phone: '+1 (555) 012-3456',
     });
   }, []);
 
   return (
     <ProfileView
       profile={profile}
+      onGoToAppPreference={() => router.push('/apppreference')}
       onGoToCompanyDetails={() => router.push('/companydetails')}
       onGoToShippingAddresses={() => router.push('/shippingaddresses')}
       onGoToMyList={() => router.push('/mylist')}
       onGoToQuickOrder={() => router.push('/quickorder')}
       onGoToSecurity={() => router.push('/security')}
+      onGoToCustomerCare={() => router.push('/customercare')}
+      onGoToTermsAndConditions={() => router.push('/termsandconditions')}
+      onGoToPolicies={() => router.push('/policies')}
+      onGoToChatWithUs={() => router.push('/chatwithus')}
+      onGoToPaymentMethods={() => router.push('/paymentmethods')}
+      onGoToProfileDetails={() => router.push('/profiledetails')}
       onLogout={() => router.replace('/login')}
     />
   );

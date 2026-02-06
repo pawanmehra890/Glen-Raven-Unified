@@ -58,9 +58,8 @@ const CustomersTable = ({
       if (content && tabId) {
         updateTabContent(tabId, content, tabTitle);
       }
-      
-      onCellClick?.(rowData, 'Customer ID');
 
+      onCellClick?.(rowData, 'Customer ID');
     } else {
       setSelectedCustomer(rowData);
       setIsDrawerOpen(true);

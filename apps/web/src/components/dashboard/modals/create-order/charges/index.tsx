@@ -5,6 +5,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import DataTableList from '@/components/dashboard/table/data-table-list';
 import { useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -369,106 +370,67 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
 
           {/* added items list */}
           {type === 'line-level' && (
-            <div className="col-span-12 space-y-2">
-              <div className="p-4 bg-gray-50 rounded-md flex flex-col gap-3">
-                <div className="flex items-center justify-between">
-                  <div className="text-Neutral-Foreground-1-Rest text-sm font-semibold leading-5">
-                    Added ({addedCharges.length})
-                  </div>
-                </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-200">
-                    <thead>
-                      <tr className="border-b border-gray-300">
-                        <th className="pb-2 text-center text-gray-500 text-xs font-bold">
-                          Charge Category
-                        </th>
-                        <th className="pb-2 text-center text-gray-500 text-xs font-bold">
-                          Charge Name
-                        </th>
-                        <th className="pb-2 text-center text-gray-500 text-xs font-bold">
-                          Charge Amount
-                        </th>
-                        <th className="pb-2 text-center text-gray-500 text-xs font-bold">
-                          Instruction Notes
-                        </th>
-                        <th className="pb-2 text-center text-gray-500 text-xs font-bold">
-                          Priority
-                        </th>
-                        <th className="pb-2 text-center text-gray-500 text-xs font-bold">
-                          Actions
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {addedCharges.length === 0 ? (
-                        <tr className="border-b border-gray-100">
-                          <td
-                            colSpan={6}
-                            className="py-4 text-center text-gray-500 text-sm"
-                          >
-                            No charges added yet. Add a charge using the form
-                            above.
-                          </td>
-                        </tr>
-                      ) : (
-                        addedCharges.map(charge => (
-                          <tr
-                            key={charge.id}
-                            className="border-b border-gray-100"
-                          >
-                            <td className="py-2 px-2 text-center text-gray-600 text-sm font-normal">
-                              {chargeCategoryOptions.find(
-                                opt => opt.value === charge.chargeCategory
-                              )?.label || charge.chargeCategory}
-                            </td>
-                            <td className="py-2 px-2 text-center text-gray-600 text-sm font-normal">
-                              {chargeNameOptions.find(
-                                opt => opt.value === charge.chargeName
-                              )?.label || charge.chargeName}
-                            </td>
-                            <td className="py-2 px-2 text-center text-gray-600 text-sm font-normal">
-                              ${charge.chargeAmount}
-                            </td>
-                            <td className="py-2 px-2 text-center text-gray-600 text-sm font-normal max-w-xs truncate">
-                              {charge.note}
-                            </td>
-                            <td className="py-2 px-2 text-center text-gray-600 text-sm font-normal">
-                              <div className="flex justify-center gap-2">
-                                {charge.highPriority && (
-                                  <span className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded">
-                                    High
-                                  </span>
-                                )}
-                                {charge.internal && (
-                                  <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
-                                    Internal
-                                  </span>
-                                )}
-                                {!charge.highPriority && !charge.internal && (
-                                  <span className="text-gray-400">-</span>
-                                )}
-                              </div>
-                            </td>
-                            <td className="py-2 px-2 text-center">
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleRemoveCharge(charge.id)}
-                                className="text-red-600 hover:text-red-700"
-                              >
-                                Remove
-                              </Button>
-                            </td>
-                          </tr>
-                        ))
+            <DataTableList<AddedCharge>
+              title="Added"
+              data={addedCharges}
+              columns={[
+                {
+                  header: 'Charge Category',
+                  key: 'chargeCategory',
+                  render: charge =>
+                    chargeCategoryOptions.find(
+                      opt => opt.value === charge.chargeCategory
+                    )?.label || charge.chargeCategory,
+                },
+                {
+                  header: 'Charge Name',
+                  key: 'chargeName',
+                  render: charge =>
+                    chargeNameOptions.find(
+                      opt => opt.value === charge.chargeName
+                    )?.label || charge.chargeName,
+                },
+                {
+                  header: 'Charge Amount',
+                  key: 'chargeAmount',
+                  render: charge => `$${charge.chargeAmount}`,
+                },
+                {
+                  header: 'Instruction Notes',
+                  key: 'note',
+                  render: charge => (
+                    <span className="max-w-xs truncate block">
+                      {charge.note}
+                    </span>
+                  ),
+                },
+                {
+                  header: 'Priority',
+                  key: 'highPriority',
+                  render: charge => (
+                    <div className="flex justify-center gap-2">
+                      {charge.highPriority && (
+                        <span className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded">
+                          High
+                        </span>
                       )}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
+                      {charge.internal && (
+                        <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
+                          Internal
+                        </span>
+                      )}
+                      {!charge.highPriority && !charge.internal && (
+                        <span className="text-gray-400">-</span>
+                      )}
+                    </div>
+                  ),
+                },
+              ]}
+              emptyMessage="No charges added yet. Add a charge using the form above."
+              onRemove={handleRemoveCharge}
+              removeButtonText="Remove"
+              showRemoveButton
+            />
           )}
         </div>
       </div>

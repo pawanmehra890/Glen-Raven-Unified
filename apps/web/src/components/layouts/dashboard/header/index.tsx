@@ -2,7 +2,7 @@ import { ChevronDownIcon } from '@/assets/icons';
 import Logo from '@/assets/images/logo.png';
 import { Link, useNavigate } from 'react-router';
 import user from '@/assets/images/user.png';
-import { useAuthStore } from '@glen-raven/shared';
+import { useAuthStore, useTabsStore } from '@glen-raven/shared';
 import {
   Popover,
   PopoverContent,
@@ -13,10 +13,12 @@ import { Button } from '@/components/ui/button';
 const Header = () => {
   const authUser = useAuthStore(state => state.user);
   const clearAuth = useAuthStore(state => state.clearAuth);
+  const clearTabs = useTabsStore(state => state.clearTabs);
   const navigate = useNavigate();
 
   const handleSignOut = () => {
     clearAuth();
+    clearTabs();
     navigate('/auth/login');
   };
 
@@ -42,7 +44,7 @@ const Header = () => {
           </PopoverTrigger>
           <PopoverContent
             align="end"
-            className="bg-white opacity-100 backdrop-blur-none w-48 shadow-lg border border-gray-200 z-[9999]"
+            className="bg-white opacity-100 backdrop-blur-none w-48 shadow-lg border border-gray-200 z-9999"
           >
             <div className="flex flex-col gap-2">
               <Button onClick={handleSignOut} variant="outline">

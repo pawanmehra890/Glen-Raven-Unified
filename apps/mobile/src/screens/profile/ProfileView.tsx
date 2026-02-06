@@ -56,21 +56,35 @@ type GeneralRowProps = {
 
 interface Props {
   profile: ProfileData | null;
+  onGoToAppPreference?: () => void;
   onGoToCompanyDetails: () => void;
   onGoToShippingAddresses: () => void;
   onGoToMyList: () => void;
   onGoToQuickOrder: () => void;
   onGoToSecurity: () => void;
+  onGoToCustomerCare?: () => void;
+  onGoToTermsAndConditions?: () => void;
+  onGoToPolicies?: () => void;
+  onGoToChatWithUs?: () => void;
+  onGoToPaymentMethods?: () => void;
+  onGoToProfileDetails: () => void;
   onLogout: () => void;
 }
 
 export default function ProfileView({
   profile,
+  onGoToAppPreference,
   onGoToCompanyDetails,
   onGoToShippingAddresses,
   onGoToMyList,
   onGoToQuickOrder,
   onGoToSecurity,
+  onGoToCustomerCare,
+  onGoToTermsAndConditions,
+  onGoToPolicies,
+  onGoToChatWithUs,
+  onGoToPaymentMethods,
+  onGoToProfileDetails,
   onLogout,
 }: Props) {
   const { colors } = useTheme();
@@ -142,7 +156,7 @@ export default function ProfileView({
       <Text style={dynamicStyles.title}>My Profile</Text>
 
       <Pressable
-        onPress={onGoToCompanyDetails}
+        onPress={onGoToProfileDetails}
         style={({ pressed }) => pressed && dynamicStyles.cardPressed}
       >
         <LinearGradient
@@ -191,7 +205,7 @@ export default function ProfileView({
           <AccountCard
             title="Payment Details"
             icon={<PaymentMethodsIcon width={24} height={24} />}
-            onPress={onGoToCompanyDetails}
+            onPress={onGoToPaymentMethods ?? onGoToCompanyDetails}
           />
           <AccountCard
             title="Orders"
@@ -220,7 +234,7 @@ export default function ProfileView({
         <GeneralRow
           title="App Preferences"
           icon={<AppPreferenceIcon width={24} height={24} />}
-          onPress={onGoToCompanyDetails}
+          onPress={onGoToAppPreference ?? onGoToCompanyDetails}
         />
         <GeneralRow
           title="Security"
@@ -235,22 +249,22 @@ export default function ProfileView({
         <GeneralRow
           title="Customer Care"
           icon={<CustomerCareIcon width={24} height={24} />}
-          onPress={onGoToCompanyDetails}
+          onPress={onGoToCustomerCare ?? onGoToCompanyDetails}
         />
         <GeneralRow
           title="Chat With Us"
           icon={<ChatWithUsIcon width={24} height={24} />}
-          onPress={onGoToCompanyDetails}
+          onPress={onGoToChatWithUs ?? onGoToCompanyDetails}
         />
         <GeneralRow
           title="Terms & Conditions"
           icon={<TermConditionIcon width={24} height={24} />}
-          onPress={onGoToCompanyDetails}
+          onPress={onGoToTermsAndConditions ?? onGoToCompanyDetails}
         />
         <GeneralRow
           title="Policies"
           icon={<PoliciesIcon width={24} height={24} />}
-          onPress={onGoToCompanyDetails}
+          onPress={onGoToPolicies ?? onGoToCompanyDetails}
         />
         <GeneralRow
           title="Download Catalog"

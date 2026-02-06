@@ -46,7 +46,7 @@ const CartInProducts = React.lazy(
 export const TAB_CONTENT_MAP: Record<string, () => React.ReactNode> = {
   orders: () => <AllOrders />,
   ordertracking: () => <OrderTracking />,
-  'business': () => <AllBusiness />,
+  business: () => <AllBusiness />,
   'business-details': () => <BusinessDetails />,
   'order-lines': () => <OrderLines />,
   'search-product': () => <SearchProduct />,
@@ -71,5 +71,3 @@ export const getTabContent = (tabId: string): React.ReactNode | null => {
   const contentFactory = TAB_CONTENT_MAP[key];
   return contentFactory ? contentFactory() : null;
 };
-
-

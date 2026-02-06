@@ -87,3 +87,6 @@ export { PaperOnPadIcon } from './PaperOnPad';
 export { EyeIcon } from './Eye';
 export { DeviceUpdateIcon } from './DeviceUpdate';
 export { ExportIcon } from './Export';
+export { DocumentAddIcon } from './DocumentAdd';
+export { CircleIcon } from './Circle';
+export { PlusBoxIcon } from './PlusBox';

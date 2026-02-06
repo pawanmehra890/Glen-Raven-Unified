@@ -190,7 +190,7 @@ const ProductSearchCart = () => {
                 console.log('Selected product', item);
                 // When a product is selected, open product-cart-details
                 // in the SAME tab (draft order), keeping the tab title.
-                const tabId = activeTabId || 'product-search-cart';
+                const tabId = activeTabId;
                 const content = getTabContent('product-cart-details');
 
                 if (content && tabId) {

@@ -26,7 +26,9 @@ const AllBusiness = lazy(() => import('@/pages/dashboard/tabs/business/all-list'
 const SearchProduct = lazy(
   () => import('@/pages/dashboard/tabs/business/product-search-cart')
 );
-
+const CartInProducts = lazy(
+  () => import('@/pages/dashboard/tabs/business/cart-in-products')
+);
 export const callCenterMenuItems: INavigationItem[] = [
   {
     id: 'home',
@@ -60,6 +62,7 @@ export const callCenterMenuItems: INavigationItem[] = [
         name: 'Order Line',
         getContent: () => <p>under development</p>,
       },
+     
     ],
   },
   {
@@ -79,6 +82,12 @@ export const callCenterMenuItems: INavigationItem[] = [
         getContent: () => <p>under development</p>,
       },
     ],
+  },
+  {
+    id: 'cart-in-products',
+    name: 'Cart in Products',
+    icon: CartIcon,
+    getContent: () => <CartInProducts />,
   },
   {
     id: 'returns',

@@ -19,7 +19,9 @@ import InventoryTable, {
   type InventoryColumn,
   type InventoryRow,
 } from '@/components/dashboard/table/inventory-table';
-import { TagIcon } from '@/assets/icons';
+import { DocumentAddIcon } from '@/assets/icons';
+import { useTabsStore } from '@glen-raven/shared';
+import { getTabContent } from '@/utils/tabContentMap';
 
 type ContactDetailsSection = {
   title: string;
@@ -34,7 +36,7 @@ const productDetail = {
   sidemarks: [
     {
       label: 'Sidemark',
-      icon: <TagIcon width={16} height={16} />,
+      icon: <DocumentAddIcon width={16} height={16} />,
     },
   ],
   mainImage:
@@ -334,6 +336,17 @@ const productAccordionData: AccordionItemType[] = [
 ];
 
 const SearchProduct = () => {
+  const { activeTabId, updateTabContent } = useTabsStore();
+
+  const handleAddToCart = () => {
+    const tabId = activeTabId;
+    const content = getTabContent('cart-in-products');
+
+    if (tabId && content) {
+      updateTabContent(tabId, content);
+    }
+  };
+
   return (
     <>
       <div className="w-full  min-h-screen">
@@ -357,10 +370,10 @@ const SearchProduct = () => {
           <DeliverToDetails data={deliverToData} />
           <FulfillMethod data={fulfillMethodData} />
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px]   ">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px]   bg-white">
           {/* Left Side - Stepper and Main Content */}
           <div className=" p-[12px] ">
-            <OrderProductDetail {...productDetail} />
+            <OrderProductDetail {...productDetail} onAddToCart={handleAddToCart} />
             {/* Product Accordion */}
             <div className="">
               <ProductAccordion
@@ -374,7 +387,7 @@ const SearchProduct = () => {
           </div>
 
           {/* Right Side - Sidebar */}
-          <div className="space-y-6  bg-[#FFFFFF]">
+          <div className="space-y-6  bg-[#FFFFFF] h-full">
             <DiscountedRemnants
               items={discountedRemnantsData}
               onAddToCart={item => console.log('Add to cart', item)}

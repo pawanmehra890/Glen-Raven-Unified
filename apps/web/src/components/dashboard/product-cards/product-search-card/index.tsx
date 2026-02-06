@@ -5,6 +5,8 @@ import {
   QuantityAndActions,
 } from '@/components/dashboard/product-cards/product-cart-details';
 import { cn } from '@/lib/utils';
+import { useTabsStore } from '@glen-raven/shared';
+import { getTabContent } from '@/utils/tabContentMap';
 
 export interface ProductSearchCardProps {
   /** Compact meta shown on the card */
@@ -33,6 +35,17 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   detail,
   className,
 }) => {
+  const { activeTabId, updateTabContent } = useTabsStore();
+
+  const handleAddToCart = () => {
+    const tabId = activeTabId;
+    const content = getTabContent('cart-in-products');
+
+    if (tabId && content) {
+      updateTabContent(tabId, content);
+    }
+  };
+
   return (
     <div
       className={cn(
@@ -94,7 +107,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             </p>
           )}
         </div>
-        <QuantityAndActions unitLabel={unitLabel} />
+        <QuantityAndActions unitLabel={unitLabel} onAddToCart={handleAddToCart} />
       </div>
     </div>
   );

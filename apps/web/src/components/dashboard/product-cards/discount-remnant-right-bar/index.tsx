@@ -24,9 +24,9 @@ const DiscountedRemnants: React.FC<DiscountedRemnantsProps> = ({
   onAddToCart,
 }) => {
   return (
-    <div className="border-l border-border w-ma">
+    <div className="border-l border-border h-full py-[24px]">
       {/* Inner: 24px padding + shadow (not on parent) */}
-      <div className="p-6  shadow-[0_0_2px_0_rgba(0,0,0,0.12),0_2px_4px_0_rgba(0,0,0,0.14)] bg-[#FFFFFF]">
+      <div className="w-[90%] p-[20px] mx-auto  shadow-[0_0_2px_0_rgba(0,0,0,0.12),0_2px_4px_0_rgba(0,0,0,0.14)] bg-[#FFFFFF] h-full">
         <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-tertiary/15 text-tertiary">
             <SecureIcon width={18} height={18} color="var(--color-tertiary)" />

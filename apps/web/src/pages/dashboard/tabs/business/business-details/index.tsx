@@ -129,9 +129,7 @@ const orderData = {
     { label: 'Trivantage +', variant: 'trivant' as const },
     { label: 'Active', variant: 'active' as const },
   ],
-  paymentTerms: 'Net 30',
   orderNumber: '4445636',
-  poNumber: '#315156465',
   orderStatus: 'confirmed',
   orderDate: new Date('2024-05-28T10:30:00'),
   contactDetails: contactDetailsData.details,
@@ -177,9 +175,7 @@ const BusinessDetails = () => {
   return (
     <>
       {/* Order User Info Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] h-[calc(100vh-120px)]">
-        <div className="flex flex-col overflow-hidden">
-          <div className="flex items-center justify-between bg-[#FFFFFF] py-[18px] px-[24px]">
+      <div className="flex items-center justify-between bg-[#FFFFFF] py-[18px] px-[24px] border-b border-[#A4A4A429]">
             <OrderUserInfo
               customerName={orderData.customerName}
               customerTags={orderData.customerTags}
@@ -202,6 +198,9 @@ const BusinessDetails = () => {
               </Button>
             </div>
           </div>
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] h-[calc(100vh-120px)]">
+        <div className="flex flex-col overflow-hidden">
+         
 
           <div className="mt-[12px]">
             <TableSearchHeader

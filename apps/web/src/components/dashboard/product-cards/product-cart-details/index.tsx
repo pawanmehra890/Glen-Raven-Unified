@@ -28,6 +28,9 @@ export type OrderProductDetailProps = {
   originalPriceRange?: string;
   currentPriceRange: string;
   unitLabel?: string;
+  actionChips?: string[];
+  /** Optional handler for primary "Add to Cart" action */
+  onAddToCart?: () => void;
 };
 
 const ImageGallery: React.FC<{
@@ -120,9 +123,11 @@ const PriceDisplay: React.FC<PriceDisplayProps> = ({
   </div>
 );
 
-const QuantityAndActions: React.FC<{ unitLabel?: string }> = ({
-  unitLabel = 'Yard',
-}) => {
+const QuantityAndActions: React.FC<{
+  unitLabel?: string;
+  showButton?: boolean;
+  onAddToCart?: () => void;
+}> = ({ unitLabel = 'Yard', showButton = true, onAddToCart }) => {
   const [qty, setQty] = useState('1.2');
 
   return (
@@ -144,10 +149,20 @@ const QuantityAndActions: React.FC<{ unitLabel?: string }> = ({
           {unitLabel}
         </div>
       </div>
-      <Button variant="tertiary" size="sm" className="rounded-md h-[36px]">
-        Add to Cart
-        <PlusIcon className="w-4 h-4" />
-      </Button>
+      {showButton && (
+        <Button
+          variant="tertiary"
+          size="sm"
+          className="rounded-md h-[36px]"
+          onClick={e => {
+            e.stopPropagation();
+            onAddToCart?.();
+          }}
+        >
+          Add to Cart
+          <PlusIcon className="w-4 h-4" />
+        </Button>
+      )}
     </div>
   );
 };
@@ -158,13 +173,21 @@ const SidemarkList: React.FC<{ sidemarks: SidemarkItem[] }> = ({
   if (!sidemarks || sidemarks.length === 0) return null;
 
   return (
-    <div className="mt-2 flex flex-wrap gap-3">
+    <div className="mt-2 flex flex-wrap items-center text-[13px] text-[#71717A]">
       {sidemarks.map((sidemark, index) => (
-        <div key={index} className="flex items-center gap-2 text-[13px]">
-          {sidemark.icon && (
-            <span className="flex items-center">{sidemark.icon}</span>
+        <div
+          key={index}
+          className={cn(
+            'flex items-center gap-1',
+            index < sidemarks.length - 1 && 'pr-2 mr-2 border-r border-[#E4E4E7]'
           )}
-          <span className="font-normal text-[#71717A]">{sidemark.label}</span>
+        >
+          <span className="font-normal">{sidemark.label}</span>
+          {sidemark.icon && (
+            <div className="w-[20px] h-[20px] bg-[#0093B626] rounded-[4px] flex items-center justify-center">
+              <span className="flex items-center">{sidemark.icon}</span>
+            </div>
+          )}
         </div>
       ))}
     </div>
@@ -183,6 +206,7 @@ const OrderProductDetail: React.FC<OrderProductDetailProps> = ({
   originalPriceRange,
   currentPriceRange,
   unitLabel = 'Yard',
+  onAddToCart,
 }) => {
   return (
     <div className="flex flex-col lg:flex-row gap-6 py-2 ">
@@ -202,7 +226,7 @@ const OrderProductDetail: React.FC<OrderProductDetailProps> = ({
             {description}{' '}
             <button
               type="button"
-              className="text-tertiary text-[13px] font-medium hover:underline"
+              className="text-black text-[13px] font-medium hover:underline"
             >
               ...read more
             </button>
@@ -224,7 +248,7 @@ const OrderProductDetail: React.FC<OrderProductDetailProps> = ({
             />
 
             <div className="mt-[20px]">
-              <QuantityAndActions unitLabel={unitLabel} />
+              <QuantityAndActions unitLabel={unitLabel} onAddToCart={onAddToCart} />
             </div>
           </div>
         </div>

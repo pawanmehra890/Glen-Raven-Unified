@@ -376,7 +376,10 @@ const SearchProduct = () => {
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px]   bg-white">
           {/* Left Side - Stepper and Main Content */}
           <div className=" p-[12px] ">
-            <OrderProductDetail {...productDetail} onAddToCart={handleAddToCart} />
+            <OrderProductDetail
+              {...productDetail}
+              onAddToCart={handleAddToCart}
+            />
             {/* Product Accordion */}
             <div className="">
               <ProductAccordion

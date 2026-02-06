@@ -79,9 +79,11 @@
   --color-app-text-muted-my-list: #737373;
   --color-app-divider: #C5C8DB;
   --color-app-danger-text: #FF0000;
-  --color-app-switch-thumb-on: #304CFF;
-  --color-app-switch-thumb-off: #000000;
+  --color-app-switch-thumb-on: #FFFFFF;
+  --color-app-switch-thumb-off: #FFFFFF;
   --color-app-switch-track: #00012B1A;
+  --color-app-switch-track-on: #001A4D;
+  --color-app-switch-track-off: #E2E4E8;
   --color-app-last-login-bg: #E6E6E6;
   --color-app-input-bg: #F9FAFB;
   --color-app-input-border-focus: #0A185B;
@@ -156,9 +158,11 @@
   --color-app-text-muted-my-list: #737373;
   --color-app-divider: #C5C8DB;
   --color-app-danger-text: #FF0000;
-  --color-app-switch-thumb-on: #304CFF;
-  --color-app-switch-thumb-off: #000000;
+  --color-app-switch-thumb-on: #FFFFFF;
+  --color-app-switch-thumb-off: #FFFFFF;
   --color-app-switch-track: #00012B1A;
+  --color-app-switch-track-on: #001A4D;
+  --color-app-switch-track-off: #E2E4E8;
   --color-app-last-login-bg: #E6E6E6;
   --color-app-input-bg: #F9FAFB;
   --color-app-input-border-focus: #0A185B;

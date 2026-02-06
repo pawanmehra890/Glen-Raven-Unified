@@ -1,7 +1,12 @@
 import OrderSummary, {
   type OrderSummaryItem,
 } from '@/components/dashboard/order-tracking/order-summary';
-import { CircleIcon, ListGridIcon, ListViewIcon, PlusBoxIcon } from '@/assets/icons';
+import {
+  CircleIcon,
+  ListGridIcon,
+  ListViewIcon,
+  PlusBoxIcon,
+} from '@/assets/icons';
 import { cn } from '@/lib/utils';
 
 export type CreateOrderTaskItem = {
@@ -33,26 +38,27 @@ const OrderDetailsCard = ({
   return (
     <div className="rounded-xl border border-[#E5E7EB] bg-white px-4 py-3  gap-3">
       <div className="flex items-center gap-2">
-      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#532EF61A] text-tertiary flex-shrink-0">
-        < ListViewIcon  className="w-4 h-4" color="#532EF6"/>
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-[#111827] mb-2">Order Details</p>
-       
-      </div>
+        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#532EF61A] text-tertiary flex-shrink-0">
+          <ListViewIcon className="w-4 h-4" color="#532EF6" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-semibold text-[#111827] mb-2">
+            Order Details
+          </p>
+        </div>
       </div>
       <div className="space-y-[11px] text-xs mt-[12px]">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[#71717A]">Payment</span>
-            <span className="text-[#111827] font-medium">{payment}</span>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[#71717A]">Payment Account</span>
-            <span className="text-[#111827] font-medium truncate">
-              {paymentAccount}
-            </span>
-          </div>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[#71717A]">Payment</span>
+          <span className="text-[#111827] font-medium">{payment}</span>
         </div>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[#71717A]">Payment Account</span>
+          <span className="text-[#111827] font-medium truncate">
+            {paymentAccount}
+          </span>
+        </div>
+      </div>
     </div>
   );
 };
@@ -74,7 +80,8 @@ const CreateOrderTaskRow = ({ task }: { task: CreateOrderTaskItem }) => {
           </p>
           <p className="text-xs text-[#B91C1C] mt-0.5 flex items-center gap-1">
             <CircleIcon className="w-4 h-4" color="#B91C1C" />
-            {task.status}</p>
+            {task.status}
+          </p>
         </div>
       </div>
 
@@ -119,4 +126,3 @@ const CreateOrderRightBar = ({
 };
 
 export default CreateOrderRightBar;
-

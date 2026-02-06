@@ -112,10 +112,7 @@ export default function EditCompanyDetailsView({
       style={dynamicStyles.safeArea}
       edges={['top', 'left', 'right']}
     >
-      <Header
-        title="Edit Company Details"
-        onBack={() => router.back()}
-      />
+      <Header title="Edit Company Details" onBack={() => router.back()} />
 
       <ScrollView
         style={dynamicStyles.scroll}
@@ -127,16 +124,14 @@ export default function EditCompanyDetailsView({
       >
         {INPUT_CONFIG.map(
           ({ key, placeholder, Icon, keyboardType, isDropdown }) => {
-            const iconNode = (
-              <Icon width={20} height={20} color={ICON_COLOR} />
-            );
+            const iconNode = <Icon width={20} height={20} color={ICON_COLOR} />;
             if (isDropdown) {
               return (
                 <View key={key} style={dynamicStyles.inputWrap}>
                   <Dropdown
                     placeholder={placeholder}
                     value={form[key] ?? ''}
-                    onSelect={(value) => onUpdateField(key, value)}
+                    onSelect={value => onUpdateField(key, value)}
                     options={CITY_OPTIONS}
                     icon={iconNode}
                     containerStyle={dynamicStyles.inputContainer}
@@ -149,7 +144,7 @@ export default function EditCompanyDetailsView({
                 <TextInput
                   placeholder={placeholder}
                   value={form[key] ?? ''}
-                  onChangeText={(text) => onUpdateField(key, text)}
+                  onChangeText={text => onUpdateField(key, text)}
                   keyboardType={keyboardType}
                   icon={iconNode}
                   appearance="filled"

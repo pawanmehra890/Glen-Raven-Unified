@@ -29,7 +29,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
   hasNewBadge,
   flag,
   offer,
-  onPress
+  onPress,
 }) => {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
@@ -79,8 +79,11 @@ const ProductCard: React.FC<ProductCardProps> = ({
           </View>
         </View>
 
-        <TouchableOpacity onPress={onPress} style={dynamicStyles.addToCartButton}>
-          <Text style={dynamicStyles.addToCartText}>{"ADD TO CART +"}</Text>
+        <TouchableOpacity
+          onPress={onPress}
+          style={dynamicStyles.addToCartButton}
+        >
+          <Text style={dynamicStyles.addToCartText}>{'ADD TO CART +'}</Text>
         </TouchableOpacity>
       </View>
     </View>

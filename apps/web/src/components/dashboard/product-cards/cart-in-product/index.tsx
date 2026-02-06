@@ -1,6 +1,9 @@
 import { PencilIcon, Trash2Icon } from '@/assets/icons';
 import Badge from '@/components/badge/badge';
-import { QuantityAndActions, SidemarkList } from '@/components/dashboard/product-cards/product-cart-details';
+import {
+  QuantityAndActions,
+  SidemarkList,
+} from '@/components/dashboard/product-cards/product-cart-details';
 import { cn } from '@/lib/utils';
 
 export type CartInProductSidemark = {
@@ -108,14 +111,17 @@ const CartInProduct = ({ item, className, onChipClick }: Props) => {
               {item.status && (
                 <Badge
                   title={item.status}
-                  variant= "active"
+                  variant="active"
                   className="rounded px-2.5 py-0.5"
                 />
               )}
             </div>
           </div>
 
-          <QuantityAndActions unitLabel={item.unitLabel ?? 'Yard'} showButton={false} />
+          <QuantityAndActions
+            unitLabel={item.unitLabel ?? 'Yard'}
+            showButton={false}
+          />
         </div>
       </div>
 
@@ -132,14 +138,14 @@ const CartInProduct = ({ item, className, onChipClick }: Props) => {
             type="button"
             className="text-[#2563EB] font-medium hover:underline flex items-center gap-[3px]"
           >
-            <PencilIcon className="w-4 h-4"  width={8} height={8} />
+            <PencilIcon className="w-4 h-4" width={8} height={8} />
             Edit
           </button>
           <button
             type="button"
             className="text-[#EF4444] font-medium hover:underline flex items-center gap-[3px]"
           >
-            <Trash2Icon width={14} height={14}/>
+            <Trash2Icon width={14} height={14} />
             Delete
           </button>
         </div>
@@ -149,4 +155,3 @@ const CartInProduct = ({ item, className, onChipClick }: Props) => {
 };
 
 export default CartInProduct;
-

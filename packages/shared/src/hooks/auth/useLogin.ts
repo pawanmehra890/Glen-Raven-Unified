@@ -6,7 +6,6 @@ import { loginSchema, webLoginSchema, type LoginFormData } from '../../schemas';
 import type { AuthResponse, UserRole } from '../../types';
 import { useAuthStore } from '../../stores';
 
-
 const mockUsers: Array<{
   id: string;
   email: string;
@@ -14,63 +13,58 @@ const mockUsers: Array<{
   lastName: string;
   role: UserRole;
 }> = [
-    {
-      id: '1',
-      email: 'call-center@acuver.com',
-      firstName: 'Call Center',
-      lastName: 'User',
-      role: 'call-center',
-    },
-    {
-      id: '2',
-      email: 'inventory-control@acuver.com',
-      firstName: 'Inventory Control',
-      lastName: 'User',
-      role: 'inventory-control',
-    },
-    {
-      id: '3',
-      email: 'planning@acuver.com',
-      firstName: 'Planning',
-      lastName: 'User',
-      role: 'planning',
-    },
-    {
-      id: '4',
-      email: 'credit-control@acuver.com',
-      firstName: 'Credit Control',
-      lastName: 'User',
-      role: 'credit-control',
-    },
-    {
-      id: '5',
-      email: 'inside-sales@acuver.com',
-      firstName: 'Inside Sales',
-      lastName: 'User',
-      role: 'inside-sales',
-    },
-    {
-      id: '6',
-      email: 'it-team@acuver.com',
-      firstName: 'IT Team',
-      lastName: 'User',
-      role: 'it-team',
-    },
-  ];
-
+  {
+    id: '1',
+    email: 'call-center@acuver.com',
+    firstName: 'Call Center',
+    lastName: 'User',
+    role: 'call-center',
+  },
+  {
+    id: '2',
+    email: 'inventory-control@acuver.com',
+    firstName: 'Inventory Control',
+    lastName: 'User',
+    role: 'inventory-control',
+  },
+  {
+    id: '3',
+    email: 'planning@acuver.com',
+    firstName: 'Planning',
+    lastName: 'User',
+    role: 'planning',
+  },
+  {
+    id: '4',
+    email: 'credit-control@acuver.com',
+    firstName: 'Credit Control',
+    lastName: 'User',
+    role: 'credit-control',
+  },
+  {
+    id: '5',
+    email: 'inside-sales@acuver.com',
+    firstName: 'Inside Sales',
+    lastName: 'User',
+    role: 'inside-sales',
+  },
+  {
+    id: '6',
+    email: 'it-team@acuver.com',
+    firstName: 'IT Team',
+    lastName: 'User',
+    role: 'it-team',
+  },
+];
 
 const mockLogin = async (data: LoginFormData): Promise<AuthResponse> => {
-
   await new Promise(resolve => setTimeout(resolve, 1000));
 
-
   const user = mockUsers.find(u => u.email === data.email);
-
 
   if (!user) {
     throw new Error('Invalid email or password');
   }
-
 
   return {
     user: {

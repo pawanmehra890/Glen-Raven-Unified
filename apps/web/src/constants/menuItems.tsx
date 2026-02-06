@@ -68,7 +68,6 @@ export const callCenterMenuItems: INavigationItem[] = [
         name: 'Order Line',
         getContent: () => <p>under development</p>,
       },
-     
     ],
   },
   {

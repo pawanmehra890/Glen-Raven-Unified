@@ -8,12 +8,17 @@ import AddQuantityPopup from '@/src/components/ui/AddQuantityPopup';
 import { typography, padding, margin } from '@glen-raven/ui';
 import BottomSheet from '@/src/components/ui/BottomSheet';
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, View, Text, TouchableOpacity, } from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  View,
+  Text,
+  TouchableOpacity,
+} from 'react-native';
 import { useTheme } from '@glen-raven/ui/themes';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const { fontSize, fontWeight } = typography;
-
 
 const HomeView: React.FC<HomeViewProps> = () => {
   const { colors } = useTheme();
@@ -111,7 +116,7 @@ const HomeView: React.FC<HomeViewProps> = () => {
 
   const onCloseAddressSheet = () => {
     setIsAddressSheetOpen(false);
-  }
+  };
 
   const handleProductCardPress = () => {
     console.log('handleProductCardPress called');
@@ -120,7 +125,7 @@ const HomeView: React.FC<HomeViewProps> = () => {
 
     console.log('Setting isAddressSheetOpen to true');
     setIsAddressSheetOpen(true);
-  }
+  };
 
   return (
     <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
@@ -140,7 +145,12 @@ const HomeView: React.FC<HomeViewProps> = () => {
           contentContainerStyle={dynamicStyles.horizontalScroll}
         >
           {continueShoppingData.map((item, index) => (
-            <ProductCard key={index} {...item} flag={true} onPress={handleProductCardPress} />
+            <ProductCard
+              key={index}
+              {...item}
+              flag={true}
+              onPress={handleProductCardPress}
+            />
           ))}
         </ScrollView>
         <MembershipCard />
@@ -190,12 +200,9 @@ const HomeView: React.FC<HomeViewProps> = () => {
           handleColor="#626262"
           maxHeightPct={0.78}
         >
-
           <AddQuantityPopup onClose={onCloseAddressSheet} />
-
         </BottomSheet>
       </ScrollView>
-
     </SafeAreaView>
   );
 };

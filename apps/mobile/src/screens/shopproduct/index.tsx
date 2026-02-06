@@ -23,10 +23,9 @@ const categories = [
 
 const { fontSize, fontWeight } = typography;
 
-interface ShopScreenProps {
-}
+interface ShopScreenProps {}
 
-export default function ShopScreen({ }: ShopScreenProps) {
+export default function ShopScreen({}: ShopScreenProps) {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
   const router = useRouter();
@@ -77,12 +76,12 @@ export default function ShopScreen({ }: ShopScreenProps) {
   ];
 
   const filter = [
-    "All",
-    "Fabric",
-    "Hardware",
-    "Trim & Cord",
-    "Clean, Protect, Adhere",
-  ]
+    'All',
+    'Fabric',
+    'Hardware',
+    'Trim & Cord',
+    'Clean, Protect, Adhere',
+  ];
 
   const movetoMaterialProduct = (item: any) => {
     router.push({ pathname: '/materialproduct', params: item });
@@ -120,15 +119,18 @@ export default function ShopScreen({ }: ShopScreenProps) {
           <View style={dynamicStyles.shopbytext}>
             <Text style={dynamicStyles.sectionTitle}>Shop by Products</Text>
             <Filter />
-
           </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}
+          >
             {/* {filter.map((item, index) => ( */}
-            <FilterChip label={"All"} active />
-            <FilterChip label={"Fabric"} />
-            <FilterChip label={"Hardware"} />
-            <FilterChip label={"Trim & Cord"} />
-            <FilterChip label={"Clean, Protect, Adhere"} />
+            <FilterChip label={'All'} active />
+            <FilterChip label={'Fabric'} />
+            <FilterChip label={'Hardware'} />
+            <FilterChip label={'Trim & Cord'} />
+            <FilterChip label={'Clean, Protect, Adhere'} />
             {/* ))} */}
           </ScrollView>
           <View style={dynamicStyles.recommendedGrid}>
@@ -141,10 +143,6 @@ export default function ShopScreen({ }: ShopScreenProps) {
         </View>
         <View style={{ height: 50 }}></View>
       </ScrollView>
-
-
-
-
     </SafeAreaView>
   );
 }
@@ -172,7 +170,6 @@ const styles = (colors: any) =>
       fontWeight: fontWeight.medium,
       marginBottom: margin.lg,
       marginTop: margin['2xl'],
-
     },
     productsHeaderRow: {
       paddingLeft: padding.xl,

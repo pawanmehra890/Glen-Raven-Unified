@@ -11,6 +11,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
+
 interface CarrierFormData {
   carrier: string;
   freightTerms: string;
@@ -33,6 +34,8 @@ interface SelectOption {
 }
 
 interface ISelectCarrierModalProps {
+  open: boolean;
+  onClose: () => void;
   onApply?: (carriers: AddedCarrier[], deliveryInfo: DeliveryInfo) => void;
   initialCarriers?: AddedCarrier[];
   carrierOptions?: SelectOption[];
@@ -65,12 +68,13 @@ const defaultFreightTermsOptions: SelectOption[] = [
 ];
 
 const SelectCarrierModal: React.FC<ISelectCarrierModalProps> = ({
+  open,
+  onClose,
   onApply,
   initialCarriers = [],
   carrierOptions = defaultCarrierOptions,
   freightTermsOptions = defaultFreightTermsOptions,
 }) => {
-  const [open, setOpen] = useState<boolean>(false);
 
   const [addedCarriers, setAddedCarriers] =
     useState<AddedCarrier[]>(initialCarriers);
@@ -98,7 +102,8 @@ const SelectCarrierModal: React.FC<ISelectCarrierModalProps> = ({
     reset();
     setAddedCarriers([]);
     setDeliveryInfo({ deliveryCharges: '', deliveryInstructions: '' });
-    setOpen(false);
+    onClose()
+    // setOpen(false);
   };
 
   const handleApply = () => {
@@ -128,7 +133,8 @@ const SelectCarrierModal: React.FC<ISelectCarrierModalProps> = ({
 
   return (
     <>
-      <Button variant={'tertiary'} onClick={() => setOpen(true)}>
+    {/* onClick={() => setOpen(true)} */}
+      <Button variant={'tertiary'} >
         Open Select Carrier Modal
       </Button>
       <Modal

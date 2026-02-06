@@ -90,17 +90,10 @@ export const callCenterMenuItems: INavigationItem[] = [
     ],
   },
   {
-    id: 'cart-in-products',
-    name: 'Cart in Products',
-    icon: CartIcon,
-    getContent: () => <CartInProducts />,
-  },
-  {
     id: 'returns',
     name: 'Returns',
     icon: DeliveryReturnIcon,
-    // getContent: () => <p>under development</p>,
-    getContent: () => <Allocation />,
+    getContent: () => <p>under development</p>,
     children: [
       {
         id: 'create-return',

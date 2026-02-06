@@ -45,7 +45,7 @@ const customerNotesData = [
 ];
 
 const orderData = {
-  customerName: 'Acme Corporation',
+  customerName: 'Anya Sharma',
   customerTags: [
     { label: 'Trivantage +', variant: 'trivant' as const },
     { label: 'Active', variant: 'active' as const },
@@ -115,7 +115,9 @@ const BusinessContact = () => {
   return (
     <>
       {/* Order User Info Section */}
-      <div className="flex items-center justify-between bg-[#FFFFFF] py-[18px] px-[24px] border-b border-[#A4A4A429]">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] h-[calc(100vh-100px)]">
+        <div className="flex flex-col overflow-hidden">
+          <div className="flex items-center justify-between bg-[#FFFFFF] py-[18px] px-[24px] border-b border-[#A4A4A429]">
             <OrderUserInfo
               customerName={orderData.customerName}
               customerTags={orderData.customerTags}
@@ -146,9 +148,6 @@ const BusinessContact = () => {
               </Button>
             </div>
           </div>
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] h-[calc(100vh-100px)]">
-        <div className="flex flex-col overflow-hidden">
-     
 
           <div className="mt-[12px]">
             <TableSearchHeader
@@ -168,7 +167,7 @@ const BusinessContact = () => {
             />
           </div>
           <div className="mt-[12px] flex-1 overflow-hidden">
-            <ContactDetailsTable rowData={rowData} />
+            <ContactDetailsTable  rowData={rowData} />
           </div>
         </div>
         <div className="bg-[#FFFFFF] border-l border-[#E4E4E7] p-[20px] overflow-y-auto">

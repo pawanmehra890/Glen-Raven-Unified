@@ -16,12 +16,13 @@ import {
 } from '@/assets/icons';
 import { INavigationItem } from '@/constants/navigation';
 
-
 // Lazy load tab components
 const AllOrders = lazy(
   () => import('@/pages/dashboard/tabs/orders/order-table')
 );
-const AllBusiness = lazy(() => import('@/pages/dashboard/tabs/business/all-list'));
+const AllBusiness = lazy(
+  () => import('@/pages/dashboard/tabs/business/all-list')
+);
 
 const SearchProduct = lazy(
   () => import('@/pages/dashboard/tabs/business/product-search-cart')

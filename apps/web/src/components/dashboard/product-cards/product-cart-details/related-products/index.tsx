@@ -126,11 +126,7 @@ const RelatedProductPricing = ({
 );
 
 // ---- 4. Card: uses QuantityAndActions from product-cart-details ----
-const RelatedProductCard = ({
-  item,
-}: {
-  item: RelatedProductItem;
-}) => (
+const RelatedProductCard = ({ item }: { item: RelatedProductItem }) => (
   <div className="flex flex-wrap items-start justify-between gap-4 py-4 border-b border-border last:border-b-0">
     <div className="flex-1 min-w-0">
       <RelatedProductBadges badges={item.badges} className="mb-2" />
@@ -174,7 +170,7 @@ const RelatedProducts = ({
         {items.map(item => (
           <RelatedProductCard key={item.id} item={item} />
         ))}
-        <Divider/>
+        <Divider />
       </div>
     </div>
   );

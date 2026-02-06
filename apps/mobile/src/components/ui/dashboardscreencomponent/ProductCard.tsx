@@ -80,7 +80,9 @@ const ProductCard: React.FC<ProductCardProps> = ({
         </View>
 
         <TouchableOpacity style={dynamicStyles.addToCartButton}>
-          <Text style={dynamicStyles.addToCartText}>{isGuest ? "Login for Price" : "ADD TO CART +"}</Text>
+          <Text style={dynamicStyles.addToCartText}>
+            {isGuest ? 'Login for Price' : 'ADD TO CART +'}
+          </Text>
         </TouchableOpacity>
       </View>
     </View>

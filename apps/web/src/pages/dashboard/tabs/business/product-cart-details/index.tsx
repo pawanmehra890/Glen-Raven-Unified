@@ -241,7 +241,8 @@ const relatedProductsData: RelatedProductItem[] = [
       { label: 'Pickup Allowed', variant: 'success' },
       { label: 'Discounted Price', variant: 'discount' },
     ],
-    imageUrl: 'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=200&h=200&fit=crop',
+    imageUrl:
+      'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=200&h=200&fit=crop',
     title: 'Sunbrella® Awning / Marine',
     color: 'Jockey Red',
     itemNumber: '546677',
@@ -258,7 +259,8 @@ const relatedProductsData: RelatedProductItem[] = [
       { label: 'Pickup Allowed', variant: 'success' },
       { label: 'Discounted Price', variant: 'discount' },
     ],
-    imageUrl: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&h=200&fit=crop',
+    imageUrl:
+      'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&h=200&fit=crop',
     title: 'Sunbrella® Awning / Marine',
     color: 'Marine Blue',
     itemNumber: '456234',
@@ -275,7 +277,8 @@ const relatedProductsData: RelatedProductItem[] = [
       { label: 'Pickup Allowed', variant: 'success' },
       { label: 'Discounted Price', variant: 'discount' },
     ],
-    imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=200&h=200&fit=crop',
+    imageUrl:
+      'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=200&h=200&fit=crop',
     title: 'Sunbrella® Awning / Marine',
     color: 'Marine Blue',
     itemNumber: '127456',

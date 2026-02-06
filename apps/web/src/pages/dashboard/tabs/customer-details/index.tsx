@@ -139,7 +139,6 @@ const orderData = {
   iconBg: '#FDF2E9',
 };
 
-
 const contactsData: ContactRow[] = [
   {
     'Contact Type': 'AP',

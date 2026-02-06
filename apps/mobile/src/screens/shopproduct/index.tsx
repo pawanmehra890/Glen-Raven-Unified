@@ -22,10 +22,9 @@ const categories = [
 const { fontSize, fontWeight } = typography;
 
 interface ShopScreenProps {
-  isGuest?: boolean;
 }
 
-export default function ShopScreen({ isGuest = false }: ShopScreenProps) {
+export default function ShopScreen({ }: ShopScreenProps) {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
   const router = useRouter();
@@ -112,7 +111,7 @@ export default function ShopScreen({ isGuest = false }: ShopScreenProps) {
           <View style={dynamicStyles.recommendedGrid}>
             {recommendedData.map((item, index) => (
               <View key={index} style={dynamicStyles.gridItem}>
-                <ProductCard {...item} flag={false} isGuest={isGuest} />
+                <ProductCard {...item} flag={false} />
               </View>
             ))}
           </View>

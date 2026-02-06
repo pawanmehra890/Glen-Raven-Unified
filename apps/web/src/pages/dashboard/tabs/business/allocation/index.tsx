@@ -12,6 +12,8 @@ import { Label } from '@/components/ui/label';
 import RightSideBarWithBottomBarLayout from '@/layouts/right-sidebar-with-bottom-bar';
 import { Pencil } from 'lucide-react';
 import { useState } from 'react';
+import { useTabsStore } from '@glen-raven/shared';
+import { getTabContent } from '@/utils/tabContentMap';
 
 type ContactDetailsSection = {
   title: string;
@@ -314,6 +316,15 @@ const RollAllocationTable = ({
 };
 
 const Allocation = ({ nodes: initialNodes }: AllocationProps) => {
+  const { activeTabId, updateTabContent } = useTabsStore();
+
+  const goBackToCart = () => {
+    if (activeTabId) {
+      const previousContent = getTabContent('cart-in-products');
+      if (previousContent) updateTabContent(activeTabId, previousContent);
+    }
+  };
+
   const [activeAccordion, setActiveAccordion] = useState<string>(
     initialNodes.length > 0 ? initialNodes[0].id : ''
   );
@@ -378,8 +389,12 @@ const Allocation = ({ nodes: initialNodes }: AllocationProps) => {
         rightSidebar={<RightSideBarContent selectedRolls={selectedRolls} />}
         bottomBar={
           <>
-            <Button variant={'outline'}>Cancel</Button>
-            <Button variant={'tertiary'}>Confirm Allocation</Button>
+            <Button variant={'outline'} onClick={goBackToCart}>
+              Cancel
+            </Button>
+            <Button variant={'tertiary'} onClick={goBackToCart}>
+              Confirm Allocation
+            </Button>
           </>
         }
       >

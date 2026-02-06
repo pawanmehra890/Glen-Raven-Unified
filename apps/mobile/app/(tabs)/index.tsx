@@ -1,25 +1,15 @@
+import { Profile } from '@/assets/icons';
 import HomeView from '@/src/screens/home/view/HomeView';
+import ProfileController from '@/src/screens/profile';
 import { useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useState, useEffect } from 'react';
 
+// export default function HomeScreen() {
+//   const { isGuest } = useLocalSearchParams();
+//   return <HomeView isGuest={isGuest === 'true'} />;
+// }
+
 export default function HomeScreen() {
-  const { isGuest: urlIsGuest } = useLocalSearchParams();
-  const [isGuest, setIsGuest] = useState(false);
-
-  useEffect(() => {
-    const loadGuestState = async () => {
-      try {
-        const storedGuest = await AsyncStorage.getItem('isGuest');
-        // Prefer AsyncStorage value, fall back to URL param
-        setIsGuest(storedGuest === 'true' || urlIsGuest === 'true');
-      } catch (error) {
-        // Fall back to URL param if AsyncStorage fails
-        setIsGuest(urlIsGuest === 'true');
-      }
-    };
-    loadGuestState();
-  }, [urlIsGuest]);
-
-  return <HomeView isGuest={isGuest} />;
+  return <ProfileController />;
 }

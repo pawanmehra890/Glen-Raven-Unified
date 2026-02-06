@@ -109,10 +109,12 @@ export const lightColors = {
   'app-divider': '#C5C8DB',
   'app-danger-text': '#FF0000',
 
-  // Security
-  'app-switch-thumb-on': '#304CFF',
-  'app-switch-thumb-off': '#000000',
+  // Security / Switch (pill track + white rounded thumb)
+  'app-switch-thumb-on': '#FFFFFF',
+  'app-switch-thumb-off': '#FFFFFF',
   'app-switch-track': '#00012B1A',
+  'app-switch-track-on': '#001A4D',
+  'app-switch-track-off': '#E2E4E8',
   'app-last-login-bg': '#E6E6E6',
   'app-input-bg': '#F9FAFB',
   'app-input-border-focus': '#0A185B',
@@ -216,10 +218,12 @@ export const darkColors = {
   'app-divider': '#C5C8DB',
   'app-danger-text': '#FF0000',
 
-  // Security
-  'app-switch-thumb-on': '#304CFF',
-  'app-switch-thumb-off': '#000000',
+  // Security / Switch (pill track + white rounded thumb)
+  'app-switch-thumb-on': '#FFFFFF',
+  'app-switch-thumb-off': '#FFFFFF',
   'app-switch-track': '#00012B1A',
+  'app-switch-track-on': '#001A4D',
+  'app-switch-track-off': '#E2E4E8',
   'app-last-login-bg': '#E6E6E6',
   'app-input-bg': '#F9FAFB',
   'app-input-border-focus': '#0A185B',

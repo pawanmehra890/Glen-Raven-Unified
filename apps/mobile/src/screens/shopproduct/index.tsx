@@ -1,9 +1,7 @@
 import { typography, margin, padding, useTheme } from '@glen-raven/ui/themes';
-import { Filter } from '@/assets/icons';
 import { View, Text, StyleSheet, FlatList, ScrollView } from 'react-native';
 import CategoryCard from './CategoryCard';
 import WideBannerCard from './WideBannerCard';
-import FilterChip from './FilterChip';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ProductCard from '@/src/components/ui/dashboardscreencomponent/ProductCard';
 import { useRouter } from 'expo-router';
@@ -75,12 +73,11 @@ export default function ShopScreen({ isGuest = false }: ShopScreenProps) {
       hasNewBadge: true,
       offer: '56% off',
     },
-
   ];
 
   const movetoMaterialProduct = (item: any) => {
     router.push({ pathname: '/materialproduct', params: item });
-  }
+  };
 
   return (
     <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>

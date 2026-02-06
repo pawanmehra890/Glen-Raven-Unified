@@ -14,6 +14,7 @@ export type ContactRow = {
 
 export type ContactsTableProps = {
   rowData: ContactRow[];
+  onCellClick?: (row: ContactRow) => void;
 };
 
 const StatusCellRenderer = (props: { value: string }) => {
@@ -46,11 +47,19 @@ const colDefs: ColDef[] = [
   { field: 'Status' as const, cellRenderer: StatusCellRenderer, filter: true },
 ];
 
-const ContactsTable = ({ rowData }: ContactsTableProps) => {
+const ContactsTable = ({ rowData, onCellClick }: ContactsTableProps) => {
   return (
     <div className="p-4 bg-white rounded-lg h-full flex flex-col">
       <div className="flex-1 overflow-auto">
-        <Table rowData={rowData} columnDefs={colDefs} />
+        <Table
+          rowData={rowData}
+          columnDefs={colDefs}
+          onCellClicked={event => {
+            if (onCellClick) {
+              onCellClick(event.data as ContactRow);
+            }
+          }}
+        />
       </div>
 
       <div className=" flex-shrink-0">

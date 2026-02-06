@@ -276,10 +276,19 @@ const CallCenterPersona = () => {
 
           <div className="relative">
             <SearchCommand
+
               items={dummyCustomers}
               CardComponent={CustomerCard}
               onSelect={customer => {
                 console.log('Selected customer:', customer);
+                const tabId = `customer-orders-${customer.customerId}`;
+                const tabContent = getTabContent('customer-orders');
+                
+                addTab({
+                  id: tabId,
+                  title: customer.companyName || 'Customer Orders',
+                  content: tabContent,
+                });
               }}
               filterFn={(customer, search) => {
                 const lowerSearch = search.toLowerCase();

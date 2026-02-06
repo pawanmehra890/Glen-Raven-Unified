@@ -17,7 +17,7 @@ interface DataTableListProps<T extends { id: string }> {
   showRemoveButton?: boolean;
 }
 
-export function DataTableList<T extends { id: string }>({
+const DataTableList = <T extends { id: string }>({
   title,
   data,
   columns,
@@ -25,7 +25,7 @@ export function DataTableList<T extends { id: string }>({
   onRemove,
   removeButtonText = 'Remove',
   showRemoveButton = true,
-}: DataTableListProps<T>) {
+}: DataTableListProps<T>) => {
   const columnCount = showRemoveButton ? columns.length + 1 : columns.length;
 
   return (
@@ -102,4 +102,6 @@ export function DataTableList<T extends { id: string }>({
       </div>
     </div>
   );
-}
+};
+
+export default DataTableList;

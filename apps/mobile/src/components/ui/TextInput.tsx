@@ -12,7 +12,7 @@ import {
   ViewStyle,
 } from 'react-native';
 
-export type TextInputAppearance = 'default' | 'filled';
+export type TextInputAppearance = 'default' | 'filled' | 'underlined';
 
 export interface TextInputProps {
   placeholder?: string;
@@ -27,7 +27,7 @@ export interface TextInputProps {
   inputStyle?: TextStyle;
   onFocus?: () => void;
   onBlur?: () => void;
-  /** 'filled' = background #F2F3F7, no border */
+  /** 'filled' = background #F2F3F7, no border; 'underlined' = background #135BEC, bottom border only */
   appearance?: TextInputAppearance;
   /** Custom color for the eye icon (when secureTextEntry is true) */
   eyeIconColor?: string;
@@ -68,6 +68,7 @@ export const TextInput: React.FC<TextInputProps> = ({
   };
 
   const isFilled = appearance === 'filled';
+  const isUnderlined = appearance === 'underlined';
 
   const getBorderColor = () => {
     if (isFilled) return 'transparent';
@@ -78,11 +79,18 @@ export const TextInput: React.FC<TextInputProps> = ({
 
   const getBackgroundColor = () => {
     if (error) return colors['app-input-bg-error'];
+    if (isUnderlined) return '#FFFFFF';
     if (isFilled) return FILLED_BACKGROUND;
     return '#FFFFFF';
   };
 
-  const getBorderWidth = () => (isFilled ? 0 : 1);
+  const getBorderWidth = () => {
+    if (isUnderlined) return 0;
+    if (isFilled) return 0;
+    return 1;
+  };
+
+  const getBorderBottomWidth = () => (isUnderlined ? 1 : 0);
 
   const dynamicStyles = styles(colors);
 
@@ -95,6 +103,7 @@ export const TextInput: React.FC<TextInputProps> = ({
             borderColor: getBorderColor(),
             backgroundColor: getBackgroundColor(),
             borderWidth: getBorderWidth(),
+            borderBottomWidth: getBorderBottomWidth(),
           },
         ]}
       >

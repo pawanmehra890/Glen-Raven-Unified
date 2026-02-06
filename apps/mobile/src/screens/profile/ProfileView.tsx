@@ -62,6 +62,10 @@ interface Props {
   onGoToMyList: () => void;
   onGoToQuickOrder: () => void;
   onGoToSecurity: () => void;
+  onGoToCustomerCare?: () => void;
+  onGoToTermsAndConditions?: () => void;
+  onGoToPolicies?: () => void;
+  onGoToChatWithUs?: () => void;
   onGoToProfileDetails: () => void;
   onLogout: () => void;
 }
@@ -74,6 +78,10 @@ export default function ProfileView({
   onGoToMyList,
   onGoToQuickOrder,
   onGoToSecurity,
+  onGoToCustomerCare,
+  onGoToTermsAndConditions,
+  onGoToPolicies,
+  onGoToChatWithUs,
   onGoToProfileDetails,
   onLogout,
 }: Props) {
@@ -239,22 +247,22 @@ export default function ProfileView({
         <GeneralRow
           title="Customer Care"
           icon={<CustomerCareIcon width={24} height={24} />}
-          onPress={onGoToCompanyDetails}
+          onPress={onGoToCustomerCare ?? onGoToCompanyDetails}
         />
         <GeneralRow
           title="Chat With Us"
           icon={<ChatWithUsIcon width={24} height={24} />}
-          onPress={onGoToCompanyDetails}
+          onPress={onGoToChatWithUs ?? onGoToCompanyDetails}
         />
         <GeneralRow
           title="Terms & Conditions"
           icon={<TermConditionIcon width={24} height={24} />}
-          onPress={onGoToCompanyDetails}
+          onPress={onGoToTermsAndConditions ?? onGoToCompanyDetails}
         />
         <GeneralRow
           title="Policies"
           icon={<PoliciesIcon width={24} height={24} />}
-          onPress={onGoToCompanyDetails}
+          onPress={onGoToPolicies ?? onGoToCompanyDetails}
         />
         <GeneralRow
           title="Download Catalog"

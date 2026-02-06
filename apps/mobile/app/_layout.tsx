@@ -48,6 +48,10 @@ function RootLayoutNav() {
         <Stack.Screen name="mylist" />
         <Stack.Screen name="security" />
         <Stack.Screen name="apppreference" />
+        <Stack.Screen name="customercare" />
+        <Stack.Screen name="termsandconditions" />
+        <Stack.Screen name="policies" />
+        <Stack.Screen name="chatwithus" />
         <Stack.Screen name="profile" />
         <Stack.Screen name="profiledetails" />
         <Stack.Screen name="editprofile" />

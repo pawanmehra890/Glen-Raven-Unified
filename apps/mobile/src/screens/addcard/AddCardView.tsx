@@ -66,6 +66,14 @@ function displayCardNumber(formatted: string): string {
 
 interface Props {
   onBack: () => void;
+  mode?: 'add' | 'edit';
+  initialCardData?: {
+    cardNumber: string;
+    expiry: string;
+    cvv: string;
+    cardholderName: string;
+    saveForFuture?: boolean;
+  };
   onSaveCard?: (data: {
     cardNumber: string;
     expiry: string;
@@ -73,18 +81,33 @@ interface Props {
     cardholderName: string;
     saveForFuture: boolean;
   }) => void;
+  onRemoveCard?: () => void;
 }
 
-export default function AddCardView({ onBack, onSaveCard }: Props) {
+export default function AddCardView({
+  onBack,
+  mode = 'add',
+  initialCardData,
+  onSaveCard,
+  onRemoveCard,
+}: Props) {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
 
-  const [cardNumberRaw, setCardNumberRaw] = useState('');
-  const [expiryRaw, setExpiryRaw] = useState('');
-  const [cvv, setCvv] = useState('');
-  const [cardholderName, setCardholderName] = useState('');
-  const [saveForFuture, setSaveForFuture] = useState(true);
+  const [cardNumberRaw, setCardNumberRaw] = useState(
+    initialCardData?.cardNumber?.replace(/\s/g, '') || ''
+  );
+  const [expiryRaw, setExpiryRaw] = useState(
+    initialCardData?.expiry?.replace('/', '') || ''
+  );
+  const [cvv, setCvv] = useState(initialCardData?.cvv || '');
+  const [cardholderName, setCardholderName] = useState(
+    initialCardData?.cardholderName || ''
+  );
+  const [saveForFuture, setSaveForFuture] = useState(
+    initialCardData?.saveForFuture ?? true
+  );
 
   const cardNumberFormatted = useMemo(
     () => formatCardNumber(cardNumberRaw),
@@ -142,7 +165,10 @@ export default function AddCardView({ onBack, onSaveCard }: Props) {
       style={dynamicStyles.safeArea}
       edges={['top', 'left', 'right']}
     >
-      <Header title="Add New Card" onBack={onBack} />
+      <Header
+        title={mode === 'edit' ? 'Edit Card' : 'Add New Card'}
+        onBack={onBack}
+      />
 
       <ScrollView
         style={dynamicStyles.scroll}
@@ -162,7 +188,9 @@ export default function AddCardView({ onBack, onSaveCard }: Props) {
             style={dynamicStyles.virtualCard}
           >
             <View style={dynamicStyles.cardTopRow}>
-              <View style={dynamicStyles.chip} />
+              <View style={dynamicStyles.chip}>
+                <FontAwesome name="microchip" size={16} color="#ffffff" />
+              </View>
               <Text style={dynamicStyles.cardBrandText}>
                 {cardBrand === 'visa'
                   ? 'VISA'
@@ -233,7 +261,6 @@ export default function AddCardView({ onBack, onSaveCard }: Props) {
                 value={cvv}
                 onChangeText={handleCvvChange}
                 keyboardType="numeric"
-                secureTextEntry
                 appearance="underlined"
                 borderColor="#DBDFE6"
                 backgroundColor="#ffffff"
@@ -253,7 +280,7 @@ export default function AddCardView({ onBack, onSaveCard }: Props) {
         </View>
 
         {/* Cardholder Name */}
-        <Text style={dynamicStyles.fieldLabel}>Cardholder Name</Text>
+        <Text style={dynamicStyles.fieldLabel}>Card Holder Name</Text>
         <TextInput
           placeholder="John Doe"
           value={cardholderName}
@@ -294,7 +321,7 @@ export default function AddCardView({ onBack, onSaveCard }: Props) {
       <View
         style={[
           dynamicStyles.footerBtnWrap,
-          { paddingBottom: insets.bottom + margin.md },
+          { paddingBottom: insets.bottom + margin.sm },
         ]}
       >
         <Button
@@ -303,9 +330,26 @@ export default function AddCardView({ onBack, onSaveCard }: Props) {
           variant="primarySolid"
           size="large"
           fullWidth
-          containerStyle={dynamicStyles.button}
+          containerStyle={{
+            ...dynamicStyles.button,
+          }}
           disabled={!canSave}
         />
+        {mode === 'edit' && onRemoveCard && (
+          <Button
+            title="Remove Card"
+            onPress={onRemoveCard}
+            variant="secondary"
+            size="large"
+            fullWidth
+            containerStyle={{
+              ...dynamicStyles.button,
+              marginTop: margin.md,
+              backgroundColor: '#DEDEDE',
+            }}
+            textColor="#D31145"
+          />
+        )}
       </View>
     </SafeAreaView>
   );
@@ -353,6 +397,8 @@ const styles = (colors: Record<string, string>) =>
       height: 32,
       borderRadius: 6,
       backgroundColor: CHIP_GOLD,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     cardBrandText: {
       fontSize: 16,
@@ -361,7 +407,7 @@ const styles = (colors: Record<string, string>) =>
       letterSpacing: 1,
     },
     cardNumberDisplay: {
-      fontSize: 18,
+      fontSize: typography.fontSize['3xl'],
       fontWeight: typography.fontWeight.semibold,
       color: '#FFFFFF',
       letterSpacing: 2,

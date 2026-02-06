@@ -31,6 +31,7 @@ export interface ButtonProps {
   icon?: React.ElementType;
   containerStyle?: ViewStyle;
   textStyle?: TextStyle;
+  textColor?: string;
   fullWidth?: boolean;
   gradient?: GradientConfig;
 }
@@ -44,6 +45,7 @@ export const Button: React.FC<ButtonProps> = ({
   loading = false,
   containerStyle,
   textStyle,
+  textColor,
   fullWidth = false,
   gradient,
   icon: Icon,
@@ -63,7 +65,12 @@ export const Button: React.FC<ButtonProps> = ({
     <Icon />
   ) : (
     <Text
-      style={[dynamicStyles.text, dynamicStyles[`text_${variant}`], textStyle]}
+      style={[
+        dynamicStyles.text,
+        dynamicStyles[`text_${variant}`],
+        textColor && { color: textColor },
+        textStyle,
+      ]}
     >
       {title}
     </Text>

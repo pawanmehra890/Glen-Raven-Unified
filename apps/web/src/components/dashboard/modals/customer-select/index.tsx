@@ -3,6 +3,8 @@ import Modal from '@/components/dashboard/Modal';
 import Select from '@/components/input/select';
 import type { SelectOption } from '@/components/input/select';
 import { Input } from '@/components/ui/input';
+import { useTabsStore } from '@glen-raven/shared';
+import { getTabContent } from '@/utils/tabContentMap';
 
 export type CustomerContactValue = string;
 
@@ -40,6 +42,7 @@ const CustomerSelectModal = ({
   defaultValue = '',
   onAttach,
 }: Props) => {
+  const { activeTabId, updateTabContent, addTab } = useTabsStore();
   const isControlled = value !== undefined;
   const [customerName, setCustomerName] = useState(data.customerName);
   const [contactName, setContactName] = useState<CustomerContactValue>(
@@ -66,6 +69,21 @@ const CustomerSelectModal = ({
     const next = String(selected ?? '').trim();
     if (!next) return;
     if (!isControlled) setContactName(next);
+
+    const draftOrderId = Date.now().toString().slice(-7);
+    const tabTitle = `Draft Order ID #${draftOrderId}`;
+    const content = getTabContent('product-search-cart');
+
+    if (content) {
+      if (activeTabId) {
+        // Update existing tab (no new tab)
+        updateTabContent(activeTabId, content, tabTitle);
+      } else {
+        // No tab open (e.g. on home) – add one so draft is visible
+        addTab({ id: 'draft-order', title: tabTitle, content });
+      }
+    }
+
     onAttach?.(next);
     onClose();
   }

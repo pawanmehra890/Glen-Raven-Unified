@@ -281,12 +281,11 @@ const CallCenterPersona = () => {
               CardComponent={CustomerCard}
               onSelect={customer => {
                 console.log('Selected customer:', customer);
-                const tabId = `customer-orders-${customer.customerId}`;
-                const tabContent = getTabContent('customer-orders');
-
+                const tabId = `business-details-${customer.customerId}`;
+                const tabContent = getTabContent('business-details');
                 addTab({
                   id: tabId,
-                  title: customer.companyName || 'Customer Orders',
+                  title: customer.companyName || 'Business Details',
                   content: tabContent,
                 });
               }}

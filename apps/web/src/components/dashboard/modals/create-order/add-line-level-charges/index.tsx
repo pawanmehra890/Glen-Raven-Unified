@@ -1,10 +1,14 @@
 import AddChargesModal from '@/components/dashboard/modals/create-order/charges';
-import { Button } from '@/components/ui/button';
-import { useState } from 'react';
 
-const AddLineLevelChargesModal = () => {
-  const [open, setOpen] = useState<boolean>(false);
+type AddLineLevelChargesModalProps = {
+  open: boolean;
+  onClose: () => void;
+};
 
+const AddLineLevelChargesModal = ({
+  open,
+  onClose,
+}: AddLineLevelChargesModalProps) => {
   const itemDetails = {
     image: 'https://placehold.co/80x44',
     name: 'Sunbrella® Transcend Upholstery54" Overdraw Neon 87002-0006',
@@ -13,24 +17,18 @@ const AddLineLevelChargesModal = () => {
 
   const handleApply = (charges: any, contactInfo: any) => {
     console.log('Line Level Charges Applied:', { charges, contactInfo });
-    // Handle the charges data here
+    onClose(); // optional auto-close
   };
 
   return (
-    <>
-      <Button variant={'tertiary'} onClick={() => setOpen(true)}>
-        Open Add Line Level Charges Modal
-      </Button>
-
-      <AddChargesModal
-        open={open}
-        onClose={() => setOpen(false)}
-        title="Add Line Level Charges"
-        type="line-level"
-        itemDetails={itemDetails}
-        onApply={handleApply}
-      />
-    </>
+    <AddChargesModal
+      open={open}
+      onClose={onClose}
+      title="Add Line Level Charges"
+      type="line-level"
+      itemDetails={itemDetails}
+      onApply={handleApply}
+    />
   );
 };
 

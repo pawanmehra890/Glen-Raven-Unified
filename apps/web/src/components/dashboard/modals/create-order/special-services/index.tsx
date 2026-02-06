@@ -1,8 +1,6 @@
 import Modal from '@/components/dashboard/Modal';
 import Select from '@/components/input/select';
-import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { useState } from 'react';
 
 const specialServicesOptions = [
   {
@@ -43,24 +41,25 @@ const specialServicesOptions = [
   },
 ];
 
-const SpecialServicesModal = () => {
-  const [open, setOpen] = useState<boolean>(false);
+export type SpecialServicesModalBaseProps = {
+  open: boolean;
+  onClose: () => void;
+};
 
-  const onClose = () => {
-    setOpen(false);
-  };
-
-  const onCancel = () => onClose();
-
+// Base modal component (controlled via props)
+ const SpecialServicesModalBase = ({
+  open,
+  onClose,
+}: SpecialServicesModalBaseProps) => {
   const handleApply = () => {
     onClose();
   };
 
+  const onCancel = () => onClose();
+
   return (
     <>
-      <Button variant={'tertiary'} onClick={() => setOpen(true)}>
-        Open Special Services Modal
-      </Button>
+    
 
       <Modal
         open={open}
@@ -90,4 +89,4 @@ const SpecialServicesModal = () => {
   );
 };
 
-export default SpecialServicesModal;
+export default SpecialServicesModalBase;

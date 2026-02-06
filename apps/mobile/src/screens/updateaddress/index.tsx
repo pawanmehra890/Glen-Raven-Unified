@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState, useCallback } from 'react';
 
 import UpdateAddressView from './UpdateAddressView';
 
@@ -19,31 +19,53 @@ export type UpdateAddressData = {
 
 export default function UpdateAddressScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{
+    addressId?: string;
+    addressData?: string;
+  }>();
   const [address, setAddress] = useState<UpdateAddressData | null>(null);
 
   useEffect(() => {
-    // TODO: replace with real API call
-    setAddress({
-      companyName: 'Strait stitch canvas',
-      firstName: 'Brooklyn',
-      lastName: 'Simmons',
-      phoneNo: '707-123-2343',
-      emailAddress: 'contact@companyname.com',
-      countryRegion: 'United States',
-      streetAddress: '123 Market street',
-      addressLine1: '',
-      city: 'San Francisco',
-      state: 'CA',
-      zipPostalCode: '40001',
-    });
-  }, []);
+    // Load address data from params if provided (edit mode)
+    if (params.addressData) {
+      try {
+        const parsedAddress = JSON.parse(params.addressData);
+        setAddress({
+          companyName: parsedAddress.companyName || '',
+          firstName: parsedAddress.firstName || '',
+          lastName: parsedAddress.lastName || '',
+          phoneNo: parsedAddress.phoneNo || '',
+          emailAddress: parsedAddress.emailAddress || '',
+          countryRegion: parsedAddress.countryRegion || '',
+          streetAddress: parsedAddress.streetAddress || '',
+          addressLine1: parsedAddress.addressLine1 || '',
+          city: parsedAddress.city || '',
+          state: parsedAddress.state || '',
+          zipPostalCode: parsedAddress.zipPostalCode || '',
+        });
+      } catch (e) {
+        console.error('Failed to parse address data', e);
+      }
+    }
+    // If no addressData, keep address as null (add mode - empty form)
+  }, [params.addressData]);
 
   const handleBack = () => router.back();
 
-  const handleSubmit = (values: UpdateAddressData) => {
-    console.log('[UpdateAddress] Submit pressed', values);
-    // TODO: call update address API
-  };
+  const handleSubmit = useCallback(
+    (values: UpdateAddressData) => {
+      console.log('[UpdateAddress] Submit pressed', values);
+      // TODO: In a real app, you would:
+      // 1. Send the data to your backend API
+      // 2. Use state management (Context, Redux, Zustand) to update parent
+      // 3. Or use AsyncStorage for persistence
+      // For now, just navigate back
+      router.back();
+    },
+    [router]
+  );
+
+  const isAddMode = !params.addressData;
 
   return (
     <UpdateAddressView
@@ -51,6 +73,7 @@ export default function UpdateAddressScreen() {
       onChange={setAddress}
       onBack={handleBack}
       onSubmit={handleSubmit}
+      isAddMode={isAddMode}
     />
   );
 }

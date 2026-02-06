@@ -69,9 +69,7 @@ export const TAB_CONTENT_MAP: Record<string, () => React.ReactNode> = {
  * Draft order tabs (id starting with "draft-order-") use product-search-cart content
  */
 export const getTabContent = (tabId: string): React.ReactNode | null => {
-  const key = tabId.startsWith('draft-order-')
-    ? 'product-search-cart'
-    : tabId;
+  const key = tabId.startsWith('draft-order-') ? 'product-search-cart' : tabId;
   const contentFactory = TAB_CONTENT_MAP[key];
   return contentFactory ? contentFactory() : null;
 };

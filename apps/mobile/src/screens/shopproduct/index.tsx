@@ -1,9 +1,7 @@
 import { typography, margin, padding, useTheme } from '@glen-raven/ui/themes';
-import { Filter } from '@/assets/icons';
 import { View, Text, StyleSheet, FlatList, ScrollView } from 'react-native';
 import CategoryCard from './CategoryCard';
 import WideBannerCard from './WideBannerCard';
-import FilterChip from './FilterChip';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ProductCard from '@/src/components/ui/dashboardscreencomponent/ProductCard';
 import { useRouter } from 'expo-router';
@@ -24,10 +22,9 @@ const categories = [
 const { fontSize, fontWeight } = typography;
 
 interface ShopScreenProps {
-  isGuest?: boolean;
 }
 
-export default function ShopScreen({ isGuest = false }: ShopScreenProps) {
+export default function ShopScreen({ }: ShopScreenProps) {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
   const router = useRouter();
@@ -115,7 +112,7 @@ export default function ShopScreen({ isGuest = false }: ShopScreenProps) {
           <View style={dynamicStyles.recommendedGrid}>
             {recommendedData.map((item, index) => (
               <View key={index} style={dynamicStyles.gridItem}>
-                <ProductCard {...item} flag={false} isGuest={isGuest} />
+                <ProductCard {...item} flag={false} />
               </View>
             ))}
           </View>

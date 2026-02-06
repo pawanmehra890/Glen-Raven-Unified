@@ -55,7 +55,7 @@ const CustomTabBar: React.FC<BottomTabBarProps> = ({
 
           const getIconName = (name: string) => {
             switch (name) {
-              case 'index':
+              case 'home':
                 return HomeIcon;
               case 'shop':
                 return SHoppingBagGreyIcon;

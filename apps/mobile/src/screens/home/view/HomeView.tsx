@@ -14,11 +14,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 const { fontSize, fontWeight } = typography;
 
-interface HomeViewProps {
-  isGuest?: boolean;
-}
 
-const HomeView: React.FC<HomeViewProps> = ({ isGuest = false }) => {
+const HomeView: React.FC<HomeViewProps> = () => {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
 
@@ -118,7 +115,7 @@ const HomeView: React.FC<HomeViewProps> = ({ isGuest = false }) => {
 
   const handleProductCardPress = () => {
     console.log('handleProductCardPress called');
-    console.log('isGuest:', isGuest);
+
     console.log('Current isAddressSheetOpen:', isAddressSheetOpen);
 
     console.log('Setting isAddressSheetOpen to true');
@@ -143,7 +140,7 @@ const HomeView: React.FC<HomeViewProps> = ({ isGuest = false }) => {
           contentContainerStyle={dynamicStyles.horizontalScroll}
         >
           {continueShoppingData.map((item, index) => (
-            <ProductCard key={index} {...item} flag={true} isGuest={isGuest} onPress={handleProductCardPress} />
+            <ProductCard key={index} {...item} flag={true} onPress={handleProductCardPress} />
           ))}
         </ScrollView>
         <MembershipCard />
@@ -180,7 +177,7 @@ const HomeView: React.FC<HomeViewProps> = ({ isGuest = false }) => {
         <View style={dynamicStyles.recommendedGrid}>
           {recommendedData.map((item, index) => (
             <View key={index} style={dynamicStyles.gridItem}>
-              <ProductCard {...item} flag={false} isGuest={isGuest} />
+              <ProductCard {...item} flag={false} />
             </View>
           ))}
         </View>

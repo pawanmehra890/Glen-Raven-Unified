@@ -55,6 +55,7 @@ export default function ForgotPasswordEmail({
           title="Get OTP"
           onPress={onNext}
           fullWidth
+          disabled={!email || email.trim().length === 0}
           size="large"
           containerStyle={dynamicStyles.button}
         />

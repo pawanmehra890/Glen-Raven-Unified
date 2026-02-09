@@ -1,6 +1,7 @@
 import Modal from '@/components/dashboard/Modal';
 import DataTableList from '@/components/dashboard/table/data-table-list';
-import Select, { SelectOption } from '@/components/input/select';
+import MultiSelect from '@/components/input/multi-select';
+import { SelectOption } from '@/components/input/select';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -14,7 +15,7 @@ interface AddedInstruction {
 }
 
 interface InstructionFormData {
-  instructionType: string;
+  instructionTypes: string[]; // Array for multi-select
   note: string;
 }
 
@@ -46,7 +47,7 @@ const ManageInstructionsModal = () => {
     formState: { errors },
   } = useForm<InstructionFormData>({
     defaultValues: {
-      instructionType: '',
+      instructionTypes: [], // Initialize as empty array
       note: '',
     },
   });
@@ -66,12 +67,16 @@ const ManageInstructionsModal = () => {
   };
 
   const onAddInstruction = (data: InstructionFormData) => {
-    const newInstruction: AddedInstruction = {
-      id: Date.now().toString(),
-      instructionType: data.instructionType,
-      note: data.note,
-    };
-    setAddedInstructions([...addedInstructions, newInstruction]);
+    // Create one entry for each selected instruction type
+    const newInstructions: AddedInstruction[] = data.instructionTypes.map(
+      type => ({
+        id: `${Date.now()}-${type}-${Math.random()}`,
+        instructionType: type,
+        note: data.note,
+      })
+    );
+
+    setAddedInstructions([...addedInstructions, ...newInstructions]);
     reset();
   };
 
@@ -105,22 +110,27 @@ const ManageInstructionsModal = () => {
                 <span className="text-destructive-foreground">*</span>
               </Label>
               <Controller
-                name="instructionType"
+                name="instructionTypes"
                 control={control}
-                rules={{ required: 'Instruction type is required' }}
+                rules={{
+                  required: 'At least one instruction type is required',
+                  validate: value =>
+                    value.length > 0 ||
+                    'At least one instruction type is required',
+                }}
                 render={({ field }) => (
-                  <Select
+                  <MultiSelect
                     options={instructionTypeOptions}
                     value={field.value}
                     onChange={v => field.onChange(v)}
-                    placeholder={'Select option'}
+                    placeholder={'Select instruction types'}
                     showSearch
                   />
                 )}
               />
-              {errors.instructionType && (
+              {errors.instructionTypes && (
                 <p className="text-destructive-foreground text-xs mt-1">
-                  {errors.instructionType.message}
+                  {errors.instructionTypes.message}
                 </p>
               )}
             </div>

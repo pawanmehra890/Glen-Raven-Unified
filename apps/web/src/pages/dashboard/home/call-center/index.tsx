@@ -116,7 +116,7 @@ const dummyCustomers = [
     contactName: 'Sarah Johnson',
     email: 'sarah@innovationlabs.com',
     phone: '+657-656-8678',
-    address: '789 Innovation Dr, Boston',
+    address: '789 Innovation Dr',
   },
 ];
 

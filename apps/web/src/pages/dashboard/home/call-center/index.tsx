@@ -17,13 +17,7 @@ import SearchCommand from '@/components/dashboard/search/search-command';
 import QuickActions from '@/components/dashboard/quick-action/QuickActions';
 import OrderCard from '@/components/dashboard/search-cards/order-card';
 import CustomerCard from '@/components/dashboard/search-cards/custom-card';
-import SpecialServicesModal from '@/components/dashboard/modals/create-order/special-services';
-import AddLineLevelChargesModal from '@/components/dashboard/modals/create-order/add-line-level-charges';
-import AddHeaderLevelChargesModal from '@/components/dashboard/modals/create-order/add-header-level-charges';
-import AddHeaderLevelDiscountsModal from '@/components/dashboard/modals/create-order/add-header-level-discounts';
-import AddLineLevelDiscountsModal from '@/components/dashboard/modals/create-order/add-line-level-discounts';
-import SelectCarrierModal from '@/components/dashboard/modals/create-order/select-carrier';
-import SummaryModal from '@/components/dashboard/modals/create-order/summary';
+import PaymentModal from '@/components/dashboard/modals/payment';
 
 // Dummy order data
 const dummyOrders = [
@@ -319,19 +313,7 @@ const CallCenterPersona = () => {
         </div>
 
         <div className="flex items-center flex-wrap gap-3">
-          <AddLineLevelChargesModal />
-
-          <AddHeaderLevelDiscountsModal />
-
-          <AddHeaderLevelChargesModal />
-
-          <AddLineLevelDiscountsModal />
-
-          <SpecialServicesModal />
-
-          <SelectCarrierModal />
-
-          <SummaryModal />
+          <PaymentModal />
         </div>
       </div>
     </>

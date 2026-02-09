@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useTabsStore } from '@glen-raven/shared';
+import { useTabsStore, useBreadcrumbStore } from '@glen-raven/shared';
 import { getTabContent } from '@/utils/tabContentMap';
 import { OrderUserInfo } from '@/components/dashboard/order-tracking';
 import TableSearchHeader from '@/components/dashboard/search/table-search-header';
@@ -168,9 +168,10 @@ const contactsData: ContactRow[] = [
 
 const BusinessDetails = () => {
   const [searchValue, setSearchValue] = useState('');
-  const { activeTabId, updateTabContent } = useTabsStore();
+  const { tabs, activeTabId, updateTabContent } = useTabsStore();
+  const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
 
-  const paymentTerm = orderData.paymentTerms;
+  // const paymentTerm = orderData.paymentTerms;
 
   return (
     <>
@@ -179,8 +180,8 @@ const BusinessDetails = () => {
         <OrderUserInfo
           customerName={orderData.customerName}
           customerTags={orderData.customerTags}
-          poNumber={orderData.poNumber}
-          paymentTerms={orderData.paymentTerms}
+          // poNumber={orderData.poNumber}
+          // paymentTerms={orderData.paymentTerms}
           contactDetails={orderData.contactDetails}
           customerNotes={orderData.customerNotes}
           icon={orderData.icon}
@@ -224,7 +225,18 @@ const BusinessDetails = () => {
                 const tabTitle = row['Contact Name'];
                 const content = getTabContent('business-contact');
                 if (content && tabId) {
-                  updateTabContent(tabId, content, tabTitle);
+                  const activeTab = tabs.find(t => t.id === tabId);
+                  const baseBreadcrumb = activeTab?.breadcrumb ?? [
+                    { label: 'Home', tabId: null },
+                    { label: 'Customers', tabId: null },
+                    { label: activeTab?.title ?? 'Business', tabId, contentKey: 'business-details' },
+                  ];
+                  const breadcrumb = [
+                    ...baseBreadcrumb,
+                    { label: tabTitle, tabId, contentKey: 'business-contact' },
+                  ];
+                  setBreadcrumb(breadcrumb);
+                  updateTabContent(tabId, content, tabTitle, breadcrumb);
                 }
               }}
             />
@@ -233,7 +245,7 @@ const BusinessDetails = () => {
         <div className="bg-[#FFFFFF] border-l border-[#E4E4E7] p-[20px] space-y-4 overflow-y-auto">
           <QuickTasks sections={orderMenuData} />
           <CustomerDetailsCard items={customerDetailsItems} />
-          <PaymentDetails value={paymentTerm} />
+          {/* <PaymentDetails value={paymentTerm} /> */}
         </div>
       </div>
     </>

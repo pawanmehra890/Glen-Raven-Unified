@@ -11,7 +11,7 @@ import {
   LogoutIcon,
 } from '@/assets/icons/index';
 import { getTabContent } from '@/utils/tabContentMap';
-import { useTabsStore } from '@glen-raven/shared';
+import { useBreadcrumbStore, useTabsStore } from '@glen-raven/shared';
 import SearchCommand from '@/components/dashboard/search/search-command';
 
 import QuickActions from '@/components/dashboard/quick-action/QuickActions';
@@ -122,6 +122,7 @@ const dummyCustomers = [
 
 const CallCenterPersona = () => {
   const { addTab } = useTabsStore();
+  const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
 
   const quickItems = [
     {

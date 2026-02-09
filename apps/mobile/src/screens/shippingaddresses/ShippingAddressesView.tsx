@@ -62,7 +62,7 @@ export default function ShippingAddressesView({
     >
       <Header
         title="Shipping Addresses"
-        onBack={() => router.replace('/profile')}
+        onBack={() => router.back()}
         {...(onAdd
           ? {
               onRightPress: onAdd,

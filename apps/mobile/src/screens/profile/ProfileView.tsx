@@ -251,11 +251,11 @@ export default function ProfileView({
           icon={<CustomerCareIcon width={24} height={24} />}
           onPress={onGoToCustomerCare ?? onGoToCompanyDetails}
         />
-        <GeneralRow
+        {/* <GeneralRow
           title="Chat With Us"
           icon={<ChatWithUsIcon width={24} height={24} />}
           onPress={onGoToChatWithUs ?? onGoToCompanyDetails}
-        />
+        /> */}
         <GeneralRow
           title="Terms & Conditions"
           icon={<TermConditionIcon width={24} height={24} />}

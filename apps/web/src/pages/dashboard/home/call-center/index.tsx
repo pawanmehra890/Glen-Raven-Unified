@@ -20,6 +20,7 @@ import CustomerCard from '@/components/dashboard/search-cards/custom-card';
 import PaymentModal from '@/components/dashboard/modals/payment';
 import CreateOrderSuccessModal from '@/components/dashboard/modals/create-order/success';
 import ChargesModal from '@/components/dashboard/modals/create-order/charges';
+import SelectLevelOfServiceModal from '@/components/dashboard/modals/create-order/select-level-of-service';
 
 // Dummy order data
 const dummyOrders = [
@@ -318,6 +319,7 @@ const CallCenterPersona = () => {
           <PaymentModal />
           <CreateOrderSuccessModal />
           <ChargesModal />
+          <SelectLevelOfServiceModal onClose={() => {}} />
         </div>
       </div>
     </>

@@ -19,6 +19,7 @@ import OrderCard from '@/components/dashboard/search-cards/order-card';
 import CustomerCard from '@/components/dashboard/search-cards/custom-card';
 import PaymentModal from '@/components/dashboard/modals/payment';
 import CreateOrderSuccessModal from '@/components/dashboard/modals/create-order/success';
+import ChargesModal from '@/components/dashboard/modals/create-order/charges';
 
 // Dummy order data
 const dummyOrders = [
@@ -316,6 +317,7 @@ const CallCenterPersona = () => {
         <div className="flex items-center flex-wrap gap-3">
           <PaymentModal />
           <CreateOrderSuccessModal />
+          <ChargesModal />
         </div>
       </div>
     </>

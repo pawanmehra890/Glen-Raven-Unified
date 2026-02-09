@@ -1,8 +1,10 @@
 import Modal from '@/components/dashboard/Modal';
 import DataTableList from '@/components/dashboard/table/data-table-list';
-import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-
+interface SummaryModalProps {
+  open: boolean;
+  onClose: () => void;
+}
 interface LineItem {
   id: string;
   productId: string;
@@ -27,9 +29,7 @@ interface OrderTotal {
   grandTotal: number;
 }
 
-const SummaryModal = () => {
-  const [open, setOpen] = useState<boolean>(false);
-
+const SummaryModal = ({ open, onClose }: SummaryModalProps) => {
   // Sample data - replace with actual data from props or state
   const [lineItems] = useState<LineItem[]>([
     {
@@ -62,7 +62,7 @@ const SummaryModal = () => {
   ]);
 
   const handleClose = () => {
-    setOpen(false);
+    onClose();
   };
 
   const handleApply = () => {
@@ -71,9 +71,6 @@ const SummaryModal = () => {
 
   return (
     <>
-      <Button variant={'tertiary'} onClick={() => setOpen(true)}>
-        Open Summary Modal
-      </Button>
       <Modal
         open={open}
         onClose={handleClose}

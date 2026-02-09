@@ -5,7 +5,6 @@ import {
   InventoryAuditAndCostHistoryCard,
 } from '@/components/dashboard/personas/inventory';
 import {
-  CartPlusIcon,
   BoxIcon,
   FileIcon,
   FileSearchIcon,
@@ -13,7 +12,6 @@ import {
   PersonWalkingIcon,
   PaperWithPencilIcon,
 } from '@/assets/icons/index';
-import { getTabContent } from '@/utils/tabContentMap';
 import { useTabsStore } from '@glen-raven/shared';
 import SearchCommand from '@/components/dashboard/search/search-command';
 
@@ -117,7 +115,7 @@ const dummyCustomers = [
 ];
 
 const InventoryPersona = () => {
-  const { addTab } = useTabsStore();
+  const { addTab: _addTab } = useTabsStore();
 
   const quickItems = [
     {
@@ -169,7 +167,6 @@ const InventoryPersona = () => {
               placeholder="Search by #PO, #Carrier, #RCN"
               title="Search Purchase Order"
               emptyMessage="Start typing to search..."
-              groupHeading="Suggested"
             />
           </div>
 
@@ -197,7 +194,6 @@ const InventoryPersona = () => {
               placeholder="Search Item"
               title="Search Items"
               emptyMessage="Start typing to search..."
-              groupHeading="Suggested"
             />
           </div>
         </div>

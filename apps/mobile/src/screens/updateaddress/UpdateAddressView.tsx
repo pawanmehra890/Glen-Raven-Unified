@@ -49,6 +49,7 @@ interface Props {
   onChange: (next: UpdateAddressData | null) => void;
   onBack: () => void;
   onSubmit: (values: UpdateAddressData) => void;
+  isAddMode?: boolean;
 }
 
 export default function UpdateAddressView({
@@ -56,6 +57,7 @@ export default function UpdateAddressView({
   onChange,
   onBack,
   onSubmit,
+  isAddMode = false,
 }: Props) {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
@@ -92,7 +94,10 @@ export default function UpdateAddressView({
       style={dynamicStyles.safeArea}
       edges={['top', 'left', 'right']}
     >
-      <Header title="Update Address" onBack={onBack} />
+      <Header
+        title={isAddMode ? 'Add Address' : 'Update Address'}
+        onBack={onBack}
+      />
 
       <ScrollView
         style={dynamicStyles.scroll}

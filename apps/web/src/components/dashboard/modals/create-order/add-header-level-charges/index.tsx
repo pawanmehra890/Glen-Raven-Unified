@@ -1,14 +1,14 @@
-import AddChargesModal from '@/components/dashboard/modals/create-order/charges';
+import AddChargesModal from '@/components/dashboard/modals/create-order/add-charges';
 
-type AddLineLevelChargesModalProps = {
+type AddHeaderLevelChargesModalProps = {
   open: boolean;
   onClose: () => void;
 };
 
-const AddLineLevelChargesModal = ({
+const AddHeaderLevelChargesModal = ({
   open,
   onClose,
-}: AddLineLevelChargesModalProps) => {
+}: AddHeaderLevelChargesModalProps) => {
   const itemDetails = {
     image: 'https://placehold.co/80x44',
     name: 'Sunbrella® Transcend Upholstery54" Overdraw Neon 87002-0006',
@@ -24,12 +24,12 @@ const AddLineLevelChargesModal = ({
     <AddChargesModal
       open={open}
       onClose={onClose}
-      title="Add Line Level Charges"
-      type="line-level"
+      title="Add Header Level Charges"
+      type="header-level"
       itemDetails={itemDetails}
       onApply={handleApply}
     />
   );
 };
 
-export default AddLineLevelChargesModal;
+export default AddHeaderLevelChargesModal;

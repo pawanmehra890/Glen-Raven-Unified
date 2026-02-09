@@ -75,6 +75,9 @@ export default function ForgotPasswordReset({
             alert('Password changed successfully!');
           }}
           fullWidth
+          disabled={
+            !password || !confirmPassword || password !== confirmPassword
+          }
           size="large"
           containerStyle={dynamicStyles.button}
         />

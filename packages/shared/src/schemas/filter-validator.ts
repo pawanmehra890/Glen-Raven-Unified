@@ -70,8 +70,8 @@ export function validateFilters(
     return { valid: true, errors: [] };
   }
 
-  const errors = result.error.errors.map(
-    err => `${err.path.join('.')}: ${err.message}`
+  const errors = result.error.issues.map(
+    (err: z.ZodIssue) => `${err.path.join('.')}: ${err.message}`
   );
 
   return {
@@ -100,9 +100,9 @@ export function sanitizeFilters(
     for (const [key, value] of Object.entries(result.data)) {
       if (value !== undefined && value !== null && value !== '') {
         if (Array.isArray(value) && value.length > 0) {
-          cleaned[key] = value;
+          cleaned[key] = value as string[];
         } else if (!Array.isArray(value) && String(value).trim() !== '') {
-          cleaned[key] = value;
+          cleaned[key] = value as string;
         }
       }
     }
@@ -110,7 +110,7 @@ export function sanitizeFilters(
   }
 
   // If validation fails, return empty object or try to salvage valid fields
-  return {};
+  return {} as FilterValues;
 }
 
 /**

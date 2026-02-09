@@ -18,7 +18,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Controller, useWatch } from 'react-hook-form';
 import { useRouter } from 'expo-router';
 
-
 const { fontSize, fontWeight } = typography;
 
 export const LoginScreen: React.FC = () => {

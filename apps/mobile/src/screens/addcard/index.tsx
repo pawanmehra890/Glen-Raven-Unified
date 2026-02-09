@@ -13,7 +13,5 @@ export default function AddCardController() {
     router.back();
   };
 
-  return (
-    <AddCardView onBack={handleBack} onSaveCard={handleSaveCard} />
-  );
+  return <AddCardView onBack={handleBack} onSaveCard={handleSaveCard} />;
 }

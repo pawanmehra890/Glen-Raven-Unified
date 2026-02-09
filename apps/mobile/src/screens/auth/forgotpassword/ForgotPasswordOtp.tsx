@@ -71,6 +71,7 @@ export default function ForgotPasswordOtp({
           title="Continue"
           onPress={onVerify}
           fullWidth
+          disabled={otp.length < 4}
           size="large"
           containerStyle={dynamicStyles.button}
         />

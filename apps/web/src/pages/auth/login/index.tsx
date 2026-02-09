@@ -18,12 +18,12 @@ const Login = () => {
   const { register, handleSubmit, errors, isSubmitting, agreeValue, setValue } =
     useLogin({
       isWeb: true,
-      onSuccess: response => {
+      onSuccess: (response: { user: { firstName: string } }) => {
         toast.success(`Welcome back, ${response.user.firstName}!`);
         console.log('Login successful:', response);
         navigate('/');
       },
-      onError: error => {
+      onError: (error: unknown) => {
         const errorMessage =
           error instanceof Error
             ? error.message

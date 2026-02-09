@@ -1,5 +1,5 @@
 import { JSX } from 'react';
-import { SvgIconProps } from '@glen-raven/shared/types';
+import type { SvgIconProps } from '@glen-raven/shared';
 
 export const RefreshIcon = ({
   width = 24,

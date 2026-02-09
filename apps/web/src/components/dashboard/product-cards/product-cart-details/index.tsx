@@ -179,7 +179,8 @@ const SidemarkList: React.FC<{ sidemarks: SidemarkItem[] }> = ({
           key={index}
           className={cn(
             'flex items-center gap-1',
-            index < sidemarks.length - 1 && 'pr-2 mr-2 border-r border-[#E4E4E7]'
+            index < sidemarks.length - 1 &&
+              'pr-2 mr-2 border-r border-[#E4E4E7]'
           )}
         >
           <span className="font-normal">{sidemark.label}</span>
@@ -248,7 +249,10 @@ const OrderProductDetail: React.FC<OrderProductDetailProps> = ({
             />
 
             <div className="mt-[20px]">
-              <QuantityAndActions unitLabel={unitLabel} onAddToCart={onAddToCart} />
+              <QuantityAndActions
+                unitLabel={unitLabel}
+                onAddToCart={onAddToCart}
+              />
             </div>
           </div>
         </div>

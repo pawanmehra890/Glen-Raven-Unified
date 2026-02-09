@@ -63,8 +63,7 @@ const rowData = [
     'Order ID': '#295782',
     'Customer ID': '123457',
     'Customer Name': 'Initech',
-    'Postal Code': '40041',
-    Address: '456 Silicon Valley',
+    'Preferred DC': 'DC-001',
     'Order Total': '$350.75',
     Status: 'Pending',
     'Order Date': 'Nov 12, 2025 09:15 AM',
@@ -73,8 +72,7 @@ const rowData = [
     'Order ID': '#295783',
     'Customer ID': '123458',
     'Customer Name': 'Acme Corporation',
-    'Postal Code': '10001',
-    Address: '123 Business St, NYC',
+    'Preferred DC': 'DC-002',
     'Order Total': '$850.00',
     Status: 'In Transit',
     'Order Date': 'Jan 18, 2024 02:30 PM',
@@ -83,8 +81,7 @@ const rowData = [
     'Order ID': '#295784',
     'Customer ID': '123459',
     'Customer Name': 'ABC Textiles',
-    'Postal Code': '02101',
-    Address: '789 Innovation Dr, Boston',
+    'Preferred DC': 'DC-003',
     'Order Total': '$2,300.00',
     Status: 'Delivered',
     'Order Date': 'Jan 20, 2024 10:00 AM',
@@ -154,7 +151,7 @@ const CustomerAllOrders = () => {
             />
           </div>
           <div className="mt-[12px] flex-1 overflow-hidden">
-            <OrdersTable rowData={rowData} />
+            <OrdersTable data={rowData} />
           </div>
         </div>
         <div className="bg-[#FFFFFF] border-l border-[#E4E4E7] p-[20px] overflow-y-auto">

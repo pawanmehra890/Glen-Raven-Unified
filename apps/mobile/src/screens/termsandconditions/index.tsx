@@ -8,9 +8,5 @@ export default function TermsAndConditionsController() {
     router.replace('/profile');
   };
 
-  return (
-    <TermsAndConditionsView
-      onBack={handleBack}
-    />
-  );
+  return <TermsAndConditionsView onBack={handleBack} />;
 }

@@ -6,7 +6,6 @@ import {
   ErrorCenterAndExceptionQueueCard,
 } from '@/components/dashboard/personas/it-team';
 import {
-  CartPlusIcon,
   CircleThreeDivisionIcon,
   DollarInHomeIcon,
   PersonWalkingIcon,
@@ -14,7 +13,6 @@ import {
   TriangleWithExclamationMarkIcon,
   TwoUserIcon,
 } from '@/assets/icons/index';
-import { getTabContent } from '@/utils/tabContentMap';
 import { useTabsStore } from '@glen-raven/shared';
 import SearchCommand from '@/components/dashboard/search/search-command';
 
@@ -118,7 +116,7 @@ const dummyCustomers = [
 ];
 
 const ItTeamPersona = () => {
-  const { addTab } = useTabsStore();
+  const { addTab: _addTab } = useTabsStore();
 
   const quickItems = [
     {
@@ -170,7 +168,6 @@ const ItTeamPersona = () => {
               placeholder="Search Purchase Order"
               title="Search Purchase Order"
               emptyMessage="Start typing to search..."
-              groupHeading="Suggested"
             />
           </div>
 
@@ -198,7 +195,6 @@ const ItTeamPersona = () => {
               placeholder="Search Transfer Order"
               title="Search Transfer Order"
               emptyMessage="Start typing to search..."
-              groupHeading="Suggested"
             />
           </div>
         </div>

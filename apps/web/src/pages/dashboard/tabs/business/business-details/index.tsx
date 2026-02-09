@@ -130,6 +130,8 @@ const orderData = {
     { label: 'Active', variant: 'active' as const },
   ],
   orderNumber: '4445636',
+  poNumber: '#315156465',
+  paymentTerms: 'Net 30',
   orderStatus: 'confirmed',
   orderDate: new Date('2024-05-28T10:30:00'),
   contactDetails: contactDetailsData.details,
@@ -176,32 +178,30 @@ const BusinessDetails = () => {
     <>
       {/* Order User Info Section */}
       <div className="flex items-center justify-between bg-[#FFFFFF] py-[18px] px-[24px] border-b border-[#A4A4A429]">
-            <OrderUserInfo
-              customerName={orderData.customerName}
-              customerTags={orderData.customerTags}
-              poNumber={orderData.poNumber}
-              paymentTerms={orderData.paymentTerms}
-              contactDetails={orderData.contactDetails}
-              customerNotes={orderData.customerNotes}
-              icon={orderData.icon}
-              iconBg={orderData.iconBg}
-            />
-            <div className="">
-              <Button
-                variant="tertiary"
-                size="default"
-                onClick={() => console.log('Create Order')}
-                className="gap-2"
-              >
-                Create Order
-                <PlusIcon className="w-4 h-4" />
-              </Button>
-            </div>
-          </div>
+        <OrderUserInfo
+          customerName={orderData.customerName}
+          customerTags={orderData.customerTags}
+          poNumber={orderData.poNumber}
+          paymentTerms={orderData.paymentTerms}
+          contactDetails={orderData.contactDetails}
+          customerNotes={orderData.customerNotes}
+          icon={orderData.icon}
+          iconBg={orderData.iconBg}
+        />
+        <div className="">
+          <Button
+            variant="tertiary"
+            size="default"
+            onClick={() => console.log('Create Order')}
+            className="gap-2"
+          >
+            Create Order
+            <PlusIcon className="w-4 h-4" />
+          </Button>
+        </div>
+      </div>
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] h-[calc(100vh-120px)]">
         <div className="flex flex-col overflow-hidden">
-         
-
           <div className="mt-[12px]">
             <TableSearchHeader
               title="All Contact"

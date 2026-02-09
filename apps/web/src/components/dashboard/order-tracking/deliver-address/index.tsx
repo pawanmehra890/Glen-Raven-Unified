@@ -1,6 +1,6 @@
 import React from 'react';
 import type { ComponentType } from 'react';
-import type { SvgIconProps } from '@glen-raven/shared/types';
+import type { SvgIconProps } from '@glen-raven/shared';
 import { cn } from '@/lib/utils';
 
 export interface DeliveryAddress {

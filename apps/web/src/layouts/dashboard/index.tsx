@@ -1,6 +1,6 @@
 import { Suspense, useEffect } from 'react';
 import { Outlet } from 'react-router';
-import { useTabsStore, type ITab } from '@glen-raven/shared';
+import { useTabsStore, useBreadcrumbStore, type ITab } from '@glen-raven/shared';
 import Header from '@/components/layouts/dashboard/header';
 import LeftSidebar from '@/components/layouts/dashboard/leftsidebar';
 import TabBar from '@/components/layouts/dashboard/top-bar';
@@ -9,6 +9,24 @@ import { getTabContent } from '@/utils/tabContentMap';
 
 const DashboardLayout = () => {
   const { tabs, activeTabId, updateTabContent } = useTabsStore();
+  const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
+
+  // Sync breadcrumb when active tab changes
+  useEffect(() => {
+    if (activeTabId === null) {
+      setBreadcrumb([{ label: 'Home', tabId: null }]);
+    } else {
+      const activeTab = tabs.find(t => t.id === activeTabId);
+      if (activeTab?.breadcrumb && activeTab.breadcrumb.length > 0) {
+        setBreadcrumb(activeTab.breadcrumb);
+      } else {
+        setBreadcrumb([
+          { label: 'Home', tabId: null },
+          { label: activeTab?.title ?? 'Tab', tabId: activeTabId },
+        ]);
+      }
+    }
+  }, [activeTabId, tabs, setBreadcrumb]);
 
   // Restore tab content after page refresh
   useEffect(() => {
@@ -30,9 +48,11 @@ const DashboardLayout = () => {
       <div className="flex flex-1 overflow-hidden">
         <div className="overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           <LeftSidebar />
+
         </div>
 
         <div className="flex-1 flex flex-col overflow-hidden">
+
           <TabBar />
 
           {/* Content Area */}

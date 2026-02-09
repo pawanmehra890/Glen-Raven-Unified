@@ -130,6 +130,8 @@ const orderData = {
     { label: 'Active', variant: 'active' as const },
   ],
   orderNumber: '4445636',
+  poNumber: '#315156465',
+  paymentTerms: 'Net 30',
   orderStatus: 'confirmed',
   orderDate: new Date('2024-05-28T10:30:00'),
   contactDetails: contactDetailsData.details,

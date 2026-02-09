@@ -3,7 +3,7 @@ import Modal from '@/components/dashboard/Modal';
 import Select from '@/components/input/select';
 import type { SelectOption } from '@/components/input/select';
 import { Input } from '@/components/ui/input';
-import { useTabsStore } from '@glen-raven/shared';
+import { useTabsStore, useBreadcrumbStore } from '@glen-raven/shared';
 import { getTabContent } from '@/utils/tabContentMap';
 
 export type CustomerContactValue = string;
@@ -43,6 +43,7 @@ const CustomerSelectModal = ({
   onAttach,
 }: Props) => {
   const { activeTabId, updateTabContent, addTab } = useTabsStore();
+  const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
   const isControlled = value !== undefined;
   const [customerName, setCustomerName] = useState(data.customerName);
   const [contactName, setContactName] = useState<CustomerContactValue>(
@@ -73,14 +74,28 @@ const CustomerSelectModal = ({
     const draftOrderId = Date.now().toString().slice(-7);
     const tabTitle = `Draft Order ID #${draftOrderId}`;
     const content = getTabContent('product-search-cart');
+    
+    const tabId = activeTabId || `draft-order-${draftOrderId}`;
+    const finalTabId = activeTabId || tabId;
+    const breadcrumb = [
+      { label: 'Home', tabId: null },
+      { label: 'Customer', tabId: null },
+      { label: customerName, tabId: null },
+      { label: next, tabId: null },
+      { label: 'Create Order', tabId: finalTabId, contentKey: 'product-search-cart' },
+    ];
 
     if (content) {
+      setBreadcrumb(breadcrumb);
       if (activeTabId) {
-        // Update existing tab (no new tab)
-        updateTabContent(activeTabId, content, tabTitle);
+        updateTabContent(activeTabId, content, tabTitle, breadcrumb);
       } else {
-        // No tab open (e.g. on home) – add one so draft is visible
-        addTab({ id: 'draft-order', title: tabTitle, content });
+        addTab({
+          id: tabId,
+          title: tabTitle,
+          content,
+          breadcrumb,
+        });
       }
     }
 

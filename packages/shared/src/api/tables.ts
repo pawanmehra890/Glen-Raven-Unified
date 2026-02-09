@@ -1,7 +1,7 @@
 // TODO: Uncomment when API is ready
 // import { apiClient } from './axios.config';
-import type { TableQueryParams, TableDataResponse } from '../types/tables';
-import type { ApiResponse, PaginatedResponse } from '../types';
+import type { TableQueryParams } from '../types/tables';
+import type { PaginatedResponse } from '../types';
 import { getMockTableData } from '../mocks/table-data';
 
 /**

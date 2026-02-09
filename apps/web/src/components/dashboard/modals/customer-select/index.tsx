@@ -16,8 +16,8 @@ export interface CustomerSelectContactData {
 const defaultData: CustomerSelectContactData = {
   customerName: 'Acme Corporation',
   contacts: [
-    { value: '1', label: 'John Smith' },
-    { value: '2', label: 'Jane Doe' },
+    { value: 'Anya Sharma', label: 'Anya Sharma' },
+    { value: 'John Smith', label: 'John Smith' },
   ],
 };
 
@@ -76,15 +76,18 @@ const CustomerSelectModal = ({
     const content = getTabContent('product-search-cart');
     
     const tabId = activeTabId || `draft-order-${draftOrderId}`;
-    const finalTabId = activeTabId || tabId;
+    const finalTabId = activeTabId;
+    
     const breadcrumb = [
       { label: 'Home', tabId: null },
-      { label: 'Customer', tabId: null },
-      { label: customerName, tabId: null },
-      { label: next, tabId: null },
+      { label: 'Customers', tabId: null },
+      // Company level → isi tab pe BusinessDetails content dikhana hai
+      { label: customerName, tabId: finalTabId, contentKey: 'business-details' },
+      // Contact level → isi tab pe BusinessContact content dikhana hai
+      { label: next, tabId: finalTabId, contentKey: 'business-contact' },
+      // Last level → Create Order (product-search-cart)
       { label: 'Create Order', tabId: finalTabId, contentKey: 'product-search-cart' },
     ];
-
     if (content) {
       setBreadcrumb(breadcrumb);
       if (activeTabId) {
@@ -98,7 +101,6 @@ const CustomerSelectModal = ({
         });
       }
     }
-
     onAttach?.(next);
     onClose();
   }

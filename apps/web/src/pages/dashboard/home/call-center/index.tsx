@@ -282,6 +282,15 @@ const CallCenterPersona = () => {
                 console.log('Selected customer:', customer);
                 const tabId = `business-details-${customer.customerId}`;
                 const tabContent = getTabContent('business-details');
+                const companyName = customer.companyName || 'Business Details';
+                const breadcrumb = [
+                  { label: 'Home', tabId: null },
+                  { label: 'Customers', tabId: null },
+                  { label: companyName, tabId, contentKey: 'business-details' },
+                ];
+                
+                setBreadcrumb(breadcrumb);
+
                 addTab({
                   id: tabId,
                   title: customer.companyName || 'Business Details',

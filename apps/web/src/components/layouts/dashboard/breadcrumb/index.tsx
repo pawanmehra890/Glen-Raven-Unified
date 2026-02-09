@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 const Breadcrumb = () => {
   const { trail, navigateTo } = useBreadcrumbStore();
   const updateTabContent = useTabsStore(s => s.updateTabContent);
+  const activeTabId = useTabsStore(s => s.activeTabId);
 
   const handleNavigate = (index: number) => {
     navigateTo(index, (item: BreadcrumbItem, newTrail: BreadcrumbItem[]) => {
@@ -15,8 +16,12 @@ const Breadcrumb = () => {
         }
       }
     });
+  
   };
 
+  console.log(trail);
+  // On initial Home view (no tabs), don't show breadcrumb bar at all
+  if (activeTabId === null) return null;
   if (!trail || trail.length === 0) return null;
 
   return (

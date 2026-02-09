@@ -16,7 +16,7 @@ interface BreadcrumbState {
   resetToHome: () => void;
 }
 
-const HOME_ITEM: BreadcrumbItem = { label: 'Home', tabId: null };
+const HOME_ITEM: BreadcrumbItem = { label: '', tabId: null };
 
 export const useBreadcrumbStore = create<BreadcrumbState>()(
   devtools(
@@ -47,7 +47,8 @@ export const useBreadcrumbStore = create<BreadcrumbState>()(
 
           const tabsStore = useTabsStore.getState();
           if (item.tabId === null) {
-            tabsStore.goToHome();
+            // Home breadcrumb clicked: close all tabs and go to Home
+            tabsStore.clearTabs();
           } else if (item.tabId) {
             tabsStore.setActiveTabId(item.tabId);
           }

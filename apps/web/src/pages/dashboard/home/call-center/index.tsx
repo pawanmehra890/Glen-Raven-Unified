@@ -288,8 +288,9 @@ const CallCenterPersona = () => {
                   { label: 'Customers', tabId: null },
                   { label: companyName, tabId, contentKey: 'business-details' },
                 ];
-
+                
                 setBreadcrumb(breadcrumb);
+
                 addTab({
                   id: tabId,
                   title: companyName,

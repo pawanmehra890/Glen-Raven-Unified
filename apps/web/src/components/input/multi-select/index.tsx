@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { ChevronDown, X, Search } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
 
 export type MultiSelectOption = {
   value: string;
@@ -178,14 +179,11 @@ const MultiSelect = ({
           <div className={`overflow-y-auto ${maxHeight}`}>
             {showSelectAll && (
               <label className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50 cursor-pointer border-b border-gray-100">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={
                     selected.length === options.length && options.length > 0
                   }
-                  onChange={handleSelectAll}
-                  style={{ accentColor: 'var(--tertiary)' }}
-                  className="w-4 h-4 rounded cursor-pointer"
+                  onCheckedChange={handleSelectAll}
                 />
                 <span className="text-sm font-medium text-gray-700">
                   Select All
@@ -199,12 +197,9 @@ const MultiSelect = ({
                   key={option.value}
                   className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50 cursor-pointer"
                 >
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={selected.includes(option.value)}
-                    onChange={() => handleChange(option.value)}
-                    style={{ accentColor: '#036fed' }}
-                    className="w-4 h-4 rounded cursor-pointer"
+                    onCheckedChange={() => handleChange(option.value)}
                   />
                   <span className="text-sm text-gray-700">{option.label}</span>
                 </label>

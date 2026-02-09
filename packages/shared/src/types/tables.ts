@@ -1,5 +1,5 @@
 import type { PaginatedResponse } from './api';
-import type { FilterField, FilterValues } from './filters';
+import type { FilterValues } from './filters';
 
 /**
  * Standard props interface for table components

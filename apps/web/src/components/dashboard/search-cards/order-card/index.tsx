@@ -48,24 +48,24 @@ const OrderCard = ({ item, onClick, searchQuery = '' }: Props) => {
   return (
     <SearchCard onClick={handleClick}>
       {/* Top Row: Icon, Order ID, Date, Arrow */}
-      <div className="flex items-start justify-between mb-3">
+      <div className="flex items-start justify-between mb-2">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-50">
             <CartIcon width={20} height={20} color="#036FED" />
           </div>
           <div>
-            <div className="text-lg font-semibold text-[#333333]">
+            <div className="text-base font-semibold text-[#333333]">
               Order ID {renderOrderNumber()}
             </div>
           </div>
         </div>
 
-        <div className="text-sm text-[#5C6288]">{item.date}</div>
+        <div className="text-xs text-[#5C6288]">{item.date}</div>
       </div>
 
       {/* Bottom Row: Two Column Grid with Arrow */}
       <div className="flex items-center justify-between gap-4">
-        <div className="grid grid-cols-2 gap-6 text-sm flex-1">
+        <div className="grid grid-cols-2 gap-6 text-xs flex-1">
           {/* Left Column */}
           <div className="space-y-1">
             {item.customerId && (

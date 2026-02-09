@@ -1,5 +1,3 @@
-import { useSavedSearches } from './useSavedSearches';
-
 /**
  * Utility hooks - platform-agnostic utility functions
  */

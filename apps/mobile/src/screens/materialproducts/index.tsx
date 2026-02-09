@@ -64,7 +64,7 @@ export default function MaterialProductScreen() {
       id: '#603125',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$1,000 - $1,000',
-      image: require('@/assets/images/Product_03.png'),
+      image: require('@/assets/images/product_03.png'),
       hasNewBadge: true,
       offer: '56% off',
     },
@@ -72,35 +72,35 @@ export default function MaterialProductScreen() {
       id: '#603126',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('@/assets/images/Product_04.png'),
+      image: require('@/assets/images/product_04.png'),
       hasPlusBadge: true,
     },
     {
       id: '#603127',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('@/assets/images/Product_05.png'),
+      image: require('@/assets/images/product_05.png'),
       hasNewBadge: true,
     },
     {
       id: '#603128',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('@/assets/images/Product_06.png'),
+      image: require('@/assets/images/product_06.png'),
       hasNewBadge: true,
     },
     {
       id: '#603125',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$1,000 - $1,000',
-      image: require('@/assets/images/Product_03.png'),
+      image: require('@/assets/images/product_03.png'),
       hasNewBadge: true,
     },
     {
       id: '#603126',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('@/assets/images/Product_04.png'),
+      image: require('@/assets/images/product_04.png'),
       hasNewBadge: true,
       offer: '56% off',
     },
@@ -110,7 +110,7 @@ export default function MaterialProductScreen() {
     <TouchableOpacity
       style={dynamicStyles.itemContainer}
       activeOpacity={0.8}
-    //   onPress={() => onPressItem?.(item)}
+      //   onPress={() => onPressItem?.(item)}
     >
       <Image source={item.image} style={dynamicStyles.image} />
       <Text style={dynamicStyles.title} numberOfLines={2}>
@@ -129,7 +129,7 @@ export default function MaterialProductScreen() {
           onBack={() => {
             router.back();
           }}
-          onRightPress={() => { }}
+          onRightPress={() => {}}
         />
         <View style={dynamicStyles.productsHeaderRow}>
           <FlatList

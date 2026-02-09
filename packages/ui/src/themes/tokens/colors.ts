@@ -31,7 +31,6 @@ export const lightColors = {
   gray: '#6B7280',
   'gray-foreground': '#FFFFFF',
   border: '#E5E7EB',
-  accountyet: '#A6AAC5',
   'gray-text': '#52525B',
 
   // --- Web Component Colors ---

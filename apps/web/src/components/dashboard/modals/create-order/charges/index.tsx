@@ -1,439 +1,126 @@
 import Modal from '@/components/dashboard/Modal';
-import Select from '@/components/input/select';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import DataTableList from '@/components/dashboard/table/data-table-list';
 import { useState } from 'react';
-import { useForm, Controller } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 
-interface ItemDetails {
-  image?: string;
-  name: string;
-  sku: string;
-}
-
-interface ChargeFormData {
-  chargeCategory: string;
-  chargeName: string;
-  chargeAmount: string;
-  note: string;
-  highPriority: boolean;
-  internal: boolean;
-}
-
-interface AddedCharge extends ChargeFormData {
-  id: string;
-}
-
-interface ContactInfo {
-  contactType: string;
-  contactDetails: string;
-}
-
-interface SelectOption {
-  value: string;
-  label: string;
-}
-
-interface IAddChargesModalProps {
-  open: boolean;
-  onClose: () => void;
-  title?: string;
-  type: 'line-level' | 'header-level';
-  itemDetails: ItemDetails;
-  onApply: (charges: AddedCharge[], contactInfo: ContactInfo) => void;
-  initialCharges?: AddedCharge[];
-  chargeCategoryOptions?: SelectOption[];
-  chargeNameOptions?: SelectOption[];
-  contactTypeOptions?: SelectOption[];
-}
-
-// Validation schema
-const chargeSchema = z.object({
-  chargeCategory: z.string().min(1, 'Charge category is required'),
-  chargeName: z.string().min(1, 'Charge name is required'),
-  chargeAmount: z
-    .string()
-    .min(1, 'Charge amount is required')
-    .regex(/^\d+(\.\d{1,2})?$/, 'Please enter a valid amount'),
-  note: z.string().min(1, 'Note is required'),
-  highPriority: z.boolean(),
-  internal: z.boolean(),
-});
-
-// Default options for selects
-const defaultChargeCategoryOptions: SelectOption[] = [
-  { value: 'shipping', label: 'Shipping' },
-  { value: 'handling', label: 'Handling' },
-  { value: 'insurance', label: 'Insurance' },
-  { value: 'tax', label: 'Tax' },
-];
-
-const defaultChargeNameOptions: SelectOption[] = [
-  { value: 'express', label: 'Express Delivery' },
-  { value: 'standard', label: 'Standard Delivery' },
-  { value: 'overnight', label: 'Overnight Delivery' },
-  { value: 'custom', label: 'Custom Charge' },
-];
-
-const defaultContactTypeOptions: SelectOption[] = [
-  { value: 'email', label: 'Email' },
-  { value: 'phone', label: 'Phone' },
-  { value: 'sms', label: 'SMS' },
-];
-
-const AddChargesModal: React.FC<IAddChargesModalProps> = ({
-  open,
-  onClose,
-  title = 'Add Charges',
-  type,
-  itemDetails,
-  onApply,
-  initialCharges = [],
-  chargeCategoryOptions = defaultChargeCategoryOptions,
-  chargeNameOptions = defaultChargeNameOptions,
-  contactTypeOptions = defaultContactTypeOptions,
-}) => {
-  const [addedCharges, setAddedCharges] =
-    useState<AddedCharge[]>(initialCharges);
-  const [contactInfo, setContactInfo] = useState<ContactInfo>({
-    contactType: '',
-    contactDetails: '',
-  });
-
-  const {
-    control,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<ChargeFormData>({
-    resolver: zodResolver(chargeSchema),
-    defaultValues: {
-      chargeCategory: '',
-      chargeName: '',
-      chargeAmount: '',
-      note: '',
-      highPriority: true,
-      internal: true,
-    },
-  });
+const ChargesModal = () => {
+  const [open, setOpen] = useState<boolean>(false);
 
   const handleClose = () => {
-    reset();
-    setAddedCharges([]);
-    setContactInfo({ contactType: '', contactDetails: '' });
-    onClose();
+    setOpen(false);
   };
 
-  const handleApply = () => {
-    onApply(addedCharges, contactInfo);
-    handleClose();
+  const handleCancel = () => {
+    setOpen(false);
+    console.log('Cancelling payment');
   };
 
-  const onAddCharge = (data: ChargeFormData) => {
-    const newCharge: AddedCharge = {
-      ...data,
-      id: Date.now().toString(),
-    };
-    setAddedCharges(prev => [...prev, newCharge]);
-    reset({
-      chargeCategory: '',
-      chargeName: '',
-      chargeAmount: '',
-      note: '',
-      highPriority: false,
-      internal: false,
-    });
-  };
-
-  // console.log('Added Charges:', addedCharges);
-
-  const handleRemoveCharge = (id: string) => {
-    setAddedCharges(prev => prev.filter(charge => charge.id !== id));
+  const handleConfirm = () => {
+    setOpen(false);
+    console.log('Confirming charges');
   };
 
   return (
-    <Modal
-      open={open}
-      onClose={handleClose}
-      onCancel={handleClose}
-      title={title}
-      showFooter
-      confirmText="Apply"
-      cancelText="Cancel"
-      onConfirm={handleApply}
-    >
-      <div className="space-y-6">
-        <form
-          className="grid grid-cols-12 gap-4"
-          onSubmit={handleSubmit(onAddCharge)}
-        >
-          {/* item details */}
-          <div className="col-span-12">
-            <div className="px-4 py-4 bg-gray-50 rounded-md border border-gray-200 flex flex-col gap-2.5">
-              <div className="flex justify-between items-center">
-                <div className="flex items-center gap-3">
-                  {itemDetails.image && (
-                    <img
-                      className="w-20 h-11 rounded-md object-cover"
-                      src={itemDetails.image}
-                      alt={itemDetails.name}
-                    />
-                  )}
-                  <div className="text-gray-700 text-sm font-medium">
-                    {itemDetails.name}
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="text-gray-500 text-sm font-normal leading-6">
-                    {itemDetails.sku}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="col-span-12 md:col-span-6 lg:col-span-4 space-y-2">
-            <Label htmlFor="charge-category" className="block">
-              Charge Category{' '}
-              <span className="text-destructive-foreground">*</span>
-            </Label>
-            <Controller
-              name="chargeCategory"
-              control={control}
-              render={({ field }) => (
-                <Select
-                  options={chargeCategoryOptions}
-                  value={field.value}
-                  onChange={v => field.onChange(v)}
-                  placeholder={'Select option'}
-                  showSearch
-                />
-              )}
-            />
-            {errors.chargeCategory && (
-              <p className="text-destructive-foreground text-xs mt-1">
-                {errors.chargeCategory.message}
-              </p>
-            )}
-          </div>
-
-          <div className="col-span-12 md:col-span-6 lg:col-span-4 space-y-2">
-            <Label htmlFor="charge-name" className="block">
-              Charge Name <span className="text-destructive-foreground">*</span>
-            </Label>
-            <Controller
-              name="chargeName"
-              control={control}
-              render={({ field }) => (
-                <Select
-                  options={chargeNameOptions}
-                  value={field.value}
-                  onChange={v => field.onChange(v)}
-                  placeholder={'Select option'}
-                  showSearch
-                />
-              )}
-            />
-            {errors.chargeName && (
-              <p className="text-destructive-foreground text-xs mt-1">
-                {errors.chargeName.message}
-              </p>
-            )}
-          </div>
-
-          <div className="col-span-12 md:col-span-6 lg:col-span-4 space-y-2">
-            <Label htmlFor="charge-amount" className="block">
-              Charge Amount{' '}
-              <span className="text-destructive-foreground">*</span>
-            </Label>
-            <Controller
-              name="chargeAmount"
-              control={control}
-              render={({ field }) => (
+    <>
+      <Button variant="tertiary" onClick={() => setOpen(true)}>
+        Open Charges Modal
+      </Button>
+      <Modal
+        open={open}
+        onClose={handleClose}
+        onCancel={handleCancel}
+        title={'Charges'}
+        showFooter
+        confirmText="Next"
+        cancelText="Cancel"
+        onConfirm={handleConfirm}
+      >
+        <div className="flex flex-col lg:flex-row gap-5 w-full">
+          {/* Left Section - Vendor Packing and Freight Details */}
+          <div className="flex-1 p-5 bg-white rounded-md border border-slate-200 flex flex-col gap-6">
+            <h3 className="text-zinc-800 text-sm font-medium leading-6">
+              Vendor Packing and Freight Details
+            </h3>
+            <div className="flex flex-col gap-4">
+              {/* Shipping Method */}
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="shipping-method">Shipping Method</Label>
                 <Input
-                  id="charge-amount"
-                  placeholder="Enter Value"
-                  {...field}
+                  id="shipping-method"
+                  type="text"
+                  placeholder="Enter shipping method"
                 />
-              )}
-            />
-            {errors.chargeAmount && (
-              <p className="text-destructive-foreground text-xs mt-1">
-                {errors.chargeAmount.message}
-              </p>
-            )}
-          </div>
-
-          <div className="col-span-12 space-y-2">
-            <div className="text-Neutral-Foreground-1-Rest text-sm font-semibold leading-5">
-              Add Note
-            </div>
-            <div className="text-Neutral-Foreground-1-Rest text-sm font-semibold leading-5">
-              Note
-              <span className="text-destructive-foreground">*</span>
-            </div>
-            <Controller
-              name="note"
-              control={control}
-              render={({ field }) => (
-                <Textarea placeholder="Type instructions here..." {...field} />
-              )}
-            />
-            {errors.note && (
-              <p className="text-destructive-foreground text-xs mt-1">
-                {errors.note.message}
-              </p>
-            )}
-          </div>
-
-          <div className="col-span-12 space-y-2">
-            <div className="flex items-center gap-5">
-              <div className="flex items-center gap-2">
-                <Controller
-                  name="highPriority"
-                  control={control}
-                  render={({ field }) => (
-                    <Checkbox
-                      id="high-priority"
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  )}
-                />
-                <Label htmlFor="high-priority" className="block">
-                  High Priority
-                </Label>
               </div>
-              <div className="flex items-center gap-2">
-                <Controller
-                  name="internal"
-                  control={control}
-                  render={({ field }) => (
-                    <Checkbox
-                      id="internal"
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  )}
+
+              {/* Prepay & Add */}
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="prepay-add">Prepay &amp; Add</Label>
+                <Input
+                  id="prepay-add"
+                  type="text"
+                  placeholder="Enter prepay and add"
                 />
-                <Label htmlFor="internal" className="block">
-                  Internal
-                </Label>
+              </div>
+
+              {/* Freight Terms */}
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="freight-terms">Freight Terms</Label>
+                <Input
+                  id="freight-terms"
+                  type="text"
+                  placeholder="Enter freight terms"
+                />
               </div>
             </div>
           </div>
 
-          <div className="col-span-12 space-y-2 text-end">
-            <Button type="submit" variant={'outline'}>
-              Add Charge
-            </Button>
-          </div>
-        </form>
-
-        <div className="grid grid-cols-12 gap-4">
-          <div className="col-span-12 md:col-span-6 space-y-2">
-            <Label htmlFor="contact-type" className="block">
-              Contact Type{' '}
-            </Label>
-            <Select
-              options={contactTypeOptions}
-              value={contactInfo.contactType}
-              onChange={v =>
-                setContactInfo(prev => ({ ...prev, contactType: v }))
-              }
-              placeholder={'Select option'}
-              showSearch
-            />
-          </div>
-          <div className="col-span-12 md:col-span-6 space-y-2">
-            <Label htmlFor="contact-details" className="block">
-              Contact Details{' '}
-            </Label>
-            <Input
-              id="contact-details"
-              placeholder="Enter Value"
-              value={contactInfo.contactDetails}
-              onChange={e =>
-                setContactInfo(prev => ({
-                  ...prev,
-                  contactDetails: e.target.value,
-                }))
-              }
-            />
-          </div>
-
-          {/* added items list - show for both line-level and header-level */}
-          <DataTableList<AddedCharge>
-            title="Added"
-            data={addedCharges}
-            columns={[
-              {
-                header: 'Charge Category',
-                key: 'chargeCategory',
-                render: charge =>
-                  chargeCategoryOptions.find(
-                    opt => opt.value === charge.chargeCategory
-                  )?.label || charge.chargeCategory,
-              },
-              {
-                header: 'Charge Name',
-                key: 'chargeName',
-                render: charge =>
-                  chargeNameOptions.find(
-                    opt => opt.value === charge.chargeName
-                  )?.label || charge.chargeName,
-              },
-              {
-                header: 'Charge Amount',
-                key: 'chargeAmount',
-                render: charge => `$${charge.chargeAmount}`,
-              },
-              {
-                header: 'Instruction Notes',
-                key: 'note',
-                render: charge => (
-                  <span className="max-w-xs truncate block">
-                    {charge.note}
+          {/* Right Section - Vendor Contact and Expected Ship Date */}
+          <div className="flex-1 flex flex-col gap-5">
+            {/* Vendor Contact */}
+            <div className="p-5 bg-white rounded-md border border-slate-200 flex flex-col gap-3">
+              <h3 className="text-zinc-800 text-sm font-medium leading-6">
+                Vendor Contact
+              </h3>
+              <div className="flex flex-col gap-1.5">
+                <div className="flex flex-col gap-2">
+                  <span className="text-zinc-800 text-sm font-semibold leading-5">
+                    Email
                   </span>
-                ),
-              },
-              {
-                header: 'Priority',
-                key: 'highPriority',
-                render: charge => (
-                  <div className="flex justify-center gap-2">
-                    {charge.highPriority && (
-                      <span className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded">
-                        High
-                      </span>
-                    )}
-                    {charge.internal && (
-                      <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
-                        Internal
-                      </span>
-                    )}
-                    {!charge.highPriority && !charge.internal && (
-                      <span className="text-gray-400">-</span>
-                    )}
-                  </div>
-                ),
-              },
-            ]}
-            emptyMessage="No charges added yet. Add a charge using the form above."
-            onRemove={handleRemoveCharge}
-            removeButtonText="Remove"
-            showRemoveButton
-          />
+                  <span className="text-slate-600 text-base font-normal leading-6">
+                    orders@globaltech.com
+                  </span>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <span className="text-zinc-800 text-sm font-semibold leading-5">
+                    Phone
+                  </span>
+                  <span className="text-slate-600 text-base font-normal leading-6">
+                    (555) 123-4567
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Expected Ship Date */}
+            <div className="p-5 bg-white rounded-md border border-slate-200 flex flex-col gap-3">
+              <h3 className="text-zinc-800 text-sm font-medium leading-6">
+                Expected Ship Date
+              </h3>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="freight-terms">Freight Terms</Label>
+                <Input
+                  id="freight-terms"
+                  type="text"
+                  placeholder="Enter freight terms"
+                />
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-    </Modal>
+      </Modal>
+    </>
   );
 };
 
-export default AddChargesModal;
+export default ChargesModal;

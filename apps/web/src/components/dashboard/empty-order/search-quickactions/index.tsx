@@ -258,7 +258,6 @@ import {
               placeholder="Search orders by Order ID..."
               title="Order Search"
               emptyMessage="Start typing to search..."
-              groupHeading="Suggested"
             />
           </div>
   
@@ -286,7 +285,6 @@ import {
               placeholder="Enter name, email, phone..."
               title="Customer Search"
               emptyMessage="Start typing to search..."
-              groupHeading="Suggested"
             />
           </div>
         </div>

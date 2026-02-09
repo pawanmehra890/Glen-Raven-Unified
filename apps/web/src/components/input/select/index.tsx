@@ -5,6 +5,7 @@ import {
   PopoverTrigger,
   PopoverContent,
 } from '@/components/ui/popover';
+import { cn } from '@/lib/utils';
 
 export type SelectOption = {
   value: string;
@@ -84,10 +85,10 @@ const Select = ({
           <button
             type="button"
             disabled={disabled}
-            className={`flex items-center justify-between px-3 py-2 text-sm hover:border-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:text-gray-400 disabled:cursor-not-allowed ${
-              className ||
-              'w-full bg-white border border-[#E0E0E0] rounded-sm disabled:bg-gray-50'
-            }`}
+            className={cn([
+              'flex items-center justify-between px-3 py-2 text-sm hover:border-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:text-gray-400 disabled:cursor-not-allowed w-full bg-white border border-[#E0E0E0] rounded-sm disabled:bg-gray-50',
+              className ?? '',
+            ])}
           >
             <span
               className={selectedLabel ? 'text-[#242424]' : 'text-[#707070]'}

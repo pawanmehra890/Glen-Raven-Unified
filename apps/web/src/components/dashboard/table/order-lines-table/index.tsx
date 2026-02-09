@@ -4,7 +4,6 @@ import Table from '@/components/dashboard/table/Table';
 import Pagination from '@/components/dashboard/table/pagination';
 import type { TableComponentProps } from '@glen-raven/shared';
 import OrderLinesRightSideDrawer from '@/components/dashboard/table/right-side-drawer/order-lines-right-sidedrawer';
-import Badge, { type BadgeVariant } from '@/components/badge/badge';
 
 type OrderLineRow = {
   'Product ID': string;
@@ -26,22 +25,6 @@ const colDefs: ColDef[] = [
   { field: 'Line Total' as const, filter: true, flex: 1 },
   { field: 'Fulfillment Method' as const, filter: true, flex: 1 },
 ];
-const getStatusVariant = (status: string): BadgeVariant => {
-  switch (status) {
-    case 'Included In Shipment':
-      return 'included';
-    case 'Pending':
-      return 'warning';
-    case 'Shipped':
-      return 'sky';
-    default:
-      return 'default';
-  }
-};
-
-const StatusCellRenderer = (props: { value: string }) => {
-  return <Badge variant={getStatusVariant(props.value)} title={props.value} />;
-};
 
 const OrderLinesTable = ({
   data,
@@ -51,7 +34,7 @@ const OrderLinesTable = ({
   onRowClick,
 }: TableComponentProps<OrderLineRow>) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [selectedOrderLine, setSelectedOrderLine] =
+  const [_selectedOrderLine, setSelectedOrderLine] =
     useState<OrderLineRow | null>(null);
 
   const handleRowClick = (rowData: OrderLineRow) => {

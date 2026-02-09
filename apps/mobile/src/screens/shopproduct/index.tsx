@@ -23,9 +23,9 @@ const categories = [
 
 const { fontSize, fontWeight } = typography;
 
-interface ShopScreenProps { }
+interface ShopScreenProps {}
 
-export default function ShopScreen({ }: ShopScreenProps) {
+export default function ShopScreen({}: ShopScreenProps) {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
   const router = useRouter();
@@ -34,7 +34,7 @@ export default function ShopScreen({ }: ShopScreenProps) {
       id: '#603125',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$1,000 - $1,000',
-      image: require('@/assets/images/Product_03.png'),
+      image: require('@/assets/images/product_03.png'),
       hasNewBadge: true,
       offer: '56% off',
     },
@@ -42,34 +42,34 @@ export default function ShopScreen({ }: ShopScreenProps) {
       id: '#603126',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('@/assets/images/Product_04.png'),
+      image: require('@/assets/images/product_04.png'),
       hasPlusBadge: true,
     },
     {
       id: '#603127',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('@/assets/images/Product_05.png'),
+      image: require('@/assets/images/product_05.png'),
       hasNewBadge: true,
     },
     {
       id: '#603128',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('@/assets/images/Product_06.png'),
+      image: require('@/assets/images/product_06.png'),
     },
     {
       id: '#603125',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$1,000 - $1,000',
-      image: require('@/assets/images/Product_03.png'),
+      image: require('@/assets/images/product_03.png'),
       hasPlusBadge: true,
     },
     {
       id: '#603126',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('@/assets/images/Product_04.png'),
+      image: require('@/assets/images/product_04.png'),
       hasNewBadge: true,
       offer: '56% off',
     },
@@ -95,7 +95,6 @@ export default function ShopScreen({ }: ShopScreenProps) {
         style={dynamicStyles.container}
         showsVerticalScrollIndicator={false}
       >
-
         <Text style={dynamicStyles.sectionShopTitle}>Shop By Market</Text>
         <View style={dynamicStyles.productsHeaderRow}>
           <FlatList
@@ -171,7 +170,7 @@ const styles = (colors: any) =>
       fontWeight: fontWeight.medium,
       marginBottom: margin.lg,
       marginTop: margin['2xl'],
-      marginLeft: margin['2xl']
+      marginLeft: margin['2xl'],
     },
     sectionTitle: {
       fontSize: fontSize.lg,

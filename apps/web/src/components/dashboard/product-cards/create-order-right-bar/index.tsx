@@ -3,7 +3,6 @@ import OrderSummary, {
 } from '@/components/dashboard/order-tracking/order-summary';
 import {
   CircleIcon,
-  ListGridIcon,
   ListViewIcon,
   PlusBoxIcon,
 } from '@/assets/icons';

@@ -45,7 +45,7 @@ const SearchCommand = <T extends SearchItem>({
   placeholder = 'Search...',
   title = 'Search',
   emptyMessage = 'Start typing to search...',
-  groupHeading = 'Suggested',
+  groupHeading = '',
   contentWidth,
   buttonInside = false,
 }: Props<T>) => {

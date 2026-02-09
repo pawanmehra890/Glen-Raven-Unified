@@ -102,7 +102,7 @@ const styles = (colors: any) =>
     },
     accentBorder: {
       width: 8,
-      backgroundColor: colors['destructive-foreground'],
+      backgroundColor: colors['trivantage-bg'],
     },
     bgImage: {
       width: '2%',
@@ -125,7 +125,7 @@ const styles = (colors: any) =>
       fontStyle: 'italic',
     },
     plusAccent: {
-      color: colors['destructive-foreground'],
+      color: colors['trivantage-bg'],
     },
     title: {
       marginRight: margin['2xl'],
@@ -169,7 +169,7 @@ const styles = (colors: any) =>
     },
     joinButton: {
       flex: 1,
-      backgroundColor: colors['destructive-foreground'],
+      backgroundColor: colors['trivantage-bg'],
       height: 40,
       borderRadius: borderRadius.md,
       justifyContent: 'center',

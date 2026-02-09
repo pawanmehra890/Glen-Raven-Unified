@@ -89,7 +89,7 @@ const styles = (colors: any) =>
       alignSelf: 'flex-start',
     },
     subscriptionBadge: {
-      backgroundColor: colors['destructive-foreground'],
+      backgroundColor: colors['trivantage-bg'],
       paddingHorizontal: padding.md,
       paddingVertical: padding.sm,
       marginVertical: margin.xs,

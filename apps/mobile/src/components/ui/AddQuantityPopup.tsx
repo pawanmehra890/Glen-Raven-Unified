@@ -1,10 +1,12 @@
 import {
   SelectedIcon,
   LocationIcon,
+  LocationBlueIcon,
   EditLocationIcon,
   BoxIcon,
   AddAddressIcon,
   TruckSmallIcon,
+  DeliveryDateIcon
 } from '@/assets/icons';
 import { typography, padding, margin, borderRadius } from '@glen-raven/ui';
 import {
@@ -18,6 +20,7 @@ import {
 } from 'react-native';
 import { useTheme } from '@glen-raven/ui/themes';
 import React, { useMemo, useState, useCallback, useEffect } from 'react';
+import AddAddressView from '../../screens/AddAddressView/AddAddressView';
 
 export type PurchaseMode = 'quantity' | 'sample';
 export type AddAddressData = {
@@ -83,17 +86,18 @@ function RadioOption({
 const QTY_UNIT_SUFFIX = 'yard';
 const SAMPLE_UNIT_SUFFIX = 'each';
 const DELIVERY_LABEL = 'Delivery';
-const IN_STOCK = 'In Stock';
+const IN_STOCK = 'Available in multiple rolls';
 const EST_DELIVERY_LABEL = 'Est. Delivery :';
 const PICKUP_AT_LABEL = 'Pick Up At :';
 const PICKUP_LABEL = 'Pick Up';
 
 const { fontSize, fontWeight } = typography;
 
-const AddQuantityPopup = ({ onClose }: { onClose: () => void }) => {
+const AddQuantityPopup = ({ onClose, address }: { onClose: () => void, address: () => void }) => {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
 
+  const [intexTab, setIntexTab] = useState(0);
   const [data, setData] = useState<ProductDetailsData | null>(null);
   const [sampleQty, setSampleQty] = useState('2');
   const [mode, setMode] = useState('quantity');
@@ -101,6 +105,7 @@ const AddQuantityPopup = ({ onClose }: { onClose: () => void }) => {
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(
     null
   );
+
   const [addresses, setAddresses] = useState<AddressItem[]>([]);
   const [activeView, setActiveView] = useState('details');
   const [isAddressSheetOpen, setIsAddressSheetOpen] = useState(false);
@@ -131,13 +136,16 @@ const AddQuantityPopup = ({ onClose }: { onClose: () => void }) => {
     []
   );
   const onOpenAddressSheet = useCallback(() => {
-    if (!addresses.length) return;
-    setIsAddressSheetOpen(true);
-  }, [addresses.length]);
+    // if (!addresses.length) return;
+    // setIsAddressSheetOpen(true);
+    setIntexTab(1)
+  }, []);
 
   const onAddAddress = useCallback(() => {
     setDraftAddress(null);
-    setActiveView('addAddress');
+    // setActiveView('addAddress');
+    onClose()
+    address()
   }, []);
 
   const selectedAddress = useMemo(() => {
@@ -155,75 +163,73 @@ const AddQuantityPopup = ({ onClose }: { onClose: () => void }) => {
     return data?.locationLabel ?? 'Add delivery address';
   }, [selectedAddress, data?.locationLabel]);
 
-  //   const dynamicStyles = styles(colors);
   return (
     <View>
-      <View style={styles.modeCard}>
-        <View style={styles.modeTwoCol}>
-          <View style={styles.modeCol}>
-            <RadioOption
-              label="Quantity"
-              selected={mode === 'quantity'}
-              onPress={() => onChangeMode('quantity')}
-              styles={styles}
-            />
-
-            <View style={styles.unitInputWrap}>
-              <TextInput
-                value={qtyYards}
-                onChangeText={onChangeQtyYards}
-                placeholder="0"
-                keyboardType="number-pad"
-                style={styles.unitInput}
-                placeholderTextColor={colors['app-text-muted'] || '#AFAFAF'}
+      {intexTab === 0 && <View>
+        <View style={styles.modeCard}>
+          <View style={styles.modeTwoCol}>
+            <View style={styles.modeCol}>
+              <RadioOption
+                label="Quantity"
+                selected={mode === 'quantity'}
+                onPress={() => onChangeMode('quantity')}
+                styles={styles}
               />
 
-              <View style={styles.unitSuffix}>
-                <Text style={styles.unitSuffixText}>{QTY_UNIT_SUFFIX}</Text>
+              <View style={styles.unitInputWrap}>
+                <TextInput
+                  value={qtyYards}
+                  onChangeText={onChangeQtyYards}
+                  placeholder="0"
+                  keyboardType="number-pad"
+                  style={styles.unitInput}
+                  placeholderTextColor={colors['app-text-muted'] || '#AFAFAF'}
+                />
+
+                <View style={styles.unitSuffix}>
+                  <Text style={styles.unitSuffixText}>{QTY_UNIT_SUFFIX}</Text>
+                </View>
               </View>
             </View>
-          </View>
 
-          <View style={styles.modeCol}>
-            <RadioOption
-              label="Sample"
-              selected={mode === 'sample'}
-              onPress={() => onChangeMode('sample')}
-              styles={styles}
-            />
-
-            <View style={styles.unitInputWrap}>
-              <TextInput
-                value={sampleQty}
-                onChangeText={onChangeSampleQty}
-                placeholder="0"
-                keyboardType="number-pad"
-                style={styles.unitInput}
-                placeholderTextColor={colors['app-text-muted'] || '#AFAFAF'}
+            <View style={styles.modeCol}>
+              <RadioOption
+                label="Sample"
+                selected={mode === 'sample'}
+                onPress={() => onChangeMode('sample')}
+                styles={styles}
               />
 
-              <View style={styles.unitSuffix}>
-                <Text style={styles.unitSuffixText}>{SAMPLE_UNIT_SUFFIX}</Text>
+              <View style={styles.unitInputWrap}>
+                <TextInput
+                  value={sampleQty}
+                  onChangeText={onChangeSampleQty}
+                  placeholder="0"
+                  keyboardType="number-pad"
+                  style={styles.unitInput}
+                  placeholderTextColor={colors['app-text-muted'] || '#AFAFAF'}
+                />
+
+                <View style={styles.unitSuffix}>
+                  <Text style={styles.unitSuffixText}>{SAMPLE_UNIT_SUFFIX}</Text>
+                </View>
               </View>
             </View>
           </View>
         </View>
-      </View>
-      <View style={styles.deliveryCard}>
-        <View style={styles.deliveryTopRow}>
-          <Text style={styles.deliveryLeft}>{DELIVERY_LABEL}</Text>
-          <Text style={styles.deliveryRight}>{IN_STOCK}</Text>
-        </View>
-
-        <View style={styles.deliveryBottomRow}>
-          <View style={styles.locationLeft}>
-            <LocationIcon width={20} height={20} />
-            <Text style={styles.locationText} numberOfLines={1}>
-              {locationLabel}
-            </Text>
+        <View style={styles.deliveryCard}>
+          <View style={styles.deliveryTopRow}>
+            <Text style={styles.deliveryLeft}>{DELIVERY_LABEL}</Text>
+            <Text style={styles.deliveryRight}>{IN_STOCK}</Text>
           </View>
 
-          {true ? (
+          <View style={styles.deliveryBottomRow}>
+            <View style={styles.locationLeft}>
+              <LocationIcon width={20} height={20} />
+              <Text style={styles.locationText} numberOfLines={1}>
+                {locationLabel}
+              </Text>
+            </View>
             <Pressable
               onPress={onOpenAddressSheet}
               hitSlop={10}
@@ -231,46 +237,148 @@ const AddQuantityPopup = ({ onClose }: { onClose: () => void }) => {
             >
               <EditLocationIcon width={14} height={14} />
             </Pressable>
-          ) : (
-            <Pressable
-              onPress={onAddAddress}
-              hitSlop={10}
-              style={({ pressed }) => pressed && styles.pressed}
-            >
-              <AddAddressIcon width={18} height={18} />
-            </Pressable>
-          )}
-        </View>
-
-        <View style={styles.estRow}>
-          <View style={styles.estLeft}>
-            <TruckSmallIcon width={20} height={20} />
-            <Text style={styles.estLabel}>{EST_DELIVERY_LABEL} </Text>
-            <Text style={styles.estValue}>{data?.estDeliveryValue}</Text>
-          </View>
-        </View>
-
-        <View style={styles.deliveryCard}>
-          <View style={styles.deliveryTopRow}>
-            <Text style={styles.deliveryLeft}>{PICKUP_LABEL}</Text>
-            <Text style={styles.deliveryRight}>{IN_STOCK}</Text>
           </View>
 
-          <View style={styles.pickupRow}>
-            <View style={styles.pickupLeft}>
-              <BoxIcon width={20} height={20} />
-              <Text style={styles.estLabel}>{PICKUP_AT_LABEL} </Text>
-              <Text style={styles.estValue}>{'Miami Street , ..'}</Text>
+          <View style={styles.estRow}>
+            <View style={styles.estLeft}>
+              <TruckSmallIcon width={20} height={20} />
+              <Text style={styles.estLabel}>{EST_DELIVERY_LABEL} </Text>
+              <Text style={styles.estValue}>{data?.estDeliveryValue}</Text>
             </View>
           </View>
+
+          <View style={styles.pickupCard}>
+            <View style={styles.deliveryTopRow}>
+              <Text style={styles.deliveryLeft}>{PICKUP_LABEL}</Text>
+              <Text style={styles.deliveryRight}>{IN_STOCK}</Text>
+            </View>
+
+            <View style={styles.pickupRow}>
+              <View style={styles.pickupLeft}>
+                <BoxIcon width={20} height={20} />
+                <Text style={styles.estLabel}>{PICKUP_AT_LABEL} </Text>
+                <Text style={styles.estValue}>{'Miami Street , ..'}</Text>
+              </View>
+            </View>
+            <View style={styles.pickupRow}>
+              <View style={styles.pickupLeft}>
+                <DeliveryDateIcon width={20} height={20} />
+                <Text style={styles.estValue}>Oct 28 -  Nov 2 2025</Text>
+              </View>
+            </View>
+          </View>
+          <TouchableOpacity onPress={onClose} style={styles.addToCartButton}>
+            <Text style={styles.addToCartText}>{'Add Quantity+'}</Text>
+          </TouchableOpacity>
         </View>
-        <TouchableOpacity onPress={onClose} style={styles.addToCartButton}>
-          <Text style={styles.addToCartText}>{'Add Quantity+'}</Text>
-        </TouchableOpacity>
-      </View>
+      </View>}
+      {intexTab === 1 && (
+        <View style={{ width: '100%', height: '100%' }}>
+          <View style={styles.addresstabHeader}>
+            <TouchableOpacity onPress={() => setIntexTab(0)}>
+              <Text style={styles.backbtn}>Back</Text>
+            </TouchableOpacity>
+            <Text style={styles.shoppingaddress}>Shipping Address</Text>
+          </View>
+
+          <View style={styles.addressListContainer}>
+            {MOCK_ADDRESSES.map((address) => {
+              const isSelected = selectedAddressId === address.id;
+              return (
+                <TouchableOpacity
+                  key={address.id}
+                  style={styles.addressCard}
+                  onPress={() => setSelectedAddressId(address.id)}
+                >
+                  <View style={styles.addressIconContainer}>
+                    <LocationBlueIcon width={45} height={45} color="#FFF" />
+                  </View>
+                  <View style={styles.addressDetails}>
+                    <Text style={styles.addressLabel}>{address.label}</Text>
+                    <Text style={styles.addressText}>
+                      {address.data.streetAddress}
+                    </Text>
+                  </View>
+                  <View>
+                    {isSelected ? (
+                      <View style={styles.radioSelected}>
+                        <View style={styles.radioInner} />
+                      </View>
+                    ) : (
+                      <View style={styles.radioUnselected} />
+                    )}
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          <TouchableOpacity style={styles.addNewAddressButton} onPress={onAddAddress}>
+            <Text style={styles.plusIcon}>+</Text>
+            <Text style={styles.addNewAddressText}>Add New Address</Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </View>
   );
 };
+
+const MOCK_ADDRESSES: AddressItem[] = [
+  {
+    id: '1',
+    label: 'Default Address',
+    data: {
+      companyName: '',
+      firstName: '',
+      lastName: '',
+      phoneNo: '',
+      emailAddress: '',
+      countryRegion: '',
+      streetAddress: '61480, Sunbrook Park, PC 1564 , US',
+      addressLine1: '',
+      city: '',
+      state: '',
+      zipPostalCode: '',
+      hasAddress: true,
+    },
+  },
+  {
+    id: '2',
+    label: 'Address 02',
+    data: {
+      companyName: '',
+      firstName: '',
+      lastName: '',
+      phoneNo: '',
+      emailAddress: '',
+      countryRegion: '',
+      streetAddress: '61480, Sunbrook Park, PC 1564 , US',
+      addressLine1: '',
+      city: '',
+      state: '',
+      zipPostalCode: '',
+      hasAddress: true,
+    },
+  },
+  {
+    id: '3',
+    label: 'Address 01',
+    data: {
+      companyName: '',
+      firstName: '',
+      lastName: '',
+      phoneNo: '',
+      emailAddress: '',
+      countryRegion: '',
+      streetAddress: '61480, Sunbrook Park, PC 1564 , US',
+      addressLine1: '',
+      city: '',
+      state: '',
+      zipPostalCode: '',
+      hasAddress: true,
+    },
+  },
+];
 
 export default AddQuantityPopup;
 
@@ -280,7 +388,7 @@ const makeStyles = (colors: any) =>
       marginTop: margin.lg,
       width: '100%',
       borderRadius: borderRadius.xl,
-      backgroundColor: colors['app-bg-paper'] || '#FFFFFF',
+      backgroundColor: colors.background,
       padding: padding.lg,
       rowGap: 16,
       ...Platform.select({
@@ -349,7 +457,16 @@ const makeStyles = (colors: any) =>
       width: '100%',
       borderRadius: borderRadius.xl,
       backgroundColor: colors['app-bg'],
-      padding: padding.lg,
+      paddingHorizontal: padding['2xl'],
+      paddingVertical: padding.lg,
+      rowGap: 12,
+    },
+    pickupCard: {
+      marginTop: margin.lg,
+      width: '100%',
+      borderRadius: borderRadius.xl,
+      backgroundColor: colors['app-bg'],
+      paddingVertical: padding['2xl'],
       rowGap: 12,
     },
     deliveryTopRow: {
@@ -415,7 +532,7 @@ const makeStyles = (colors: any) =>
     },
     addToCartButton: {
       backgroundColor: colors['app-button-primary-dark'],
-      height: 35,
+      height: 40,
       borderRadius: borderRadius.lg,
       justifyContent: 'center',
       alignItems: 'center',
@@ -425,5 +542,97 @@ const makeStyles = (colors: any) =>
       color: colors['app-bg'],
       fontSize: fontSize.sm,
       fontWeight: fontWeight.semibold,
+    },
+    addresstabHeader: {
+      justifyContent: 'space-between',
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: margin.xl,
+    },
+    backbtn: {
+      fontSize: fontSize.lg,
+      fontWeight: fontWeight.semibold,
+      color: colors.text,
+    },
+    shoppingaddress: {
+      fontSize: fontSize.lg,
+      fontWeight: fontWeight.semibold,
+      color: colors['gray-text'],
+    },
+    addressListContainer: {
+      gap: 16,
+      marginBottom: 20,
+    },
+    addressCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      padding: padding.lg,
+      backgroundColor: colors['app-bg'] || '#FFFFFF',
+      borderRadius: borderRadius['2xl'],
+      borderWidth: 1,
+      borderColor: colors['app-border-subtle'] || '#E5E5E5',
+    },
+    addressIconContainer: {
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      backgroundColor: '#030822', // Dark blue from image
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 16,
+    },
+    addressDetails: {
+      flex: 1,
+    },
+    addressLabel: {
+      fontSize: fontSize.base,
+      fontWeight: fontWeight.bold,
+      color: colors['app-text-primary'] || '#000',
+      marginBottom: 4,
+    },
+    addressText: {
+      fontSize: fontSize.sm,
+      color: colors['app-text-muted'] || '#737373',
+    },
+    radioUnselected: {
+      width: 24,
+      height: 24,
+      borderRadius: borderRadius.lg,
+      borderWidth: 0.5,
+      borderColor: '#AFAFAF',
+    },
+    radioSelected: {
+      width: 24,
+      height: 24,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: '#030822',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    radioInner: {
+      width: 14,
+      height: 14,
+      borderRadius: 7,
+      backgroundColor: '#030822',
+    },
+    addNewAddressButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: '#E6E8ED', // Light gray from image
+      paddingVertical: 16,
+      borderRadius: borderRadius.xl,
+    },
+    plusIcon: {
+      fontSize: 24,
+      marginRight: 8,
+      color: '#030822',
+      fontWeight: '400',
+    },
+    addNewAddressText: {
+      fontSize: fontSize.lg,
+      fontWeight: fontWeight.bold,
+      color: '#030822',
     },
   });

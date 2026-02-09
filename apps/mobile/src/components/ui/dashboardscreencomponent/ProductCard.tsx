@@ -2,8 +2,10 @@ import { AsslistIcon, Wishlist } from '@/assets/icons';
 import { useTheme } from '@glen-raven/ui/themes';
 import { Image } from 'expo-image';
 import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
-import React from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import BottomSheet from '../BottomSheet';
+import MyListView from '../MyListView';
 
 const { fontSize, fontWeight } = typography;
 
@@ -17,7 +19,9 @@ interface ProductCardProps {
   hasNewArrivalBadge?: boolean;
   flag: boolean;
   offer?: string;
+  handleAddToMyList?: (listId: string) => void;
   onPress?: () => void;
+  mockLists?: any;
 }
 
 const ProductCard: React.FC<ProductCardProps> = ({
@@ -29,10 +33,20 @@ const ProductCard: React.FC<ProductCardProps> = ({
   hasNewBadge,
   flag,
   offer,
+  mockLists,
+  handleAddToMyList,
   onPress,
 }) => {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
+  // logic section 
+  const [isAddressSheetOpen, setIsAddressSheetOpen] = useState(false);
+
+
+  const onCloseAddressSheet = () => {
+    setIsAddressSheetOpen(false);
+  };
+  // logic section 
   return (
     <View
       style={[
@@ -54,10 +68,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
         ) : null}
 
         <View style={dynamicStyles.overlayButtonsContainer}>
-          <TouchableOpacity style={dynamicStyles.overlayButton}>
-            <Wishlist width={20} height={20} />
-          </TouchableOpacity>
-          <TouchableOpacity style={dynamicStyles.overlayButton}>
+          <TouchableOpacity onPress={() => setIsAddressSheetOpen(true)} style={dynamicStyles.overlayButton}>
             <AsslistIcon width={20} height={20} />
           </TouchableOpacity>
         </View>
@@ -86,6 +97,17 @@ const ProductCard: React.FC<ProductCardProps> = ({
           <Text style={dynamicStyles.addToCartText}>{'ADD TO CART +'}</Text>
         </TouchableOpacity>
       </View>
+      <BottomSheet
+        visible={isAddressSheetOpen}
+        onClose={onCloseAddressSheet}
+        title=""
+        leftActionLabel=""
+        onLeftActionPress={onCloseAddressSheet}
+        handleColor="#626262"
+        maxHeightPct={0.78}>
+
+        <MyListView productId={id} mockLists={mockLists} handleAddToMyList={handleAddToMyList} onClose={onCloseAddressSheet} />
+      </BottomSheet>
     </View>
   );
 };
@@ -119,7 +141,7 @@ const styles = (colors: any) =>
       position: 'absolute',
       top: 20,
       left: 0,
-      backgroundColor: colors['destructive-foreground'],
+      backgroundColor: colors['trivantage-bg'],
       paddingHorizontal: padding.md,
       paddingVertical: padding.xs,
       borderTopRightRadius: borderRadius.md,

@@ -14,17 +14,22 @@ import {
   View,
   Text,
   TouchableOpacity,
+  Modal,
 } from 'react-native';
 import { useTheme } from '@glen-raven/ui/themes';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 
 const { fontSize, fontWeight } = typography;
 
 const HomeView: React.FC<HomeViewProps> = () => {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
+  const router = useRouter();
 
   const [isAddressSheetOpen, setIsAddressSheetOpen] = useState(false);
+  const [showSuccessPopup, setShowSuccessPopup] = useState(false);
   const carouselList = [
     {
       label: 'Shipping is |50%| Cheaper',
@@ -113,8 +118,14 @@ const HomeView: React.FC<HomeViewProps> = () => {
       image: require('@/assets/images/Product_06.png'),
     },
   ];
+  const MOCK_LISTS = [
+    { id: '1', name: 'My list 01' },
+    { id: '2', name: 'My list 02' },
+    { id: '3', name: 'My list 03' },
+  ];
 
   const onCloseAddressSheet = () => {
+    setShowSuccessPopup(false);
     setIsAddressSheetOpen(false);
   };
 
@@ -124,8 +135,34 @@ const HomeView: React.FC<HomeViewProps> = () => {
     console.log('Current isAddressSheetOpen:', isAddressSheetOpen);
 
     console.log('Setting isAddressSheetOpen to true');
+    setShowSuccessPopup(false);
     setIsAddressSheetOpen(true);
+
   };
+  const addaddress = () => {
+    router.push('/addaddress',);
+  };
+  const handleAddToMyList = (listId: string) => {
+    console.log('Add to list:', listId);
+    setShowSuccessPopup(true);
+    setTimeout(() => {
+      onCloseAddressSheet();
+    }, 2000);
+  }
+
+  const renderSuccessPopup = () => (
+    <Modal transparent visible={showSuccessPopup} animationType="fade">
+      <View style={dynamicStyles.popupOverlay}>
+        <View style={dynamicStyles.popupContainer}>
+          <View style={dynamicStyles.checkCircle}>
+            <Ionicons name="checkmark" size={30} color="#FFF" />
+          </View>
+          <Text style={dynamicStyles.popupText}>Item Added</Text>
+          <Text style={dynamicStyles.popupText}>to List</Text>
+        </View>
+      </View>
+    </Modal>
+  );
 
   return (
     <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
@@ -149,7 +186,9 @@ const HomeView: React.FC<HomeViewProps> = () => {
               key={index}
               {...item}
               flag={true}
+              mockLists={MOCK_LISTS}
               onPress={handleProductCardPress}
+              handleAddToMyList={handleAddToMyList}
             />
           ))}
         </ScrollView>
@@ -187,10 +226,11 @@ const HomeView: React.FC<HomeViewProps> = () => {
         <View style={dynamicStyles.recommendedGrid}>
           {recommendedData.map((item, index) => (
             <View key={index} style={dynamicStyles.gridItem}>
-              <ProductCard {...item} flag={false} />
+              <ProductCard {...item} flag={false} mockLists={MOCK_LISTS} onPress={handleProductCardPress} handleAddToMyList={handleAddToMyList} />
             </View>
           ))}
         </View>
+        {showSuccessPopup && renderSuccessPopup()}
         <BottomSheet
           visible={isAddressSheetOpen}
           onClose={onCloseAddressSheet}
@@ -200,7 +240,7 @@ const HomeView: React.FC<HomeViewProps> = () => {
           handleColor="#626262"
           maxHeightPct={0.78}
         >
-          <AddQuantityPopup onClose={onCloseAddressSheet} />
+          <AddQuantityPopup address={addaddress} onClose={onCloseAddressSheet} />
         </BottomSheet>
       </ScrollView>
     </SafeAreaView>
@@ -266,6 +306,37 @@ const styles = (colors: any) =>
     loadingText: {
       color: colors.tertiary,
       fontSize: fontSize.sm,
+    },
+    popupOverlay: {
+      ...StyleSheet.absoluteFillObject,
+      backgroundColor: 'rgba(0,0,0,0.1)', // Light blur effect
+      justifyContent: 'center',
+      alignItems: 'center',
+      zIndex: 100,
+    },
+    popupContainer: {
+      backgroundColor: 'rgba(169, 169, 169, 0.9)', // Grayish transparency
+      width: 150,
+      height: 150,
+      borderRadius: 20,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    checkCircle: {
+      width: 60,
+      height: 60,
+      borderRadius: 30,
+      borderWidth: 2,
+      borderColor: '#FFF',
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginBottom: 10,
+    },
+    popupText: {
+      color: '#FFF',
+      fontSize: 16,
+      fontWeight: '600',
+      textAlign: 'center',
     },
   });
 

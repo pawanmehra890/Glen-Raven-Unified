@@ -18,9 +18,10 @@ import QuickActions from '@/components/dashboard/quick-action/QuickActions';
 import OrderCard from '@/components/dashboard/search-cards/order-card';
 import CustomerCard from '@/components/dashboard/search-cards/custom-card';
 import PaymentModal from '@/components/dashboard/modals/payment';
-import CreateOrderSuccessModal from '@/components/dashboard/modals/create-order/success';
 import ChargesModal from '@/components/dashboard/modals/create-order/charges';
 import SelectLevelOfServiceModal from '@/components/dashboard/modals/create-order/select-level-of-service';
+import CallPickUpSuccessModal from '@/components/dashboard/modals/create-order/success/call-pickup';
+import DropshipSuccessModal from '@/components/dashboard/modals/create-order/success/dropship';
 
 // Dummy order data
 const dummyOrders = [
@@ -317,7 +318,8 @@ const CallCenterPersona = () => {
 
         <div className="flex items-center flex-wrap gap-3">
           <PaymentModal />
-          <CreateOrderSuccessModal />
+          <CallPickUpSuccessModal />
+          <DropshipSuccessModal />
           <ChargesModal />
           <SelectLevelOfServiceModal onClose={() => {}} />
         </div>

@@ -22,6 +22,7 @@ import ChargesModal from '@/components/dashboard/modals/create-order/charges';
 import SelectLevelOfServiceModal from '@/components/dashboard/modals/create-order/select-level-of-service';
 import CallPickUpSuccessModal from '@/components/dashboard/modals/create-order/success/call-pickup';
 import DropshipSuccessModal from '@/components/dashboard/modals/create-order/success/dropship';
+import ManageInstructionsModal from '@/components/dashboard/modals/create-order/manage-instructions';
 
 // Dummy order data
 const dummyOrders = [
@@ -322,6 +323,7 @@ const CallCenterPersona = () => {
           <DropshipSuccessModal />
           <ChargesModal />
           <SelectLevelOfServiceModal onClose={() => {}} />
+          <ManageInstructionsModal />
         </div>
       </div>
     </>

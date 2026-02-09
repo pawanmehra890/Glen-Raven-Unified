@@ -1,4 +1,4 @@
-import AddChargesModal from '@/components/dashboard/modals/create-order/charges';
+import AddChargesModal from '@/components/dashboard/modals/create-order/add-charges';
 
 type AddHeaderLevelDiscountsModalProps = {
   open: boolean;

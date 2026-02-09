@@ -139,6 +139,10 @@ const iconList = [
     name: 'Export',
     Component: IconComponents.ExportIcon,
   },
+  {
+    name: 'TickInsideCircle',
+    Component: IconComponents.TickInsideCircleIcon,
+  },
 ];
 
 import { Logger } from '@glen-raven/shared';

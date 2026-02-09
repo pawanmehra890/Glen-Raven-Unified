@@ -17,13 +17,13 @@ import SearchCommand from '@/components/dashboard/search/search-command';
 import QuickActions from '@/components/dashboard/quick-action/QuickActions';
 import OrderCard from '@/components/dashboard/search-cards/order-card';
 import CustomerCard from '@/components/dashboard/search-cards/custom-card';
-import SpecialServicesModal from '@/components/dashboard/modals/create-order/special-services';
-import AddLineLevelChargesModal from '@/components/dashboard/modals/create-order/add-line-level-charges';
-import AddHeaderLevelChargesModal from '@/components/dashboard/modals/create-order/add-header-level-charges';
-import AddHeaderLevelDiscountsModal from '@/components/dashboard/modals/create-order/add-header-level-discounts';
-import AddLineLevelDiscountsModal from '@/components/dashboard/modals/create-order/add-line-level-discounts';
-import SelectCarrierModal from '@/components/dashboard/modals/create-order/select-carrier';
-import SummaryModal from '@/components/dashboard/modals/create-order/summary';
+import PaymentModal from '@/components/dashboard/modals/payment';
+import ChargesModal from '@/components/dashboard/modals/create-order/charges';
+import SelectLevelOfServiceModal from '@/components/dashboard/modals/create-order/select-level-of-service';
+import CallPickUpSuccessModal from '@/components/dashboard/modals/create-order/success/call-pickup';
+import DropshipSuccessModal from '@/components/dashboard/modals/create-order/success/dropship';
+import ManageInstructionsModal from '@/components/dashboard/modals/create-order/manage-instructions';
+import ChooseItemsToCancelModal from '@/components/dashboard/modals/create-order/choose-items-to-cancel';
 
 // Dummy order data
 const dummyOrders = [
@@ -317,19 +317,13 @@ const CallCenterPersona = () => {
         </div>
 
         <div className="flex items-center flex-wrap gap-3">
-          <AddLineLevelChargesModal open={false} onClose={() => {}} />
-
-          <AddHeaderLevelDiscountsModal open={false} onClose={() => {}} />
-
-          <AddHeaderLevelChargesModal open={false} onClose={() => {}} />
-
-          <AddLineLevelDiscountsModal open={false} onClose={() => {}} />
-
-          <SpecialServicesModal open={false} onClose={() => {}} />
-
-          <SelectCarrierModal open={false} onClose={() => {}} />
-
-          <SummaryModal open={false} onClose={() => {}} />
+          <PaymentModal />
+          <CallPickUpSuccessModal />
+          <DropshipSuccessModal />
+          <ChargesModal />
+          <SelectLevelOfServiceModal onClose={() => {}} />
+          <ManageInstructionsModal />
+          <ChooseItemsToCancelModal />
         </div>
       </div>
     </>

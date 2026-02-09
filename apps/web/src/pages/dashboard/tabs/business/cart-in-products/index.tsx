@@ -280,7 +280,8 @@ const CartInProducts = () => {
         return { ...task, onAction: () => setShowCarrierSelection(true) };
       }
       return task;
-    });
+    }
+  );
   return (
     <>
       <div className="w-full min-h-screen bg-splashbg flex flex-col">
@@ -378,7 +379,10 @@ const CartInProducts = () => {
               <Button variant="outline" className="h-9 px-4 text-sm">
                 Cancel
               </Button>
-              <Button className="h-9 px-5 text-sm bg-[#4B5563] hover:bg-[#374151] text-white" onClick={() => setShowSummary(true)}>
+              <Button
+                className="h-9 px-5 text-sm bg-[#4B5563] hover:bg-[#374151] text-white"
+                onClick={() => setShowSummary(true)}
+              >
                 Next
               </Button>
             </div>
@@ -427,22 +431,18 @@ const CartInProducts = () => {
             onClose={() => setShowLineDiscounts(false)}
           />
         )}
-        {
-          showCarrierSelection && (
-            <SelectCarrierModal
-              open={showCarrierSelection}
-              onClose={() => setShowCarrierSelection(false)}
-            />
-          )
-        }
-        {
-          showSummary && (
-            <SummaryModal
-              open={showSummary}
-              onClose={() => setShowSummary(false)}
-            />
-          )
-        }
+        {showCarrierSelection && (
+          <SelectCarrierModal
+            open={showCarrierSelection}
+            onClose={() => setShowCarrierSelection(false)}
+          />
+        )}
+        {showSummary && (
+          <SummaryModal
+            open={showSummary}
+            onClose={() => setShowSummary(false)}
+          />
+        )}
       </div>
     </>
   );

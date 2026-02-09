@@ -59,7 +59,7 @@ export const TAB_CONTENT_MAP: Record<string, () => React.ReactNode> = {
   'product-search-cart': () => <ProductSearchCart />,
   'product-cart-details': () => <ProductCartDetails />,
   'cart-in-products': () => <CartInProducts />,
-  'allocation': () => <Allocation />,
+  allocation: () => <Allocation />,
   // 'customer-details': () => <CustomerDetails />,
   // Add more mappings as you add new tabs
 };

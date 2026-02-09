@@ -167,7 +167,7 @@ const BusinessContact = () => {
             />
           </div>
           <div className="mt-[12px] flex-1 overflow-hidden">
-            <ContactDetailsTable  rowData={rowData} />
+            <ContactDetailsTable rowData={rowData} />
           </div>
         </div>
         <div className="bg-[#FFFFFF] border-l border-[#E4E4E7] p-[20px] overflow-y-auto">

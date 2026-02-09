@@ -385,9 +385,8 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
                 header: 'Charge Name',
                 key: 'chargeName',
                 render: charge =>
-                  chargeNameOptions.find(
-                    opt => opt.value === charge.chargeName
-                  )?.label || charge.chargeName,
+                  chargeNameOptions.find(opt => opt.value === charge.chargeName)
+                    ?.label || charge.chargeName,
               },
               {
                 header: 'Charge Amount',
@@ -398,9 +397,7 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
                 header: 'Instruction Notes',
                 key: 'note',
                 render: charge => (
-                  <span className="max-w-xs truncate block">
-                    {charge.note}
-                  </span>
+                  <span className="max-w-xs truncate block">{charge.note}</span>
                 ),
               },
               {

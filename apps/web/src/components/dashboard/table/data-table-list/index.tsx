@@ -1,10 +1,14 @@
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import React from 'react';
 
 export interface Column<T> {
   header: string;
   key: string;
   render?: (item: T, index: number) => React.ReactNode;
+  width?: string; // e.g., "w-20", "w-1/4", "min-w-[120px]"
+  headerClassName?: string; // Custom className for header cell
+  cellClassName?: string; // Custom className for body cell
 }
 
 interface DataTableListProps<T extends { id: string }> {
@@ -15,6 +19,8 @@ interface DataTableListProps<T extends { id: string }> {
   onRemove?: (id: string) => void;
   removeButtonText?: string;
   showRemoveButton?: boolean;
+  className?: string; // Custom className for container
+  tableClassName?: string; // Custom className for table
 }
 
 const DataTableList = <T extends { id: string }>({
@@ -25,11 +31,13 @@ const DataTableList = <T extends { id: string }>({
   onRemove,
   removeButtonText = 'Remove',
   showRemoveButton = true,
+  className,
+  tableClassName,
 }: DataTableListProps<T>) => {
   const columnCount = showRemoveButton ? columns.length + 1 : columns.length;
 
   return (
-    <div className="col-span-12 space-y-2">
+    <div className={cn('col-span-12 space-y-2', className)}>
       <div className="p-4 bg-gray-50 rounded-md flex flex-col gap-3">
         {title && (
           <div className="flex items-center justify-between">
@@ -39,13 +47,17 @@ const DataTableList = <T extends { id: string }>({
           </div>
         )}
         <div className="overflow-x-auto">
-          <table className="w-full min-w-200">
+          <table className={cn('w-full min-w-200', tableClassName)}>
             <thead>
               <tr className="border-b border-gray-300">
                 {columns.map((column, index) => (
                   <th
                     key={`${column.key}-${index}`}
-                    className="pb-2 text-center text-gray-500 text-xs font-bold"
+                    className={cn(
+                      'pb-2 text-center text-gray-500 text-xs font-bold',
+                      column.width,
+                      column.headerClassName
+                    )}
                   >
                     {column.header}
                   </th>
@@ -73,7 +85,11 @@ const DataTableList = <T extends { id: string }>({
                     {columns.map((column, colIndex) => (
                       <td
                         key={`${item.id}-${column.key}-${colIndex}`}
-                        className="py-2 px-2 text-center text-gray-600 text-sm font-normal"
+                        className={cn(
+                          'py-2 px-2 text-center text-gray-600 text-sm font-normal',
+                          column.width,
+                          column.cellClassName
+                        )}
                       >
                         {column.render
                           ? column.render(item, index)

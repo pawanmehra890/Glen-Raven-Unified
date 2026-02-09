@@ -168,7 +168,6 @@ const ItTeamPersona = () => {
               placeholder="Search Purchase Order"
               title="Search Purchase Order"
               emptyMessage="Start typing to search..."
-              groupHeading="Suggested"
             />
           </div>
 
@@ -196,7 +195,6 @@ const ItTeamPersona = () => {
               placeholder="Search Transfer Order"
               title="Search Transfer Order"
               emptyMessage="Start typing to search..."
-              groupHeading="Suggested"
             />
           </div>
         </div>

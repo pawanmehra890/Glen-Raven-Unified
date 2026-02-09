@@ -167,7 +167,6 @@ const InventoryPersona = () => {
               placeholder="Search by #PO, #Carrier, #RCN"
               title="Search Purchase Order"
               emptyMessage="Start typing to search..."
-              groupHeading="Suggested"
             />
           </div>
 
@@ -195,7 +194,6 @@ const InventoryPersona = () => {
               placeholder="Search Item"
               title="Search Items"
               emptyMessage="Start typing to search..."
-              groupHeading="Suggested"
             />
           </div>
         </div>

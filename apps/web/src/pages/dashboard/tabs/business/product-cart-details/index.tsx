@@ -336,7 +336,6 @@ const products: ProductSearchItem[] = [
   },
 ];
 
-
 // Accordion data for product details
 const productAccordionData: AccordionItemType[] = [
   {
@@ -419,44 +418,45 @@ const SearchProduct = () => {
           <FulfillMethod data={fulfillMethodData} />
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px]   bg-white">
-
           {/* Left Side - Stepper and Main Content */}
           <div className=" p-[24px] ">
-          <div className=" py-4 flex ">
-          <div className="w-full max-w-[550px]">
-            <SearchCommand<ProductSearchItem>
-              items={products}
-              CardComponent={ProductSearchCommandCard}
-              onSelect={item => {
-                console.log('Selected product', item);
-                // When a product is selected, open product-cart-details
-                // in the SAME tab (draft order), keeping the tab title.
-                const tabId = activeTabId;
-                const content = getTabContent('product-cart-details');
+            <div className=" py-4 flex ">
+              <div className="w-full max-w-[550px]">
+                <SearchCommand<ProductSearchItem>
+                  items={products}
+                  CardComponent={ProductSearchCommandCard}
+                  onSelect={item => {
+                    console.log('Selected product', item);
+                    // When a product is selected, open product-cart-details
+                    // in the SAME tab (draft order), keeping the tab title.
+                    const tabId = activeTabId;
+                    const content = getTabContent('product-cart-details');
 
-                if (content && tabId) {
-                  updateTabContent(tabId, content);
-                }
-              }}
-              filterFn={(item, query) => {
-                const q = query.toLowerCase();
-                return (
-                  item.productName.toLowerCase().includes(q) ||
-                  item.productId.toLowerCase().includes(q) ||
-                  item.size.toLowerCase().includes(q) ||
-                  item.colour.toLowerCase().includes(q)
-                );
-              }}
-              placeholder="Search Product"
-              title=""
-              groupHeading="Suggested"
-              emptyMessage="Start typing to search products..."
-              contentWidth={550}
-              buttonInside={true}
+                    if (content && tabId) {
+                      updateTabContent(tabId, content);
+                    }
+                  }}
+                  filterFn={(item, query) => {
+                    const q = query.toLowerCase();
+                    return (
+                      item.productName.toLowerCase().includes(q) ||
+                      item.productId.toLowerCase().includes(q) ||
+                      item.size.toLowerCase().includes(q) ||
+                      item.colour.toLowerCase().includes(q)
+                    );
+                  }}
+                  placeholder="Search Product"
+                  title=""
+                  emptyMessage="Start typing to search products..."
+                  contentWidth={550}
+                  buttonInside={true}
+                />
+              </div>
+            </div>
+            <OrderProductDetail
+              {...productDetail}
+              onAddToCart={handleAddToCart}
             />
-          </div>
-        </div>
-            <OrderProductDetail {...productDetail} onAddToCart={handleAddToCart} />
             {/* Product Accordion */}
             <div className="">
               <ProductAccordion

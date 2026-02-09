@@ -119,6 +119,15 @@ export const lightColors = {
   'app-input-bg': '#F9FAFB',
   'app-input-border-focus': '#0A185B',
   'app-icon-default': '#222B45',
+  // Orders (Empty state)
+  'app-orders-empty-title': '#0F172A',
+  'app-orders-empty-subtitle': '#64748B',
+
+  // Banner text
+  'app-banner-title': '#FFFFFFCC',
+  'app-banner-subtitle': '#FFFFFF',
+
+  
 } as const;
 
 export const darkColors = {
@@ -228,6 +237,16 @@ export const darkColors = {
   'app-input-bg': '#F9FAFB',
   'app-input-border-focus': '#0A185B',
   'app-icon-default': '#222B45',
+
+    // Orders (Empty state)
+    'app-orders-empty-title': '#0F172A',
+    'app-orders-empty-subtitle': '#64748B',
+  
+    // Banner text
+    'app-banner-title': '#FFFFFFCC',
+    'app-banner-subtitle': '#FFFFFF',
+  
+  
 } as const;
 
 export type ColorPalette = typeof lightColors | typeof darkColors;

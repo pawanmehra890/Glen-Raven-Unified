@@ -5,6 +5,7 @@ import { LocationBlueIcon } from './LocationBlue';
 import { ListAddIcon } from './ListAdd';
 import { EditLocationIcon } from './EditLocation';
 import { BoxIcon } from './Box';
+export { EmptyBoxIcon } from './EmptyBox';
 export { ShoppingBagBlackIcon } from './ShoppingBagBlack';
 export { UserProfileIcon } from './UserProfile';
 export { SHoppingBagGreyIcon } from './ShoppingBagGrey';

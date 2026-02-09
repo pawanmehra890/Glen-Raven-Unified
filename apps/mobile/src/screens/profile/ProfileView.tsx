@@ -61,6 +61,7 @@ interface Props {
   onGoToShippingAddresses: () => void;
   onGoToMyList: () => void;
   onGoToQuickOrder: () => void;
+  onGoToOrders: () => void;
   onGoToSecurity: () => void;
   onGoToCustomerCare?: () => void;
   onGoToTermsAndConditions?: () => void;
@@ -78,6 +79,7 @@ export default function ProfileView({
   onGoToShippingAddresses,
   onGoToMyList,
   onGoToQuickOrder,
+  onGoToOrders,
   onGoToSecurity,
   onGoToCustomerCare,
   onGoToTermsAndConditions,
@@ -210,7 +212,7 @@ export default function ProfileView({
           <AccountCard
             title="Orders"
             icon={<OrdersIcon width={24} height={24} />}
-            onPress={onGoToCompanyDetails}
+            onPress={onGoToOrders}
           />
         </View>
 

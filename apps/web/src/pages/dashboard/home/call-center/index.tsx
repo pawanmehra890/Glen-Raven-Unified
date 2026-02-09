@@ -294,8 +294,9 @@ const CallCenterPersona = () => {
 
                 addTab({
                   id: tabId,
-                  title: customer.companyName || 'Business Details',
+                  title: companyName,
                   content: tabContent,
+                  breadcrumb,
                 });
               }}
               filterFn={(customer, search) => {
@@ -315,8 +316,10 @@ const CallCenterPersona = () => {
               placeholder="Enter name, email, phone..."
               title="Customer Search"
               emptyMessage="Start typing to search..."
+              groupHeading="Suggested"
             />
           </div>
+
         </div>
 
         <QuickActions items={quickItems} />

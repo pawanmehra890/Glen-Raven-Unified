@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import DashboardCard, {
-  CardPrimaryText,
   CardSecondaryText,
 } from '@/components/dashboard/DashboardCard';
 

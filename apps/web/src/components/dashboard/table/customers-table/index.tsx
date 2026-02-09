@@ -36,7 +36,7 @@ const CustomersTable = ({
   onCellClick,
 }: TableComponentProps<CustomerRow>) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [selectedCustomer, setSelectedCustomer] = useState<CustomerRow | null>(
+  const [_selectedCustomer, setSelectedCustomer] = useState<CustomerRow | null>(
     null
   );
   const { activeTabId, updateTabContent } = useTabsStore();

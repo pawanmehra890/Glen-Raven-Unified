@@ -12,7 +12,6 @@ import {
   TwoUserIcon,
   TriangleWithExclamationMarkIcon,
 } from '@/assets/icons/index';
-import { getTabContent } from '@/utils/tabContentMap';
 import { useTabsStore } from '@glen-raven/shared';
 import SearchCommand from '@/components/dashboard/search/search-command';
 
@@ -116,7 +115,7 @@ const dummyCustomers = [
 ];
 
 const PlanningPersona = () => {
-  const { addTab } = useTabsStore();
+  const { addTab: _addTab } = useTabsStore();
 
   const quickItems = [
     {

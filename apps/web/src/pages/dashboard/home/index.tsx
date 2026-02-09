@@ -1,5 +1,3 @@
-import { CartPlusIcon } from '@/assets/icons/index';
-
 import CallCenterPersona from '@/pages/dashboard/home/call-center';
 import InventoryPersona from '@/pages/dashboard/home/inventory';
 import ItTeamPersona from '@/pages/dashboard/home/it-team';

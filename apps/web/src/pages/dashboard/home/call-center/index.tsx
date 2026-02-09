@@ -11,7 +11,7 @@ import {
   LogoutIcon,
 } from '@/assets/icons/index';
 import { getTabContent } from '@/utils/tabContentMap';
-import { useTabsStore, useBreadcrumbStore } from '@glen-raven/shared';
+import { useTabsStore } from '@glen-raven/shared';
 import SearchCommand from '@/components/dashboard/search/search-command';
 
 import QuickActions from '@/components/dashboard/quick-action/QuickActions';
@@ -122,19 +122,20 @@ const dummyCustomers = [
 
 const CallCenterPersona = () => {
   const { addTab } = useTabsStore();
-  const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
 
   const quickItems = [
     {
       name: 'Create Order',
       icon: CartPlusIcon,
       onClick: () => {
+        // TODO: Implement create order functionality
+        // For now, opening orders tab where user can create new orders
         const tabId = 'create-order';
         const tabContent = getTabContent(tabId);
 
         addTab({
           id: tabId,
-          title: 'Create Order',
+          title: 'Orders',
           content: tabContent || undefined,
         });
       },
@@ -282,19 +283,10 @@ const CallCenterPersona = () => {
                 console.log('Selected customer:', customer);
                 const tabId = `business-details-${customer.customerId}`;
                 const tabContent = getTabContent('business-details');
-                const companyName = customer.companyName || 'Business Details';
-                const breadcrumb = [
-                  { label: 'Home', tabId: null },
-                  { label: 'Customers', tabId: null },
-                  { label: companyName, tabId, contentKey: 'business-details' },
-                ];
-
-                setBreadcrumb(breadcrumb);
                 addTab({
                   id: tabId,
-                  title: companyName,
+                  title: customer.companyName || 'Business Details',
                   content: tabContent,
-                  breadcrumb,
                 });
               }}
               filterFn={(customer, search) => {
@@ -327,19 +319,19 @@ const CallCenterPersona = () => {
         </div>
 
         <div className="flex items-center flex-wrap gap-3">
-          <AddLineLevelChargesModal />
+          <AddLineLevelChargesModal open={false} onClose={() => {}} />
 
-          <AddHeaderLevelDiscountsModal />
+          <AddHeaderLevelDiscountsModal open={false} onClose={() => {}} />
 
-          <AddHeaderLevelChargesModal />
+          <AddHeaderLevelChargesModal open={false} onClose={() => {}} />
 
-          <AddLineLevelDiscountsModal />
+          <AddLineLevelDiscountsModal open={false} onClose={() => {}} />
 
-          <SpecialServicesModal />
+          <SpecialServicesModal open={false} onClose={() => {}} />
 
-          <SelectCarrierModal />
+          <SelectCarrierModal open={false} onClose={() => {}} />
 
-          <SummaryModal />
+          <SummaryModal open={false} onClose={() => {}} />
         </div>
       </div>
     </>

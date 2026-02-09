@@ -26,7 +26,6 @@
   --color-gray: #6B7280;
   --color-gray-foreground: #FFFFFF;
   --color-border: #E5E7EB;
-  --color-accountyet: #A6AAC5;
   --color-gray-text: #52525B;
   --color-input-border: #CBD5E1;
   --color-input-placeholder: #71717A;
@@ -41,6 +40,7 @@
   --color-app-bg: #FFFFFF;
   --color-app-bg-paper: #F7F9FC;
   --color-app-bg-error: #FFF0F3;
+  --color-accountyet: #A6AAC5;
   --color-place-holder-color: #777C9B;
   --color-term-condition-txt-color: #2A3150;
   --color-text-input-bg-color: #F2F3F7;

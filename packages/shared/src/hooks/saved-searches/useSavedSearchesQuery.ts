@@ -104,7 +104,7 @@ export function useCreateSavedSearchMutation() {
 
       return { previousSearches };
     },
-    onSuccess: (data, variables) => {
+    onSuccess: (_data, variables) => {
       // Invalidate and refetch the table-specific query
       queryClient.invalidateQueries({
         queryKey: savedSearchesKeys.list(variables.tableType),

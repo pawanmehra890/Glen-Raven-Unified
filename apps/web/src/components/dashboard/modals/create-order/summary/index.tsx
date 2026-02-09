@@ -1,6 +1,5 @@
 import Modal from '@/components/dashboard/Modal';
 import DataTableList from '@/components/dashboard/table/data-table-list';
-import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 interface SummaryModalProps {
   open: boolean;

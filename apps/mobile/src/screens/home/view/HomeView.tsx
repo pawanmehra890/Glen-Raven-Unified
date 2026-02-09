@@ -60,27 +60,31 @@ const HomeView: React.FC<HomeViewProps> = () => {
       id: '#503125',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('https://cdn.pixabay.com/photo/2020/06/04/17/21/fabric-5259683_1280.jpg'),
+      image:
+        'https://cdn.pixabay.com/photo/2020/06/04/17/21/fabric-5259683_1280.jpg',
       hasPlusBadge: true,
     },
     {
       id: '#503126',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('https://cdn.pixabay.com/photo/2020/06/04/17/20/fabric-5259680_1280.jpg'),
+      image:
+        'https://cdn.pixabay.com/photo/2020/06/04/17/20/fabric-5259680_1280.jpg',
     },
     {
       id: '#503125',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('https://cdn.pixabay.com/photo/2020/06/04/17/25/fabric-5259707_1280.jpg'),
+      image:
+        'https://cdn.pixabay.com/photo/2020/06/04/17/25/fabric-5259707_1280.jpg',
       hasPlusBadge: true,
     },
     {
       id: '#503126',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('https://cdn.pixabay.com/photo/2020/06/04/17/20/fabric-5259680_1280.jpg'),
+      image:
+        'https://cdn.pixabay.com/photo/2020/06/04/17/20/fabric-5259680_1280.jpg',
     },
   ];
 
@@ -89,28 +93,32 @@ const HomeView: React.FC<HomeViewProps> = () => {
       id: '#603125',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$1,000 - $1,000',
-      image: require('https://cdn.pixabay.com/photo/2020/06/04/17/20/fabric-5259680_1280.jpg'),
+      image:
+        'https://cdn.pixabay.com/photo/2020/06/04/17/20/fabric-5259680_1280.jpg',
       hasPlusBadge: true,
     },
     {
       id: '#603126',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('https://cdn.pixabay.com/photo/2020/06/04/17/25/fabric-5259707_1280.jpg'),
+      image:
+        'https://cdn.pixabay.com/photo/2020/06/04/17/25/fabric-5259707_1280.jpg',
       hasPlusBadge: true,
     },
     {
       id: '#603127',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('https://cdn.pixabay.com/photo/2016/10/17/13/51/navy-blue-1747663_1280.jpg'),
+      image:
+        'https://cdn.pixabay.com/photo/2016/10/17/13/51/navy-blue-1747663_1280.jpg',
       hasNewArrivalBadge: true,
     },
     {
       id: '#603128',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('https://cdn.pixabay.com/photo/2020/06/04/17/21/fabric-5259683_1280.jpg'),
+      image:
+        'https://cdn.pixabay.com/photo/2020/06/04/17/21/fabric-5259683_1280.jpg',
     },
   ];
 

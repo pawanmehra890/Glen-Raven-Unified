@@ -91,7 +91,6 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
   open,
   onClose,
   title = 'Add Charges',
-  type,
   itemDetails,
   onApply,
   initialCharges = [],

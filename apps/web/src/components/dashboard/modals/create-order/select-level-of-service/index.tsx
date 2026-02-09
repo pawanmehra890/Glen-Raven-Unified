@@ -21,11 +21,6 @@ interface AddedCarrier extends CarrierFormData {
   id: string;
 }
 
-interface DeliveryInfo {
-  deliveryCharges: string;
-  deliveryInstructions: string;
-}
-
 interface SelectOption {
   value: string;
   label: string;

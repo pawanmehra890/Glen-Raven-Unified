@@ -116,9 +116,7 @@ const BusinessContact = () => {
   return (
     <>
       {/* Order User Info Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] h-[calc(100vh-100px)]">
-        <div className="flex flex-col overflow-hidden">
-          <div className="flex items-center justify-between bg-[#FFFFFF] py-[18px] px-[24px] border-b border-[#A4A4A429]">
+      <div className="flex items-center justify-between bg-[#FFFFFF] py-[18px] px-[24px] border-b border-[#A4A4A429]">
             <OrderUserInfo
               customerName={orderData.customerName}
               customerTags={orderData.customerTags}
@@ -158,6 +156,10 @@ const BusinessContact = () => {
               </Button>
             </div>
           </div>
+      
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] h-[calc(100vh-100px)]">
+        <div className="flex flex-col overflow-hidden">
+       
 
           <div className="mt-[12px]">
             <TableSearchHeader

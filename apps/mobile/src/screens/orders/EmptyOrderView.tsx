@@ -40,7 +40,7 @@ export default function EmptyOrderView() {
 
   const onBannerPress = () => {
     // optional: navigate to shop / new arrivals category later
-    router.push('/shop');
+    router.replace('/shop');
   };
 
   return (

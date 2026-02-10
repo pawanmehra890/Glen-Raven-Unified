@@ -1,11 +1,10 @@
-import { TruckSmallIcon } from './TruckSmall';
-import { ShareIcon } from './Share';
-import { SelectedIcon } from './Selected';
-import { LocationBlueIcon } from './LocationBlue';
-import { ListAddIcon } from './ListAdd';
-import { EditLocationIcon } from './EditLocation';
-import { BoxIcon } from './Box';
+export { EyeWhiteIcon } from './EyeWhite';
+export { InvoiceSheetIcon } from './InvoiceSheet';
+export { StoreGreenIcon } from './StoreGreen';
+export { DownloadIcon } from './Download';
+export { RepeatIcon } from './Repeat';
 export { EmptyBoxIcon } from './EmptyBox';
+export { TruckSmallGreyIcon } from './TruckSmallGrey';
 export { ShoppingBagBlackIcon } from './ShoppingBagBlack';
 export { UserProfileIcon } from './UserProfile';
 export { SHoppingBagGreyIcon } from './ShoppingBagGrey';

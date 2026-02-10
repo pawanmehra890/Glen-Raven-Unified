@@ -5,6 +5,7 @@ import {
 } from '@glen-raven/shared';
 import { getTabContent } from '@/utils/tabContentMap';
 import { cn } from '@/lib/utils';
+import { ArrowRightIcon } from '@/assets/icons';
 
 const Breadcrumb = () => {
   const { trail, navigateTo } = useBreadcrumbStore();
@@ -32,15 +33,8 @@ const Breadcrumb = () => {
       className="flex items-center gap-1.5 text-sm text-[#6B7280] px-4 py-2 bg-white"
     >
       {trail.map((item, index) => (
-        <span
-          key={`${item.label}-${index}`}
-          className="flex items-center gap-1.5"
-        >
-          {index > 0 && (
-            <span className="text-[#D1D5DB] select-none" aria-hidden>
-              &gt;
-            </span>
-          )}
+        <span key={`${item.label}-${index}`} className="flex items-center gap-[8px]">
+       <ArrowRightIcon color="#6B7280" width={7} height={12} />
           <button
             type="button"
             onClick={() => handleNavigate(index)}

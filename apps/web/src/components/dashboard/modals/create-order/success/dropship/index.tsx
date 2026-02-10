@@ -1,12 +1,13 @@
-import { Button } from '@/components/ui/button';
-import { useState } from 'react';
 import CreateOrderSuccessModal, {
   OrderTotal,
 } from '@/components/dashboard/modals/create-order/success';
 
-const DropshipSuccessModal = () => {
-  const [open, setOpen] = useState<boolean>(false);
+interface DropshipSuccessModalProps {
+  open: boolean;
+  onClose: () => void;
+}
 
+const DropshipSuccessModal = ({ open, onClose }: DropshipSuccessModalProps) => {
   // Mock order total data for dropship
   const orderTotalData: OrderTotal[] = [
     {
@@ -19,32 +20,27 @@ const DropshipSuccessModal = () => {
   ];
 
   const handleClose = () => {
-    setOpen(false);
+    onClose();
   };
 
   const handleCancel = () => {
-    setOpen(false);
+    onClose();
     console.log('Cancelling create order success');
   };
 
   const handleConfirm = () => {
-    setOpen(false);
+    onClose();
     console.log('Confirming create order success');
   };
 
   return (
-    <>
-      <Button variant="tertiary" onClick={() => setOpen(true)}>
-        Open Dropship Create Order Success Modal
-      </Button>
-
-      <CreateOrderSuccessModal
-        open={open}
-        onClose={handleClose}
-        onCancel={handleCancel}
-        onConfirm={handleConfirm}
-        orderTotalData={orderTotalData}
-      >
+    <CreateOrderSuccessModal
+      open={open}
+      onClose={handleClose}
+      onCancel={handleCancel}
+      onConfirm={handleConfirm}
+      orderTotalData={orderTotalData}
+    >
         {/* content */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
           {/* Vendor Detail */}
@@ -97,7 +93,6 @@ const DropshipSuccessModal = () => {
           </div>
         </div>
       </CreateOrderSuccessModal>
-    </>
   );
 };
 

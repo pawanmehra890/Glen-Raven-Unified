@@ -203,6 +203,8 @@ const BusinessDetails = () => {
           </Button>
         </div>
       </div>
+
+      
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] h-[calc(100vh-120px)]">
         <div className="flex flex-col overflow-hidden">
           <div className="mt-[12px]">

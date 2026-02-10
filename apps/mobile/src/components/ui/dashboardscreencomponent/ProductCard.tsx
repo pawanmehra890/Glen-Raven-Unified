@@ -1,7 +1,8 @@
-import { AsslistIcon, Wishlist } from '@/assets/icons';
+import { AsslistIcon } from '@/assets/icons';
 import { useTheme } from '@glen-raven/ui/themes';
 import { Image } from 'expo-image';
 import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
+import { useAuthStore } from '@glen-raven/shared';
 import React, { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import BottomSheet from '../BottomSheet';
@@ -38,6 +39,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
   onPress,
 }) => {
   const { colors } = useTheme();
+  const { isGuest } = useAuthStore();
   const dynamicStyles = styles(colors);
   // logic section 
   const [isAddressSheetOpen, setIsAddressSheetOpen] = useState(false);
@@ -94,7 +96,9 @@ const ProductCard: React.FC<ProductCardProps> = ({
           onPress={onPress}
           style={dynamicStyles.addToCartButton}
         >
-          <Text style={dynamicStyles.addToCartText}>{'ADD TO CART +'}</Text>
+          <Text style={dynamicStyles.addToCartText}>
+            {isGuest ? 'Login for Price' : 'ADD TO CART +'}
+          </Text>
         </TouchableOpacity>
       </View>
       <BottomSheet

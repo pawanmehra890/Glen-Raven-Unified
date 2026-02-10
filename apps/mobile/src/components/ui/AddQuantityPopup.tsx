@@ -20,7 +20,7 @@ import {
 } from 'react-native';
 import { useTheme } from '@glen-raven/ui/themes';
 import React, { useMemo, useState, useCallback, useEffect } from 'react';
-import AddAddressView from '../../screens/AddAddressView/AddAddressView';
+import AddAddressView from '../../screens/addaddressview/AddAddressView';
 
 export type PurchaseMode = 'quantity' | 'sample';
 export type AddAddressData = {

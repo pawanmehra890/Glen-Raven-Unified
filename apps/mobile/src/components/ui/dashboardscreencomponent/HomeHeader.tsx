@@ -12,8 +12,11 @@ import {
 } from 'react-native';
 
 const { fontSize, fontWeight } = typography;
+interface HomeHeaderProps {
+  searchbtn: () => void;
+}
 
-const HomeHeader = () => {
+const HomeHeader = ({ searchbtn }: HomeHeaderProps) => {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
   return (
@@ -34,7 +37,7 @@ const HomeHeader = () => {
       </View>
 
       <View style={dynamicStyles.searchRow}>
-        <View style={dynamicStyles.searchContainer}>
+        <TouchableOpacity onPress={searchbtn} style={dynamicStyles.searchContainer}>
           <Ionicons
             name="search-outline"
             size={20}
@@ -45,8 +48,9 @@ const HomeHeader = () => {
             placeholder="Search Products..."
             placeholderTextColor={colors['app-button-text-dark']}
             style={dynamicStyles.searchInput}
+            editable={false}
           />
-        </View>
+        </TouchableOpacity>
         <TouchableOpacity style={dynamicStyles.filterButton}>
           <ChatBox />
         </TouchableOpacity>

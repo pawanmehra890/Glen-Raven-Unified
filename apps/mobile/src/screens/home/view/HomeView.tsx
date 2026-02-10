@@ -23,6 +23,8 @@ import { Ionicons } from '@expo/vector-icons';
 
 const { fontSize, fontWeight } = typography;
 
+interface HomeViewProps { }
+
 const HomeView: React.FC<HomeViewProps> = () => {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
@@ -118,6 +120,7 @@ const HomeView: React.FC<HomeViewProps> = () => {
       image: require('@/assets/images/Product_06.png'),
     },
   ];
+
   const MOCK_LISTS = [
     { id: '1', name: 'My list 01' },
     { id: '2', name: 'My list 02' },
@@ -151,27 +154,33 @@ const HomeView: React.FC<HomeViewProps> = () => {
   }
 
   const renderSuccessPopup = () => (
-    <Modal transparent visible={showSuccessPopup} animationType="fade">
-      <View style={dynamicStyles.popupOverlay}>
-        <View style={dynamicStyles.popupContainer}>
-          <View style={dynamicStyles.checkCircle}>
-            <Ionicons name="checkmark" size={30} color="#FFF" />
-          </View>
-          <Text style={dynamicStyles.popupText}>Item Added</Text>
-          <Text style={dynamicStyles.popupText}>to List</Text>
+    <View style={dynamicStyles.popupOverlay}>
+      <View style={dynamicStyles.popupContainer}>
+        <View style={dynamicStyles.checkCircle}>
+          <Ionicons name="checkmark" size={30} color="#FFF" />
         </View>
+        <Text style={dynamicStyles.popupText}>Item Added</Text>
+        <Text style={dynamicStyles.popupText}>to List</Text>
       </View>
-    </Modal>
-  );
+    </View>
+
+  )
+
+  const searchbtn = () => {
+    router.push('/searchproduct')
+  }
 
   return (
     <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
+
+      {showSuccessPopup && renderSuccessPopup()}
+
       <ScrollView
         style={dynamicStyles.container}
         contentContainerStyle={dynamicStyles.contentContainer}
         showsVerticalScrollIndicator={false}
       >
-        <HomeHeader />
+        <HomeHeader searchbtn={() => searchbtn()} />
         <PromoCarousel carouselList={carouselList} />
         <View style={dynamicStyles.sectionHeader}>
           <Text style={dynamicStyles.sectionTitle}>Continue shopping</Text>
@@ -197,6 +206,7 @@ const HomeView: React.FC<HomeViewProps> = () => {
           title="New Fabric Available"
           subtitle="Explore the vibrant colors and durable material"
           buttonText="Explore Now"
+          onPress={() => router.push({ pathname: '/fabricView', params: { title: "New Fabric" } })}
           image={require('@/assets/images/frame_first.jpg')}
         />
         <View style={dynamicStyles.categoryRow}>
@@ -205,6 +215,7 @@ const HomeView: React.FC<HomeViewProps> = () => {
             subtitle="Great Deals"
             badgeText="Upto 30% OFF"
             subscriptionFlag={false}
+            onPress={() => router.push({ pathname: '/fabricView', params: { title: "Selected Hardware" } })}
             image={require('@/assets/images/frame_sec.jpg')}
           />
           <CategoryCard
@@ -212,6 +223,7 @@ const HomeView: React.FC<HomeViewProps> = () => {
             subtitle="Find the best here"
             badgeText="Trivantage Plus"
             subscriptionFlag={true}
+            onPress={() => router.push({ pathname: '/fabricView', params: { title: "Marine Vinyl's" } })}
             image={require('@/assets/images/frame_thired.jpg')}
           />
         </View>
@@ -230,7 +242,6 @@ const HomeView: React.FC<HomeViewProps> = () => {
             </View>
           ))}
         </View>
-        {showSuccessPopup && renderSuccessPopup()}
         <BottomSheet
           visible={isAddressSheetOpen}
           onClose={onCloseAddressSheet}
@@ -242,7 +253,10 @@ const HomeView: React.FC<HomeViewProps> = () => {
         >
           <AddQuantityPopup address={addaddress} onClose={onCloseAddressSheet} />
         </BottomSheet>
+
+
       </ScrollView>
+
     </SafeAreaView>
   );
 };
@@ -312,7 +326,10 @@ const styles = (colors: any) =>
       backgroundColor: 'rgba(0,0,0,0.1)', // Light blur effect
       justifyContent: 'center',
       alignItems: 'center',
-      zIndex: 100,
+      zIndex: 10,
+      flex: 1,
+      // width: '100%',
+      // height: "40%"
     },
     popupContainer: {
       backgroundColor: 'rgba(169, 169, 169, 0.9)', // Grayish transparency

@@ -47,10 +47,16 @@ const MyListView: React.FC<MyListViewProps> = ({ productId, onClose, handleAddTo
                 {mockLists?.map((list: any) => (
                     <View key={list.id} style={styles.listItem}>
                         <View style={styles.listLeft}>
-                            <Ionicons name="list" size={20} color="#000" style={styles.listIcon} />
+                            <Ionicons name="list" size={20} color="#000" />
                             <Text style={styles.listName}>{list.name}</Text>
                         </View>
-                        <TouchableOpacity onPress={() => handleAddToMyList && handleAddToMyList(list.id)} style={styles.addButton}>
+                        <TouchableOpacity
+                            onPress={() => {
+                                onClose && onClose();
+                                handleAddToMyList && handleAddToMyList(list.id);
+                            }}
+                            style={styles.addButton}
+                        >
                             <Ionicons name="add" size={24} color="#000" />
                         </TouchableOpacity>
                     </View>
@@ -111,8 +117,7 @@ const makeStyles = (colors: any) =>
     StyleSheet.create({
         container: {
             width: '100%',
-            height: 450, // Fixed height to ensure visibility in BottomSheet
-            // paddingHorizontal: padding.xl,
+            minHeight: 450,
             paddingBottom: padding.xl,
             backgroundColor: colors['app-bg'] || '#fff',
         },
@@ -120,12 +125,12 @@ const makeStyles = (colors: any) =>
             height: 10,
         },
         title: {
-            fontSize: typography.fontSize.lg,
+            fontSize: typography.fontSize.xl,
             fontWeight: typography.fontWeight.bold,
             color: colors['app-text-primary'] || '#000',
             textAlign: 'center',
             marginBottom: margin.md,
-            paddingHorizontal: padding.lg,
+
         },
         subtitle: {
             fontSize: typography.fontSize.sm,
@@ -134,29 +139,25 @@ const makeStyles = (colors: any) =>
             marginBottom: margin.xl,
         },
         listContainer: {
-            flex: 1, // Now this works because parent has height
+            flex: 1,
             marginBottom: margin.lg,
         },
         listContent: {
             gap: 12,
-            paddingHorizontal: padding.xl,
         },
         listItem: {
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
-            backgroundColor: colors['app-bg-paper'] || '#F4F5F9', // Light gray bg
+            backgroundColor: colors['app-bg-paper'] || '#F4F5F9',
             padding: padding.md,
-            borderRadius: borderRadius.xl, // Fully rounded ends
+            borderRadius: borderRadius.xl,
             height: 56,
         },
         listLeft: {
             flexDirection: 'row',
             alignItems: 'center',
             gap: 12,
-        },
-        listIcon: {
-            // Icon style
         },
         listName: {
             fontSize: typography.fontSize.base,
@@ -171,19 +172,15 @@ const makeStyles = (colors: any) =>
             borderRadius: borderRadius.lg,
             paddingVertical: padding.lg,
             alignItems: 'center',
-            marginTop: 'auto', // Push to bottom if container has flex
-            marginHorizontal: padding.xl,
+            marginTop: 'auto',
         },
         createButtonText: {
             color: '#fff',
             fontSize: typography.fontSize.base,
             fontWeight: typography.fontWeight.medium,
         },
-
-        // Create View Styles
         inputContainer: {
             marginBottom: margin.lg,
-            paddingHorizontal: padding.xl,
         },
         inputWrapper: {
             flexDirection: 'row',
@@ -194,7 +191,7 @@ const makeStyles = (colors: any) =>
             height: 56,
         },
         inputIcon: {
-            marginRight: 10,
+            marginRight: margin.md,
         },
         input: {
             flex: 1,
@@ -204,7 +201,7 @@ const makeStyles = (colors: any) =>
         },
         charCount: {
             textAlign: 'right',
-            color: 'red', // Or theme error color
+            color: 'red',
             fontSize: typography.fontSize.xs,
             marginTop: 4,
         },
@@ -216,8 +213,7 @@ const makeStyles = (colors: any) =>
             borderRadius: borderRadius.xl,
             paddingHorizontal: padding.lg,
             height: 56,
-            marginBottom: 30, // Spacing before button
-            marginHorizontal: padding.xl,
+            marginBottom: margin.xl
         },
         dropdownLeft: {
             flexDirection: 'row',
@@ -227,26 +223,25 @@ const makeStyles = (colors: any) =>
             fontSize: typography.fontSize.base,
             color: colors['app-text-muted'] || '#5D5D5D',
         },
-        // Popup Styles
         popupOverlay: {
             ...StyleSheet.absoluteFillObject,
-            backgroundColor: 'rgba(0,0,0,0.1)', // Light blur effect
+            backgroundColor: 'rgba(0,0,0,0.1)',
             justifyContent: 'center',
             alignItems: 'center',
             zIndex: 100,
         },
         popupContainer: {
-            backgroundColor: 'rgba(169, 169, 169, 0.9)', // Grayish transparency
+            backgroundColor: 'rgba(169, 169, 169, 0.9)',
             width: 150,
             height: 150,
-            borderRadius: 20,
+            borderRadius: borderRadius.xxl,
             justifyContent: 'center',
             alignItems: 'center',
         },
         checkCircle: {
             width: 60,
             height: 60,
-            borderRadius: 30,
+            borderRadius: borderRadius.full,
             borderWidth: 2,
             borderColor: '#FFF',
             justifyContent: 'center',
@@ -255,8 +250,8 @@ const makeStyles = (colors: any) =>
         },
         popupText: {
             color: '#FFF',
-            fontSize: 16,
-            fontWeight: '600',
+            fontSize: typography.fontSize.base,
+            fontWeight: typography.fontWeight.medium,
             textAlign: 'center',
         },
     });

@@ -7,11 +7,13 @@ interface AuthState {
   accessToken: string | null;
   refreshToken: string | null;
   isAuthenticated: boolean;
+  isGuest: boolean;
 
   // Actions
   setAuth: (data: AuthResponse) => void;
   clearAuth: () => void;
   updateUser: (user: Partial<User>) => void;
+  setGuest: (isGuest: boolean) => void;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -22,6 +24,7 @@ export const useAuthStore = create<AuthState>()(
         accessToken: null,
         refreshToken: null,
         isAuthenticated: false,
+        isGuest: false,
 
         setAuth: (data: AuthResponse) => {
           set({
@@ -29,6 +32,7 @@ export const useAuthStore = create<AuthState>()(
             accessToken: data.accessToken,
             refreshToken: data.refreshToken,
             isAuthenticated: true,
+            isGuest: false,
           });
         },
 
@@ -49,6 +53,10 @@ export const useAuthStore = create<AuthState>()(
             });
           }
         },
+
+        setGuest: (isGuest: boolean) => {
+          set({ isGuest });
+        },
       }),
       {
         name: 'auth-storage',
@@ -58,6 +66,7 @@ export const useAuthStore = create<AuthState>()(
           accessToken: state.accessToken,
           refreshToken: state.refreshToken,
           isAuthenticated: state.isAuthenticated,
+          isGuest: state.isGuest,
         }),
       }
     ),

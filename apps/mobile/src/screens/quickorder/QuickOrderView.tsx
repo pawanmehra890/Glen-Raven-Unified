@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useAuthStore } from '@glen-raven/shared';
 import {
   Image,
   Platform,
@@ -86,6 +87,7 @@ export default function QuickOrderView({
 }: Props) {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const { isGuest } = useAuthStore();
   const styles = useMemo(() => makeStyles(colors), [colors]);
 
   const [open, setOpen] = useState(true);
@@ -211,7 +213,7 @@ export default function QuickOrderView({
             />
 
             <Button
-              title="Add to Cart"
+              title={isGuest ? 'Login for Price' : 'Add to Cart'}
               onPress={onAddToCart}
               variant="primary"
               size="medium"
@@ -277,7 +279,7 @@ const makeStyles = (colors: any) =>
     collapseBody: {
       marginTop: margin.sm,
       fontSize: typography.fontSize.sm,
-      fontWeight: typography.fontWeight.regular,
+      fontWeight: typography.fontWeight.normal,
       color: colors['app-text-muted'],
       lineHeight: 21,
     },
@@ -362,7 +364,7 @@ const makeStyles = (colors: any) =>
       backgroundColor: colors['app-bg-paper'],
       paddingHorizontal: paddingTokens.md,
       fontSize: typography.fontSize.base,
-      fontWeight: typography.fontWeight.regular,
+      fontWeight: typography.fontWeight.normal,
       color: colors['app-text-primary'],
     },
 

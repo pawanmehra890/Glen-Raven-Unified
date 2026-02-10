@@ -1,0 +1,79 @@
+// Draft Order Types
+export interface DraftOrderPayload {}
+
+export interface DraftOrderResponse {}
+
+// Customer List Types
+export interface CustomerListPayload {}
+
+export interface CustomerListResponse {}
+
+// Fulfillment Options Types
+export interface FulfillmentOptionsPayload {}
+
+export interface FulfillmentOptionsResponse {}
+
+// Item List Types
+export interface ItemListPayload {}
+
+export interface ItemListResponse {}
+
+// Reserve Inventory Types
+export interface ReserveInventoryPayload {}
+
+export interface ReserveInventoryResponse {}
+
+// Order Line Details Types
+export interface OrderLineDetailsPayload {}
+
+export interface OrderLineDetailsResponse {}
+
+// Find Inventory Types
+export interface FindInventoryPayload {}
+
+export interface FindInventoryResponse {}
+
+// Add Reservations Types
+export interface AddReservationsPayload {}
+
+export interface AddReservationsResponse {}
+
+// Common Code List Types
+export interface CommonCodeListPayload {}
+
+export interface CommonCodeListResponse {}
+
+// Charge Category List Types
+export interface ChargeCategoryListPayload {}
+
+export interface ChargeCategoryListResponse {}
+
+// Charge Name List Types
+export interface ChargeNameListPayload {}
+
+export interface ChargeNameListResponse {}
+
+// Change Order Types
+export interface ChangeOrderPayload {}
+
+export interface ChangeOrderResponse {}
+
+// Special Services List Types
+export interface SpecialServicesListPayload {}
+
+export interface SpecialServicesListResponse {}
+
+// Carrier Service List Types
+export interface CarrierServiceListPayload {}
+
+export interface CarrierServiceListResponse {}
+
+// Freight Terms List Types
+export interface FreightTermsListPayload {}
+
+export interface FreightTermsListResponse {}
+
+// Order List Types
+export interface OrderListPayload {}
+
+export interface OrderListResponse {}

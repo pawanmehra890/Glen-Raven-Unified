@@ -11,11 +11,39 @@ import { apiClient } from './index';
 export const createDraftOrder = async (
   payload: OrderTypes.DraftOrderPayload
 ): Promise<OrderTypes.DraftOrderResponse> => {
-  const { data } = await apiClient.post<OrderTypes.DraftOrderResponse>(
-    API_ENDPOINTS.ORDERS.CREATE_DRAFT_ORDER,
-    payload
-  );
-  return data;
+  // TODO: Uncomment when API is working
+  // const { data } = await apiClient.post<OrderTypes.DraftOrderResponse>(
+  //   API_ENDPOINTS.ORDERS.CREATE_DRAFT_ORDER,
+  //   payload
+  // );
+  // return data;
+
+  // Simulate API delay for testing (2 seconds)
+  await new Promise(resolve => setTimeout(resolve, 2000));
+
+  // Static response for testing
+  return {
+    Order: {
+      CustomerPONo: '1234567890',
+      DocumentType: '0001',
+      DraftOrderFlag: 'Y',
+      EnterpriseCode: 'TV',
+      EntryType: 'Call Center',
+      MaxOrderStatusDesc: 'Draft Order Created',
+      OrderDate: new Date().toISOString(),
+      OrderHeaderKey: '202601271233086557266055',
+      OrderName: 'Test Order',
+      OrderNo: Date.now().toString().slice(-7),
+      SellerOrganizationCode: 'TV',
+      TaxExemptFlag: 'N',
+      TaxExemptionCertificate: 'Text Tax Exemption Certificate',
+      isHistory: 'N',
+      PriceInfo: {
+        Currency: 'USD',
+        TotalAmount: '0.00',
+      },
+    },
+  };
 };
 
 /**

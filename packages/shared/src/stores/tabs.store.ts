@@ -14,6 +14,7 @@ export interface ITab {
   title: string;
   content?: React.ReactNode; // Made optional since we can't serialize React nodes
   breadcrumb?: BreadcrumbItem[];
+  data?: Record<string, any>; // Custom data to store with the tab
 }
 
 interface TabsState {
@@ -28,6 +29,8 @@ interface TabsState {
     title?: string,
     breadcrumb?: BreadcrumbItem[]
   ) => void;
+  updateTabData: (tabId: string, data: Record<string, any>) => void;
+  getTabData: (tabId: string) => Record<string, any> | undefined;
   closeTab: (tabId: string) => void;
   setActiveTabId: (tabId: string | null) => void;
   reorderTabs: (fromIndex: number, toIndex: number) => void;
@@ -82,6 +85,25 @@ export const useTabsStore = create<TabsState>()(
               : t
           );
           set({ tabs: updatedTabs });
+        },
+
+        updateTabData: (tabId: string, data: Record<string, any>) => {
+          const { tabs } = get();
+          const updatedTabs = tabs.map(t =>
+            t.id === tabId
+              ? {
+                  ...t,
+                  data: { ...t.data, ...data },
+                }
+              : t
+          );
+          set({ tabs: updatedTabs });
+        },
+
+        getTabData: (tabId: string) => {
+          const { tabs } = get();
+          const tab = tabs.find(t => t.id === tabId);
+          return tab?.data;
         },
 
         closeTab: (tabId: string) => {

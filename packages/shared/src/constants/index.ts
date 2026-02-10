@@ -7,9 +7,9 @@
  * For shared code, we provide a default that can be overridden
  */
 export const API_CONFIG = {
-  BASE_URL: 'https://api.glenraven.com',
+  BASE_URL: 'https://aekyam-gr-qa-api-gw.acuverinnovation.com/grdev/BFF',
   TIMEOUT: 30000,
-  VERSION: 'v1',
+  VERSION: '',
 } as const;
 
 /**
@@ -56,7 +56,7 @@ export const API_ENDPOINTS = {
     RESET_PASSWORD: '/auth/reset-password',
   },
   ORDERS: {
-    CREATE_DRAFT_ORDER: '/orders/create-draft-order',
+    CREATE_DRAFT_ORDER: '/GRBFFCreateDraftOrder/DraftOrder',
     GET_COMPLETE_CUSTOMER_LIST: '/orders/get-complete-customer-list',
     MODIFY_FULFILLMENT_OPTIONS: '/orders/modify-fulfillment-options',
     GET_COMPLETE_ITEM_LIST: '/orders/get-complete-item-list',

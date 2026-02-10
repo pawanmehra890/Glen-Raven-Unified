@@ -24,6 +24,7 @@ import CallPickUpSuccessModal from '@/components/dashboard/modals/create-order/s
 import DropshipSuccessModal from '@/components/dashboard/modals/create-order/success/dropship';
 import ManageInstructionsModal from '@/components/dashboard/modals/create-order/manage-instructions';
 import ChooseItemsToCancelModal from '@/components/dashboard/modals/create-order/choose-items-to-cancel';
+import { useCreateDraftOrder } from '@glen-raven/shared/hooks/orders';
 
 // Dummy order data
 const dummyOrders = [
@@ -124,22 +125,42 @@ const CallCenterPersona = () => {
   const { addTab } = useTabsStore();
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
 
+  const { mutate: createDraftOrder, isSubmitting: isCreatingDraftOrder } =
+    useCreateDraftOrder({
+      onSuccess: response => {
+        console.log('Draft order created:', response);
+        
+        const tabId = `draft-order-${response.Order.OrderNo}`;
+        const tabContent = getTabContent(tabId);
+
+        addTab({
+          id: tabId,
+          title: `Draft Order ID #${response.Order.OrderNo}`,
+          content: tabContent || undefined,
+          data: {
+            DraftOrderFlag: response.Order.DraftOrderFlag,
+            OrderDate: response.Order.OrderDate,
+            OrderHeaderKey: response.Order.OrderHeaderKey,
+            OrderNo: response.Order.OrderNo,
+          },
+        });
+      },
+      onError: error => {
+        console.error('Error creating draft order:', error);
+        // TODO: Show error notification to user
+      },
+    });
+
   const quickItems = [
     {
       name: 'Create Order',
       icon: CartPlusIcon,
       onClick: () => {
-        // TODO: Implement create order functionality
-        // For now, opening orders tab where user can create new orders
-        const tabId = 'create-order';
-        const tabContent = getTabContent(tabId);
-
-        addTab({
-          id: tabId,
-          title: 'Orders',
-          content: tabContent || undefined,
-        });
+        // Call API - tab will be created in onSuccess callback
+        createDraftOrder({});
       },
+      loading: isCreatingDraftOrder,
+      disabled: isCreatingDraftOrder,
     },
     {
       name: 'Search Order',

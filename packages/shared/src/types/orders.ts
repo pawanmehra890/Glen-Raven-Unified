@@ -1,7 +1,28 @@
 // Draft Order Types
 export interface DraftOrderPayload {}
 
-export interface DraftOrderResponse {}
+export interface DraftOrderResponse {
+  Order: {
+    CustomerPONo: string;
+    DocumentType: string;
+    DraftOrderFlag: string;
+    EnterpriseCode: string;
+    EntryType: string;
+    MaxOrderStatusDesc: string;
+    OrderDate: string;
+    OrderHeaderKey: string;
+    OrderName: string;
+    OrderNo: string;
+    SellerOrganizationCode: string;
+    TaxExemptFlag: string;
+    TaxExemptionCertificate: string;
+    isHistory: string;
+    PriceInfo: {
+      Currency: string;
+      TotalAmount: string;
+    };
+  };
+}
 
 // Customer List Types
 export interface CustomerListPayload {}

@@ -25,9 +25,62 @@ export interface DraftOrderResponse {
 }
 
 // Customer List Types
-export interface CustomerListPayload {}
+export interface Expression {
+  Name: string;
+  QryType: string;
+  Value: string;
+}
 
-export interface CustomerListResponse {}
+export interface ComplexQuery {
+  Operator: string;
+  And?: {
+    Or?: {
+      Exp: Expression[];
+    };
+  };
+}
+
+export interface CustomerListPayload {
+  Customer: {
+    CallingOrganizationCode: string;
+    MaximumRecords: string;
+    QueryTimeout: string;
+    BuyerOrganization: {
+      ComplexQuery: ComplexQuery;
+    };
+  };
+}
+
+// this CustomerListResponse is dummy response for testing
+export interface CustomerContact {
+  ContactID: string;
+  ContactName: string;
+  EmailAddress: string;
+  PhoneNumber: string;
+  Title?: string;
+  IsPrimary: string;
+}
+
+export interface CustomerListResponse {
+  CustomerList: {
+    Customer: Array<{
+      OrganizationCode: string;
+      OrganizationName: string;
+      BuyerOrganizationCode: string;
+      ContactName: string;
+      EmailAddress: string;
+      PhoneNumber: string;
+      AddressLine1: string;
+      AddressLine2?: string;
+      City: string;
+      State: string;
+      ZipCode: string;
+      Country: string;
+      Contacts: CustomerContact[];
+    }>;
+    TotalNumberOfRecords: string;
+  };
+}
 
 // Fulfillment Options Types
 export interface FulfillmentOptionsPayload {}

@@ -7,7 +7,10 @@ import {
   Text,
   View,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 
 import { Header } from '@/src/components/ui/Header';
 import { Button } from '@/src/components/ui/Button';
@@ -121,8 +124,8 @@ const styles = (colors: any) =>
     container: {
       flex: 1,
       alignItems: 'center',
-    //   justifyContent: 'center',
-        paddingTop:paddingTokens.full,
+      //   justifyContent: 'center',
+      paddingTop: paddingTokens.full,
       padding: paddingTokens.xl,
     },
 
@@ -183,7 +186,7 @@ const styles = (colors: any) =>
       height: 100,
       borderRadius: borderRadius.lg,
       overflow: 'hidden',
-      marginTop:49
+      marginTop: 49,
     },
     bannerBg: {
       flex: 1,

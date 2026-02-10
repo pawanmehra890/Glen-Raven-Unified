@@ -15,7 +15,8 @@ const IMAGE_POOL = [
 
 export default function OrdersController() {
   const [hasOrders] = useState<boolean>(true);
-  const [selectedStatus, setSelectedStatus] = useState<OrderStatusFilter>('all');
+  const [selectedStatus, setSelectedStatus] =
+    useState<OrderStatusFilter>('all');
 
   const orders: Order[] = useMemo(
     () => [

@@ -42,7 +42,7 @@ export default function OtpInput({ value, onChange, length = 4 }: Props) {
           style={[
             styles(colors).input,
             (focusedIndex === idx || !!value[idx]) &&
-            styles(colors).focusedInput,
+              styles(colors).focusedInput,
           ]}
           keyboardType="number-pad"
           maxLength={1}

@@ -127,46 +127,41 @@ export const lightColors = {
   'app-banner-title': '#FFFFFFCC',
   'app-banner-subtitle': '#FFFFFF',
 
-    // Orders (Filter chips)
-    'app-orders-chip-selected-bg': '#00012B',
-    'app-orders-chip-selected-text': '#FFFFFF',
-    'app-orders-chip-unselected-bg': '#FFFFFF',
-    'app-orders-chip-unselected-text': '#475569',
-    'app-orders-chip-unselected-border': '#E2E8F0',
-  
-    // Shadow: 0px 1px 2px 0px #0000000D
-    // Using it as a color token so we never hardcode shadow colors in screens.
-    'app-orders-chip-shadow': '#0000000D',
-    // Orders - Cards
-    'app-orders-card-bg': '#FFFFFF',
-    'app-orders-card-divider': '#E2E8F0',
-    'app-orders-card-shadow': '#0000000D',
-  
-    // Orders - Card texts
-    'app-orders-card-label': '#64748B',
-    'app-orders-card-title': '#0F172A',
-  
-    // Orders - Status pills
-    'app-order-status-shipped-bg': '#E7EFFC',
-    'app-order-status-shipped-text': '#00012B',
-  
-    'app-order-status-ready-bg': '#E7F4E9',
-    'app-order-status-ready-text': '#1E4620',
-    // Orders - Images row
-'app-orders-more-tile-bg': '#F1F5F9',
-'app-orders-image-placeholder-bg': '#E2E8F0',
-// Order status info card
-'app-surface-subtle': '#F8FAFC', // bg for info card
-'app-text-secondary': '#334155', // text color
-// Order pickup info card (UPDATED)
-'app-order-pickup-bg': '#F0FDF480',   // background
-'app-order-pickup-border': '#DCFCE7', // border
-'app-order-pickup-text': '#065F46',   // text
+  // Orders (Filter chips)
+  'app-orders-chip-selected-bg': '#00012B',
+  'app-orders-chip-selected-text': '#FFFFFF',
+  'app-orders-chip-unselected-bg': '#FFFFFF',
+  'app-orders-chip-unselected-text': '#475569',
+  'app-orders-chip-unselected-border': '#E2E8F0',
 
+  // Shadow: 0px 1px 2px 0px #0000000D
+  // Using it as a color token so we never hardcode shadow colors in screens.
+  'app-orders-chip-shadow': '#0000000D',
+  // Orders - Cards
+  'app-orders-card-bg': '#FFFFFF',
+  'app-orders-card-divider': '#E2E8F0',
+  'app-orders-card-shadow': '#0000000D',
 
+  // Orders - Card texts
+  'app-orders-card-label': '#64748B',
+  'app-orders-card-title': '#0F172A',
 
-  
-  
+  // Orders - Status pills
+  'app-order-status-shipped-bg': '#E7EFFC',
+  'app-order-status-shipped-text': '#00012B',
+
+  'app-order-status-ready-bg': '#E7F4E9',
+  'app-order-status-ready-text': '#1E4620',
+  // Orders - Images row
+  'app-orders-more-tile-bg': '#F1F5F9',
+  'app-orders-image-placeholder-bg': '#E2E8F0',
+  // Order status info card
+  'app-surface-subtle': '#F8FAFC', // bg for info card
+  'app-text-secondary': '#334155', // text color
+  // Order pickup info card (UPDATED)
+  'app-order-pickup-bg': '#F0FDF480', // background
+  'app-order-pickup-border': '#DCFCE7', // border
+  'app-order-pickup-text': '#065F46', // text
 } as const;
 
 export const darkColors = {
@@ -277,15 +272,15 @@ export const darkColors = {
   'app-input-border-focus': '#0A185B',
   'app-icon-default': '#222B45',
 
-    // Orders (Empty state)
-    'app-orders-empty-title': '#0F172A',
-    'app-orders-empty-subtitle': '#64748B',
-  
-    // Banner text
-    'app-banner-title': '#FFFFFFCC',
-    'app-banner-subtitle': '#FFFFFF',
-  
-      // Orders (Filter chips)
+  // Orders (Empty state)
+  'app-orders-empty-title': '#0F172A',
+  'app-orders-empty-subtitle': '#64748B',
+
+  // Banner text
+  'app-banner-title': '#FFFFFFCC',
+  'app-banner-subtitle': '#FFFFFF',
+
+  // Orders (Filter chips)
   'app-orders-chip-selected-bg': '#00012B',
   'app-orders-chip-selected-text': '#FFFFFF',
   'app-orders-chip-unselected-bg': '#FFFFFF',
@@ -311,20 +306,15 @@ export const darkColors = {
   'app-order-status-ready-bg': '#E7F4E9',
   'app-order-status-ready-text': '#1E4620',
   // Orders - Images row
-'app-orders-more-tile-bg': '#F1F5F9',
-'app-orders-image-placeholder-bg': '#E2E8F0',
-// Order status info card
-'app-surface-subtle': '#F8FAFC', // bg for info card
-'app-text-secondary': '#334155', // text color
-/// Order pickup info card (UPDATED)
-'app-order-pickup-bg': '#F0FDF480',   // background
-'app-order-pickup-border': '#DCFCE7', // border
-'app-order-pickup-text': '#065F46',   // text
-
-
-
-
-  
+  'app-orders-more-tile-bg': '#F1F5F9',
+  'app-orders-image-placeholder-bg': '#E2E8F0',
+  // Order status info card
+  'app-surface-subtle': '#F8FAFC', // bg for info card
+  'app-text-secondary': '#334155', // text color
+  /// Order pickup info card (UPDATED)
+  'app-order-pickup-bg': '#F0FDF480', // background
+  'app-order-pickup-border': '#DCFCE7', // border
+  'app-order-pickup-text': '#065F46', // text
 } as const;
 
 export type ColorPalette = typeof lightColors | typeof darkColors;

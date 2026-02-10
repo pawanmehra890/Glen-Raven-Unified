@@ -23,9 +23,9 @@ const categories = [
 
 const { fontSize, fontWeight } = typography;
 
-interface ShopScreenProps { }
+interface ShopScreenProps {}
 
-export default function ShopScreen({ }: ShopScreenProps) {
+export default function ShopScreen({}: ShopScreenProps) {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
   const router = useRouter();
@@ -95,7 +95,6 @@ export default function ShopScreen({ }: ShopScreenProps) {
         style={dynamicStyles.container}
         showsVerticalScrollIndicator={false}
       >
-
         <Text style={dynamicStyles.sectionShopTitle}>Shop By Market</Text>
         <View style={dynamicStyles.productsHeaderRow}>
           <FlatList
@@ -171,7 +170,7 @@ const styles = (colors: any) =>
       fontWeight: fontWeight.medium,
       marginBottom: margin.lg,
       marginTop: margin['2xl'],
-      marginLeft: margin['2xl']
+      marginLeft: margin['2xl'],
     },
     sectionTitle: {
       fontSize: fontSize.lg,

@@ -331,7 +331,9 @@ export default function ProductDetailsView(props: Props) {
     });
   }, [images?.length, selectedIndex, mainPagerWidth]);
 
-  const onMainPagerMomentumEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+  const onMainPagerMomentumEnd = (
+    e: NativeSyntheticEvent<NativeScrollEvent>
+  ) => {
     if (!images?.length) return;
     const x = e.nativeEvent.contentOffset.x ?? 0;
     const idx = Math.round(x / mainPagerWidth);
@@ -345,8 +347,7 @@ export default function ProductDetailsView(props: Props) {
       <Header
         title="Product Description"
         onBack={() => {
-    router.back();
-
+          router.back();
         }}
         onRightPress={onShare}
         rightIcon={<ShareIcon width={18} height={18} />}
@@ -529,7 +530,9 @@ export default function ProductDetailsView(props: Props) {
                 />
 
                 <View style={styles.unitSuffix}>
-                  <Text style={styles.unitSuffixText}>{SAMPLE_UNIT_SUFFIX}</Text>
+                  <Text style={styles.unitSuffixText}>
+                    {SAMPLE_UNIT_SUFFIX}
+                  </Text>
                 </View>
               </View>
             </View>

@@ -374,17 +374,17 @@ const Allocation = ({ nodes: initialNodes }: AllocationProps) => {
   return (
     <>
       <OrderHeader
-          customerName={orderData.customerName}
-          customerTags={orderData.customerTags}
-          poNumber={orderData.poNumber}
-          paymentTerms={orderData.paymentTerms}
-          contactDetails={orderData.contactDetails}
-          customerNotes={orderData.customerNotes}
-          orderNumber={orderData.orderNumber}
-          orderStatus={orderData.orderStatus as any}
-          orderDate={orderData.orderDate}
-          orderNotes={orderData.orderNotes}
-        />
+        customerName={orderData.customerName}
+        customerTags={orderData.customerTags}
+        poNumber={orderData.poNumber}
+        paymentTerms={orderData.paymentTerms}
+        contactDetails={orderData.contactDetails}
+        customerNotes={orderData.customerNotes}
+        orderNumber={orderData.orderNumber}
+        orderStatus={orderData.orderStatus as any}
+        orderDate={orderData.orderDate}
+        orderNotes={orderData.orderNotes}
+      />
       <RightSideBarWithBottomBarLayout
         rightSidebar={<RightSideBarContent selectedRolls={selectedRolls} />}
         bottomBar={

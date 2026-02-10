@@ -41,8 +41,8 @@ const clamp = (v: number, min: number, max: number) =>
 type ZoomableImageProps = {
   uri: string;
   resetSignal: number;
-  onZoomChange?: (zoomed: boolean) => void; 
-  zoomScale?: number; 
+  onZoomChange?: (zoomed: boolean) => void;
+  zoomScale?: number;
 };
 
 function ZoomableImage({
@@ -127,7 +127,6 @@ function ZoomableImage({
     [zoomScale]
   );
 
-  
   const zoomIntoPoint = (tapX: number, tapY: number) => {
     const s = zoomScale;
 
@@ -143,12 +142,10 @@ function ZoomableImage({
 
     setZoomed(true);
 
-   
     tx.value = withTiming(clampedX, { duration: 180 });
     ty.value = withTiming(clampedY, { duration: 180 });
     scale.value = withTiming(s, { duration: 180 });
   };
-
 
   const onTap = (e: any) => {
     const now = Date.now();
@@ -170,11 +167,7 @@ function ZoomableImage({
 
   const animatedStyle = useMemo(
     () => ({
-      transform: [
-        { translateX: tx },
-        { translateY: ty },
-        { scale: scale },
-      ],
+      transform: [{ translateX: tx }, { translateY: ty }, { scale: scale }],
     }),
     [scale, tx, ty]
   );
@@ -247,7 +240,9 @@ export default function ProductImageView({
   const bg = colors['app-bg'] || '#FFFFFF';
 
   return (
-    <View style={[styles.screen, { backgroundColor: bg, paddingTop: insets.top }]}>
+    <View
+      style={[styles.screen, { backgroundColor: bg, paddingTop: insets.top }]}
+    >
       <Pressable onPress={onClose} hitSlop={12} style={styles.closeBtn}>
         <CloseIcon width={18} height={18} />
       </Pressable>
@@ -274,7 +269,7 @@ export default function ProductImageView({
                   uri={uri}
                   resetSignal={resetSignal + idx * 1000}
                   zoomScale={2.5}
-                  onZoomChange={(zoomed) => {
+                  onZoomChange={zoomed => {
                     setPagingEnabled(!zoomed);
                   }}
                 />
@@ -291,7 +286,10 @@ export default function ProductImageView({
               key={i}
               style={[
                 styles.indicatorPill,
-                { backgroundColor: i === activeIndex ? activePillColor : pillColor },
+                {
+                  backgroundColor:
+                    i === activeIndex ? activePillColor : pillColor,
+                },
               ]}
             />
           ))}

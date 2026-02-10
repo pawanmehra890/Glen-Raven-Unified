@@ -110,7 +110,7 @@ export default function MaterialProductScreen() {
     <TouchableOpacity
       style={dynamicStyles.itemContainer}
       activeOpacity={0.8}
-    //   onPress={() => onPressItem?.(item)}
+      //   onPress={() => onPressItem?.(item)}
     >
       <Image source={item.image} style={dynamicStyles.image} />
       <Text style={dynamicStyles.title} numberOfLines={2}>
@@ -129,7 +129,7 @@ export default function MaterialProductScreen() {
           onBack={() => {
             router.back();
           }}
-          onRightPress={() => { }}
+          onRightPress={() => {}}
         />
         <View style={dynamicStyles.productsHeaderRow}>
           <FlatList

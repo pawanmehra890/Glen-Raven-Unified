@@ -28,7 +28,6 @@ const SearchProduct = lazy(
   () => import('@/pages/dashboard/tabs/business/product-search-cart')
 );
 
-
 export const callCenterMenuItems: INavigationItem[] = [
   {
     id: 'home',

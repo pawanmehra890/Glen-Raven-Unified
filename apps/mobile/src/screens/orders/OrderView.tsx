@@ -9,7 +9,10 @@ import {
   Text,
   View,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 
 import { Header } from '@/src/components/ui/Header';
 import ButtonIcon from '@/src/components/ui/ButtonIcon';
@@ -85,7 +88,9 @@ const FILTERS: { key: OrderStatusFilter; label: string }[] = [
 const isHistory = (o: Order): o is Extract<Order, { status: 'DELIVERED' }> =>
   o.status === 'DELIVERED';
 
-const isActive = (o: Order): o is Exclude<Order, Extract<Order, { status: 'DELIVERED' }>> =>
+const isActive = (
+  o: Order
+): o is Exclude<Order, Extract<Order, { status: 'DELIVERED' }>> =>
   o.status !== 'DELIVERED';
 
 export default function OrdersView({

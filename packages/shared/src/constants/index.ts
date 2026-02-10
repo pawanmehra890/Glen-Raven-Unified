@@ -45,6 +45,40 @@ export const ROUTES = {
 } as const;
 
 /**
+ * API Endpoints
+ */
+export const API_ENDPOINTS = {
+  AUTH: {
+    LOGIN: '/auth/login',
+    LOGOUT: '/auth/logout',
+    REFRESH_TOKEN: '/auth/refresh-token',
+    FORGOT_PASSWORD: '/auth/forgot-password',
+    RESET_PASSWORD: '/auth/reset-password',
+  },
+  ORDERS: {
+    CREATE_DRAFT_ORDER: '/orders/create-draft-order',
+    GET_COMPLETE_CUSTOMER_LIST: '/orders/get-complete-customer-list',
+    MODIFY_FULFILLMENT_OPTIONS: '/orders/modify-fulfillment-options',
+    GET_COMPLETE_ITEM_LIST: '/orders/get-complete-item-list',
+    GET_FULFILLMENT_OPTIONS_WRAPPER_SERVICE:
+      '/orders/get-fulfillment-options-wrapper-service',
+    RESERVE_AVAILABLE_INVENTORY_EX: '/orders/reserve-available-inventory-ex',
+    GET_ORDER_LINE_DETAILS_FOR_RESERVED_QUANTITY:
+      '/orders/get-order-line-details-for-reserved-quantity',
+    FIND_INVENTORY_EX: '/orders/find-inventory-ex',
+    ADD_RESERVATIONS: '/orders/add-reservations',
+    GET_COMMON_CODE_LIST: '/orders/get-common-code-list',
+    GET_CHARGE_CATEGORY_LIST: '/orders/get-charge-category-list',
+    GET_CHARGE_NAME_LIST: '/orders/get-charge-name-list',
+    CHANGE_ORDER: '/orders/change-order',
+    GET_SPECIAL_SERVICES_LIST: '/orders/get-special-services-list',
+    GET_CARRIER_SERVICE_LIST: '/orders/get-carrier-service-list',
+    GET_FREIGHT_TERMS_LIST: '/orders/get-freight-terms-list',
+    GET_ORDER_LIST: '/orders/get-order-list',
+  },
+} as const;
+
+/**
  * Query Keys for data fetching
  */
 export const QUERY_KEYS = {

@@ -1,54 +1,78 @@
+import { API_ENDPOINTS } from '../constants';
+import * as AuthTypes from '../types/auth';
 import { apiClient } from './index';
-import type { LoginFormData } from '../schemas';
-import type { AuthResponse } from '../types';
 
 /**
- * Login with email and password
+ * User login
+ * @param payload - The login credentials
+ * @returns The login response with user details and token
  */
-export async function loginUser(
-  credentials: LoginFormData
-): Promise<AuthResponse> {
-  const { data } = await apiClient.post<AuthResponse>('/auth/login', {
-    email: credentials.email,
-    password: credentials.password,
-  });
-
+export const login = async (
+  payload: AuthTypes.LoginPayload
+): Promise<AuthTypes.LoginResponse> => {
+  const { data } = await apiClient.post<AuthTypes.LoginResponse>(
+    API_ENDPOINTS.AUTH.LOGIN,
+    payload
+  );
   return data;
-}
+};
 
 /**
- * Logout current user
+ * User logout
+ * @param payload - The logout payload
+ * @returns The logout response
  */
-export async function logoutUser(): Promise<void> {
-  await apiClient.post<void>('/auth/logout');
-}
-
-/**
- * Refresh access token
- */
-export async function refreshToken(
-  refreshToken: string
-): Promise<AuthResponse> {
-  const { data } = await apiClient.post<AuthResponse>('/auth/refresh', {
-    refreshToken,
-  });
-
+export const logout = async (
+  payload: AuthTypes.LogoutPayload
+): Promise<AuthTypes.LogoutResponse> => {
+  const { data } = await apiClient.post<AuthTypes.LogoutResponse>(
+    API_ENDPOINTS.AUTH.LOGOUT,
+    payload
+  );
   return data;
-}
+};
 
 /**
- * Request password reset
+ * Refresh authentication token
+ * @param payload - The refresh token payload
+ * @returns The new token response
  */
-export async function forgotPassword(email: string): Promise<void> {
-  await apiClient.post<void>('/auth/forgot-password', { email });
-}
+export const refreshToken = async (
+  payload: AuthTypes.RefreshTokenPayload
+): Promise<AuthTypes.RefreshTokenResponse> => {
+  const { data } = await apiClient.post<AuthTypes.RefreshTokenResponse>(
+    API_ENDPOINTS.AUTH.REFRESH_TOKEN,
+    payload
+  );
+  return data;
+};
+
+/**
+ * Forgot password - sends reset link
+ * @param payload - The forgot password payload with email
+ * @returns The forgot password response
+ */
+export const forgotPassword = async (
+  payload: AuthTypes.ForgotPasswordPayload
+): Promise<AuthTypes.ForgotPasswordResponse> => {
+  const { data } = await apiClient.post<AuthTypes.ForgotPasswordResponse>(
+    API_ENDPOINTS.AUTH.FORGOT_PASSWORD,
+    payload
+  );
+  return data;
+};
 
 /**
  * Reset password with token
+ * @param payload - The reset password payload
+ * @returns The reset password response
  */
-export async function resetPassword(
-  token: string,
-  newPassword: string
-): Promise<void> {
-  await apiClient.post<void>('/auth/reset-password', { token, newPassword });
-}
+export const resetPassword = async (
+  payload: AuthTypes.ResetPasswordPayload
+): Promise<AuthTypes.ResetPasswordResponse> => {
+  const { data } = await apiClient.post<AuthTypes.ResetPasswordResponse>(
+    API_ENDPOINTS.AUTH.RESET_PASSWORD,
+    payload
+  );
+  return data;
+};

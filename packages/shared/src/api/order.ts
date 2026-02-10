@@ -1,7 +1,17 @@
 import { API_ENDPOINTS } from '../constants';
 import * as OrderTypes from '../types/orders';
+import type { OrderLevel } from '../types/orders';
+import {
+  getMockCommonCodeListResponse,
+  getMockChargeCategoryListResponse,
+  getMockChargeNameListResponse,
+} from '../mocks/line-level-data';
+import { getMockSpecialServicesListResponse } from '../mocks/special-services-data';
 
 import { apiClient } from './index';
+
+/** Use mock data for line-level dropdowns (common code, charge category, charge name) until API is ready */
+const USE_LINE_LEVEL_MOCK = true;
 
 /**
  * Creates a draft order
@@ -139,73 +149,119 @@ export const addReservations = async (
 };
 
 /**
- * Gets common code list
+ * Gets common code list (line or header endpoint by level)
  * @param payload - The common code list request payload
+ * @param level - 'line' | 'header' to select endpoint
  * @returns The common code list response
  */
 export const getCommonCodeList = async (
-  payload: OrderTypes.CommonCodeListPayload
+  payload: OrderTypes.CommonCodeListPayload,
+  level: OrderLevel = 'line'
 ): Promise<OrderTypes.CommonCodeListResponse> => {
+  if (USE_LINE_LEVEL_MOCK) {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    return getMockCommonCodeListResponse();
+  }
+  const endpoint =
+    level === 'header'
+      ? API_ENDPOINTS.ORDERS.GET_COMMON_CODE_LIST_HEADER
+      : API_ENDPOINTS.ORDERS.GET_COMMON_CODE_LIST_LINE;
   const { data } = await apiClient.post<OrderTypes.CommonCodeListResponse>(
-    API_ENDPOINTS.ORDERS.GET_COMMON_CODE_LIST,
+    endpoint,
     payload
   );
   return data;
 };
 
 /**
- * Gets charge category list
+ * Gets charge category list (line or header endpoint by level)
  * @param payload - The charge category list request payload
+ * @param level - 'line' | 'header' to select endpoint
  * @returns The charge category list response
  */
 export const getChargeCategoryList = async (
-  payload: OrderTypes.ChargeCategoryListPayload
+  payload: OrderTypes.ChargeCategoryListPayload,
+  level: OrderLevel = 'line'
 ): Promise<OrderTypes.ChargeCategoryListResponse> => {
+  if (USE_LINE_LEVEL_MOCK) {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    const isDiscount = payload?.ChargeCategory?.IsDiscount ?? 'N';
+    return getMockChargeCategoryListResponse(isDiscount);
+  }
+  const endpoint =
+    level === 'header'
+      ? API_ENDPOINTS.ORDERS.GET_CHARGE_CATEGORY_LIST_HEADER
+      : API_ENDPOINTS.ORDERS.GET_CHARGE_CATEGORY_LIST_LINE;
   const { data } = await apiClient.post<OrderTypes.ChargeCategoryListResponse>(
-    API_ENDPOINTS.ORDERS.GET_CHARGE_CATEGORY_LIST,
+    endpoint,
     payload
   );
   return data;
 };
 
 /**
- * Gets charge name list
+ * Gets charge name list (line or header endpoint by level)
  * @param payload - The charge name list request payload
+ * @param level - 'line' | 'header' to select endpoint
  * @returns The charge name list response
  */
 export const getChargeNameList = async (
-  payload: OrderTypes.ChargeNameListPayload
+  payload: OrderTypes.ChargeNameListPayload,
+  level: OrderLevel = 'line'
 ): Promise<OrderTypes.ChargeNameListResponse> => {
+  if (USE_LINE_LEVEL_MOCK) {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    const chargeCategory = payload?.ChargeName?.ChargeCategory;
+    return getMockChargeNameListResponse(chargeCategory);
+  }
+  const endpoint =
+    level === 'header'
+      ? API_ENDPOINTS.ORDERS.GET_CHARGE_NAME_LIST_HEADER
+      : API_ENDPOINTS.ORDERS.GET_CHARGE_NAME_LIST_LINE;
   const { data } = await apiClient.post<OrderTypes.ChargeNameListResponse>(
-    API_ENDPOINTS.ORDERS.GET_CHARGE_NAME_LIST,
+    endpoint,
     payload
   );
   return data;
 };
 
 /**
- * Changes order
+ * Changes order (GRBFFChangeOrder) - line or header endpoint by level
  * @param payload - The change order payload
+ * @param level - 'line' | 'header' to select endpoint
  * @returns The change order response
  */
 export const changeOrder = async (
-  payload: OrderTypes.ChangeOrderPayload
+  payload: OrderTypes.ChangeOrderPayload,
+  level: OrderLevel = 'line'
 ): Promise<OrderTypes.ChangeOrderResponse> => {
+  if (USE_LINE_LEVEL_MOCK) {
+    await new Promise(resolve => setTimeout(resolve, 400));
+    return { Order: payload.Order };
+  }
+  const endpoint =
+    level === 'header'
+      ? API_ENDPOINTS.ORDERS.CHANGE_ORDER_HEADER
+      : API_ENDPOINTS.ORDERS.CHANGE_ORDER_LINE;
   const { data } = await apiClient.post<OrderTypes.ChangeOrderResponse>(
-    API_ENDPOINTS.ORDERS.CHANGE_ORDER,
+    endpoint,
     payload
   );
   return data;
 };
 
 /**
- * Gets special services list
+ * Gets special services list (GRBFFGetSpecialServicesList)
  * @param payload - The special services list request payload
  * @returns The special services list response
  */
 export const getSpecialServicesList = async (
   payload: OrderTypes.SpecialServicesListPayload
 ): Promise<OrderTypes.SpecialServicesListResponse> => {
+  if (USE_LINE_LEVEL_MOCK) {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    return getMockSpecialServicesListResponse();
+  }
   const { data } = await apiClient.post<OrderTypes.SpecialServicesListResponse>(
     API_ENDPOINTS.ORDERS.GET_SPECIAL_SERVICES_LIST,
     payload

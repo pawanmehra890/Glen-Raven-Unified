@@ -46,7 +46,7 @@ interface IAddChargesModalProps {
   title?: string;
   type: 'line-level' | 'header-level';
   itemDetails: ItemDetails;
-  onApply: (charges: AddedCharge[], contactInfo: ContactInfo) => void;
+  onApply: (charges: AddedCharge[], contactInfo: ContactInfo) => void | Promise<void>;
   initialCharges?: AddedCharge[];
   chargeCategoryOptions?: SelectOption[];
   chargeNameOptions?: SelectOption[];
@@ -129,8 +129,8 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
     onClose();
   };
 
-  const handleApply = () => {
-    onApply(addedCharges, contactInfo);
+  const handleApply = async () => {
+    await onApply(addedCharges, contactInfo);
     handleClose();
   };
 

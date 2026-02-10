@@ -22,7 +22,6 @@ const Breadcrumb = () => {
     });
   };
 
-  console.log(trail);
   // On initial Home view (no tabs), don't show breadcrumb bar at all
   if (activeTabId === null) return null;
   if (!trail || trail.length === 0) return null;

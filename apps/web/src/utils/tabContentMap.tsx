@@ -82,7 +82,8 @@ export const getTabContent = (tabId: string): React.ReactNode | null => {
   let key = tabId;
 
   if (tabId.startsWith('draft-order-')) {
-    key = 'product-search-cart';
+    // key = 'product-search-cart';
+    key = 'create-order';
   } else if (tabId.startsWith('create-order')) {
     key = 'create-order';
   } else if (tabId.startsWith('business-details-')) {

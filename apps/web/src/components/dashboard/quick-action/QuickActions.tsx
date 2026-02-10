@@ -16,6 +16,8 @@ interface QuickActionItem {
     className?: string;
   };
   onClick?: () => void;
+  disabled?: boolean;
+  loading?: boolean;
 }
 
 const QuickActions = ({
@@ -41,11 +43,21 @@ const QuickActions = ({
           <button
             key={idx}
             onClick={it.onClick}
-            className="flex flex-col items-center justify-center gap-3 bg-white outline-1 -outline-offset-1 outline-slate-200 rounded-[32px] p-6 hover:shadow-md transition-shadow focus:outline-none h-36 cursor-pointer"
+            disabled={it.disabled || it.loading}
+            className={cn([
+              'flex flex-col items-center justify-center gap-3 bg-white outline-1 -outline-offset-1 outline-slate-200 rounded-[32px] p-6 hover:shadow-md transition-shadow focus:outline-none h-36',
+              it.disabled || it.loading
+                ? 'opacity-50 cursor-not-allowed'
+                : 'cursor-pointer',
+            ])}
             aria-label={it.name}
           >
-            <div className="bg-blue-50 text-tertiary rounded-lg p-3 flex items-center justify-center w-12 h-12">
-              <it.icon {...(it.iconProps ?? {})} />
+            <div className="bg-blue-50 text-tertiary rounded-lg p-3 flex items-center justify-center w-12 h-12 relative">
+              {it.loading ? (
+                <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <it.icon {...(it.iconProps ?? {})} />
+              )}
             </div>
             <div className="text-sm font-medium text-gray-800">{it.name}</div>
           </button>

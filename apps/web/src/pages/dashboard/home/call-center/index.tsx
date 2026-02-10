@@ -289,7 +289,7 @@ const CallCenterPersona = () => {
                   { label: 'Customers', tabId: null },
                   { label: companyName, tabId, contentKey: 'business-details' },
                 ];
-                
+
                 setBreadcrumb(breadcrumb);
 
                 addTab({
@@ -319,7 +319,6 @@ const CallCenterPersona = () => {
               groupHeading="Suggested"
             />
           </div>
-
         </div>
 
         <QuickActions items={quickItems} />

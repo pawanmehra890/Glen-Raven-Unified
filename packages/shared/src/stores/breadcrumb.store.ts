@@ -35,7 +35,10 @@ export const useBreadcrumbStore = create<BreadcrumbState>()(
 
         navigateTo: (
           index: number,
-          onUpdateContent?: (item: BreadcrumbItem, newTrail: BreadcrumbItem[]) => void
+          onUpdateContent?: (
+            item: BreadcrumbItem,
+            newTrail: BreadcrumbItem[]
+          ) => void
         ) => {
           const { trail } = get();
           if (index < 0 || index >= trail.length) return;

@@ -6,11 +6,14 @@ import {
 } from '@/assets/icons';
 import Modal from '@/components/dashboard/Modal';
 import Select from '@/components/input/select';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
+import DropshipSuccessModal from '@/components/dashboard/modals/create-order/success/dropship';
 
-interface IPaymentModalProps {}
+interface IPaymentModalProps {
+  open: boolean;
+  onClose: () => void;
+}
 
 type PaymentMethod = 'on-account' | string;
 
@@ -112,31 +115,33 @@ const PaymentCard: React.FC<PaymentCardProps> = ({
   );
 };
 
-const PaymentModal: React.FC<IPaymentModalProps> = ({}) => {
-  const [open, setOpen] = useState<boolean>(false);
+const PaymentModal: React.FC<IPaymentModalProps> = ({ open, onClose }) => {
   const [selectedPayment, setSelectedPayment] =
     useState<PaymentMethod>('on-account');
   const [cards] = useState<CardData[]>(mockCards);
+  const [openSuccessModal, setOpenSuccessModal] = useState(false);
 
   const handleClose = () => {
-    setOpen(false);
+    onClose();
   };
 
   const handleCancel = () => {
-    setOpen(false);
+    onClose();
     console.log('Cancelling payment');
   };
 
   const handleConfirm = () => {
-    setOpen(false);
     console.log('Confirming payment with:', selectedPayment);
+    setOpenSuccessModal(true);
+  };
+
+  const handleSuccessClose = () => {
+    setOpenSuccessModal(false);
+    onClose();
   };
 
   return (
     <>
-      <Button variant="tertiary" onClick={() => setOpen(true)}>
-        Open Payment Modal
-      </Button>
       <Modal
         open={open}
         onClose={handleClose}
@@ -221,6 +226,11 @@ const PaymentModal: React.FC<IPaymentModalProps> = ({}) => {
           </button>
         </div>
       </Modal>
+      
+      <DropshipSuccessModal 
+        open={openSuccessModal} 
+        onClose={handleSuccessClose} 
+      />
     </>
   );
 };

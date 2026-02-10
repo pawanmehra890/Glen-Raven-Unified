@@ -62,7 +62,7 @@ export const TAB_CONTENT_MAP: Record<string, () => React.ReactNode> = {
   'product-search-cart': () => <ProductSearchCart />,
   'product-cart-details': () => <ProductCartDetails />,
   'cart-in-products': () => <CartInProducts />,
-  'allocation': () => <Allocation />,
+  allocation: () => <Allocation />,
   'create-order': () => <CustomerSelection />,
   // 'customer-details': () => <CustomerDetails />,
   // Add more mappings as you add new tabs
@@ -82,7 +82,8 @@ export const getTabContent = (tabId: string): React.ReactNode | null => {
   let key = tabId;
 
   if (tabId.startsWith('draft-order-')) {
-    key = 'product-search-cart';
+    // key = 'product-search-cart';
+    key = 'create-order';
   } else if (tabId.startsWith('create-order')) {
     key = 'create-order';
   } else if (tabId.startsWith('business-details-')) {

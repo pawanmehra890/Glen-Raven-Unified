@@ -1,4 +1,8 @@
-import { useBreadcrumbStore, useTabsStore, type BreadcrumbItem } from '@glen-raven/shared';
+import {
+  useBreadcrumbStore,
+  useTabsStore,
+  type BreadcrumbItem,
+} from '@glen-raven/shared';
 import { getTabContent } from '@/utils/tabContentMap';
 import { cn } from '@/lib/utils';
 import { ArrowRightIcon } from '@/assets/icons';
@@ -17,10 +21,8 @@ const Breadcrumb = () => {
         }
       }
     });
-  
   };
 
-  console.log(trail);
   // On initial Home view (no tabs), don't show breadcrumb bar at all
   if (activeTabId === null) return null;
   if (!trail || trail.length === 0) return null;

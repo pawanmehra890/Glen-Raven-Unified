@@ -83,7 +83,6 @@ export const useTabsStore = create<TabsState>()(
           );
           set({ tabs: updatedTabs });
         },
-        
 
         closeTab: (tabId: string) => {
           const { tabs, activeTabId } = get();

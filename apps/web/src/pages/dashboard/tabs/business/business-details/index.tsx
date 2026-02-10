@@ -174,7 +174,6 @@ const BusinessDetails = () => {
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
   const tabs = useTabsStore(s => s.tabs);
 
-
   const paymentTerm = orderData.paymentTerms;
 
   return (
@@ -204,7 +203,6 @@ const BusinessDetails = () => {
         </div>
       </div>
 
-      
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] h-[calc(100vh-120px)]">
         <div className="flex flex-col overflow-hidden">
           <div className="mt-[12px]">
@@ -224,7 +222,7 @@ const BusinessDetails = () => {
           </div>
 
           <div className="mt-[12px] flex-1 overflow-hidden">
-          <ContactsTable
+            <ContactsTable
               rowData={contactsData}
               onCellClick={row => {
                 const tabId = activeTabId;
@@ -235,7 +233,11 @@ const BusinessDetails = () => {
                   const baseBreadcrumb = activeTab?.breadcrumb ?? [
                     { label: 'Home', tabId: null },
                     { label: 'Customers', tabId: null },
-                    { label: activeTab?.title ?? 'Business', tabId, contentKey: 'business-details' },
+                    {
+                      label: activeTab?.title ?? 'Business',
+                      tabId,
+                      contentKey: 'business-details',
+                    },
                   ];
                   const breadcrumb = [
                     ...baseBreadcrumb,

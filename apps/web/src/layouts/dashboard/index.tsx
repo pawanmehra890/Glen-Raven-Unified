@@ -1,6 +1,10 @@
 import { Suspense, useEffect } from 'react';
 import { Outlet } from 'react-router';
-import { useTabsStore, useBreadcrumbStore, type ITab } from '@glen-raven/shared';
+import {
+  useTabsStore,
+  useBreadcrumbStore,
+  type ITab,
+} from '@glen-raven/shared';
 import Header from '@/components/layouts/dashboard/header';
 import LeftSidebar from '@/components/layouts/dashboard/leftsidebar';
 import TabBar from '@/components/layouts/dashboard/top-bar';
@@ -48,11 +52,9 @@ const DashboardLayout = () => {
       <div className="flex flex-1 overflow-hidden">
         <div className="overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           <LeftSidebar />
-
         </div>
 
         <div className="flex-1 flex flex-col overflow-hidden">
-
           <TabBar />
 
           {/* Content Area */}

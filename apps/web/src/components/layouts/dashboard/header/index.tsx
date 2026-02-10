@@ -4,7 +4,12 @@ import { ChevronDownIcon } from '@/assets/icons';
 import Logo from '@/assets/images/logo.png';
 import { Link, useNavigate } from 'react-router';
 import user from '@/assets/images/user.png';
-import { useAuthStore, useTabsStore, useBreadcrumbStore, type ITab } from '@glen-raven/shared';
+import {
+  useAuthStore,
+  useTabsStore,
+  useBreadcrumbStore,
+  type ITab,
+} from '@glen-raven/shared';
 import Breadcrumb from '@/components/layouts/dashboard/breadcrumb';
 import { getTabContent } from '@/utils/tabContentMap';
 

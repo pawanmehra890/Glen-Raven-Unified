@@ -1,11 +1,7 @@
 import OrderSummary, {
   type OrderSummaryItem,
 } from '@/components/dashboard/order-tracking/order-summary';
-import {
-  CircleIcon,
-  ListViewIcon,
-  PlusBoxIcon,
-} from '@/assets/icons';
+import { CircleIcon, ListViewIcon, PlusBoxIcon } from '@/assets/icons';
 import { cn } from '@/lib/utils';
 
 export type CreateOrderTaskItem = {

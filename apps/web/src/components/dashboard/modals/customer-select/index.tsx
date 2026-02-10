@@ -74,19 +74,27 @@ const CustomerSelectModal = ({
     const draftOrderId = Date.now().toString().slice(-7);
     const tabTitle = `Draft Order ID #${draftOrderId}`;
     const content = getTabContent('product-search-cart');
-    
+
     const tabId = activeTabId || `draft-order-${draftOrderId}`;
     const finalTabId = activeTabId;
-    
+
     const breadcrumb = [
       { label: 'Home', tabId: null },
       { label: 'Customers', tabId: null },
       // Company level → isi tab pe BusinessDetails content dikhana hai
-      { label: customerName, tabId: finalTabId, contentKey: 'business-details' },
+      {
+        label: customerName,
+        tabId: finalTabId,
+        contentKey: 'business-details',
+      },
       // Contact level → isi tab pe BusinessContact content dikhana hai
       { label: next, tabId: finalTabId, contentKey: 'business-contact' },
       // Last level → Create Order (product-search-cart)
-      { label: 'Create Order', tabId: finalTabId, contentKey: 'product-search-cart' },
+      {
+        label: 'Create Order',
+        tabId: finalTabId,
+        contentKey: 'product-search-cart',
+      },
     ];
     if (content) {
       setBreadcrumb(breadcrumb);

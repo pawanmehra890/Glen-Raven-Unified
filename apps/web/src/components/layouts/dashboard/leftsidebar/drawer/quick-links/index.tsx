@@ -1,12 +1,17 @@
 import { getActionItems, type INavigationItem } from '@/constants/navigation';
 import { useAuthStore, useTabsStore } from '@glen-raven/shared';
 import MenuItem from '@/components/layouts/dashboard/leftsidebar/menu-item';
+import type { OnMenuItemClick } from '@/constants/navigation';
 
 interface IQuickLinksProps {
   setShowDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  onMenuItemClick?: OnMenuItemClick;
 }
 
-const QuickLinks: React.FC<IQuickLinksProps> = ({ setShowDrawer }) => {
+const QuickLinks: React.FC<IQuickLinksProps> = ({
+  setShowDrawer,
+  onMenuItemClick,
+}) => {
   const { activeTabId } = useTabsStore();
   const authUser = useAuthStore(state => state.user);
 
@@ -39,6 +44,7 @@ const QuickLinks: React.FC<IQuickLinksProps> = ({ setShowDrawer }) => {
                 item={item}
                 isActive={isActive}
                 onAfterClick={() => setShowDrawer(false)}
+                onMenuItemClick={onMenuItemClick}
                 variant="bordered"
               />
             );

@@ -10,10 +10,20 @@ import LeftSidebar from '@/components/layouts/dashboard/leftsidebar';
 import TabBar from '@/components/layouts/dashboard/top-bar';
 import LoadingSpinner from '@/components/loading-spinner';
 import { getTabContent } from '@/utils/tabContentMap';
+import type { OnMenuItemClick } from '@/constants/navigation';
 
 const DashboardLayout = () => {
   const { tabs, activeTabId, updateTabContent } = useTabsStore();
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
+
+  const handleMenuItemClick: OnMenuItemClick = (itemId) => {
+    // Dynamic logic per link – e.g. call API when user clicks Create Order
+    if (itemId === 'create-order') {
+      alert('Create Order clicked');
+      // Example: call your API here
+      // await someApi.trackOrCreateOrder();
+    }
+  };
 
   // Sync breadcrumb when active tab changes
   useEffect(() => {
@@ -51,7 +61,7 @@ const DashboardLayout = () => {
 
       <div className="flex flex-1 overflow-hidden">
         <div className="overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-          <LeftSidebar />
+          <LeftSidebar onMenuItemClick={handleMenuItemClick} />
         </div>
 
         <div className="flex-1 flex flex-col overflow-hidden">

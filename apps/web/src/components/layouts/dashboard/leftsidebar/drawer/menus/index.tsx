@@ -3,12 +3,17 @@ import { useState } from 'react';
 import { useTabsStore, useAuthStore } from '@glen-raven/shared';
 import { cn } from '@/lib/utils';
 import { ChevronDownIcon, ChevronUpIcon } from '@/assets/icons';
+import type { OnMenuItemClick } from '@/constants/navigation';
 
 interface IMenusProps {
   setShowDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  onMenuItemClick?: OnMenuItemClick;
 }
 
-const Menus: React.FC<IMenusProps> = ({ setShowDrawer }) => {
+const Menus: React.FC<IMenusProps> = ({
+  setShowDrawer,
+  onMenuItemClick,
+}) => {
   const { addTab, activeTabId, goToHome } = useTabsStore();
   const authUser = useAuthStore(state => state.user);
   const [expandedItems, setExpandedItems] = useState<number[]>([]);
@@ -48,6 +53,8 @@ const Menus: React.FC<IMenusProps> = ({ setShowDrawer }) => {
       const id = child?.id || item.id;
       const title = child?.name || item.name;
       const getContent = child?.getContent || item.getContent;
+
+      onMenuItemClick?.(id);
 
       if (getContent) {
         addTab({

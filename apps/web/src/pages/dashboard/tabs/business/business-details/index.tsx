@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useBreadcrumbStore, useTabsStore } from '@glen-raven/shared';
+import { buildFlow } from '@glen-raven/shared/utils';
 import { getTabContent } from '@/utils/tabContentMap';
 import { OrderUserInfo } from '@/components/dashboard/order-tracking';
 import TableSearchHeader from '@/components/dashboard/search/table-search-header';
@@ -230,19 +231,15 @@ const BusinessDetails = () => {
                 const content = getTabContent('business-contact');
                 if (content && tabId) {
                   const activeTab = tabs.find(t => t.id === tabId);
-                  const baseBreadcrumb = activeTab?.breadcrumb ?? [
-                    { label: 'Home', tabId: null },
-                    { label: 'Customers', tabId: null },
-                    {
-                      label: activeTab?.title ?? 'Business',
-                      tabId,
-                      contentKey: 'business-details',
-                    },
-                  ];
-                  const breadcrumb = [
-                    ...baseBreadcrumb,
-                    { label: tabTitle, tabId, contentKey: 'business-contact' },
-                  ];
+                  
+                  // Build breadcrumb from flow config
+                  const baseBreadcrumb = activeTab?.breadcrumb || [];
+                  const breadcrumb = buildFlow(
+                    'business-contact',
+                    { contactName: tabTitle, tabId },
+                    baseBreadcrumb
+                  );
+                  
                   setBreadcrumb(breadcrumb);
                   updateTabContent(tabId, content, tabTitle, breadcrumb);
                 }

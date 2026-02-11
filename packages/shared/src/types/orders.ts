@@ -1,3 +1,6 @@
+/** Line-level vs header-level order APIs (different endpoints) */
+export type OrderLevel = 'line' | 'header';
+
 // Draft Order Types
 export interface DraftOrderPayload {}
 
@@ -113,29 +116,173 @@ export interface AddReservationsPayload {}
 export interface AddReservationsResponse {}
 
 // Common Code List Types
-export interface CommonCodeListPayload {}
+/** Attribute for OrderBy in common code list request */
+export interface CommonCodeOrderByAttribute {
+  Desc: string;
+  Name: string;
+}
 
-export interface CommonCodeListResponse {}
+export interface CommonCodeListPayload {
+  CommonCode: {
+    CodeType: string;
+    DisplayLocalizedFieldInLocale?: string;
+    IgnoreOrdering?: string;
+    OrderBy?: {
+      Attribute: CommonCodeOrderByAttribute;
+    };
+  };
+}
+
+/** Single common code item in the list response */
+export interface CommonCodeItem {
+  CodeName?: string;
+  CodeShortDescription: string;
+  CodeValue: string;
+}
+
+export interface CommonCodeListResponse {
+  CommonCodeList: {
+    CommonCode: CommonCodeItem[];
+  };
+}
 
 // Charge Category List Types
-export interface ChargeCategoryListPayload {}
+export interface ChargeCategoryListPayload {
+  ChargeCategory: {
+    CallingOrganizationCode?: string;
+    DisplayLocalizedFieldInLocale?: string;
+    DocumentType?: string;
+    IgnoreOrdering?: string;
+    MaximumRecords?: string;
+    IsDiscount: 'Y' | 'N';
+  };
+}
 
-export interface ChargeCategoryListResponse {}
+/** Single charge category item in the list response */
+export interface ChargeCategoryItem {
+  ChargeCategory: string;
+  Description: string;
+  IsDiscount: string;
+}
+
+export interface ChargeCategoryListResponse {
+  ChargeCategoryList: {
+    ChargeCategory: ChargeCategoryItem[];
+  };
+}
 
 // Charge Name List Types
-export interface ChargeNameListPayload {}
+export interface ChargeNameListPayload {
+  ChargeName: {
+    CallingOrganizationCode?: string;
+    ChargeCategory: string;
+    DocumentType?: string;
+  };
+}
 
-export interface ChargeNameListResponse {}
+/** Single charge name item in the list response */
+export interface ChargeNameItem {
+  ChargeCategory: string;
+  ChargeName: string;
+  Description: string;
+}
 
-// Change Order Types
-export interface ChangeOrderPayload {}
+export interface ChargeNameListResponse {
+  ChargeNameList: {
+    ChargeName: ChargeNameItem[];
+  };
+}
 
-export interface ChangeOrderResponse {}
+// Change Order Types (GRBFFChangeOrder)
+export interface ChangeOrderLineCharge {
+  ChargeCategory: string;
+  ChargeName: string;
+  ChargePerLine: string | number;
+  ChargePerUnit: string | number;
+}
 
-// Special Services List Types
-export interface SpecialServicesListPayload {}
+export interface ChangeOrderNote {
+  ContactReference?: string;
+  ContactType?: string;
+  NoteText?: string;
+  Priority?: string;
+  ReasonCode?: string;
+  VisibleToAll?: string;
+}
 
-export interface SpecialServicesListResponse {}
+export interface ChangeOrderOrderLine {
+  OrderLineKey: string;
+  LineCharges?: {
+    LineCharge: ChangeOrderLineCharge[];
+  };
+  Notes?: {
+    Note: ChangeOrderNote[];
+  };
+}
+
+/** Header-level charge for ChangeOrder (Order.HeaderCharges) */
+export interface ChangeOrderHeaderCharge {
+  ChargeAmount: string;
+  ChargeCategory: string;
+  ChargeName: string;
+}
+
+/** Special service action for ChangeOrder (e.g. add to order) */
+export interface ChangeOrderSpecialService {
+  Action: 'CREATE' | 'MODIFY' | 'DELETE';
+  SpecialServicesCode: string;
+}
+
+export interface ChangeOrderPayload {
+  Order: {
+    DisplayLocalizedFieldInLocale?: string;
+    IgnoreOrdering?: string;
+    OrderHeaderKey: string;
+    OrderLines?: {
+      OrderLine: ChangeOrderOrderLine[];
+    };
+    HeaderCharges?: {
+      HeaderCharge: ChangeOrderHeaderCharge[];
+    };
+    Notes?: {
+      Note: ChangeOrderNote[];
+    };
+    SpecialServices?: {
+      SpecialService: ChangeOrderSpecialService[];
+    };
+  };
+}
+
+export interface ChangeOrderResponse {
+  Order?: ChangeOrderPayload['Order'];
+}
+
+// Special Services List Types (GRBFFGetSpecialServicesList)
+export interface SpecialServicesListPayload {
+  SpecialService: {
+    IgnoreOrdering?: string;
+  };
+}
+
+/** Single special service item in the list response */
+export interface SpecialServicesItem {
+  Createprogid?: string;
+  Createts?: string;
+  Createuserid?: string;
+  Lockid?: string;
+  Modifyprogid?: string;
+  Modifyts?: string;
+  Modifyuserid?: string;
+  SpecialServicesCode: string;
+  SpecialServicesDescription: string;
+  SpecialServicesKey: string;
+}
+
+export interface SpecialServicesListResponse {
+  SpecialServicesList: {
+    SpecialServices: SpecialServicesItem[];
+  };
+}
 
 // Carrier Service List Types
 export interface CarrierServiceListPayload {}

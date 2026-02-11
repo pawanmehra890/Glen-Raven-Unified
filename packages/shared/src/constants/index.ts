@@ -49,7 +49,7 @@ export const ROUTES = {
  */
 export const API_ENDPOINTS = {
   AUTH: {
-    LOGIN: '/auth/login',
+    LOGIN: '/LoginPage',
     LOGOUT: '/auth/logout',
     REFRESH_TOKEN: '/auth/refresh-token',
     FORGOT_PASSWORD: '/auth/forgot-password',

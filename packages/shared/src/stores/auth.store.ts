@@ -1,17 +1,22 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage, devtools } from 'zustand/middleware';
-import type { User, AuthResponse } from '../types';
+import type { User, LoginResponse, EnvTokenResponse } from '../types';
 
 interface AuthState {
   user: User | null;
   accessToken: string | null;
   refreshToken: string | null;
   isAuthenticated: boolean;
+  
+  // Environment token data (access token is at envTokenData.access_token)
+  envTokenData: EnvTokenResponse | null;
 
   // Actions
-  setAuth: (data: AuthResponse) => void;
+  setAuth: (data: LoginResponse) => void;
   clearAuth: () => void;
   updateUser: (user: Partial<User>) => void;
+  setEnvToken: (data: EnvTokenResponse) => void;
+  clearEnvToken: () => void;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -22,8 +27,9 @@ export const useAuthStore = create<AuthState>()(
         accessToken: null,
         refreshToken: null,
         isAuthenticated: false,
+        envTokenData: null,
 
-        setAuth: (data: AuthResponse) => {
+        setAuth: (data: LoginResponse) => {
           set({
             user: data.user,
             accessToken: data.accessToken,
@@ -49,15 +55,29 @@ export const useAuthStore = create<AuthState>()(
             });
           }
         },
+
+        setEnvToken: (data: EnvTokenResponse) => {
+          set({
+            envTokenData: data,
+          });
+        },
+
+        clearEnvToken: () => {
+          set({
+            envTokenData: null,
+          });
+        },
       }),
       {
         name: 'auth-storage',
         storage: createJSONStorage(() => localStorage),
         partialize: state => ({
           user: state.user,
-          accessToken: state.accessToken,
-          refreshToken: state.refreshToken,
+          // accessToken: state.accessToken,
+          // refreshToken: state.refreshToken,
           isAuthenticated: state.isAuthenticated,
+          // envToken: state.envTokenData?.access_token,
+          envTokenData: state.envTokenData,
         }),
       }
     ),

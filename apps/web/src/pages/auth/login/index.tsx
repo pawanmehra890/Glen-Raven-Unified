@@ -61,42 +61,42 @@ const Login = () => {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <Label htmlFor="email" className="block mb-2">
+                <Label htmlFor="LoginID" className="block mb-2">
                   Email or Username
                 </Label>
                 <Input
-                  id="email"
-                  type="email"
-                  placeholder="@sample.com"
-                  {...register('email')}
+                  id="LoginID"
+                  type="text"
+                  placeholder="Enter your login ID"
+                  {...register('LoginID')}
                   icon={<MailIcon />}
                   iconPosition="right"
                   className="w-full rounded-lg h-12"
                 />
-                {errors.email && (
+                {errors.LoginID && (
                   <p className="text-sm text-destructive-foreground mt-1">
-                    {errors.email.message}
+                    {errors.LoginID.message}
                   </p>
                 )}
               </div>
 
               <div>
-                <Label htmlFor="password" className="block mb-2">
+                <Label htmlFor="Password" className="block mb-2">
                   Password
                 </Label>
                 <Input
-                  id="password"
+                  id="Password"
                   type={showPassword ? 'text' : 'password'}
                   placeholder="*************"
-                  {...register('password')}
+                  {...register('Password')}
                   icon={showPassword ? <UnlockIcon /> : <LockIcon />}
                   iconPosition="right"
                   onIconClick={() => setShowPassword(s => !s)}
                   className="w-full rounded-lg h-12"
                 />
-                {errors.password && (
+                {errors.Password && (
                   <p className="text-sm text-destructive-foreground mt-1">
-                    {errors.password.message}
+                    {errors.Password.message}
                   </p>
                 )}
               </div>

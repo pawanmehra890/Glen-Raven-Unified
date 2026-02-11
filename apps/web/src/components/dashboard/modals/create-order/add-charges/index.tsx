@@ -375,6 +375,9 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
               {
                 header: 'Charge Category',
                 key: 'chargeCategory',
+                headerClassName: 'text-left',
+                cellClassName: 'text-left',
+                width:'flex-1',
                 render: charge =>
                   chargeCategoryOptions.find(
                     opt => opt.value === charge.chargeCategory
@@ -383,6 +386,9 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
               {
                 header: 'Charge Name',
                 key: 'chargeName',
+                headerClassName: 'text-left',
+                cellClassName: 'text-left',
+                width:'flex-1',
                 render: charge =>
                   chargeNameOptions.find(opt => opt.value === charge.chargeName)
                     ?.label || charge.chargeName,
@@ -390,6 +396,9 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
               {
                 header: 'Charge Amount',
                 key: 'chargeAmount',
+                headerClassName: 'text-left',
+                cellClassName: 'text-left',
+                width:'flex-1',
                 render: charge => `$${charge.chargeAmount}`,
               },
               {
@@ -402,6 +411,9 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
               {
                 header: 'Priority',
                 key: 'highPriority',
+                headerClassName: 'text-center',
+                cellClassName: 'text-center',
+                width:'flex-1',
                 render: charge => (
                   <div className="flex justify-center gap-2">
                     {charge.highPriority && (
@@ -420,9 +432,11 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
                   </div>
                 ),
               },
+
             ]}
+            actionsColumnWidth="w-none flex-none"
             emptyMessage="No charges added yet. Add a charge using the form above."
-            onRemove={handleRemoveCharge}
+            onRemove={(id: string | number) => handleRemoveCharge(id as string)}
             removeButtonText="Remove"
             showRemoveButton
           />

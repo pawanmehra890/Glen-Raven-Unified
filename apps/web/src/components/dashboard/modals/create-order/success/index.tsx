@@ -23,7 +23,7 @@ const orderTotalColumns = [
   {
     header: 'Subtotal',
     key: 'subtotal',
-    width: 'w-1/4',
+    width: 'flex-1',
     cellClassName: 'text-left',
     headerClassName: 'text-left',
     render: (item: OrderTotal) => (
@@ -35,7 +35,7 @@ const orderTotalColumns = [
   {
     header: 'Total Adjustments',
     key: 'totalAdjustments',
-    width: 'w-1/4',
+    width: 'flex-1',
     cellClassName: 'text-left',
     headerClassName: 'text-left',
     render: (item: OrderTotal) => (
@@ -47,9 +47,9 @@ const orderTotalColumns = [
   {
     header: 'Taxes',
     key: 'taxes',
-    width: 'w-1/4',
-    cellClassName: 'text-left',
-    headerClassName: 'text-left',
+    width: 'flex-1',
+    cellClassName: 'text-center',
+    headerClassName: 'text-center',
     render: (item: OrderTotal) => (
       <span className="text-gray-600 text-xs font-semibold">{item.taxes}</span>
     ),
@@ -57,15 +57,23 @@ const orderTotalColumns = [
   {
     header: 'Grand Total',
     key: 'grandTotal',
-    cellClassName: 'text-left',
-    headerClassName: 'text-left',
+
+    // 👇 NOT flex-1
+    width: 'w-[140px] shrink-0',
+
+    headerClassName: '',
+    cellClassName: '-',
+
     render: (item: OrderTotal) => (
       <span className="text-gray-600 text-sm font-extrabold">
         {item.grandTotal}
       </span>
     ),
-  },
+  }
+
+
 ];
+
 
 const CreateOrderSuccessModal: React.FC<ICreateOrderSuccessModalProps> = ({
   open,
@@ -81,6 +89,7 @@ const CreateOrderSuccessModal: React.FC<ICreateOrderSuccessModalProps> = ({
         open={open}
         onClose={onClose}
         onCancel={onCancel}
+        maxWidth="max-w-[788px]"
         showFooter
         confirmText="Go To Home"
         cancelText="View Order Details"
@@ -101,7 +110,6 @@ const CreateOrderSuccessModal: React.FC<ICreateOrderSuccessModalProps> = ({
               Your order has been successfully processed and confirmed.
             </div>
           </div>
-
           {/* Order ID and metadata */}
           <div className="flex flex-col items-center gap-3">
             <div className="flex justify-center items-center gap-3">
@@ -129,7 +137,7 @@ const CreateOrderSuccessModal: React.FC<ICreateOrderSuccessModalProps> = ({
             title="Order Total"
             data={orderTotalData || []}
             columns={orderTotalColumns}
-            showRemoveButton={false}
+          showRemoveButton={false}
           />
         </div>
       </Modal>

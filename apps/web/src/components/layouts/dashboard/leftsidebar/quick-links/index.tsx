@@ -1,8 +1,13 @@
 import { getActionItems, type INavigationItem } from '@/constants/navigation';
 import { useAuthStore, useTabsStore } from '@glen-raven/shared';
 import MenuItem from '@/components/layouts/dashboard/leftsidebar/menu-item';
+import type { OnMenuItemClick } from '@/constants/navigation';
 
-const QuickLinks = () => {
+interface IQuickLinksProps {
+  onMenuItemClick?: OnMenuItemClick;
+}
+
+const QuickLinks: React.FC<IQuickLinksProps> = ({ onMenuItemClick }) => {
   const { activeTabId } = useTabsStore();
   const authUser = useAuthStore(state => state.user);
 
@@ -31,6 +36,7 @@ const QuickLinks = () => {
               item={item}
               isActive={isActive}
               variant="background"
+              onMenuItemClick={onMenuItemClick}
             />
           );
         })}

@@ -49,8 +49,8 @@ export const ROUTES = {
  */
 export const API_ENDPOINTS = {
   AUTH: {
-    LOGIN: '/BFF/auth/login',
-    LOGOUT: '/BFF/auth/logout',
+    LOGIN: '/BFF/LoginPage',
+    LOGOUT: '/BFF/Logout',
     REFRESH_TOKEN: '/BFF/auth/refresh-token',
     FORGOT_PASSWORD: '/BFF/auth/forgot-password',
     RESET_PASSWORD: '/BFF/auth/reset-password',

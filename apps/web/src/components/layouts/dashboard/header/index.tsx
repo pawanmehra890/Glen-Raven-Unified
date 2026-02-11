@@ -8,6 +8,7 @@ import {
   useAuthStore,
   useTabsStore,
   useBreadcrumbStore,
+  useLogout,
   type ITab,
 } from '@glen-raven/shared';
 import Breadcrumb from '@/components/layouts/dashboard/breadcrumb';
@@ -56,13 +57,43 @@ const Header = () => {
 
   const authUser = useAuthStore(state => state.user);
   const clearAuth = useAuthStore(state => state.clearAuth);
+  const clearEnvToken = useAuthStore(state => state.clearEnvToken);
   const clearTabs = useTabsStore(state => state.clearTabs);
+  const clearBreadcrumb = useBreadcrumbStore(state => state.setBreadcrumb);
   const navigate = useNavigate();
 
+  const { mutate: logoutUser, isSubmitting: isLoggingOut } = useLogout({
+    onSuccess: () => {
+      // Clear all stores after successful logout
+      clearAuth();
+      clearEnvToken();
+      clearTabs();
+      clearBreadcrumb([{ label: 'Home', tabId: null }]);
+
+      // Navigate to login page
+      navigate('/auth/login');
+    },
+    onError: error => {
+      console.error('Logout failed:', error);
+      // Even if logout API fails, clear local state and navigate
+      // clearAuth();
+      // clearEnvToken();
+      // clearTabs();
+      // clearBreadcrumb([{ label: 'Home', tabId: null }]);
+      // navigate('/auth/login');
+    },
+  });
+
   const handleSignOut = () => {
-    clearAuth();
-    clearTabs();
-    navigate('/auth/login');
+    // Get user data for logout payload
+    const userId = authUser?.id || authUser?.email || '';
+    const sessionId = useAuthStore.getState().accessToken || '';
+
+    // Call logout API
+    logoutUser({
+      UserId: userId,
+      SessionId: sessionId,
+    });
   };
 
   return (
@@ -91,8 +122,12 @@ const Header = () => {
             className="bg-white opacity-100 backdrop-blur-none w-48 shadow-lg border border-gray-200 z-9999"
           >
             <div className="flex flex-col gap-2">
-              <Button onClick={handleSignOut} variant="outline">
-                Sign Out
+              <Button
+                onClick={handleSignOut}
+                variant="outline"
+                disabled={isLoggingOut}
+              >
+                {isLoggingOut ? 'Signing Out...' : 'Sign Out'}
               </Button>
             </div>
           </PopoverContent>

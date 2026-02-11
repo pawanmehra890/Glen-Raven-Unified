@@ -62,11 +62,21 @@ export const login = async (
 export const logout = async (
   payload: AuthTypes.LogoutPayload
 ): Promise<AuthTypes.LogoutResponse> => {
-  const { data } = await apiClient.post<AuthTypes.LogoutResponse>(
-    API_ENDPOINTS.AUTH.LOGOUT,
-    payload
-  );
-  return data;
+  // TODO: Uncomment when API is working
+  // const { data } = await apiClient.post<AuthTypes.LogoutResponse>(
+  //   API_ENDPOINTS.AUTH.LOGOUT,
+  //   payload
+  // );
+  // return data;
+
+  // Ignore payload for static response
+  void payload;
+
+  // Simulate API delay for testing (1 second)
+  await new Promise(resolve => setTimeout(resolve, 1000));
+
+  // Static response for testing
+  return {};
 };
 
 /**

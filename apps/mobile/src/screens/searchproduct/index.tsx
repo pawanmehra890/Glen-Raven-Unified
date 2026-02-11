@@ -144,7 +144,10 @@ const SearchProduct = () => {
                     data={filteredResults}
                     keyExtractor={(item) => item.id}
                     renderItem={({ item }) => (
-                        <TouchableOpacity style={styles.resultItem}>
+                        <TouchableOpacity
+                            style={styles.resultItem}
+                            onPress={() => router.push({ pathname: '/productlist', params: { q: item.title } })}
+                        >
                             <Image source={item.image} style={styles.resultImage} />
                             <View style={styles.resultTextContainer}>
                                 {renderHighlightText(item.title, searchQuery)}

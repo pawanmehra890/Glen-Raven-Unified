@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
 import { useAuthStore } from '@glen-raven/shared';
 import React, { useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import BottomSheet from '../BottomSheet';
 import MyListView from '../MyListView';
 
@@ -53,7 +53,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
     <View
       style={[
         dynamicStyles.container,
-        flag ? { width: '12%' } : { width: '95%' }, // Adjusted width for 2-column layout usually, or kept flexible
+        flag ? { width: Platform.OS === 'ios' ? '9%' : '12%' } : { width: '100%' },
       ]}
     >
       <View style={dynamicStyles.imageContainer}>

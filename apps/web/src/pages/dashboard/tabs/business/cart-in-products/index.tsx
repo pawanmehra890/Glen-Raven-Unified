@@ -261,9 +261,9 @@ const CartInProducts = () => {
   const [showHeaderDiscounts, setShowHeaderDiscounts] = useState(false);
   const [showLineCharges, setShowLineCharges] = useState(false);
   const [showLineDiscounts, setShowLineDiscounts] = useState(false);
- const [showCarrierSelection, setShowCarrierSelection] = useState(false);
- const [showSummary, setShowSummary] = useState(false);
- 
+  const [showCarrierSelection, setShowCarrierSelection] = useState(false);
+  const [showSummary, setShowSummary] = useState(false);
+
   // Map base tasks to tasks with behavior (open modals)
   const createOrderTasks: CreateOrderTaskItem[] = baseCreateOrderTasks.map(
     task => {
@@ -276,11 +276,12 @@ const CartInProducts = () => {
       if (task.id === 'discounts') {
         return { ...task, onAction: () => setShowHeaderDiscounts(true) };
       }
-        if (task.id === 'carrier-selection') {
-          return { ...task, onAction: () => setShowCarrierSelection(true) };
-        }
-    return task;
-  });
+      if (task.id === 'carrier-selection') {
+        return { ...task, onAction: () => setShowCarrierSelection(true) };
+      }
+      return task;
+    }
+  );
   return (
     <>
       <div className="w-full min-h-screen bg-splashbg flex flex-col">
@@ -335,7 +336,6 @@ const CartInProducts = () => {
                     }}
                     placeholder="Search Product"
                     title=""
-                    groupHeading="Suggested"
                     emptyMessage="Start typing to search products..."
                     contentWidth={550}
                     buttonInside={true}
@@ -379,7 +379,10 @@ const CartInProducts = () => {
               <Button variant="outline" className="h-9 px-4 text-sm">
                 Cancel
               </Button>
-              <Button className="h-9 px-5 text-sm bg-[#4B5563] hover:bg-[#374151] text-white" onClick={() => setShowSummary(true)}>
+              <Button
+                className="h-9 px-5 text-sm bg-[#4B5563] hover:bg-[#374151] text-white"
+                onClick={() => setShowSummary(true)}
+              >
                 Next
               </Button>
             </div>
@@ -428,22 +431,18 @@ const CartInProducts = () => {
             onClose={() => setShowLineDiscounts(false)}
           />
         )}
-        {
-          showCarrierSelection && (
-            <SelectCarrierModal
-              open={showCarrierSelection}
-              onClose={() => setShowCarrierSelection(false)}
-            />
-          )
-        }
-        {
-          showSummary && (
-            <SummaryModal
-              open={showSummary}
-              onClose={() => setShowSummary(false)}
-            />
-          )
-        }
+        {showCarrierSelection && (
+          <SelectCarrierModal
+            open={showCarrierSelection}
+            onClose={() => setShowCarrierSelection(false)}
+          />
+        )}
+        {showSummary && (
+          <SummaryModal
+            open={showSummary}
+            onClose={() => setShowSummary(false)}
+          />
+        )}
       </div>
     </>
   );

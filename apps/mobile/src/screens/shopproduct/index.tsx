@@ -25,9 +25,9 @@ const categories = [
 
 const { fontSize, fontWeight } = typography;
 
-interface ShopScreenProps { }
+interface ShopScreenProps {}
 
-export default function ShopScreen({ }: ShopScreenProps) {
+export default function ShopScreen({}: ShopScreenProps) {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
   const router = useRouter();
@@ -40,7 +40,8 @@ export default function ShopScreen({ }: ShopScreenProps) {
       id: '#603125',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$1,000 - $1,000',
-      image: require('@/assets/images/Product_03.png'),
+      image:
+        'https://cdn.pixabay.com/photo/2016/10/17/13/51/navy-blue-1747663_1280.jpg',
       hasNewBadge: true,
       offer: '56% off',
     },
@@ -48,34 +49,39 @@ export default function ShopScreen({ }: ShopScreenProps) {
       id: '#603126',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('@/assets/images/Product_04.png'),
+      image:
+        'https://cdn.pixabay.com/photo/2016/10/17/13/53/velvet-1747666_1280.jpg',
       hasPlusBadge: true,
     },
     {
       id: '#603127',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('@/assets/images/Product_05.png'),
+      image:
+        'https://cdn.pixabay.com/photo/2016/10/17/13/51/navy-blue-1747663_1280.jpg',
       hasNewBadge: true,
     },
     {
       id: '#603128',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('@/assets/images/Product_06.png'),
+      image:
+        'https://cdn.pixabay.com/photo/2017/08/21/22/30/red-2667172_1280.jpg',
     },
     {
       id: '#603125',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$1,000 - $1,000',
-      image: require('@/assets/images/Product_03.png'),
+      image:
+        'https://cdn.pixabay.com/photo/2016/10/17/13/53/velvet-1747666_1280.jpg',
       hasPlusBadge: true,
     },
     {
       id: '#603126',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('@/assets/images/Product_04.png'),
+      image:
+        'https://cdn.pixabay.com/photo/2016/10/17/13/51/navy-blue-1747663_1280.jpg',
       hasNewBadge: true,
       offer: '56% off',
     },
@@ -144,7 +150,6 @@ export default function ShopScreen({ }: ShopScreenProps) {
         style={dynamicStyles.container}
         showsVerticalScrollIndicator={false}
       >
-
         <Text style={dynamicStyles.sectionShopTitle}>Shop By Market</Text>
         <View style={dynamicStyles.productsHeaderRow}>
           <FlatList
@@ -226,7 +231,7 @@ const styles = (colors: any) =>
       fontWeight: fontWeight.medium,
       marginBottom: margin.lg,
       marginTop: margin['2xl'],
-      marginLeft: margin['2xl']
+      marginLeft: margin['2xl'],
     },
     sectionTitle: {
       fontSize: fontSize.lg,

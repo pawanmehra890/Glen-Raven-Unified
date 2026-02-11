@@ -1,8 +1,18 @@
+import { useEffect } from 'react';
+
 import { ChevronDownIcon } from '@/assets/icons';
 import Logo from '@/assets/images/logo.png';
 import { Link, useNavigate } from 'react-router';
 import user from '@/assets/images/user.png';
-import { useAuthStore, useTabsStore } from '@glen-raven/shared';
+import {
+  useAuthStore,
+  useTabsStore,
+  useBreadcrumbStore,
+  type ITab,
+} from '@glen-raven/shared';
+import Breadcrumb from '@/components/layouts/dashboard/breadcrumb';
+import { getTabContent } from '@/utils/tabContentMap';
+
 import {
   Popover,
   PopoverContent,
@@ -11,6 +21,39 @@ import {
 import { Button } from '@/components/ui/button';
 
 const Header = () => {
+  const { tabs, activeTabId, updateTabContent } = useTabsStore();
+  const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
+
+  // Sync breadcrumb when active tab changes
+  useEffect(() => {
+    if (activeTabId === null) {
+      setBreadcrumb([{ label: 'Home', tabId: null }]);
+    } else {
+      const activeTab = tabs.find(t => t.id === activeTabId);
+      if (activeTab?.breadcrumb && activeTab.breadcrumb.length > 0) {
+        setBreadcrumb(activeTab.breadcrumb);
+      } else {
+        setBreadcrumb([
+          { label: 'Home', tabId: null },
+          { label: activeTab?.title ?? 'Tab', tabId: activeTabId },
+        ]);
+      }
+    }
+  }, [activeTabId, tabs, setBreadcrumb]);
+
+  // Restore tab content after page refresh
+  useEffect(() => {
+    tabs.forEach((tab: ITab) => {
+      if (!tab.content && tab.id) {
+        const content = getTabContent(tab.id);
+        if (content) {
+          // Use updateTabContent to avoid changing activeTabId
+          updateTabContent(tab.id, content);
+        }
+      }
+    });
+  }, []); // Run only once on mount
+
   const authUser = useAuthStore(state => state.user);
   const clearAuth = useAuthStore(state => state.clearAuth);
   const clearTabs = useTabsStore(state => state.clearTabs);
@@ -29,6 +72,7 @@ const Header = () => {
           <Link to="/" className="w-28 relative">
             <img src={Logo} alt="Trivantage Logo" />
           </Link>
+          <Breadcrumb />
         </div>
         <Popover>
           <PopoverTrigger asChild>

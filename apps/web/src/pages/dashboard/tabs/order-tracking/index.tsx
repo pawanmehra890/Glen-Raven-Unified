@@ -328,7 +328,7 @@ const OrderTracking = () => {
             />
           </div>
           <div className="mt-[12px]">
-            <OrdersTable />
+            <OrdersTable data={[]} />
           </div>
         </div>
         <div className="bg-[#FFFFFF] border-l border-[#E4E4E7] p-[20px]">

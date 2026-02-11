@@ -1,13 +1,41 @@
 import { User } from './user';
 
-export interface AuthCredentials {
-  email: string;
-  password: string;
+// Login Types
+export interface LoginPayload {
+  LoginID: string;
+  Password: string;
 }
 
-export interface AuthResponse {
+export interface LoginResponse {
   user: User;
   accessToken: string;
   refreshToken: string;
   expiresAt: number;
 }
+
+// API Login Response (from backend)
+export interface ApiLoginResponse {
+  // Add the actual fields from your API response here
+  // For now, we'll handle the transformation in the service
+  [key: string]: any;
+}
+
+// Logout Types
+export interface LogoutPayload {}
+
+export interface LogoutResponse {}
+
+// Refresh Token Types
+export interface RefreshTokenPayload {}
+
+export interface RefreshTokenResponse {}
+
+// Forgot Password Types
+export interface ForgotPasswordPayload {}
+
+export interface ForgotPasswordResponse {}
+
+// Reset Password Types
+export interface ResetPasswordPayload {}
+
+export interface ResetPasswordResponse {}

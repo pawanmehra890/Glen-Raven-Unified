@@ -11,19 +11,20 @@ import {
   LogoutIcon,
 } from '@/assets/icons/index';
 import { getTabContent } from '@/utils/tabContentMap';
-import { useTabsStore } from '@glen-raven/shared';
+import { useBreadcrumbStore, useTabsStore } from '@glen-raven/shared';
 import SearchCommand from '@/components/dashboard/search/search-command';
 
 import QuickActions from '@/components/dashboard/quick-action/QuickActions';
 import OrderCard from '@/components/dashboard/search-cards/order-card';
 import CustomerCard from '@/components/dashboard/search-cards/custom-card';
-import SpecialServicesModal from '@/components/dashboard/modals/create-order/special-services';
-import AddLineLevelChargesModal from '@/components/dashboard/modals/create-order/add-line-level-charges';
-import AddHeaderLevelChargesModal from '@/components/dashboard/modals/create-order/add-header-level-charges';
-import AddHeaderLevelDiscountsModal from '@/components/dashboard/modals/create-order/add-header-level-discounts';
-import AddLineLevelDiscountsModal from '@/components/dashboard/modals/create-order/add-line-level-discounts';
-import SelectCarrierModal from '@/components/dashboard/modals/create-order/select-carrier';
-import SummaryModal from '@/components/dashboard/modals/create-order/summary';
+import PaymentModal from '@/components/dashboard/modals/payment';
+import ChargesModal from '@/components/dashboard/modals/create-order/charges';
+import SelectLevelOfServiceModal from '@/components/dashboard/modals/create-order/select-level-of-service';
+import CallPickUpSuccessModal from '@/components/dashboard/modals/create-order/success/call-pickup';
+import DropshipSuccessModal from '@/components/dashboard/modals/create-order/success/dropship';
+import ManageInstructionsModal from '@/components/dashboard/modals/create-order/manage-instructions';
+import ChooseItemsToCancelModal from '@/components/dashboard/modals/create-order/choose-items-to-cancel';
+import { useCreateDraftOrder } from '@glen-raven/shared/hooks/orders';
 
 // Dummy order data
 const dummyOrders = [
@@ -116,29 +117,50 @@ const dummyCustomers = [
     contactName: 'Sarah Johnson',
     email: 'sarah@innovationlabs.com',
     phone: '+657-656-8678',
-    address: '789 Innovation Dr, Boston',
+    address: '789 Innovation Dr',
   },
 ];
 
 const CallCenterPersona = () => {
   const { addTab } = useTabsStore();
+  const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
+
+  const { mutate: createDraftOrder, isSubmitting: isCreatingDraftOrder } =
+    useCreateDraftOrder({
+      onSuccess: response => {
+        console.log('Draft order created:', response);
+
+        const tabId = `draft-order-${response.Order.OrderNo}`;
+        const tabContent = getTabContent(tabId);
+
+        addTab({
+          id: tabId,
+          title: `Draft Order ID #${response.Order.OrderNo}`,
+          content: tabContent || undefined,
+          data: {
+            DraftOrderFlag: response.Order.DraftOrderFlag,
+            OrderDate: response.Order.OrderDate,
+            OrderHeaderKey: response.Order.OrderHeaderKey,
+            OrderNo: response.Order.OrderNo,
+          },
+        });
+      },
+      onError: error => {
+        console.error('Error creating draft order:', error);
+        // TODO: Show error notification to user
+      },
+    });
 
   const quickItems = [
     {
       name: 'Create Order',
       icon: CartPlusIcon,
       onClick: () => {
-        // TODO: Implement create order functionality
-        // For now, opening orders tab where user can create new orders
-        const tabId = 'create-order';
-        const tabContent = getTabContent(tabId);
-
-        addTab({
-          id: tabId,
-          title: 'Orders',
-          content: tabContent || undefined,
-        });
+        // Call API - tab will be created in onSuccess callback
+        createDraftOrder({});
       },
+      loading: isCreatingDraftOrder,
+      disabled: isCreatingDraftOrder,
     },
     {
       name: 'Search Order',
@@ -271,7 +293,6 @@ const CallCenterPersona = () => {
               placeholder="Search orders by Order ID..."
               title="Order Search"
               emptyMessage="Start typing to search..."
-              groupHeading="Suggested"
             />
           </div>
 
@@ -283,10 +304,20 @@ const CallCenterPersona = () => {
                 console.log('Selected customer:', customer);
                 const tabId = `business-details-${customer.customerId}`;
                 const tabContent = getTabContent('business-details');
+                const companyName = customer.companyName || 'Business Details';
+                const breadcrumb = [
+                  { label: 'Home', tabId: null },
+                  { label: 'Customers', tabId: null },
+                  { label: companyName, tabId, contentKey: 'business-details' },
+                ];
+
+                setBreadcrumb(breadcrumb);
+
                 addTab({
                   id: tabId,
-                  title: customer.companyName || 'Business Details',
+                  title: companyName,
                   content: tabContent,
+                  breadcrumb,
                 });
               }}
               filterFn={(customer, search) => {
@@ -319,19 +350,13 @@ const CallCenterPersona = () => {
         </div>
 
         <div className="flex items-center flex-wrap gap-3">
-          <AddLineLevelChargesModal />
-
-          <AddHeaderLevelDiscountsModal />
-
-          <AddHeaderLevelChargesModal />
-
-          <AddLineLevelDiscountsModal />
-
-          <SpecialServicesModal />
-
-          <SelectCarrierModal />
-
-          <SummaryModal />
+          <PaymentModal />
+          <CallPickUpSuccessModal />
+          <DropshipSuccessModal />
+          <ChargesModal />
+          <SelectLevelOfServiceModal onClose={() => {}} />
+          <ManageInstructionsModal />
+          <ChooseItemsToCancelModal />
         </div>
       </div>
     </>

@@ -1,7 +1,7 @@
 import Modal from '@/components/dashboard/Modal';
 import DataTableList from '@/components/dashboard/table/data-table-list';
-import { Button } from '@/components/ui/button';
 import { useState } from 'react';
+import PaymentModal from '@/components/dashboard/modals/payment';
 interface SummaryModalProps {
   open: boolean;
   onClose: () => void;
@@ -20,7 +20,6 @@ interface HeaderLevelCharge {
   handlingFees: number;
   orderLevelDiscount: number;
   additionalFees: number;
-
 }
 
 interface OrderTotal {
@@ -32,6 +31,7 @@ interface OrderTotal {
 }
 
 const SummaryModal = ({ open, onClose }: SummaryModalProps) => {
+  const [openPaymentModal, setOpenPaymentModal] = useState(false);
 
   // Sample data - replace with actual data from props or state
   const [lineItems] = useState<LineItem[]>([
@@ -65,16 +65,20 @@ const SummaryModal = ({ open, onClose }: SummaryModalProps) => {
   ]);
 
   const handleClose = () => {
-    onClose()
+    onClose();
   };
 
-  const handleApply = () => {
-    handleClose();
+  const handleNext = () => {
+    setOpenPaymentModal(true);
+  };
+
+  const handlePaymentClose = () => {
+    setOpenPaymentModal(false);
+    onClose();
   };
 
   return (
     <>
-     
       <Modal
         open={open}
         onClose={handleClose}
@@ -83,7 +87,7 @@ const SummaryModal = ({ open, onClose }: SummaryModalProps) => {
         showFooter
         confirmText="Next"
         cancelText="Cancel"
-        onConfirm={handleApply}
+        onConfirm={handleNext}
       >
         <div className="space-y-6">
           {/* line level summary */}
@@ -179,6 +183,8 @@ const SummaryModal = ({ open, onClose }: SummaryModalProps) => {
           />
         </div>
       </Modal>
+
+      <PaymentModal open={openPaymentModal} onClose={handlePaymentClose} />
     </>
   );
 };

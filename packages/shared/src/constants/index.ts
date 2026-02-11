@@ -7,9 +7,9 @@
  * For shared code, we provide a default that can be overridden
  */
 export const API_CONFIG = {
-  BASE_URL: 'https://api.glenraven.com',
+  BASE_URL: 'https://aekyam-gr-qa-api-gw.acuverinnovation.com/grdev/BFF',
   TIMEOUT: 30000,
-  VERSION: 'v1',
+  VERSION: '',
 } as const;
 
 /**
@@ -42,6 +42,44 @@ export const ROUTES = {
   DASHBOARD: '/dashboard',
   PROFILE: '/profile',
   SETTINGS: '/settings',
+} as const;
+
+/**
+ * API Endpoints
+ */
+export const API_ENDPOINTS = {
+  AUTH: {
+    LOGIN: '/LoginPage',
+    LOGOUT: '/auth/logout',
+    REFRESH_TOKEN: '/auth/refresh-token',
+    FORGOT_PASSWORD: '/auth/forgot-password',
+    RESET_PASSWORD: '/auth/reset-password',
+  },
+  ORDERS: {
+    CREATE_DRAFT_ORDER: '/GRBFFCreateDraftOrder/DraftOrder',
+    GET_COMPLETE_CUSTOMER_LIST: '/GRBFFGetCompleteCustomerList/ContactScreen',
+    MODIFY_FULFILLMENT_OPTIONS: '/GRBFFModifyFulfillmentOptions',
+    GET_COMPLETE_ITEM_LIST: '/GRBFFGetCompleteItemList',
+    GET_FULFILLMENT_OPTIONS_WRAPPER_SERVICE:
+      '/GetFulfillmentOptionsWrapperService',
+    RESERVE_AVAILABLE_INVENTORY_EX: '/ReserveAvailableInventoryEx',
+    GET_ORDER_LINE_DETAILS_FOR_RESERVED_QUANTITY:
+      '/GetOrderLineDetailsforReservedQuantity',
+    FIND_INVENTORY_EX: '/FindInventoryEx',
+    ADD_RESERVATIONS: '/ReserveAvailableInventoryEx',
+    GET_COMMON_CODE_LIST_LINE: '/orders/get-common-code-list',
+    GET_COMMON_CODE_LIST_HEADER: '/orders/get-common-code-list-header',
+    GET_CHARGE_CATEGORY_LIST_LINE: '/orders/get-charge-category-list',
+    GET_CHARGE_CATEGORY_LIST_HEADER: '/orders/get-charge-category-list-header',
+    GET_CHARGE_NAME_LIST_LINE: '/orders/get-charge-name-list',
+    GET_CHARGE_NAME_LIST_HEADER: '/orders/get-charge-name-list-header',
+    CHANGE_ORDER_LINE: '/orders/change-order',
+    CHANGE_ORDER_HEADER: '/orders/change-order-header',
+    GET_SPECIAL_SERVICES_LIST: '/orders/get-special-services-list',
+    GET_CARRIER_SERVICE_LIST: '/orders/get-carrier-service-list',
+    GET_FREIGHT_TERMS_LIST: '/orders/get-freight-terms-list',
+    GET_ORDER_LIST: '/orders/get-order-list',
+  },
 } as const;
 
 /**

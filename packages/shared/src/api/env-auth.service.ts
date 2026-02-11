@@ -1,31 +1,28 @@
-import axios from 'axios';
 import type { EnvTokenResponse } from '../types';
+import { apiTokenClient } from './axios.config';
+import { useAuthStore } from '../stores/auth.store';
 
 // Environment variables - platform-specific access
 // Vite (web) uses import.meta.env, Expo (mobile) uses process.env
 declare const process: any;
 
-const ENV_TOKEN_URL = process.env.VITE_ENV_TOKEN_URL || '';
 const ENV_CLIENT_ID = process.env.VITE_ENV_CLIENT_ID || '';
 const ENV_USERNAME = process.env.VITE_ENV_USERNAME || '';
 const ENV_PASSWORD = process.env.VITE_ENV_PASSWORD || '';
-
-let currentToken: string | null = null;
 
 /**
  * Fetches the environment access token for the application.
  * This token is required for all API calls to the backend.
  */
 export async function fetchEnvironmentToken(): Promise<string> {
-  if (!ENV_TOKEN_URL || !ENV_CLIENT_ID || !ENV_USERNAME || !ENV_PASSWORD) {
+  if (!ENV_CLIENT_ID || !ENV_USERNAME || !ENV_PASSWORD) {
     throw new Error(
       'Missing required environment variables. Please check your .env file.'
     );
   }
-
   try {
-    const response = await axios.post<EnvTokenResponse>(
-      ENV_TOKEN_URL,
+    const response = await apiTokenClient.post<EnvTokenResponse>(
+      '/',
       new URLSearchParams({
         client_id: ENV_CLIENT_ID,
         username: ENV_USERNAME,
@@ -39,8 +36,13 @@ export async function fetchEnvironmentToken(): Promise<string> {
       }
     );
 
-    currentToken = response.data.access_token;
-    return currentToken;
+    const data = response.data;
+    
+    // Store the environment token in Zustand
+    useAuthStore.getState().setEnvToken(data);
+    
+    console.log('data', data);
+    return data.access_token;
   } catch (error) {
     console.error('[EnvAuth] Failed to fetch environment token:', error);
     throw new Error('Failed to authenticate with environment');
@@ -52,12 +54,12 @@ export async function fetchEnvironmentToken(): Promise<string> {
  * Returns null if no token has been fetched yet.
  */
 export function getCurrentToken(): string | null {
-  return currentToken;
+  return useAuthStore.getState().envTokenData?.access_token || null;
 }
 
 /**
  * Clears the current environment token.
  */
 export function clearToken(): void {
-  currentToken = null;
+  useAuthStore.getState().clearEnvToken();
 }

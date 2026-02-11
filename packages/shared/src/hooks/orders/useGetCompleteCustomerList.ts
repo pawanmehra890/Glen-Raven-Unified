@@ -1,14 +1,14 @@
 import { useMutation } from '@tanstack/react-query';
 import type {
-  CustomerListPayload,
-  CustomerListResponse,
+  GetCompleteCustomerListPayload,
+  GetCompleteCustomerListResponse,
 } from '../../types/orders';
 import { getCompleteCustomerList } from '@glen-raven/shared/api/order';
 
 interface UseGetCompleteCustomerListOptions {
   onSuccess?: (
-    response: CustomerListResponse,
-    variables: CustomerListPayload
+    response: GetCompleteCustomerListResponse,
+    variables: GetCompleteCustomerListPayload
   ) => void | Promise<void>;
   onError?: (error: Error) => void;
 }

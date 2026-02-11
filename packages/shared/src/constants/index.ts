@@ -58,15 +58,15 @@ export const API_ENDPOINTS = {
   ORDERS: {
     CREATE_DRAFT_ORDER: '/GRBFFCreateDraftOrder/DraftOrder',
     GET_COMPLETE_CUSTOMER_LIST: '/GRBFFGetCompleteCustomerList/ContactScreen',
-    MODIFY_FULFILLMENT_OPTIONS: '/orders/modify-fulfillment-options',
-    GET_COMPLETE_ITEM_LIST: '/orders/get-complete-item-list',
+    MODIFY_FULFILLMENT_OPTIONS: '/GRBFFModifyFulfillmentOptions',
+    GET_COMPLETE_ITEM_LIST: '/GRBFFGetCompleteItemList',
     GET_FULFILLMENT_OPTIONS_WRAPPER_SERVICE:
-      '/orders/get-fulfillment-options-wrapper-service',
-    RESERVE_AVAILABLE_INVENTORY_EX: '/orders/reserve-available-inventory-ex',
+      '/GetFulfillmentOptionsWrapperService',
+    RESERVE_AVAILABLE_INVENTORY_EX: '/ReserveAvailableInventoryEx',
     GET_ORDER_LINE_DETAILS_FOR_RESERVED_QUANTITY:
-      '/orders/get-order-line-details-for-reserved-quantity',
-    FIND_INVENTORY_EX: '/orders/find-inventory-ex',
-    ADD_RESERVATIONS: '/orders/add-reservations',
+      '/GetOrderLineDetailsforReservedQuantity',
+    FIND_INVENTORY_EX: '/FindInventoryEx',
+    ADD_RESERVATIONS: '/ReserveAvailableInventoryEx',
     GET_COMMON_CODE_LIST_LINE: '/orders/get-common-code-list',
     GET_COMMON_CODE_LIST_HEADER: '/orders/get-common-code-list-header',
     GET_CHARGE_CATEGORY_LIST_LINE: '/orders/get-charge-category-list',

@@ -1,8 +1,13 @@
 import { getMenuItems, type INavigationItem } from '@/constants/navigation';
 import { useAuthStore, useTabsStore } from '@glen-raven/shared';
 import MenuItem from '@/components/layouts/dashboard/leftsidebar/menu-item';
+import type { OnMenuItemClick } from '@/constants/navigation';
 
-const Menus = () => {
+interface IMenusProps {
+  onMenuItemClick?: OnMenuItemClick;
+}
+
+const Menus: React.FC<IMenusProps> = ({ onMenuItemClick }) => {
   const { activeTabId } = useTabsStore();
   const authUser = useAuthStore(state => state.user);
 
@@ -25,7 +30,14 @@ const Menus = () => {
         menuItems.map(item => {
           const isActive = isItemActive(item);
 
-          return <MenuItem key={item.id} item={item} isActive={isActive} />;
+          return (
+            <MenuItem
+              key={item.id}
+              item={item}
+              isActive={isActive}
+              onMenuItemClick={onMenuItemClick}
+            />
+          );
         })}
     </div>
   );

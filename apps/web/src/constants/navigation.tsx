@@ -1,5 +1,8 @@
 import { SvgIconProps } from '@glen-raven/shared';
 
+/** Called when user clicks a sidebar menu/link. Use for API calls or other logic per link (e.g. id === 'create-order'). */
+export type OnMenuItemClick = (itemId: string) => void | Promise<void>;
+
 export interface INavigationItem {
   id: string;
   name: string;

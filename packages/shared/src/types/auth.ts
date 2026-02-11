@@ -2,8 +2,8 @@ import { User } from './user';
 
 // Login Types
 export interface LoginPayload {
-  email: string;
-  password: string;
+  LoginID: string;
+  Password: string;
 }
 
 export interface LoginResponse {
@@ -11,6 +11,13 @@ export interface LoginResponse {
   accessToken: string;
   refreshToken: string;
   expiresAt: number;
+}
+
+// API Login Response (from backend)
+export interface ApiLoginResponse {
+  // Add the actual fields from your API response here
+  // For now, we'll handle the transformation in the service
+  [key: string]: any;
 }
 
 // Logout Types

@@ -21,7 +21,10 @@ export interface ApiLoginResponse {
 }
 
 // Logout Types
-export interface LogoutPayload {}
+export interface LogoutPayload {
+  UserId: string;
+  SessionId: string;
+}
 
 export interface LogoutResponse {}
 

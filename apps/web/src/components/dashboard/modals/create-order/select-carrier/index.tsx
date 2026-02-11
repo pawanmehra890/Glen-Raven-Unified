@@ -6,10 +6,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import DataTableList from '@/components/dashboard/table/data-table-list';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { useCarrierServiceList } from '@glen-raven/shared/hooks/orders';
 
 interface CarrierFormData {
   carrier: string;
@@ -52,13 +53,14 @@ const carrierSchema = z.object({
   saturdayDelivery: z.boolean(),
 });
 
-// Default options for selects
-const defaultCarrierOptions: SelectOption[] = [
-  { value: 'ups', label: 'UPS' },
-  { value: 'fedex', label: 'FedEx' },
-  { value: 'usps', label: 'USPS' },
-  { value: 'dhl', label: 'DHL' },
-];
+const CARRIER_SERVICE_PAYLOAD = {
+  DisplayLocalizedFieldInLocale: 'en_US_EST',
+  IgnoreOrdering: 'Y',
+  MaximumRecords: '5000',
+  OrderBy: {
+    Attribute: { Name: 'CarrierServiceDesc' },
+  },
+} as const;
 
 const defaultFreightTermsOptions: SelectOption[] = [
   { value: 'prepaid', label: 'Prepaid' },
@@ -66,14 +68,39 @@ const defaultFreightTermsOptions: SelectOption[] = [
   { value: 'third-party', label: 'Third Party' },
 ];
 
+const defaultCarrierOptions: SelectOption[] = [];
+
 const SelectCarrierModal: React.FC<ISelectCarrierModalProps> = ({
   open,
   onClose,
   onApply,
   initialCarriers = [],
-  carrierOptions = defaultCarrierOptions,
+  carrierOptions: carrierOptionsProp,
   freightTermsOptions = defaultFreightTermsOptions,
 }) => {
+  const { mutate: fetchCarrierServices, data: carrierServiceData } =
+    useCarrierServiceList({
+      onError: error =>
+        console.error('Failed to load carrier services:', error),
+    });
+
+  const carrierOptionsFromApi = useMemo(() => {
+    const list = carrierServiceData?.CarrierService;
+    if (!list) return defaultCarrierOptions;
+    return list.map(item => ({
+      value: item.CarrierServiceKey,
+      label: item.SCACAndServiceDesc,
+    }));
+  }, [carrierServiceData]);
+
+  const carrierOptions = carrierOptionsProp ?? carrierOptionsFromApi;
+
+  useEffect(() => {
+    if (open) {
+      fetchCarrierServices(CARRIER_SERVICE_PAYLOAD);
+    }
+  }, [open, fetchCarrierServices]);
+
   const [addedCarriers, setAddedCarriers] =
     useState<AddedCarrier[]>(initialCarriers);
   const [deliveryInfo, setDeliveryInfo] = useState<DeliveryInfo>({

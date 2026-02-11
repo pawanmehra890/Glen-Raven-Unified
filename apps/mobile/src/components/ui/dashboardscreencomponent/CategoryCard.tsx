@@ -36,7 +36,10 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
         <Text style={dynamicStyles.subtitle}>{subtitle}</Text>
 
         {subscriptionFlag ? (
-          <TouchableOpacity onPress={onPress} style={dynamicStyles.subscriptionBadge}>
+          <TouchableOpacity
+            onPress={onPress}
+            style={dynamicStyles.subscriptionBadge}
+          >
             <Text style={dynamicStyles.subscriptionBadgeText}>{badgeText}</Text>
           </TouchableOpacity>
         ) : (

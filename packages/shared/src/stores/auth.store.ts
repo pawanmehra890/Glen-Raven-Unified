@@ -7,7 +7,8 @@ interface AuthState {
   accessToken: string | null;
   refreshToken: string | null;
   isAuthenticated: boolean;
-  
+  isGuest: boolean;
+
   // Environment token data (access token is at envTokenData.access_token)
   envTokenData: EnvTokenResponse | null;
 
@@ -15,6 +16,7 @@ interface AuthState {
   setAuth: (data: LoginResponse) => void;
   clearAuth: () => void;
   updateUser: (user: Partial<User>) => void;
+  setGuest: (isGuest: boolean) => void;
   setEnvToken: (data: EnvTokenResponse) => void;
   clearEnvToken: () => void;
 }
@@ -27,6 +29,7 @@ export const useAuthStore = create<AuthState>()(
         accessToken: null,
         refreshToken: null,
         isAuthenticated: false,
+        isGuest: false,
         envTokenData: null,
 
         setAuth: (data: LoginResponse) => {
@@ -54,6 +57,10 @@ export const useAuthStore = create<AuthState>()(
               user: { ...currentUser, ...userData },
             });
           }
+        },
+
+        setGuest: (isGuest: boolean) => {
+          set({ isGuest });
         },
 
         setEnvToken: (data: EnvTokenResponse) => {

@@ -18,7 +18,7 @@ const WideBanner: React.FC<WideBannerProps> = ({
   subtitle,
   buttonText,
   image,
-  onPress
+  onPress,
 }) => {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);

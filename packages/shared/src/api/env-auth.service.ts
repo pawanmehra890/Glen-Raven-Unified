@@ -37,10 +37,10 @@ export async function fetchEnvironmentToken(): Promise<string> {
     );
 
     const data = response.data;
-    
+
     // Store the environment token in Zustand
     useAuthStore.getState().setEnvToken(data);
-    
+
     console.log('data', data);
     return data.access_token;
   } catch (error) {

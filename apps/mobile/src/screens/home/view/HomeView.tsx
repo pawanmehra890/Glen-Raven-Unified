@@ -23,7 +23,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 const { fontSize, fontWeight } = typography;
 
-interface HomeViewProps { }
+interface HomeViewProps {}
 
 const HomeView: React.FC<HomeViewProps> = () => {
   const { colors } = useTheme();
@@ -67,33 +67,43 @@ const HomeView: React.FC<HomeViewProps> = () => {
       id: '#503125',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: { uri: 'https://cdn.pixabay.com/photo/2023/01/24/21/59/material-7742102_1280.jpg' },
+      image: {
+        uri: 'https://cdn.pixabay.com/photo/2023/01/24/21/59/material-7742102_1280.jpg',
+      },
       hasPlusBadge: true,
     },
     {
       id: '#503126',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: { uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/25/fabric-5259707_1280.jpg' },
+      image: {
+        uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/25/fabric-5259707_1280.jpg',
+      },
     },
     {
       id: '#503125',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: { uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/29/fabric-5259748_1280.jpg' },
+      image: {
+        uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/29/fabric-5259748_1280.jpg',
+      },
       hasPlusBadge: true,
     },
     {
       id: '#503126',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: { uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/21/fabric-5259684_1280.jpg' },
+      image: {
+        uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/21/fabric-5259684_1280.jpg',
+      },
     },
     {
       id: '#503126',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: { uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/25/fabric-5259707_1280.jpg' },
+      image: {
+        uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/25/fabric-5259707_1280.jpg',
+      },
     },
   ];
 
@@ -102,28 +112,36 @@ const HomeView: React.FC<HomeViewProps> = () => {
       id: '#603125',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$1,000 - $1,000',
-      image: { uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/25/fabric-5259707_1280.jpg' },
+      image: {
+        uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/25/fabric-5259707_1280.jpg',
+      },
       hasPlusBadge: true,
     },
     {
       id: '#603126',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: { uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/21/fabric-5259684_1280.jpg' },
+      image: {
+        uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/21/fabric-5259684_1280.jpg',
+      },
       hasPlusBadge: true,
     },
     {
       id: '#603127',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: { uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/29/fabric-5259748_1280.jpg' },
+      image: {
+        uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/29/fabric-5259748_1280.jpg',
+      },
       hasNewArrivalBadge: true,
     },
     {
       id: '#603128',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: { uri: 'https://cdn.pixabay.com/photo/2023/01/24/21/59/material-7742102_1280.jpg' },
+      image: {
+        uri: 'https://cdn.pixabay.com/photo/2023/01/24/21/59/material-7742102_1280.jpg',
+      },
     },
   ];
 
@@ -146,10 +164,9 @@ const HomeView: React.FC<HomeViewProps> = () => {
     console.log('Setting isAddressSheetOpen to true');
     setShowSuccessPopup(false);
     setIsAddressSheetOpen(true);
-
   };
   const addaddress = () => {
-    router.push('/addaddress',);
+    router.push('/addaddress');
   };
   const handleAddToMyList = (listId: string) => {
     console.log('Add to list:', listId);
@@ -157,7 +174,7 @@ const HomeView: React.FC<HomeViewProps> = () => {
     setTimeout(() => {
       onCloseAddressSheet();
     }, 2000);
-  }
+  };
 
   const renderSuccessPopup = () => (
     <View style={dynamicStyles.popupOverlay}>
@@ -169,16 +186,14 @@ const HomeView: React.FC<HomeViewProps> = () => {
         <Text style={dynamicStyles.popupText}>to List</Text>
       </View>
     </View>
-
-  )
+  );
 
   const searchbtn = () => {
-    router.push('/searchproduct')
-  }
+    router.push('/searchproduct');
+  };
 
   return (
     <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
-
       {showSuccessPopup && renderSuccessPopup()}
 
       <ScrollView
@@ -212,7 +227,12 @@ const HomeView: React.FC<HomeViewProps> = () => {
           title="New Fabric Available"
           subtitle="Explore the vibrant colors and durable material"
           buttonText="Explore Now"
-          onPress={() => router.push({ pathname: '/fabricView', params: { title: "New Fabric" } })}
+          onPress={() =>
+            router.push({
+              pathname: '/fabricView',
+              params: { title: 'New Fabric' },
+            })
+          }
           image={require('@/assets/images/frame_first.jpg')}
         />
         <View style={dynamicStyles.categoryRow}>
@@ -221,7 +241,12 @@ const HomeView: React.FC<HomeViewProps> = () => {
             subtitle="Great Deals"
             badgeText="Upto 30% OFF"
             subscriptionFlag={false}
-            onPress={() => router.push({ pathname: '/fabricView', params: { title: "Selected Hardware" } })}
+            onPress={() =>
+              router.push({
+                pathname: '/fabricView',
+                params: { title: 'Selected Hardware' },
+              })
+            }
             image={require('@/assets/images/frame_sec.jpg')}
           />
           <CategoryCard
@@ -229,7 +254,12 @@ const HomeView: React.FC<HomeViewProps> = () => {
             subtitle="Find the best here"
             badgeText="Trivantage Plus"
             subscriptionFlag={true}
-            onPress={() => router.push({ pathname: '/fabricView', params: { title: "Marine Vinyl's" } })}
+            onPress={() =>
+              router.push({
+                pathname: '/fabricView',
+                params: { title: "Marine Vinyl's" },
+              })
+            }
             image={require('@/assets/images/frame_thired.jpg')}
           />
         </View>
@@ -244,7 +274,13 @@ const HomeView: React.FC<HomeViewProps> = () => {
         <View style={dynamicStyles.recommendedGrid}>
           {recommendedData.map((item, index) => (
             <View key={index} style={dynamicStyles.gridItem}>
-              <ProductCard {...item} flag={false} mockLists={MOCK_LISTS} onPress={handleProductCardPress} handleAddToMyList={handleAddToMyList} />
+              <ProductCard
+                {...item}
+                flag={false}
+                mockLists={MOCK_LISTS}
+                onPress={handleProductCardPress}
+                handleAddToMyList={handleAddToMyList}
+              />
             </View>
           ))}
         </View>
@@ -257,12 +293,12 @@ const HomeView: React.FC<HomeViewProps> = () => {
           handleColor="#626262"
           maxHeightPct={0.78}
         >
-          <AddQuantityPopup address={addaddress} onClose={onCloseAddressSheet} />
+          <AddQuantityPopup
+            address={addaddress}
+            onClose={onCloseAddressSheet}
+          />
         </BottomSheet>
-
-
       </ScrollView>
-
     </SafeAreaView>
   );
 };

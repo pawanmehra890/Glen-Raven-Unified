@@ -1,5 +1,5 @@
-import ProductList from "@/src/screens/productlist";
+import ProductList from '@/src/screens/productlist';
 
 export default function ProductListScreen() {
-    return <ProductList />
+  return <ProductList />;
 }

@@ -113,7 +113,6 @@ export default function ShopScreen({}: ShopScreenProps) {
     console.log('Setting isAddressSheetOpen to true');
     setShowSuccessPopup(false);
     setIsAddressSheetOpen(true);
-
   };
   const onCloseAddressSheet = () => {
     setShowSuccessPopup(false);
@@ -126,7 +125,7 @@ export default function ShopScreen({}: ShopScreenProps) {
     setTimeout(() => {
       onCloseAddressSheet();
     }, 2000);
-  }
+  };
 
   const renderSuccessPopup = () => (
     <View style={dynamicStyles.popupOverlay}>
@@ -138,9 +137,7 @@ export default function ShopScreen({}: ShopScreenProps) {
         <Text style={dynamicStyles.popupText}>to List</Text>
       </View>
     </View>
-
-  )
-
+  );
 
   return (
     <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
@@ -197,7 +194,8 @@ export default function ShopScreen({}: ShopScreenProps) {
                   flag={false}
                   mockLists={MOCK_LISTS}
                   onPress={handleProductCardPress}
-                  handleAddToMyList={handleAddToMyList} />
+                  handleAddToMyList={handleAddToMyList}
+                />
               </View>
             ))}
           </View>

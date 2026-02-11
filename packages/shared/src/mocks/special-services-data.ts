@@ -78,8 +78,6 @@ export const mockSpecialServicesList: SpecialServicesItem[] = [
  */
 export function getMockSpecialServicesListResponse() {
   return {
-    SpecialServicesList: {
-      SpecialServices: mockSpecialServicesList,
-    },
+    SpecialServices: mockSpecialServicesList,
   };
 }

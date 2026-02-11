@@ -11,12 +11,12 @@ import {
 import AddChargesModal from '@/components/dashboard/modals/create-order/add-charges';
 
 const CHARGE_CATEGORY_PAYLOAD_DISCOUNT = {
-  ChargeCategory: {
-    DisplayLocalizedFieldInLocale: 'en_US_EST',
-    IgnoreOrdering: 'Y',
-    MaximumRecords: '5000',
-    IsDiscount: 'Y' as const,
-  },
+  CallingOrganizationCode: '',
+  DisplayLocalizedFieldInLocale: 'en_US_EST',
+  DocumentType: '',
+  IgnoreOrdering: 'Y',
+  MaximumRecords: '5000',
+  IsDiscount: 'Y' as const,
 };
 
 type AddHeaderLevelDiscountsModalProps = {
@@ -41,7 +41,7 @@ const AddHeaderLevelDiscountsModal = ({
     });
 
   const chargeCategoryOptions = useMemo(() => {
-    const list = chargeCategoryData?.ChargeCategoryList?.ChargeCategory;
+    const list = chargeCategoryData?.ChargeCategory;
     if (!list) return [];
     return list.map(item => ({
       value: item.ChargeCategory,

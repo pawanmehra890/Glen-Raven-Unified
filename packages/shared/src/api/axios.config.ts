@@ -7,7 +7,16 @@ import type { ApiResponse } from '../types';
  * Create axios instance with default config
  */
 export const apiClient = axios.create({
-  baseURL: `${API_CONFIG.BASE_URL}`,
+  // baseURL: `${API_CONFIG.BASE_URL}`,
+  baseURL: '/api',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  timeout: 30000, // 30 seconds
+});
+
+export const apiTokenClient = axios.create({
+  baseURL: '/token',
   headers: {
     'Content-Type': 'application/json',
   },

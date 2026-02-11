@@ -1,11 +1,10 @@
-import axios from 'axios';
 import type { EnvTokenResponse } from '../types';
+import { apiTokenClient } from './axios.config';
 
 // Environment variables - platform-specific access
 // Vite (web) uses import.meta.env, Expo (mobile) uses process.env
 declare const process: any;
 
-const ENV_TOKEN_URL = process.env.VITE_ENV_TOKEN_URL || '';
 const ENV_CLIENT_ID = process.env.VITE_ENV_CLIENT_ID || '';
 const ENV_USERNAME = process.env.VITE_ENV_USERNAME || '';
 const ENV_PASSWORD = process.env.VITE_ENV_PASSWORD || '';
@@ -17,15 +16,15 @@ let currentToken: string | null = null;
  * This token is required for all API calls to the backend.
  */
 export async function fetchEnvironmentToken(): Promise<string> {
-  if (!ENV_TOKEN_URL || !ENV_CLIENT_ID || !ENV_USERNAME || !ENV_PASSWORD) {
+  if (!ENV_CLIENT_ID || !ENV_USERNAME || !ENV_PASSWORD) {
     throw new Error(
       'Missing required environment variables. Please check your .env file.'
     );
   }
 
   try {
-    const response = await axios.post<EnvTokenResponse>(
-      ENV_TOKEN_URL,
+    const response = await apiTokenClient.post<EnvTokenResponse>(
+      '/',
       new URLSearchParams({
         client_id: ENV_CLIENT_ID,
         username: ENV_USERNAME,

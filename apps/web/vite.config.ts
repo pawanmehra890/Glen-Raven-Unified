@@ -26,6 +26,19 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 5173,
       open: true,
+      proxy: {
+        '/api': {
+          target: 'https://aekyam-gr-qa-api-gw.acuverinnovation.com',
+          changeOrigin: true,
+          secure: true,
+          rewrite: path => path.replace(/^\/api/, '/grdev/BFF'),
+        },
+        '/token': {
+          target: 'https://aekyam-gr-qa-api-gw.acuverinnovation.com',
+          changeOrigin: true,
+          secure: true,
+        },
+      },
     },
     build: {
       outDir: 'dist',

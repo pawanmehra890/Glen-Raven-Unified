@@ -3,93 +3,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { loginSchema, webLoginSchema, type LoginFormData } from '../../schemas';
 import { login } from '../../api/auth';
-import type { LoginResponse, UserRole } from '../../types';
+import type { LoginResponse } from '../../types';
 import { useAuthStore } from '../../stores';
-
-// Mock users for testing
-const mockUsers: Array<{
-  id: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  role: UserRole;
-}> = [
-  {
-    id: '1',
-    email: 'call-center@acuver.com',
-    firstName: 'Call Center',
-    lastName: 'User',
-    role: 'call-center',
-  },
-  {
-    id: '2',
-    email: 'inventory-control@acuver.com',
-    firstName: 'Inventory Control',
-    lastName: 'User',
-    role: 'inventory-control',
-  },
-  {
-    id: '3',
-    email: 'planning@acuver.com',
-    firstName: 'Planning',
-    lastName: 'User',
-    role: 'planning',
-  },
-  {
-    id: '4',
-    email: 'credit-control@acuver.com',
-    firstName: 'Credit Control',
-    lastName: 'User',
-    role: 'credit-control',
-  },
-  {
-    id: '5',
-    email: 'inside-sales@acuver.com',
-    firstName: 'Inside Sales',
-    lastName: 'User',
-    role: 'inside-sales',
-  },
-  {
-    id: '6',
-    email: 'it-team@acuver.com',
-    firstName: 'IT Team',
-    lastName: 'User',
-    role: 'it-team',
-  },
-];
-
-// Mock login function for testing purposes (used for mock emails only)
-const mockLogin = async (data: LoginFormData): Promise<LoginResponse> => {
-  console.log('🔵 Mock Login - Input:', data.LoginID);
-  await new Promise(resolve => setTimeout(resolve, 1000));
-
-  // Find user by email
-  const user = mockUsers.find(u => u.email === data.LoginID);
-
-  if (!user) {
-    throw new Error('Invalid email');
-  }
-
-  console.log('🔵 Mock Login - User Found:', user.firstName);
-
-  const response: LoginResponse = {
-    user: {
-      id: user.id,
-      email: user.email,
-      firstName: user.firstName,
-      lastName: user.lastName,
-      role: user.role,
-      avatar: undefined,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-    accessToken: `mock-access-token-${user.id}`,
-    refreshToken: `mock-refresh-token-${user.id}`,
-    expiresAt: Date.now() + 3600000, // 1 hour from now
-  };
-
-  return response;
-};
+import { useFetchEnvTokens } from '../environment';
 
 interface UseLoginOptions {
   onSuccess?: (
@@ -104,6 +20,7 @@ interface UseLoginOptions {
 export function useLogin(options?: UseLoginOptions) {
   const schema = options?.isWeb ? webLoginSchema : loginSchema;
   const setAuth = useAuthStore(state => state.setAuth);
+  const setEnvToken = useAuthStore(state => state.setEnvToken);
 
   const {
     register,
@@ -126,20 +43,23 @@ export function useLogin(options?: UseLoginOptions) {
   const agreeValue = watch('agree');
   const rememberMeValue = watch('rememberMe');
 
+  // Hook to fetch environment tokens
+  const { mutate: fetchEnvToken, isSubmitting: isFetchingToken } =
+    useFetchEnvTokens({
+      onSuccess: envTokenResponse => {
+        console.log('✅ Environment token fetched successfully');
+        setEnvToken(envTokenResponse);
+      },
+      onError: error => {
+        console.error('❌ Failed to fetch environment token:', error);
+        // Continue with login even if env token fails
+      },
+    });
+
   const mutation = useMutation({
     mutationFn: async (data: LoginFormData) => {
-      // Check if LoginID matches any mock user email
-      const isMockUser = mockUsers.some(u => u.email === data.LoginID);
-
-      if (isMockUser) {
-        console.log(
-          '🔵 Detected mock user email, using MOCK login (no API call)'
-        );
-        return mockLogin(data);
-      } else {
-        console.log('🟢 Detected real user, calling REAL API');
-        return login(data);
-      }
+      console.log('🟢 Calling login API');
+      return login(data);
     },
 
     onSuccess: async (response, variables) => {
@@ -154,9 +74,22 @@ export function useLogin(options?: UseLoginOptions) {
     },
   });
 
-  const onSubmit = (data: LoginFormData) => {
-    console.log('🚀 Submitting login with:', { LoginID: data.LoginID });
-    mutation.mutate(data);
+  const onSubmit = async (data: LoginFormData) => {
+    // Step 1: Fetch environment token first
+    console.log('📡 Step 1: Fetching environment token...');
+    fetchEnvToken(undefined, {
+      onSuccess: response => {
+        // Step 2: After token is fetched, proceed with login
+        console.log('📡 Step 2: Proceeding with login...', response);
+        mutation.mutate(data);
+      },
+      onError: () => {
+        // Even if env token fails, proceed with login
+        console.log(
+          '⚠️ Environment token fetch failed, proceeding with login anyway...'
+        );
+      },
+    });
   };
 
   return {
@@ -164,7 +97,7 @@ export function useLogin(options?: UseLoginOptions) {
     handleSubmit: handleSubmit(onSubmit),
     control,
     errors,
-    isSubmitting: mutation.isPending,
+    isSubmitting: mutation.isPending || isFetchingToken,
     isSuccess: mutation.isSuccess,
     isError: mutation.isError,
     error: mutation.error,

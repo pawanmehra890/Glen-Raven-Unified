@@ -1,6 +1,6 @@
 // API barrel exports
 export * from './auth';
-export * from './env-auth.service';
+export * from './environment';
 export * from './axios.config';
 export * from './saved-searches';
 export * from './tables';

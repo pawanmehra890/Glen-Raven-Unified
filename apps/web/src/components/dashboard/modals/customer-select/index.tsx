@@ -3,7 +3,10 @@ import Modal from '@/components/dashboard/Modal';
 import Select from '@/components/input/select';
 import type { SelectOption } from '@/components/input/select';
 import { useTabsStore, useBreadcrumbStore } from '@glen-raven/shared';
-import { useGetCompleteCustomerList } from '@glen-raven/shared/hooks/orders';
+import {
+  useGetCompleteCustomerList,
+  useModifyFulfillmentOptions,
+} from '@glen-raven/shared/hooks/orders';
 import { getTabContent } from '@/utils/tabContentMap';
 
 export type CustomerContactValue = string;
@@ -64,8 +67,182 @@ const CustomerSelectModal = ({
       },
     });
 
+  // Hook to modify fulfillment options
+  const { mutate: modifyFulfillmentOptions, isSubmitting: isModifying } =
+    useModifyFulfillmentOptions({
+      onSuccess: response => {
+        console.log('Fulfillment options modified successfully', response);
+
+        // Now update tab content after successful API call
+        if (!selectedCustomer || !selectedContact) return;
+
+        const tabTitle = `Title`;
+        const content = getTabContent('product-search-cart');
+
+        const tabId = activeTabId!;
+        const finalTabId = activeTabId;
+
+        const breadcrumb = [
+          { label: 'Home', tabId: null },
+          { label: 'Customers', tabId: null },
+          // Company level → isi tab pe BusinessDetails content dikhana hai
+          {
+            label: selectedCustomer.name,
+            tabId: finalTabId,
+            contentKey: 'business-details',
+          },
+          // Contact level → isi tab pe BusinessContact content dikhana hai
+          {
+            label: selectedContact.name,
+            tabId: finalTabId,
+            contentKey: 'business-contact',
+          },
+          // Last level → Create Order (product-search-cart)
+          {
+            label: 'Create Order',
+            tabId: finalTabId,
+            contentKey: 'product-search-cart',
+          },
+        ];
+
+        if (content) {
+          setBreadcrumb(breadcrumb);
+          if (activeTabId) {
+            updateTabContent(activeTabId, content, tabTitle, breadcrumb);
+          } else {
+            addTab({
+              id: tabId,
+              title: tabTitle,
+              content,
+              breadcrumb,
+            });
+          }
+        }
+        onAttach?.(selectedContact.id);
+        onClose();
+      },
+      onError: (error: Error) => {
+        console.error('Error modifying fulfillment options:', error);
+      },
+    });
+
   const isApplyDisabled =
-    !selectedCustomer || !selectedContact || isLoadingCustomers;
+    !selectedCustomer || !selectedContact || isLoadingCustomers || isModifying;
+
+  const handleAttach = () => {
+    if (!selectedCustomer || !selectedContact) return;
+
+    // Find the selected customer data
+    const customer = customerData.find(
+      (c: any) => c.OrganizationCode === selectedCustomer.id
+    );
+
+    // Find the selected contact data
+    const contact = customer?.Contacts?.find(
+      (c: any) => c.ContactID === selectedContact.id
+    );
+
+    if (!customer || !contact) {
+      console.error('Customer or contact data not found');
+      return;
+    }
+
+    // Build the payload for modifyFulfillmentOptions
+    const payload = {
+      BillToID: customer.OrganizationCode || '',
+      BuyerOrganizationCode: customer.BuyerOrganizationCode || '',
+      CustomerContactID: contact.ContactID || '',
+      CustomerEMailID: contact.EmailAddress || '',
+      CustomerFirstName: contact.ContactName?.split(' ')[0] || '',
+      CustomerLastName:
+        contact.ContactName?.split(' ').slice(1).join(' ') || '',
+      CustomerPONo: '',
+      CustomerPhoneNo: contact.PhoneNumber || '',
+      DisplayLocalizedFieldInLocale: 'en_US_EST',
+      DocumentType: '0001',
+      DraftOrderFlag: 'Y',
+      EnterpriseCode: 'TV',
+      IgnoreOrdering: 'Y',
+      OrderHeaderKey: '',
+      OrderNo: '',
+      OrderType: ' ',
+      ShipToID: customer.OrganizationCode || '',
+      TaxExemptFlag: 'N',
+      TaxExemptionCertificate: '',
+      Extn: {
+        ExtnExportToCountry: '',
+        ExtnPreferredDC: 'TE',
+      },
+      PriceInfo: {
+        Currency: 'USD',
+      },
+      PersonInfoBillTo: {
+        AddressLine1: customer.AddressLine1 || '',
+        AddressLine2: customer.AddressLine2 || '',
+        City: customer.City || '',
+        Company: customer.OrganizationName || '',
+        Country: customer.Country || '',
+        CountryDesc: customer.Country || '',
+        DayPhone: customer.PhoneNumber || '',
+        EMailID: customer.EmailAddress || '',
+        FirstName: '',
+        IsCommercialAddress: 'N',
+        LastName: '',
+        PersonInfoKey: '',
+        State: customer.State || '',
+        ZipCode: customer.ZipCode || '',
+        Extn: {
+          ExtnIsTaxExempted: 'N',
+          ExtnTaxExemptExpiryDate: '1900-01-01',
+          ExtnTaxExemptionCertificate: '',
+          ExtnTaxExemptionCode: '',
+        },
+      },
+      PersonInfoSoldTo: {
+        AddressLine1: customer.AddressLine1 || '',
+        City: customer.City || '',
+        Company: customer.OrganizationName || '',
+        Country: customer.Country || '',
+        DayPhone: contact.PhoneNumber || '',
+        EMailID: contact.EmailAddress || '',
+        FirstName: contact.ContactName?.split(' ')[0] || '',
+        IsAddressVerified: 'N',
+        IsCommercialAddress: 'Y',
+        LastName: contact.ContactName?.split(' ').slice(1).join(' ') || '',
+        PersonInfoKey: '',
+        State: customer.State || '',
+        ZipCode: customer.ZipCode || '',
+        Extn: {
+          ExtnIsTaxExempted: 'N',
+          ExtnTaxExemptExpiryDate: '1900-01-01',
+          ExtnTaxExemptionCertificate: '',
+          ExtnTaxExemptionCode: '',
+        },
+      },
+      PersonInfoShipTo: {
+        AddressLine1: customer.AddressLine1 || '',
+        City: customer.City || '',
+        Country: customer.Country || '',
+        DayPhone: contact.PhoneNumber || '',
+        FirstName: contact.ContactName?.split(' ')[0] || '',
+        IsAddressVerified: 'N',
+        IsCommercialAddress: 'Y',
+        PersonInfoKey: '',
+        State: customer.State || '',
+        ZipCode: customer.ZipCode || '',
+        Extn: {
+          ExtnIsTaxExempted: 'N',
+          ExtnTaxExemptExpiryDate: '1900-01-01',
+          ExtnTaxExemptionCertificate: '',
+          ExtnTaxExemptionCode: '',
+        },
+      },
+    };
+
+    // Call the modify fulfillment options API
+    // Tab content will be updated in the onSuccess callback
+    modifyFulfillmentOptions(payload);
+  };
 
   // Update contacts when customer is selected
   useEffect(() => {
@@ -138,56 +315,6 @@ const CustomerSelectModal = ({
     }
   }, [open]);
 
-  const handleAttach = () => {
-    if (!selectedCustomer || !selectedContact) return;
-
-    const draftOrderId = Date.now().toString().slice(-7);
-    const tabTitle = `Draft Order ID #${draftOrderId}`;
-    const content = getTabContent('product-search-cart');
-
-    const tabId = activeTabId || `draft-order-${draftOrderId}`;
-    const finalTabId = activeTabId;
-
-    const breadcrumb = [
-      { label: 'Home', tabId: null },
-      { label: 'Customers', tabId: null },
-      // Company level → isi tab pe BusinessDetails content dikhana hai
-      {
-        label: selectedCustomer.name,
-        tabId: finalTabId,
-        contentKey: 'business-details',
-      },
-      // Contact level → isi tab pe BusinessContact content dikhana hai
-      {
-        label: selectedContact.name,
-        tabId: finalTabId,
-        contentKey: 'business-contact',
-      },
-      // Last level → Create Order (product-search-cart)
-      {
-        label: 'Create Order',
-        tabId: finalTabId,
-        contentKey: 'product-search-cart',
-      },
-    ];
-
-    if (content) {
-      setBreadcrumb(breadcrumb);
-      if (activeTabId) {
-        updateTabContent(activeTabId, content, tabTitle, breadcrumb);
-      } else {
-        addTab({
-          id: tabId,
-          title: tabTitle,
-          content,
-          breadcrumb,
-        });
-      }
-    }
-    onAttach?.(selectedContact.id);
-    onClose();
-  };
-
   return (
     <Modal
       open={open}
@@ -200,6 +327,7 @@ const CustomerSelectModal = ({
       cancelText="Cancel"
       onConfirm={handleAttach}
       confirmDisabled={isApplyDisabled}
+      confirmLoading={isModifying}
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-2">

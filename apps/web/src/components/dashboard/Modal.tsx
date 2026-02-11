@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { useEffect, useRef } from 'react';
+import { Button } from '@/components/ui/button';
+import { SpinnerIcon } from '@/assets/icons';
 
 type Props = {
   open: boolean;
@@ -13,6 +15,7 @@ type Props = {
   confirmText?: string;
   onConfirm?: () => void;
   confirmDisabled?: boolean;
+  confirmLoading?: boolean;
 };
 
 export default function Modal({
@@ -27,6 +30,7 @@ export default function Modal({
   confirmText = 'Apply',
   onConfirm,
   confirmDisabled = false,
+  confirmLoading = false,
 }: Props) {
   const prevOpenRef = useRef(open);
 
@@ -90,20 +94,20 @@ export default function Modal({
 
         {showFooter && (
           <div className="flex items-center justify-end gap-3 px-6 py-4 shrink-0 border-t border-gray-200">
-            <button
-              onClick={handleCancel}
-              className="inline-flex items-center rounded-sm bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200 cursor-pointer"
-            >
+            <Button onClick={handleCancel} variant="outline">
               {cancelText}
-            </button>
+            </Button>
 
-            <button
+            <Button
               onClick={handleConfirm}
-              disabled={confirmDisabled}
-              className="inline-flex items-center rounded-sm bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed cursor-pointer"
+              disabled={confirmDisabled || confirmLoading}
+              variant="tertiary"
             >
               {confirmText}
-            </button>
+              {confirmLoading && (
+                <SpinnerIcon className="animate-spin" width={16} height={16} />
+              )}
+            </Button>
           </div>
         )}
       </div>

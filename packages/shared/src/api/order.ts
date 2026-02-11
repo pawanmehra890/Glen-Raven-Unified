@@ -209,12 +209,22 @@ export const getCompleteCustomerList = async (
 export const modifyFulfillmentOptions = async (
   payload: OrderTypes.ModifyFulfillmentOptionsPayload
 ): Promise<OrderTypes.ModifyFulfillmentOptionsResponse> => {
-  const { data } =
-    await apiClient.post<OrderTypes.ModifyFulfillmentOptionsResponse>(
-      API_ENDPOINTS.ORDERS.MODIFY_FULFILLMENT_OPTIONS,
-      payload
-    );
-  return data;
+  // TODO: Uncomment when API is working
+  // const { data } =
+  //   await apiClient.post<OrderTypes.ModifyFulfillmentOptionsResponse>(
+  //     API_ENDPOINTS.ORDERS.MODIFY_FULFILLMENT_OPTIONS,
+  //     payload
+  //   );
+  // return data;
+
+  // Ignore payload for static response
+  void payload;
+
+  // Simulate API delay for testing (1 second)
+  await new Promise(resolve => setTimeout(resolve, 1000));
+
+  // Static response for testing
+  return {};
 };
 
 /**

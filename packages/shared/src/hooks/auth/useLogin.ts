@@ -130,9 +130,11 @@ export function useLogin(options?: UseLoginOptions) {
     mutationFn: async (data: LoginFormData) => {
       // Check if LoginID matches any mock user email
       const isMockUser = mockUsers.some(u => u.email === data.LoginID);
-      
+
       if (isMockUser) {
-        console.log('🔵 Detected mock user email, using MOCK login (no API call)');
+        console.log(
+          '🔵 Detected mock user email, using MOCK login (no API call)'
+        );
         return mockLogin(data);
       } else {
         console.log('🟢 Detected real user, calling REAL API');

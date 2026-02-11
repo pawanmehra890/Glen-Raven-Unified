@@ -33,7 +33,6 @@ export const lightColors = {
   border: '#E5E7EB',
   'gray-text': '#52525B',
 
-
   // --- Web Component Colors ---
   'input-border': '#CBD5E1',
   'input-placeholder': '#71717A',

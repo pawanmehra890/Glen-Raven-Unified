@@ -4,7 +4,13 @@ import { Image } from 'expo-image';
 import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
 import { useAuthStore } from '@glen-raven/shared';
 import React, { useState } from 'react';
-import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import BottomSheet from '../BottomSheet';
 import MyListView from '../MyListView';
 
@@ -41,19 +47,20 @@ const ProductCard: React.FC<ProductCardProps> = ({
   const { colors } = useTheme();
   const { isGuest } = useAuthStore();
   const dynamicStyles = styles(colors);
-  // logic section 
+  // logic section
   const [isAddressSheetOpen, setIsAddressSheetOpen] = useState(false);
-
 
   const onCloseAddressSheet = () => {
     setIsAddressSheetOpen(false);
   };
-  // logic section 
+  // logic section
   return (
     <View
       style={[
         dynamicStyles.container,
-        flag ? { width: Platform.OS === 'ios' ? '9%' : '12%' } : { width: '100%' },
+        flag
+          ? { width: Platform.OS === 'ios' ? '9%' : '12%' }
+          : { width: '100%' },
       ]}
     >
       <View style={dynamicStyles.imageContainer}>
@@ -70,7 +77,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
         ) : null}
 
         <View style={dynamicStyles.overlayButtonsContainer}>
-          <TouchableOpacity onPress={() => setIsAddressSheetOpen(true)} style={dynamicStyles.overlayButton}>
+          <TouchableOpacity
+            onPress={() => setIsAddressSheetOpen(true)}
+            style={dynamicStyles.overlayButton}
+          >
             <AsslistIcon width={20} height={20} />
           </TouchableOpacity>
         </View>
@@ -108,9 +118,14 @@ const ProductCard: React.FC<ProductCardProps> = ({
         leftActionLabel=""
         onLeftActionPress={onCloseAddressSheet}
         handleColor="#626262"
-        maxHeightPct={0.78}>
-
-        <MyListView productId={id} mockLists={mockLists} handleAddToMyList={handleAddToMyList} onClose={onCloseAddressSheet} />
+        maxHeightPct={0.78}
+      >
+        <MyListView
+          productId={id}
+          mockLists={mockLists}
+          handleAddToMyList={handleAddToMyList}
+          onClose={onCloseAddressSheet}
+        />
       </BottomSheet>
     </View>
   );

@@ -42,18 +42,18 @@ export function setTokenGetter(getter: () => Promise<string | null>) {
 apiClient.interceptors.request.use(
   async config => {
     // Get tokens from Zustand store
-    const {  envTokenData } = useAuthStore.getState();
-    
+    const { envTokenData } = useAuthStore.getState();
+
     // Use user access token if available, otherwise use environment token from envTokenData
     const token = envTokenData?.access_token || (await getAccessToken());
-    
+
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
       console.log('Authorization header set with token');
     } else {
       console.warn('No token available for authorization');
     }
-    
+
     return config;
   },
   error => Promise.reject(error)

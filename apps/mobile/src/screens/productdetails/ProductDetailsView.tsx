@@ -309,7 +309,7 @@ export default function ProductDetailsView(props: Props) {
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <Header
         title="Product Description"
-        onBack={() => { }}
+        onBack={() => {}}
         onRightPress={onShare}
         rightIcon={<ShareIcon width={18} height={18} />}
       />

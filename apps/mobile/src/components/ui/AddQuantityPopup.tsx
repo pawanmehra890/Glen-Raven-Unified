@@ -6,7 +6,7 @@ import {
   BoxIcon,
   AddAddressIcon,
   TruckSmallIcon,
-  DeliveryDateIcon
+  DeliveryDateIcon,
 } from '@/assets/icons';
 import { typography, padding, margin, borderRadius } from '@glen-raven/ui';
 import {
@@ -93,7 +93,13 @@ const PICKUP_LABEL = 'Pick Up';
 
 const { fontSize, fontWeight } = typography;
 
-const AddQuantityPopup = ({ onClose, address }: { onClose: () => void, address: () => void }) => {
+const AddQuantityPopup = ({
+  onClose,
+  address,
+}: {
+  onClose: () => void;
+  address: () => void;
+}) => {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
 
@@ -138,14 +144,14 @@ const AddQuantityPopup = ({ onClose, address }: { onClose: () => void, address: 
   const onOpenAddressSheet = useCallback(() => {
     // if (!addresses.length) return;
     // setIsAddressSheetOpen(true);
-    setIntexTab(1)
+    setIntexTab(1);
   }, []);
 
   const onAddAddress = useCallback(() => {
     setDraftAddress(null);
     // setActiveView('addAddress');
-    onClose()
-    address()
+    onClose();
+    address();
   }, []);
 
   const selectedAddress = useMemo(() => {
@@ -165,113 +171,117 @@ const AddQuantityPopup = ({ onClose, address }: { onClose: () => void, address: 
 
   return (
     <View>
-      {intexTab === 0 && <View>
-        <View style={styles.modeCard}>
-          <View style={styles.modeTwoCol}>
-            <View style={styles.modeCol}>
-              <RadioOption
-                label="Quantity"
-                selected={mode === 'quantity'}
-                onPress={() => onChangeMode('quantity')}
-                styles={styles}
-              />
-
-              <View style={styles.unitInputWrap}>
-                <TextInput
-                  value={qtyYards}
-                  onChangeText={onChangeQtyYards}
-                  placeholder="0"
-                  keyboardType="number-pad"
-                  style={styles.unitInput}
-                  placeholderTextColor={colors['app-text-muted'] || '#AFAFAF'}
+      {intexTab === 0 && (
+        <View>
+          <View style={styles.modeCard}>
+            <View style={styles.modeTwoCol}>
+              <View style={styles.modeCol}>
+                <RadioOption
+                  label="Quantity"
+                  selected={mode === 'quantity'}
+                  onPress={() => onChangeMode('quantity')}
+                  styles={styles}
                 />
 
-                <View style={styles.unitSuffix}>
-                  <Text style={styles.unitSuffixText}>{QTY_UNIT_SUFFIX}</Text>
+                <View style={styles.unitInputWrap}>
+                  <TextInput
+                    value={qtyYards}
+                    onChangeText={onChangeQtyYards}
+                    placeholder="0"
+                    keyboardType="number-pad"
+                    style={styles.unitInput}
+                    placeholderTextColor={colors['app-text-muted'] || '#AFAFAF'}
+                  />
+
+                  <View style={styles.unitSuffix}>
+                    <Text style={styles.unitSuffixText}>{QTY_UNIT_SUFFIX}</Text>
+                  </View>
+                </View>
+              </View>
+
+              <View style={styles.modeCol}>
+                <RadioOption
+                  label="Sample"
+                  selected={mode === 'sample'}
+                  onPress={() => onChangeMode('sample')}
+                  styles={styles}
+                />
+
+                <View style={styles.unitInputWrap}>
+                  <TextInput
+                    value={sampleQty}
+                    onChangeText={onChangeSampleQty}
+                    placeholder="0"
+                    keyboardType="number-pad"
+                    style={styles.unitInput}
+                    placeholderTextColor={colors['app-text-muted'] || '#AFAFAF'}
+                  />
+
+                  <View style={styles.unitSuffix}>
+                    <Text style={styles.unitSuffixText}>
+                      {SAMPLE_UNIT_SUFFIX}
+                    </Text>
+                  </View>
                 </View>
               </View>
             </View>
-
-            <View style={styles.modeCol}>
-              <RadioOption
-                label="Sample"
-                selected={mode === 'sample'}
-                onPress={() => onChangeMode('sample')}
-                styles={styles}
-              />
-
-              <View style={styles.unitInputWrap}>
-                <TextInput
-                  value={sampleQty}
-                  onChangeText={onChangeSampleQty}
-                  placeholder="0"
-                  keyboardType="number-pad"
-                  style={styles.unitInput}
-                  placeholderTextColor={colors['app-text-muted'] || '#AFAFAF'}
-                />
-
-                <View style={styles.unitSuffix}>
-                  <Text style={styles.unitSuffixText}>{SAMPLE_UNIT_SUFFIX}</Text>
-                </View>
-              </View>
-            </View>
           </View>
-        </View>
-        <View style={styles.deliveryCard}>
-          <View style={styles.deliveryTopRow}>
-            <Text style={styles.deliveryLeft}>{DELIVERY_LABEL}</Text>
-            <Text style={styles.deliveryRight}>{IN_STOCK}</Text>
-          </View>
-
-          <View style={styles.deliveryBottomRow}>
-            <View style={styles.locationLeft}>
-              <LocationIcon width={20} height={20} />
-              <Text style={styles.locationText} numberOfLines={1}>
-                {locationLabel}
-              </Text>
-            </View>
-            <Pressable
-              onPress={onOpenAddressSheet}
-              hitSlop={10}
-              style={({ pressed }) => pressed && styles.pressed}
-            >
-              <EditLocationIcon width={14} height={14} />
-            </Pressable>
-          </View>
-
-          <View style={styles.estRow}>
-            <View style={styles.estLeft}>
-              <TruckSmallIcon width={20} height={20} />
-              <Text style={styles.estLabel}>{EST_DELIVERY_LABEL} </Text>
-              <Text style={styles.estValue}>{data?.estDeliveryValue}</Text>
-            </View>
-          </View>
-
-          <View style={styles.pickupCard}>
+          <View style={styles.deliveryCard}>
             <View style={styles.deliveryTopRow}>
-              <Text style={styles.deliveryLeft}>{PICKUP_LABEL}</Text>
+              <Text style={styles.deliveryLeft}>{DELIVERY_LABEL}</Text>
               <Text style={styles.deliveryRight}>{IN_STOCK}</Text>
             </View>
 
-            <View style={styles.pickupRow}>
-              <View style={styles.pickupLeft}>
-                <BoxIcon width={20} height={20} />
-                <Text style={styles.estLabel}>{PICKUP_AT_LABEL} </Text>
-                <Text style={styles.estValue}>{'Miami Street , ..'}</Text>
+            <View style={styles.deliveryBottomRow}>
+              <View style={styles.locationLeft}>
+                <LocationIcon width={20} height={20} />
+                <Text style={styles.locationText} numberOfLines={1}>
+                  {locationLabel}
+                </Text>
+              </View>
+              <Pressable
+                onPress={onOpenAddressSheet}
+                hitSlop={10}
+                style={({ pressed }) => pressed && styles.pressed}
+              >
+                <EditLocationIcon width={14} height={14} />
+              </Pressable>
+            </View>
+
+            <View style={styles.estRow}>
+              <View style={styles.estLeft}>
+                <TruckSmallIcon width={20} height={20} />
+                <Text style={styles.estLabel}>{EST_DELIVERY_LABEL} </Text>
+                <Text style={styles.estValue}>{data?.estDeliveryValue}</Text>
               </View>
             </View>
-            <View style={styles.pickupRow}>
-              <View style={styles.pickupLeft}>
-                <DeliveryDateIcon width={20} height={20} />
-                <Text style={styles.estValue}>Oct 28 -  Nov 2 2025</Text>
+
+            <View style={styles.pickupCard}>
+              <View style={styles.deliveryTopRow}>
+                <Text style={styles.deliveryLeft}>{PICKUP_LABEL}</Text>
+                <Text style={styles.deliveryRight}>{IN_STOCK}</Text>
+              </View>
+
+              <View style={styles.pickupRow}>
+                <View style={styles.pickupLeft}>
+                  <BoxIcon width={20} height={20} />
+                  <Text style={styles.estLabel}>{PICKUP_AT_LABEL} </Text>
+                  <Text style={styles.estValue}>{'Miami Street , ..'}</Text>
+                </View>
+              </View>
+              <View style={styles.pickupRow}>
+                <View style={styles.pickupLeft}>
+                  <DeliveryDateIcon width={20} height={20} />
+                  <Text style={styles.estValue}>Oct 28 - Nov 2 2025</Text>
+                </View>
               </View>
             </View>
+            <TouchableOpacity onPress={onClose} style={styles.addToCartButton}>
+              <Text style={styles.addToCartText}>{'Add Quantity+'}</Text>
+            </TouchableOpacity>
           </View>
-          <TouchableOpacity onPress={onClose} style={styles.addToCartButton}>
-            <Text style={styles.addToCartText}>{'Add Quantity+'}</Text>
-          </TouchableOpacity>
         </View>
-      </View>}
+      )}
       {intexTab === 1 && (
         <View style={{ width: '100%', height: '100%' }}>
           <View style={styles.addresstabHeader}>
@@ -282,7 +292,7 @@ const AddQuantityPopup = ({ onClose, address }: { onClose: () => void, address: 
           </View>
 
           <View style={styles.addressListContainer}>
-            {MOCK_ADDRESSES.map((address) => {
+            {MOCK_ADDRESSES.map(address => {
               const isSelected = selectedAddressId === address.id;
               return (
                 <TouchableOpacity
@@ -313,7 +323,10 @@ const AddQuantityPopup = ({ onClose, address }: { onClose: () => void, address: 
             })}
           </View>
 
-          <TouchableOpacity style={styles.addNewAddressButton} onPress={onAddAddress}>
+          <TouchableOpacity
+            style={styles.addNewAddressButton}
+            onPress={onAddAddress}
+          >
             <Text style={styles.plusIcon}>+</Text>
             <Text style={styles.addNewAddressText}>Add New Address</Text>
           </TouchableOpacity>

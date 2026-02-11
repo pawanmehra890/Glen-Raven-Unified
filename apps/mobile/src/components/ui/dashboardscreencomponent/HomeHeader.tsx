@@ -37,7 +37,10 @@ const HomeHeader = ({ searchbtn }: HomeHeaderProps) => {
       </View>
 
       <View style={dynamicStyles.searchRow}>
-        <TouchableOpacity onPress={searchbtn} style={dynamicStyles.searchContainer}>
+        <TouchableOpacity
+          onPress={searchbtn}
+          style={dynamicStyles.searchContainer}
+        >
           <Ionicons
             name="search-outline"
             size={20}

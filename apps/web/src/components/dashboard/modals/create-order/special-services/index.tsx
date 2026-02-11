@@ -27,10 +27,7 @@ const SpecialServicesModalBase = ({
 }: SpecialServicesModalBaseProps) => {
   const [selectedServiceCode, setSelectedServiceCode] = useState('');
 
-  const {
-    mutate: fetchSpecialServices,
-    data,
-  } = useSpecialServicesList({
+  const { mutate: fetchSpecialServices, data } = useSpecialServicesList({
     onError: error => console.error('Failed to load special services:', error),
   });
 

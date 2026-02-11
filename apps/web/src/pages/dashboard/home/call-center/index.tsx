@@ -129,7 +129,7 @@ const CallCenterPersona = () => {
     useCreateDraftOrder({
       onSuccess: response => {
         console.log('Draft order created:', response);
-        
+
         const tabId = `draft-order-${response.Order.OrderNo}`;
         const tabContent = getTabContent(tabId);
 

@@ -1,7 +1,14 @@
 import { useEffect, useMemo } from 'react';
-import { useChargeCategoryList, useChangeOrder } from '@glen-raven/shared/hooks/orders';
+import {
+  useChargeCategoryList,
+  useChangeOrder,
+} from '@glen-raven/shared/hooks/orders';
 import { buildChangeOrderPayload } from '@glen-raven/shared/utils';
-import { mockLineLevelItemDetails, mockOrderHeaderKey, mockOrderLineKey } from '@glen-raven/shared/mocks';
+import {
+  mockLineLevelItemDetails,
+  mockOrderHeaderKey,
+  mockOrderLineKey,
+} from '@glen-raven/shared/mocks';
 import AddChargesModal from '@/components/dashboard/modals/create-order/add-charges';
 
 const CHARGE_CATEGORY_PAYLOAD_DISCOUNT = {
@@ -30,14 +37,12 @@ const AddLineLevelDiscountsModal = ({
     onError: error => console.error('Change order failed:', error),
   });
 
-  const {
-    mutate: fetchChargeCategories,
-    data: chargeCategoryData,
-  } = useChargeCategoryList('line', {
-    onError: error => {
-      console.error('Failed to load charge categories:', error);
-    },
-  });
+  const { mutate: fetchChargeCategories, data: chargeCategoryData } =
+    useChargeCategoryList('line', {
+      onError: error => {
+        console.error('Failed to load charge categories:', error);
+      },
+    });
 
   const chargeCategoryOptions = useMemo(() => {
     const list = chargeCategoryData?.ChargeCategoryList?.ChargeCategory;

@@ -39,8 +39,10 @@ const CustomerSelectModal = ({
   const [customerData, setCustomerData] = useState<any[]>([]);
   const [customersList, setCustomersList] = useState<SelectOption[]>([]);
   const [contactsList, setContactsList] = useState<SelectOption[]>([]);
-  const [selectedCustomer, setSelectedCustomer] = useState<SelectedCustomer | null>(null);
-  const [selectedContact, setSelectedContact] = useState<SelectedContact | null>(null);
+  const [selectedCustomer, setSelectedCustomer] =
+    useState<SelectedCustomer | null>(null);
+  const [selectedContact, setSelectedContact] =
+    useState<SelectedContact | null>(null);
 
   // Hook to fetch customer list
   const { mutate: fetchCustomers, isSubmitting: isLoadingCustomers } =
@@ -156,7 +158,11 @@ const CustomerSelectModal = ({
         contentKey: 'business-details',
       },
       // Contact level → isi tab pe BusinessContact content dikhana hai
-      { label: selectedContact.name, tabId: finalTabId, contentKey: 'business-contact' },
+      {
+        label: selectedContact.name,
+        tabId: finalTabId,
+        contentKey: 'business-contact',
+      },
       // Last level → Create Order (product-search-cart)
       {
         label: 'Create Order',
@@ -206,7 +212,10 @@ const CustomerSelectModal = ({
             onChange={v => {
               const customer = customersList.find(c => c.value === v);
               if (customer) {
-                setSelectedCustomer({ id: customer.value, name: customer.label });
+                setSelectedCustomer({
+                  id: customer.value,
+                  name: customer.label,
+                });
               } else {
                 setSelectedCustomer(null);
               }
@@ -248,7 +257,9 @@ const CustomerSelectModal = ({
             showSearch={true}
             showClear={false}
             disabled={
-              isLoadingCustomers || !selectedCustomer || contactsList.length === 0
+              isLoadingCustomers ||
+              !selectedCustomer ||
+              contactsList.length === 0
             }
           />
         </div>

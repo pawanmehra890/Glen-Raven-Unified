@@ -33,8 +33,11 @@ const Breadcrumb = () => {
       className="flex items-center gap-1.5 text-sm text-[#6B7280] px-4 py-2 bg-white"
     >
       {trail.map((item, index) => (
-        <span key={`${item.label}-${index}`} className="flex items-center gap-[8px]">
-       <ArrowRightIcon color="#6B7280" width={7} height={12} />
+        <span
+          key={`${item.label}-${index}`}
+          className="flex items-center gap-[8px]"
+        >
+          <ArrowRightIcon color="#6B7280" width={7} height={12} />
           <button
             type="button"
             onClick={() => handleNavigate(index)}

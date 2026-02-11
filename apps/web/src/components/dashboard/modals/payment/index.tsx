@@ -226,10 +226,10 @@ const PaymentModal: React.FC<IPaymentModalProps> = ({ open, onClose }) => {
           </button>
         </div>
       </Modal>
-      
-      <DropshipSuccessModal 
-        open={openSuccessModal} 
-        onClose={handleSuccessClose} 
+
+      <DropshipSuccessModal
+        open={openSuccessModal}
+        onClose={handleSuccessClose}
       />
     </>
   );

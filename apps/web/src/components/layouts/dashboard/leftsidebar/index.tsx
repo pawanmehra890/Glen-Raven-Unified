@@ -12,9 +12,7 @@ interface ILeftSidebarProps {
   onMenuItemClick?: OnMenuItemClick;
 }
 
-const LeftSidebar: React.FC<ILeftSidebarProps> = ({
-  onMenuItemClick,
-}) => {
+const LeftSidebar: React.FC<ILeftSidebarProps> = ({ onMenuItemClick }) => {
   const [showDrawer, setShowDrawer] = useState<boolean>(false);
 
   return (

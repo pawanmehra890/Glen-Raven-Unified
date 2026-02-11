@@ -21,40 +21,116 @@ export const mockContactTypes: CommonCodeItem[] = [
 export const mockChargeCategories: ChargeCategoryItem[] = [
   { ChargeCategory: 'Shipping', Description: 'Shipping', IsDiscount: 'N' },
   { ChargeCategory: 'Handling', Description: 'Handling', IsDiscount: 'N' },
-  { ChargeCategory: 'Personalization', Description: 'Personalization', IsDiscount: 'N' },
-  { ChargeCategory: 'MISC_CHARGES', Description: 'Other Charges', IsDiscount: 'N' },
-  { ChargeCategory: 'SHIPPING_CHARGE', Description: 'Shipping Charge', IsDiscount: 'N' },
-  { ChargeCategory: 'Ship and Handling', Description: 'Shipping and Handling Charges', IsDiscount: 'N' },
+  {
+    ChargeCategory: 'Personalization',
+    Description: 'Personalization',
+    IsDiscount: 'N',
+  },
+  {
+    ChargeCategory: 'MISC_CHARGES',
+    Description: 'Other Charges',
+    IsDiscount: 'N',
+  },
+  {
+    ChargeCategory: 'SHIPPING_CHARGE',
+    Description: 'Shipping Charge',
+    IsDiscount: 'N',
+  },
+  {
+    ChargeCategory: 'Ship and Handling',
+    Description: 'Shipping and Handling Charges',
+    IsDiscount: 'N',
+  },
 ];
 
 // Discount categories (IsDiscount Y)
 export const mockDiscountCategories: ChargeCategoryItem[] = [
   { ChargeCategory: 'Discount', Description: 'Discount', IsDiscount: 'Y' },
-  { ChargeCategory: 'DISCOUNT', Description: 'DISCOUNT (Not to be used)', IsDiscount: 'Y' },
-  { ChargeCategory: 'Return Shipping Fee', Description: 'Return Shipping Fee', IsDiscount: 'Y' },
-  { ChargeCategory: 'RESTOCKING_FEE', Description: 'Restocking Fee', IsDiscount: 'Y' },
+  {
+    ChargeCategory: 'DISCOUNT',
+    Description: 'DISCOUNT (Not to be used)',
+    IsDiscount: 'Y',
+  },
+  {
+    ChargeCategory: 'Return Shipping Fee',
+    Description: 'Return Shipping Fee',
+    IsDiscount: 'Y',
+  },
+  {
+    ChargeCategory: 'RESTOCKING_FEE',
+    Description: 'Restocking Fee',
+    IsDiscount: 'Y',
+  },
   { ChargeCategory: 'WC', Description: 'Websphere Pricing', IsDiscount: 'Y' },
-  { ChargeCategory: 'WC_SHIP_PROMOTION', Description: 'WC Shipping Promotion', IsDiscount: 'Y' },
+  {
+    ChargeCategory: 'WC_SHIP_PROMOTION',
+    Description: 'WC Shipping Promotion',
+    IsDiscount: 'Y',
+  },
 ];
 
 // Charge names (e.g. for DISCOUNT category)
 export const mockChargeNames: ChargeNameItem[] = [
-  { ChargeCategory: 'DISCOUNT', ChargeName: 'SAMPLE_BOOKS', Description: 'Discount - Sample Books' },
-  { ChargeCategory: 'DISCOUNT', ChargeName: 'PROD_SAMPLES_SC', Description: 'Product Samples - Sun Control' },
-  { ChargeCategory: 'DISCOUNT', ChargeName: 'PRICE_MATCH', Description: 'Price Match' },
-  { ChargeCategory: 'DISCOUNT', ChargeName: 'MANUAL_DISCOUNT', Description: 'Manual Discount' },
-  { ChargeCategory: 'DISCOUNT', ChargeName: 'DISC_FABRIC', Description: 'Discount - Fabric' },
-  { ChargeCategory: 'DISCOUNT', ChargeName: 'DISC_FLASH', Description: 'Discount - Flash Sale' },
+  {
+    ChargeCategory: 'DISCOUNT',
+    ChargeName: 'SAMPLE_BOOKS',
+    Description: 'Discount - Sample Books',
+  },
+  {
+    ChargeCategory: 'DISCOUNT',
+    ChargeName: 'PROD_SAMPLES_SC',
+    Description: 'Product Samples - Sun Control',
+  },
+  {
+    ChargeCategory: 'DISCOUNT',
+    ChargeName: 'PRICE_MATCH',
+    Description: 'Price Match',
+  },
+  {
+    ChargeCategory: 'DISCOUNT',
+    ChargeName: 'MANUAL_DISCOUNT',
+    Description: 'Manual Discount',
+  },
+  {
+    ChargeCategory: 'DISCOUNT',
+    ChargeName: 'DISC_FABRIC',
+    Description: 'Discount - Fabric',
+  },
+  {
+    ChargeCategory: 'DISCOUNT',
+    ChargeName: 'DISC_FLASH',
+    Description: 'Discount - Flash Sale',
+  },
   { ChargeCategory: 'DISCOUNT', ChargeName: 'REBATE', Description: 'Rebate' },
-  { ChargeCategory: 'DISCOUNT', ChargeName: 'DONATION', Description: 'Donation' },
+  {
+    ChargeCategory: 'DISCOUNT',
+    ChargeName: 'DONATION',
+    Description: 'Donation',
+  },
 ];
 
 // Charge names for non-discount (e.g. Shipping, Handling)
 export const mockChargeNamesForCharges: ChargeNameItem[] = [
-  { ChargeCategory: 'Shipping', ChargeName: 'STANDARD', Description: 'Standard Shipping' },
-  { ChargeCategory: 'Shipping', ChargeName: 'EXPRESS', Description: 'Express Shipping' },
-  { ChargeCategory: 'Handling', ChargeName: 'STANDARD_HANDLING', Description: 'Standard Handling' },
-  { ChargeCategory: 'MISC_CHARGES', ChargeName: 'OTHER', Description: 'Other Charges' },
+  {
+    ChargeCategory: 'Shipping',
+    ChargeName: 'STANDARD',
+    Description: 'Standard Shipping',
+  },
+  {
+    ChargeCategory: 'Shipping',
+    ChargeName: 'EXPRESS',
+    Description: 'Express Shipping',
+  },
+  {
+    ChargeCategory: 'Handling',
+    ChargeName: 'STANDARD_HANDLING',
+    Description: 'Standard Handling',
+  },
+  {
+    ChargeCategory: 'MISC_CHARGES',
+    ChargeName: 'OTHER',
+    Description: 'Other Charges',
+  },
 ];
 
 // Mock order keys for ChangeOrder when not provided by parent (e.g. demo)
@@ -103,7 +179,8 @@ export function getMockCommonCodeListResponse() {
  * Get mock charge category list response (charges or discounts)
  */
 export function getMockChargeCategoryListResponse(isDiscount: 'Y' | 'N') {
-  const list = isDiscount === 'Y' ? mockDiscountCategories : mockChargeCategories;
+  const list =
+    isDiscount === 'Y' ? mockDiscountCategories : mockChargeCategories;
   return {
     ChargeCategoryList: {
       ChargeCategory: list,

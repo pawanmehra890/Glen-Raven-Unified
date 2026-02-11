@@ -247,7 +247,7 @@ const SelectLevelOfServiceModal: React.FC<ISelectLevelOfServiceModalProps> = ({
                 {
                   header: 'Carrier',
                   key: 'carrier',
-                  width:'flex-1',
+                  width: 'flex-1',
                   headerClassName: 'text-left',
                   cellClassName: 'text-left',
                   render: carrier =>
@@ -259,7 +259,7 @@ const SelectLevelOfServiceModal: React.FC<ISelectLevelOfServiceModalProps> = ({
                   key: 'freightTerms',
                   headerClassName: 'text-left',
                   cellClassName: 'text-left',
-                  width:'flex-1',
+                  width: 'flex-1',
                   render: carrier =>
                     freightTermsOptions.find(
                       opt => opt.value === carrier.freightTerms
@@ -268,14 +268,16 @@ const SelectLevelOfServiceModal: React.FC<ISelectLevelOfServiceModalProps> = ({
                 {
                   header: 'Shipping Charges',
                   key: 'carrierAmount',
-                  width:'flex-1',
+                  width: 'flex-1',
                   headerClassName: 'text-center',
                   cellClassName: 'text-center',
                   render: carrier => `$${carrier.carrierAmount}`,
                 },
               ]}
               emptyMessage="No carriers added yet. Add a carrier using the form above."
-              onRemove={(id: string | number) => handleRemoveCarrier(id as string)}
+              onRemove={(id: string | number) =>
+                handleRemoveCarrier(id as string)
+              }
               removeButtonText="Remove"
               showRemoveButton
             />

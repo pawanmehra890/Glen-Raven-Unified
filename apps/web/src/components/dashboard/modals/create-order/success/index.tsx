@@ -69,11 +69,8 @@ const orderTotalColumns = [
         {item.grandTotal}
       </span>
     ),
-  }
-
-
+  },
 ];
-
 
 const CreateOrderSuccessModal: React.FC<ICreateOrderSuccessModalProps> = ({
   open,
@@ -137,7 +134,7 @@ const CreateOrderSuccessModal: React.FC<ICreateOrderSuccessModalProps> = ({
             title="Order Total"
             data={orderTotalData || []}
             columns={orderTotalColumns}
-          showRemoveButton={false}
+            showRemoveButton={false}
           />
         </div>
       </Modal>

@@ -1,29 +1,29 @@
-import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
-import { Trash2Icon } from '@/assets/icons'
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Trash2Icon } from '@/assets/icons';
 
 type Column<T> = {
-  key: string
-  header: string
-  width?: string
-  headerClassName?: string
-  cellClassName?: string
-  render?: (item: T, rowIndex: number) => React.ReactNode
-}
+  key: string;
+  header: string;
+  width?: string;
+  headerClassName?: string;
+  cellClassName?: string;
+  render?: (item: T, rowIndex: number) => React.ReactNode;
+};
 
 type TableProps<T> = {
-  title?: string
-  data: T[]
-  columns: Column<T>[]
-  emptyMessage?: string
-  className?: string
-  tableClassName?: string
-  hasActionsColumn?: boolean
-  onRemove?: (id: string | number) => void
-  removeButtonText?: string
-  showRemoveButton?: boolean
-  actionsColumnWidth?: string
-}
+  title?: string;
+  data: T[];
+  columns: Column<T>[];
+  emptyMessage?: string;
+  className?: string;
+  tableClassName?: string;
+  hasActionsColumn?: boolean;
+  onRemove?: (id: string | number) => void;
+  removeButtonText?: string;
+  showRemoveButton?: boolean;
+  actionsColumnWidth?: string;
+};
 
 export function CustomTable<T extends { id: string | number }>({
   title,
@@ -41,28 +41,28 @@ export function CustomTable<T extends { id: string | number }>({
   const columnsWithActions: Column<T>[] =
     showRemoveButton && onRemove
       ? [
-        ...columns,
-        {
-          key: '__actions__',
-          header: 'Actions',
-          headerClassName: 'text-center',
-          cellClassName: 'text-center',
+          ...columns,
+          {
+            key: '__actions__',
+            header: 'Actions',
+            headerClassName: 'text-center',
+            cellClassName: 'text-center',
             width: actionsColumnWidth || 'w-[140px] shrink-0',
 
-          render: (item: T) => (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => onRemove(item.id)}
-              className="text-red-600 hover:text-red-700"
-            >
-              <Trash2Icon className="w-4 h-4 text-red-600" />
-            </Button>
-          ),
-        },
-      ]
-      : columns
+            render: (item: T) => (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => onRemove(item.id)}
+                className="text-red-600 hover:text-red-700"
+              >
+                <Trash2Icon className="w-4 h-4 text-red-600" />
+              </Button>
+            ),
+          },
+        ]
+      : columns;
 
   return (
     <div className={cn('col-span-12 space-y-2', className)}>
@@ -125,7 +125,7 @@ export function CustomTable<T extends { id: string | number }>({
         </div>
       </div>
     </div>
-  )
+  );
 }
 
-export default CustomTable
+export default CustomTable;

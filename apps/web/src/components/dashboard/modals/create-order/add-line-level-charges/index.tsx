@@ -5,7 +5,11 @@ import {
   useChangeOrder,
 } from '@glen-raven/shared/hooks/orders';
 import { buildChangeOrderPayload } from '@glen-raven/shared/utils';
-import { mockLineLevelItemDetails, mockOrderHeaderKey, mockOrderLineKey } from '@glen-raven/shared/mocks';
+import {
+  mockLineLevelItemDetails,
+  mockOrderHeaderKey,
+  mockOrderLineKey,
+} from '@glen-raven/shared/mocks';
 import AddChargesModal from '@/components/dashboard/modals/create-order/add-charges';
 
 const CONTACT_TYPE_PAYLOAD = {
@@ -46,23 +50,18 @@ const AddLineLevelChargesModal = ({
     onError: error => console.error('Change order failed:', error),
   });
 
-  const {
-    mutate: fetchContactTypes,
-    data,
-  } = useCommonCodeList('line', {
+  const { mutate: fetchContactTypes, data } = useCommonCodeList('line', {
     onError: error => {
       console.error('Failed to load contact types:', error);
     },
   });
 
-  const {
-    mutate: fetchChargeCategories,
-    data: chargeCategoryData,
-  } = useChargeCategoryList('line', {
-    onError: error => {
-      console.error('Failed to load charge categories:', error);
-    },
-  });
+  const { mutate: fetchChargeCategories, data: chargeCategoryData } =
+    useChargeCategoryList('line', {
+      onError: error => {
+        console.error('Failed to load charge categories:', error);
+      },
+    });
 
   const contactTypeOptions = useMemo(() => {
     const list = data?.CommonCodeList?.CommonCode;

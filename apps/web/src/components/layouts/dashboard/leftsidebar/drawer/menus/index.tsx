@@ -10,10 +10,7 @@ interface IMenusProps {
   onMenuItemClick?: OnMenuItemClick;
 }
 
-const Menus: React.FC<IMenusProps> = ({
-  setShowDrawer,
-  onMenuItemClick,
-}) => {
+const Menus: React.FC<IMenusProps> = ({ setShowDrawer, onMenuItemClick }) => {
   const { addTab, activeTabId, goToHome } = useTabsStore();
   const authUser = useAuthStore(state => state.user);
   const [expandedItems, setExpandedItems] = useState<number[]>([]);

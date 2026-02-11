@@ -32,7 +32,7 @@ interface OrderTotal {
 
 const SummaryModal = ({ open, onClose }: SummaryModalProps) => {
   const [openPaymentModal, setOpenPaymentModal] = useState(false);
-  
+
   // Sample data - replace with actual data from props or state
   const [lineItems] = useState<LineItem[]>([
     {
@@ -183,7 +183,7 @@ const SummaryModal = ({ open, onClose }: SummaryModalProps) => {
           />
         </div>
       </Modal>
-      
+
       <PaymentModal open={openPaymentModal} onClose={handlePaymentClose} />
     </>
   );

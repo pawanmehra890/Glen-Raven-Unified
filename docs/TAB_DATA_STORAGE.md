@@ -5,6 +5,7 @@ This document explains how to store and retrieve custom data with tabs in the ap
 ## Overview
 
 The tab store now supports storing custom data with each tab. This data is:
+
 - Serializable (stored in localStorage)
 - Accessible from any component
 - Persists across page refreshes
@@ -128,11 +129,11 @@ const { mutate: createDraftOrder } = useCreateDraftOrder({
 const OrderDetailsComponent = () => {
   const activeTabId = useTabsStore(state => state.activeTabId);
   const getTabData = useTabsStore(state => state.getTabData);
-  
+
   const orderData = getTabData(activeTabId);
-  
+
   if (!orderData) return null;
-  
+
   return (
     <div>
       <h2>Order: {orderData.OrderNo}</h2>

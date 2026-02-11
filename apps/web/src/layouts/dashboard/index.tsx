@@ -16,7 +16,7 @@ const DashboardLayout = () => {
   const { tabs, activeTabId, updateTabContent } = useTabsStore();
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
 
-  const handleMenuItemClick: OnMenuItemClick = (itemId) => {
+  const handleMenuItemClick: OnMenuItemClick = itemId => {
     // Dynamic logic per link – e.g. call API when user clicks Create Order
     if (itemId === 'create-order') {
       alert('Create Order clicked');

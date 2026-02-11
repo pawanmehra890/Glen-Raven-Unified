@@ -92,3 +92,4 @@ export { CircleIcon } from './Circle';
 export { PlusBoxIcon } from './PlusBox';
 export { TickInsideCircleIcon } from './TickInsideCircle';
 export { ArrowRightIcon } from './ArrowRight';
+export { SpinnerIcon } from './Spinner';

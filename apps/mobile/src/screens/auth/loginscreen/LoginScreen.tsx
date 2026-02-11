@@ -3,7 +3,7 @@ import { Button } from '@/src/components/ui/Button';
 import { CheckBox } from '@/src/components/ui/CheckBox';
 import { TextInput } from '@/src/components/ui/TextInput';
 import { useTheme } from '@glen-raven/ui/themes';
-import { useLogin, useAuthStore } from '@glen-raven/shared';
+import { mobLogin, useAuthStore } from '@glen-raven/shared';
 import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
 import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -27,34 +27,43 @@ export const LoginScreen: React.FC = () => {
 
   const {
     control,
-    // handleSubmit,
+    handleSubmit,
     errors,
     isSubmitting,
     setValue,
     rememberMeValue,
-  } = useLogin({
+  } = mobLogin({
     onSuccess: async response => {
       console.log('Login Success:', response);
+      console.log(`Welcome back, ${response.user.firstName}!`);
       // await AsyncStorage.setItem('token', response.accessToken);
-      router.replace('/');
+      useAuthStore.getState().setGuest(false)
+      router.replace({ pathname: '/(tabs)/home' as any })
+
     },
     onError: error => {
       console.error('Login Error:', error);
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : 'Login failed. Please try again.';
+
+      console.error('Login errorMessage:', errorMessage);
     },
   });
 
-  const emailValue = useWatch({
+  const loginIDValue = useWatch({
     control,
-    name: 'email',
+    name: 'LoginID',
     defaultValue: '',
   });
 
-  const isEmailEntered = emailValue && emailValue.trim().length > 0;
+  const isLoginIDEntered = loginIDValue && loginIDValue.trim().length > 0;
 
-  const handleSubmit = async () => {
-    useAuthStore.getState().setGuest(false);
-    router.replace({ pathname: '/(tabs)/home' as any });
-  };
+  // const handleSubmit = async () => {
+  //   useAuthStore.getState().setGuest(false);
+  //   router.replace({ pathname: '/(tabs)/home' as any });
+  // };
 
   const handleBrowseAsGuest = async () => {
     useAuthStore.getState().setGuest(true);
@@ -87,14 +96,14 @@ export const LoginScreen: React.FC = () => {
           <View style={dynamicStyles.headingContainer}>
             <Text style={dynamicStyles.title}>Sign In To Your Account</Text>
             <Text style={dynamicStyles.subtitle}>
-              To sign in to your account in the application, enter your email
+              To sign in to your account in the application, enter your username
               and password
             </Text>
           </View>
 
           <Controller
             control={control}
-            name="email"
+            name="LoginID"
             render={({ field: { onChange, value } }) => (
               <View>
                 <TextInput
@@ -102,7 +111,7 @@ export const LoginScreen: React.FC = () => {
                   value={value}
                   onChangeText={onChange}
                   icon={<Profile />}
-                  error={errors.email?.message}
+                  error={errors.LoginID?.message}
                   keyboardType="email-address"
                   containerStyle={dynamicStyles.inputContainer}
                 />
@@ -112,7 +121,7 @@ export const LoginScreen: React.FC = () => {
 
           <Controller
             control={control}
-            name="password"
+            name="Password"
             render={({ field: { onChange, value } }) => (
               <TextInput
                 placeholder="Password"
@@ -120,7 +129,7 @@ export const LoginScreen: React.FC = () => {
                 onChangeText={onChange}
                 icon={<Password />}
                 secureTextEntry
-                error={errors.password?.message}
+                error={errors.Password?.message}
                 containerStyle={dynamicStyles.passwordContainer}
               />
             )}
@@ -147,7 +156,7 @@ export const LoginScreen: React.FC = () => {
               loading={isSubmitting}
               fullWidth
               size="large"
-              variant={isEmailEntered ? 'primary' : 'secondary'}
+              variant={isLoginIDEntered ? 'primary' : 'secondary'}
               containerStyle={dynamicStyles.continueButton}
             />
             <Button

@@ -13,14 +13,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 type FocusField = keyof AddAddressData | null;
 
 interface Props {
-  address: AddAddressData | null;
-  onChange: (next: AddAddressData) => void;
+  address?: AddAddressData | null;
+  onChange?: (next: AddAddressData) => void;
 
-  onBack: () => void;
-  onSubmit: () => void;
+  onBack?: () => void;
+  onSubmit?: () => void;
 }
 
-export default function AddAddressView({ address, onChange }: Props) {
+export default function AddAddressView({ address, onChange }: Props = {}) {
   const { colors } = useTheme();
   const router = useRouter();
 
@@ -47,7 +47,7 @@ export default function AddAddressView({ address, onChange }: Props) {
   }, [address]);
 
   const setField = <K extends keyof AddAddressData>(key: K, val: string) => {
-    onChange({ ...values, [key]: val });
+    onChange?.({ ...values, [key]: val });
   };
   const insets = useSafeAreaInsets();
   const onSubmit = () => {

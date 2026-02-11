@@ -48,20 +48,9 @@ export const login = async (
     return transformedResponse;
   } catch (error: any) {
     console.error('Login failed:', error);
-    
-    // Check if it's an environment token error
-    if (error.message?.includes('environment token')) {
-      throw new Error('Failed to authenticate with the server. Please try again.');
-    }
-    
-    // Handle API response errors
-    const errorMessage = 
-      error.response?.data?.message || 
-      error.response?.data?.error ||
-      error.message || 
-      'Login failed. Please check your credentials and try again.';
-    
-    throw new Error(errorMessage);
+    throw new Error(
+      error.response?.data?.message || 'Login failed. Please try again.'
+    );
   }
 };
 

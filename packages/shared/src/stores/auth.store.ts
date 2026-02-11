@@ -1,17 +1,24 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage, devtools } from 'zustand/middleware';
-import type { User, AuthResponse } from '../types';
+import type { User, LoginResponse, EnvTokenResponse } from '../types';
 
 interface AuthState {
   user: User | null;
   accessToken: string | null;
   refreshToken: string | null;
   isAuthenticated: boolean;
+  isGuest: boolean;
+  
+  // Environment token data (access token is at envTokenData.access_token)
+  envTokenData: EnvTokenResponse | null;
 
   // Actions
-  setAuth: (data: AuthResponse) => void;
+  setAuth: (data: LoginResponse) => void;
   clearAuth: () => void;
   updateUser: (user: Partial<User>) => void;
+  setGuest: (isGuest: boolean) => void;
+  setEnvToken: (data: EnvTokenResponse) => void;
+  clearEnvToken: () => void;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -22,13 +29,16 @@ export const useAuthStore = create<AuthState>()(
         accessToken: null,
         refreshToken: null,
         isAuthenticated: false,
+        isGuest: false,
+        envTokenData: null,
 
-        setAuth: (data: AuthResponse) => {
+        setAuth: (data: LoginResponse) => {
           set({
             user: data.user,
             accessToken: data.accessToken,
             refreshToken: data.refreshToken,
             isAuthenticated: true,
+            isGuest: false,
           });
         },
 
@@ -49,15 +59,32 @@ export const useAuthStore = create<AuthState>()(
             });
           }
         },
+
+        setGuest: (isGuest: boolean) => {
+          set({ isGuest });
+        setEnvToken: (data: EnvTokenResponse) => {
+          set({
+            envTokenData: data,
+          });
+        },
+
+        clearEnvToken: () => {
+          set({
+            envTokenData: null,
+          });
+        },
       }),
       {
         name: 'auth-storage',
         storage: createJSONStorage(() => localStorage),
         partialize: state => ({
           user: state.user,
-          accessToken: state.accessToken,
-          refreshToken: state.refreshToken,
+          // accessToken: state.accessToken,
+          // refreshToken: state.refreshToken,
           isAuthenticated: state.isAuthenticated,
+          isGuest: state.isGuest,
+          // envToken: state.envTokenData?.access_token,
+          envTokenData: state.envTokenData,
         }),
       }
     ),

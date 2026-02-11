@@ -2,10 +2,11 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { loginSchema, webLoginSchema, type LoginFormData } from '../../schemas';
-// import { loginUser } from '../../api/auth'; // TODO: Uncomment when API is ready
-import type { AuthResponse, UserRole } from '../../types';
+import { login } from '../../api/auth';
+import type { LoginResponse, UserRole } from '../../types';
 import { useAuthStore } from '../../stores';
 
+// Mock users for testing
 const mockUsers: Array<{
   id: string;
   email: string;
@@ -57,16 +58,21 @@ const mockUsers: Array<{
   },
 ];
 
-const mockLogin = async (data: LoginFormData): Promise<AuthResponse> => {
+// Mock login function for testing purposes (used for mock emails only)
+const mockLogin = async (data: LoginFormData): Promise<LoginResponse> => {
+  console.log('🔵 Mock Login - Input:', data.LoginID);
   await new Promise(resolve => setTimeout(resolve, 1000));
 
-  const user = mockUsers.find(u => u.email === data.email);
+  // Find user by email
+  const user = mockUsers.find(u => u.email === data.LoginID);
 
   if (!user) {
-    throw new Error('Invalid email or password');
+    throw new Error('Invalid email');
   }
 
-  return {
+  console.log('🔵 Mock Login - User Found:', user.firstName);
+
+  const response: LoginResponse = {
     user: {
       id: user.id,
       email: user.email,
@@ -81,15 +87,18 @@ const mockLogin = async (data: LoginFormData): Promise<AuthResponse> => {
     refreshToken: `mock-refresh-token-${user.id}`,
     expiresAt: Date.now() + 3600000, // 1 hour from now
   };
+
+  return response;
 };
 
 interface UseLoginOptions {
   onSuccess?: (
-    response: AuthResponse,
+    response: LoginResponse,
     variables: LoginFormData
   ) => void | Promise<void>;
   onError?: (error: Error) => void;
   isWeb?: boolean;
+  useMock?: boolean; // Option to use mock data for testing
 }
 
 export function useLogin(options?: UseLoginOptions) {
@@ -107,8 +116,8 @@ export function useLogin(options?: UseLoginOptions) {
   } = useForm<LoginFormData>({
     resolver: zodResolver(schema) as any,
     defaultValues: {
-      email: '',
-      password: '',
+      LoginID: '',
+      Password: '',
       agree: false,
       rememberMe: false,
     },
@@ -118,18 +127,33 @@ export function useLogin(options?: UseLoginOptions) {
   const rememberMeValue = watch('rememberMe');
 
   const mutation = useMutation({
-    mutationFn: mockLogin, // TODO: Replace with loginUser when API is ready
+    mutationFn: async (data: LoginFormData) => {
+      // Check if LoginID matches any mock user email
+      const isMockUser = mockUsers.some(u => u.email === data.LoginID);
+      
+      if (isMockUser) {
+        console.log('🔵 Detected mock user email, using MOCK login (no API call)');
+        return mockLogin(data);
+      } else {
+        console.log('🟢 Detected real user, calling REAL API');
+        return login(data);
+      }
+    },
 
     onSuccess: async (response, variables) => {
+      console.log('✅ Login successful:', response);
+      console.log('📦 Storing in Zustand');
       setAuth(response);
       await options?.onSuccess?.(response, variables as LoginFormData);
     },
     onError: error => {
+      console.error('❌ Login error:', error);
       options?.onError?.(error as Error);
     },
   });
 
   const onSubmit = (data: LoginFormData) => {
+    console.log('🚀 Submitting login with:', { LoginID: data.LoginID });
     mutation.mutate(data);
   };
 

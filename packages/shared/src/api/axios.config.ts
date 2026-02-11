@@ -2,13 +2,14 @@
 import axios, { AxiosRequestConfig, AxiosError } from 'axios';
 import { API_CONFIG } from '../constants';
 import type { ApiResponse } from '../types';
+import { useAuthStore } from '../stores/auth.store';
 
 /**
  * Create axios instance with default config
  */
 export const apiClient = axios.create({
-  // baseURL: `${API_CONFIG.BASE_URL}`,
-  baseURL: '/api',
+  baseURL: API_CONFIG.BASE_URL,
+  // baseURL: '/api', // Use this for local development with proxy
   headers: {
     'Content-Type': 'application/json',
   },
@@ -35,14 +36,24 @@ export function setTokenGetter(getter: () => Promise<string | null>) {
 }
 
 /**
- * Request interceptor to add auth token
+ * Request interceptor to add auth tokens
+ * Priority: User access token > Environment token
  */
 apiClient.interceptors.request.use(
   async config => {
-    const token = await getAccessToken();
+    // Get tokens from Zustand store
+    const {  envTokenData } = useAuthStore.getState();
+    
+    // Use user access token if available, otherwise use environment token from envTokenData
+    const token = envTokenData?.access_token || (await getAccessToken());
+    
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+      console.log('Authorization header set with token');
+    } else {
+      console.warn('No token available for authorization');
     }
+    
     return config;
   },
   error => Promise.reject(error)

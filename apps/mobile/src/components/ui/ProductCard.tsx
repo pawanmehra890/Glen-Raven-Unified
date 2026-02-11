@@ -2,6 +2,7 @@ import { AsslistIcon, Wishlist } from '@/assets/icons';
 import { useTheme } from '@glen-raven/ui/themes';
 import { Image } from 'expo-image';
 import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
+import { useAuthStore } from '@glen-raven/shared';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
@@ -26,6 +27,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
   flag,
 }) => {
   const { colors } = useTheme();
+  const { isGuest } = useAuthStore();
   const dynamicStyles = styles(colors);
   return (
     <View
@@ -63,7 +65,9 @@ const ProductCard: React.FC<ProductCardProps> = ({
         </View>
 
         <TouchableOpacity style={dynamicStyles.addToCartButton}>
-          <Text style={dynamicStyles.addToCartText}>ADD TO CART +</Text>
+          <Text style={dynamicStyles.addToCartText}>
+            {isGuest ? 'Login for Price' : 'ADD TO CART +'}
+          </Text>
         </TouchableOpacity>
       </View>
     </View>

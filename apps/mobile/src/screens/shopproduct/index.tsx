@@ -7,6 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import ProductCard from '@/src/components/ui/dashboardscreencomponent/ProductCard';
 import { useRouter } from 'expo-router';
 import FilterChip from './FilterChip';
+import { useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 
 const categories = [
   { title: 'Awning', image: require('@/assets/images/shop_product_01img.jpg') },
@@ -29,6 +31,10 @@ export default function ShopScreen({}: ShopScreenProps) {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
   const router = useRouter();
+
+  const [isAddressSheetOpen, setIsAddressSheetOpen] = useState(false);
+  const [showSuccessPopup, setShowSuccessPopup] = useState(false);
+
   const recommendedData = [
     {
       id: '#603125',
@@ -89,14 +95,57 @@ export default function ShopScreen({}: ShopScreenProps) {
     'Clean, Protect, Adhere',
   ];
 
+  const MOCK_LISTS = [
+    { id: '1', name: 'My list 01' },
+    { id: '2', name: 'My list 02' },
+    { id: '3', name: 'My list 03' },
+  ];
+
   const movetoMaterialProduct = (item: any) => {
     router.push({ pathname: '/materialproduct', params: item });
   };
 
+  const handleProductCardPress = () => {
+    console.log('handleProductCardPress called');
+
+    console.log('Current isAddressSheetOpen:', isAddressSheetOpen);
+
+    console.log('Setting isAddressSheetOpen to true');
+    setShowSuccessPopup(false);
+    setIsAddressSheetOpen(true);
+
+  };
+  const onCloseAddressSheet = () => {
+    setShowSuccessPopup(false);
+    setIsAddressSheetOpen(false);
+  };
+
+  const handleAddToMyList = (listId: string) => {
+    console.log('Add to list:', listId);
+    setShowSuccessPopup(true);
+    setTimeout(() => {
+      onCloseAddressSheet();
+    }, 2000);
+  }
+
+  const renderSuccessPopup = () => (
+    <View style={dynamicStyles.popupOverlay}>
+      <View style={dynamicStyles.popupContainer}>
+        <View style={dynamicStyles.checkCircle}>
+          <Ionicons name="checkmark" size={30} color="#FFF" />
+        </View>
+        <Text style={dynamicStyles.popupText}>Item Added</Text>
+        <Text style={dynamicStyles.popupText}>to List</Text>
+      </View>
+    </View>
+
+  )
+
+
   return (
     <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
       <Text style={dynamicStyles.header}>Shop Products</Text>
-
+      {showSuccessPopup && renderSuccessPopup()}
       <ScrollView
         style={dynamicStyles.container}
         showsVerticalScrollIndicator={false}
@@ -142,7 +191,13 @@ export default function ShopScreen({}: ShopScreenProps) {
           <View style={dynamicStyles.recommendedGrid}>
             {recommendedData.map((item, index) => (
               <View key={index} style={dynamicStyles.gridItem}>
-                <ProductCard {...item} flag={false} />
+                <ProductCard
+                  key={index}
+                  {...item}
+                  flag={false}
+                  mockLists={MOCK_LISTS}
+                  onPress={handleProductCardPress}
+                  handleAddToMyList={handleAddToMyList} />
               </View>
             ))}
           </View>
@@ -202,5 +257,39 @@ const styles = (colors: any) =>
     },
     gridItem: {
       width: '50%',
+    },
+    popupOverlay: {
+      ...StyleSheet.absoluteFillObject,
+      backgroundColor: 'rgba(0,0,0,0.1)', // Light blur effect
+      justifyContent: 'center',
+      alignItems: 'center',
+      zIndex: 10,
+      flex: 1,
+      // width: '100%',
+      // height: "40%"
+    },
+    popupContainer: {
+      backgroundColor: 'rgba(169, 169, 169, 0.9)', // Grayish transparency
+      width: 150,
+      height: 150,
+      borderRadius: 20,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    checkCircle: {
+      width: 60,
+      height: 60,
+      borderRadius: 30,
+      borderWidth: 2,
+      borderColor: '#FFF',
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginBottom: 10,
+    },
+    popupText: {
+      color: '#FFF',
+      fontSize: 16,
+      fontWeight: '600',
+      textAlign: 'center',
     },
   });

@@ -4,17 +4,54 @@ import { apiClient } from './index';
 
 /**
  * User login
- * @param payload - The login credentials
+ * @param payload - The login credentials (LoginID and Password)
  * @returns The login response with user details and token
  */
 export const login = async (
-  payload: AuthTypes.LoginPayload
+  payload: AuthTypes.LoginPayload | any
 ): Promise<AuthTypes.LoginResponse> => {
-  const { data } = await apiClient.post<AuthTypes.LoginResponse>(
-    API_ENDPOINTS.AUTH.LOGIN,
-    payload
-  );
-  return data;
+  try {
+    // Extract only the required fields for the API (remove UI-only fields like agree, rememberMe)
+    const apiPayload: AuthTypes.LoginPayload = {
+      LoginID: payload.LoginID,
+      Password: payload.Password,
+    };
+
+    console.log('Sending to API:', apiPayload);
+
+    // Make the API call with LoginID and Password only
+    const { data } = await apiClient.post<AuthTypes.ApiLoginResponse>(
+      API_ENDPOINTS.AUTH.LOGIN,
+      apiPayload
+    );
+
+    console.log('Login API Response:', data);
+
+    // Transform the API response to match our internal LoginResponse format
+    // TODO: Update this transformation based on your actual API response structure
+    const transformedResponse: AuthTypes.LoginResponse = {
+      user: {
+        id: data.userId || data.id || '1',
+        email: data.email || payload.LoginID,
+        firstName: data.firstName || data.first_name || 'User',
+        lastName: data.lastName || data.last_name || '',
+        role: data.role || 'call-center',
+        avatar: data.avatar || undefined,
+        createdAt: new Date(data.createdAt || Date.now()),
+        updatedAt: new Date(data.updatedAt || Date.now()),
+      },
+      accessToken: data.accessToken || data.access_token || data.token || '',
+      refreshToken: data.refreshToken || data.refresh_token || '',
+      expiresAt: data.expiresAt || data.expires_at || Date.now() + 3600000,
+    };
+
+    return transformedResponse;
+  } catch (error: any) {
+    console.error('Login failed:', error);
+    throw new Error(
+      error.response?.data?.message || 'Login failed. Please try again.'
+    );
+  }
 };
 
 /**

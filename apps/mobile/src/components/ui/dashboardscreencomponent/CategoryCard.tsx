@@ -11,6 +11,7 @@ interface CategoryCardProps {
   image: any;
   isSmall?: boolean;
   subscriptionFlag?: boolean;
+  onPress?: () => void;
 }
 const { fontSize, fontWeight } = typography;
 
@@ -21,6 +22,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
   image,
   isSmall,
   subscriptionFlag,
+  onPress,
 }) => {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
@@ -34,11 +36,11 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
         <Text style={dynamicStyles.subtitle}>{subtitle}</Text>
 
         {subscriptionFlag ? (
-          <TouchableOpacity style={dynamicStyles.subscriptionBadge}>
+          <TouchableOpacity onPress={onPress} style={dynamicStyles.subscriptionBadge}>
             <Text style={dynamicStyles.subscriptionBadgeText}>{badgeText}</Text>
           </TouchableOpacity>
         ) : (
-          <TouchableOpacity style={dynamicStyles.badge}>
+          <TouchableOpacity onPress={onPress} style={dynamicStyles.badge}>
             <Text style={dynamicStyles.badgeText}>{badgeText}</Text>
           </TouchableOpacity>
         )}
@@ -89,7 +91,7 @@ const styles = (colors: any) =>
       alignSelf: 'flex-start',
     },
     subscriptionBadge: {
-      backgroundColor: colors['destructive-foreground'],
+      backgroundColor: colors['trivantage-bg'],
       paddingHorizontal: padding.md,
       paddingVertical: padding.sm,
       marginVertical: margin.xs,

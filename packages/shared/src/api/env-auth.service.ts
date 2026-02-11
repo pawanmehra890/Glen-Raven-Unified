@@ -1,5 +1,6 @@
 import type { EnvTokenResponse } from '../types';
 import { apiTokenClient } from './axios.config';
+import { useAuthStore } from '../stores/auth.store';
 
 // Environment variables - platform-specific access
 // Vite (web) uses import.meta.env, Expo (mobile) uses process.env
@@ -8,8 +9,6 @@ declare const process: any;
 const ENV_CLIENT_ID = process.env.VITE_ENV_CLIENT_ID || '';
 const ENV_USERNAME = process.env.VITE_ENV_USERNAME || '';
 const ENV_PASSWORD = process.env.VITE_ENV_PASSWORD || '';
-
-let currentToken: string | null = null;
 
 /**
  * Fetches the environment access token for the application.
@@ -21,7 +20,6 @@ export async function fetchEnvironmentToken(): Promise<string> {
       'Missing required environment variables. Please check your .env file.'
     );
   }
-
   try {
     const response = await apiTokenClient.post<EnvTokenResponse>(
       '/',
@@ -38,8 +36,13 @@ export async function fetchEnvironmentToken(): Promise<string> {
       }
     );
 
-    currentToken = response.data.access_token;
-    return currentToken;
+    const data = response.data;
+    
+    // Store the environment token in Zustand
+    useAuthStore.getState().setEnvToken(data);
+    
+    console.log('data', data);
+    return data.access_token;
   } catch (error) {
     console.error('[EnvAuth] Failed to fetch environment token:', error);
     throw new Error('Failed to authenticate with environment');
@@ -51,12 +54,12 @@ export async function fetchEnvironmentToken(): Promise<string> {
  * Returns null if no token has been fetched yet.
  */
 export function getCurrentToken(): string | null {
-  return currentToken;
+  return useAuthStore.getState().envToken;
 }
 
 /**
  * Clears the current environment token.
  */
 export function clearToken(): void {
-  currentToken = null;
+  useAuthStore.getState().clearEnvToken();
 }

@@ -3,7 +3,7 @@ import { Button } from '@/src/components/ui/Button';
 import { CheckBox } from '@/src/components/ui/CheckBox';
 import { TextInput } from '@/src/components/ui/TextInput';
 import { useTheme } from '@glen-raven/ui/themes';
-import { useLogin } from '@glen-raven/shared';
+import { useLogin, useAuthStore } from '@glen-raven/shared';
 import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
 import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -52,10 +52,12 @@ export const LoginScreen: React.FC = () => {
   const isEmailEntered = emailValue && emailValue.trim().length > 0;
 
   const handleSubmit = async () => {
+    useAuthStore.getState().setGuest(false);
     router.replace({ pathname: '/(tabs)/home' as any });
   };
 
   const handleBrowseAsGuest = async () => {
+    useAuthStore.getState().setGuest(true);
     router.replace({ pathname: '/(tabs)/home' as any });
   };
 

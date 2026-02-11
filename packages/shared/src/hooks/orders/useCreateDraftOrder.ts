@@ -1,11 +1,14 @@
 import { useMutation } from '@tanstack/react-query';
-import type { DraftOrderPayload, DraftOrderResponse } from '../../types/orders';
+import type {
+  CreateDraftOrderPayload,
+  CreateDraftOrderResponse,
+} from '../../types/orders';
 import { createDraftOrder } from '@glen-raven/shared/api/order';
 
 interface UseCreateDraftOrderOptions {
   onSuccess?: (
-    response: DraftOrderResponse,
-    variables: DraftOrderPayload
+    response: CreateDraftOrderResponse,
+    variables: CreateDraftOrderPayload
   ) => void | Promise<void>;
   onError?: (error: Error) => void;
 }

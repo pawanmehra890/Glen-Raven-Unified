@@ -7,7 +7,7 @@
  * For shared code, we provide a default that can be overridden
  */
 export const API_CONFIG = {
-  BASE_URL: 'https://aekyam-gr-qa-api-gw.acuverinnovation.com/grdev/BFF',
+  BASE_URL: 'https://aekyam-gr-qa-api-gw.acuverinnovation.com/grdev',
   TIMEOUT: 30000,
   VERSION: '',
 } as const;
@@ -49,36 +49,39 @@ export const ROUTES = {
  */
 export const API_ENDPOINTS = {
   AUTH: {
-    LOGIN: '/auth/login',
-    LOGOUT: '/auth/logout',
-    REFRESH_TOKEN: '/auth/refresh-token',
-    FORGOT_PASSWORD: '/auth/forgot-password',
-    RESET_PASSWORD: '/auth/reset-password',
+    LOGIN: '/BFF/auth/login',
+    LOGOUT: '/BFF/auth/logout',
+    REFRESH_TOKEN: '/BFF/auth/refresh-token',
+    FORGOT_PASSWORD: '/BFF/auth/forgot-password',
+    RESET_PASSWORD: '/BFF/auth/reset-password',
   },
   ORDERS: {
-    CREATE_DRAFT_ORDER: '/GRBFFCreateDraftOrder/DraftOrder',
-    GET_COMPLETE_CUSTOMER_LIST: '/GRBFFGetCompleteCustomerList/ContactScreen',
-    MODIFY_FULFILLMENT_OPTIONS: '/orders/modify-fulfillment-options',
-    GET_COMPLETE_ITEM_LIST: '/orders/get-complete-item-list',
+    CREATE_DRAFT_ORDER: '/BFF/GRBFFCreateDraftOrder/DraftOrder',
+    GET_COMPLETE_CUSTOMER_LIST:
+      '/BFF/GRBFFGetCompleteCustomerList/ContactScreen',
+    MODIFY_FULFILLMENT_OPTIONS: '/BFF/orders/modify-fulfillment-options',
+    GET_COMPLETE_ITEM_LIST: '/BFF/orders/get-complete-item-list',
     GET_FULFILLMENT_OPTIONS_WRAPPER_SERVICE:
-      '/orders/get-fulfillment-options-wrapper-service',
-    RESERVE_AVAILABLE_INVENTORY_EX: '/orders/reserve-available-inventory-ex',
+      '/BFF/orders/get-fulfillment-options-wrapper-service',
+    RESERVE_AVAILABLE_INVENTORY_EX:
+      '/BFF/orders/reserve-available-inventory-ex',
     GET_ORDER_LINE_DETAILS_FOR_RESERVED_QUANTITY:
-      '/orders/get-order-line-details-for-reserved-quantity',
-    FIND_INVENTORY_EX: '/orders/find-inventory-ex',
-    ADD_RESERVATIONS: '/orders/add-reservations',
-    GET_COMMON_CODE_LIST_LINE: '/orders/get-common-code-list',
-    GET_COMMON_CODE_LIST_HEADER: '/orders/get-common-code-list-header',
-    GET_CHARGE_CATEGORY_LIST_LINE: '/orders/get-charge-category-list',
-    GET_CHARGE_CATEGORY_LIST_HEADER: '/orders/get-charge-category-list-header',
-    GET_CHARGE_NAME_LIST_LINE: '/orders/get-charge-name-list',
-    GET_CHARGE_NAME_LIST_HEADER: '/orders/get-charge-name-list-header',
-    CHANGE_ORDER_LINE: '/orders/change-order',
-    CHANGE_ORDER_HEADER: '/orders/change-order-header',
-    GET_SPECIAL_SERVICES_LIST: '/orders/get-special-services-list',
-    GET_CARRIER_SERVICE_LIST: '/orders/get-carrier-service-list',
-    GET_FREIGHT_TERMS_LIST: '/orders/get-freight-terms-list',
-    GET_ORDER_LIST: '/orders/get-order-list',
+      '/BFF/orders/get-order-line-details-for-reserved-quantity',
+    FIND_INVENTORY_EX: '/BFF/orders/find-inventory-ex',
+    ADD_RESERVATIONS: '/BFF/orders/add-reservations',
+    GET_COMMON_CODE_LIST_LINE: '/BFF/orders/get-common-code-list',
+    GET_COMMON_CODE_LIST_HEADER: '/BFF/orders/get-common-code-list-header',
+    GET_CHARGE_CATEGORY_LIST_LINE: '/BFF/orders/get-charge-category-list',
+    GET_CHARGE_CATEGORY_LIST_HEADER:
+      '/BFF/orders/get-charge-category-list-header',
+    GET_CHARGE_NAME_LIST_LINE: '/BFF/orders/get-charge-name-list',
+    GET_CHARGE_NAME_LIST_HEADER: '/BFF/orders/get-charge-name-list-header',
+    CHANGE_ORDER_LINE: '/BFF/orders/change-order',
+    CHANGE_ORDER_HEADER: '/BFF/orders/change-order-header',
+    GET_SPECIAL_SERVICES_LIST: '/BFF/orders/get-special-services-list',
+    GET_CARRIER_SERVICE_LIST: '/BFF/GRBFFGetCarrierServiceList',
+    GET_FREIGHT_TERMS_LIST: '/BFF/orders/get-freight-terms-list',
+    GET_ORDER_LIST: '/BFF/orders/get-order-list',
   },
 } as const;
 

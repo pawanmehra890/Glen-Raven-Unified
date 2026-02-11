@@ -122,14 +122,13 @@ export interface CommonCodeOrderByAttribute {
   Name: string;
 }
 
+/** Request body for GRBFFGetCommonCodeList (flat JSON) */
 export interface CommonCodeListPayload {
-  CommonCode: {
-    CodeType: string;
-    DisplayLocalizedFieldInLocale?: string;
-    IgnoreOrdering?: string;
-    OrderBy?: {
-      Attribute: CommonCodeOrderByAttribute;
-    };
+  CodeType: string;
+  DisplayLocalizedFieldInLocale?: string;
+  IgnoreOrdering?: string;
+  OrderBy?: {
+    Attribute: CommonCodeOrderByAttribute;
   };
 }
 
@@ -140,22 +139,20 @@ export interface CommonCodeItem {
   CodeValue: string;
 }
 
+/** Response from GRBFFGetCommonCodeList (CommonCode array at top level) */
 export interface CommonCodeListResponse {
-  CommonCodeList: {
-    CommonCode: CommonCodeItem[];
-  };
+  CommonCode: CommonCodeItem[];
 }
 
 // Charge Category List Types
+/** Request body for GRBFFGetChargeCategoryList (flat JSON) */
 export interface ChargeCategoryListPayload {
-  ChargeCategory: {
-    CallingOrganizationCode?: string;
-    DisplayLocalizedFieldInLocale?: string;
-    DocumentType?: string;
-    IgnoreOrdering?: string;
-    MaximumRecords?: string;
-    IsDiscount: 'Y' | 'N';
-  };
+  CallingOrganizationCode?: string;
+  DisplayLocalizedFieldInLocale?: string;
+  DocumentType?: string;
+  IgnoreOrdering?: string;
+  MaximumRecords?: string;
+  IsDiscount: 'Y' | 'N';
 }
 
 /** Single charge category item in the list response */
@@ -165,19 +162,17 @@ export interface ChargeCategoryItem {
   IsDiscount: string;
 }
 
+/** Response from GRBFFGetChargeCategoryList (ChargeCategory array at top level) */
 export interface ChargeCategoryListResponse {
-  ChargeCategoryList: {
-    ChargeCategory: ChargeCategoryItem[];
-  };
+  ChargeCategory: ChargeCategoryItem[];
 }
 
-// Charge Name List Types
+// Charge Name List Types (GRBFFGetChargeNameList)
+/** Request body (flat JSON) */
 export interface ChargeNameListPayload {
-  ChargeName: {
-    CallingOrganizationCode?: string;
-    ChargeCategory: string;
-    DocumentType?: string;
-  };
+  CallingOrganizationCode?: string;
+  ChargeCategory: string;
+  DocumentType?: string;
 }
 
 /** Single charge name item in the list response */
@@ -187,10 +182,9 @@ export interface ChargeNameItem {
   Description: string;
 }
 
+/** Response (ChargeName array at top level) */
 export interface ChargeNameListResponse {
-  ChargeNameList: {
-    ChargeName: ChargeNameItem[];
-  };
+  ChargeName: ChargeNameItem[];
 }
 
 // Change Order Types (GRBFFChangeOrder)
@@ -218,50 +212,68 @@ export interface ChangeOrderOrderLine {
   Notes?: {
     Note: ChangeOrderNote[];
   };
+  Extn?: Record<string, string>;
 }
 
-/** Header-level charge for ChangeOrder (Order.HeaderCharges) */
+/** Header-level charge for GRBFFChangeOrder (HeaderCharges.HeaderCharge) */
 export interface ChangeOrderHeaderCharge {
   ChargeAmount: string;
   ChargeCategory: string;
   ChargeName: string;
+  ChargeCategoryDescription?: string;
+  ChargeNameDescription?: string;
+  ChargeNameKey?: string;
+  InvoicedChargeAmount?: string;
+  IsBillable?: string;
+  IsDiscount?: string;
+  IsManual?: string;
+  IsShippingCharge?: string;
+  Reference?: string;
+  RemainingChargeAmount?: string;
 }
 
-/** Special service action for ChangeOrder (e.g. add to order) */
+/** Special service action for ChangeOrder */
 export interface ChangeOrderSpecialService {
   Action: 'CREATE' | 'MODIFY' | 'DELETE';
   SpecialServicesCode: string;
 }
 
+/** Request body for GRBFFChangeOrder (root-level order object, no wrapper) */
 export interface ChangeOrderPayload {
-  Order: {
-    DisplayLocalizedFieldInLocale?: string;
-    IgnoreOrdering?: string;
-    OrderHeaderKey: string;
-    OrderLines?: {
-      OrderLine: ChangeOrderOrderLine[];
-    };
-    HeaderCharges?: {
-      HeaderCharge: ChangeOrderHeaderCharge[];
-    };
-    Notes?: {
-      Note: ChangeOrderNote[];
-    };
-    SpecialServices?: {
-      SpecialService: ChangeOrderSpecialService[];
-    };
+  OrderHeaderKey: string;
+  IgnoreOrdering?: string;
+  DisplayLocalizedFieldInLocale?: string;
+  CarrierAccountNo?: string;
+  FreightTerms?: string;
+  Override?: string;
+  SCAC?: string;
+  ScacAndService?: string;
+  ScacAndServiceKey?: string;
+  isShippingChargeApplied?: string;
+  HeaderCharges?: {
+    HeaderCharge: ChangeOrderHeaderCharge[];
   };
+  OrderLines?: {
+    OrderLine: ChangeOrderOrderLine[];
+  };
+  Notes?: {
+    Note: ChangeOrderNote[];
+  };
+  SpecialServices?: {
+    SpecialService: ChangeOrderSpecialService[];
+  };
+  Extn?: Record<string, string>;
 }
 
 export interface ChangeOrderResponse {
-  Order?: ChangeOrderPayload['Order'];
+  OrderHeaderKey?: string;
+  [key: string]: unknown;
 }
 
 // Special Services List Types (GRBFFGetSpecialServicesList)
+/** Request body (flat JSON) */
 export interface SpecialServicesListPayload {
-  SpecialService: {
-    IgnoreOrdering?: string;
-  };
+  IgnoreOrdering?: string;
 }
 
 /** Single special service item in the list response */
@@ -278,16 +290,44 @@ export interface SpecialServicesItem {
   SpecialServicesKey: string;
 }
 
+/** Response (SpecialServices array at top level) */
 export interface SpecialServicesListResponse {
-  SpecialServicesList: {
-    SpecialServices: SpecialServicesItem[];
+  SpecialServices: SpecialServicesItem[];
+}
+
+// Carrier Service List Types (GRBFFGetCarrierServiceList)
+/** Request body (flat JSON) */
+export interface CarrierServiceListPayload {
+  DisplayLocalizedFieldInLocale?: string;
+  IgnoreOrdering?: string;
+  MaximumRecords?: string;
+  OrderBy?: {
+    Attribute: {
+      Name?: string;
+      Desc?: string;
+    };
   };
 }
 
-// Carrier Service List Types
-export interface CarrierServiceListPayload {}
+/** Single carrier service item in the list response */
+export interface CarrierServiceItem {
+  CarrierServiceKey: string;
+  CarrierServiceCode: string;
+  CarrierServiceDesc: string;
+  SCAC: string;
+  SCACDesc: string;
+  SCACAndService: string;
+  SCACAndServiceDesc: string;
+  MaximumTransitDays?: string;
+  MinimumTransitDays?: string;
+  UsedForOrdering?: string;
+  OrganizationCode?: string;
+}
 
-export interface CarrierServiceListResponse {}
+/** Response (CarrierService array at top level) */
+export interface CarrierServiceListResponse {
+  CarrierService: CarrierServiceItem[];
+}
 
 // Freight Terms List Types
 export interface FreightTermsListPayload {}

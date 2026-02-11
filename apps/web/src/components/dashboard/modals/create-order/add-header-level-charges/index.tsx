@@ -12,23 +12,21 @@ import {
 import AddChargesModal from '@/components/dashboard/modals/create-order/add-charges';
 
 const CONTACT_TYPE_PAYLOAD = {
-  CommonCode: {
-    CodeType: 'CONTACT_TYPE',
-    DisplayLocalizedFieldInLocale: 'en_US_EST',
-    IgnoreOrdering: 'Y',
-    OrderBy: {
-      Attribute: { Desc: 'N', Name: 'CodeShortDescription' },
-    },
+  CodeType: 'CONTACT_TYPE',
+  DisplayLocalizedFieldInLocale: 'en_US_EST',
+  IgnoreOrdering: 'Y',
+  OrderBy: {
+    Attribute: { Desc: 'N', Name: 'CodeShortDescription' },
   },
 } as const;
 
 const CHARGE_CATEGORY_PAYLOAD = {
-  ChargeCategory: {
-    DisplayLocalizedFieldInLocale: 'en_US_EST',
-    IgnoreOrdering: 'Y',
-    MaximumRecords: '5000',
-    IsDiscount: 'N' as const,
-  },
+  CallingOrganizationCode: '',
+  DisplayLocalizedFieldInLocale: 'en_US_EST',
+  DocumentType: '',
+  IgnoreOrdering: 'Y',
+  MaximumRecords: '5000',
+  IsDiscount: 'N' as const,
 };
 
 type AddHeaderLevelChargesModalProps = {
@@ -57,7 +55,7 @@ const AddHeaderLevelChargesModal = ({
     });
 
   const contactTypeOptions = useMemo(() => {
-    const list = data?.CommonCodeList?.CommonCode;
+    const list = data?.CommonCode;
     if (!list) return [];
     return list.map(item => ({
       value: item.CodeValue,
@@ -66,7 +64,7 @@ const AddHeaderLevelChargesModal = ({
   }, [data]);
 
   const chargeCategoryOptions = useMemo(() => {
-    const list = chargeCategoryData?.ChargeCategoryList?.ChargeCategory;
+    const list = chargeCategoryData?.ChargeCategory;
     if (!list) return [];
     return list.map(item => ({
       value: item.ChargeCategory,

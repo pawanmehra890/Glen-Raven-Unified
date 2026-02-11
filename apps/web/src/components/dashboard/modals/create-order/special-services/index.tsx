@@ -9,9 +9,7 @@ import Modal from '@/components/dashboard/Modal';
 import Select from '@/components/input/select';
 import { Label } from '@/components/ui/label';
 
-const SPECIAL_SERVICES_PAYLOAD = {
-  SpecialService: { IgnoreOrdering: 'Y' },
-} as const;
+const SPECIAL_SERVICES_PAYLOAD = { IgnoreOrdering: 'Y' } as const;
 
 export type SpecialServicesModalBaseProps = {
   open: boolean;
@@ -39,7 +37,7 @@ const SpecialServicesModalBase = ({
   });
 
   const specialServicesOptions = useMemo(() => {
-    const list = data?.SpecialServicesList?.SpecialServices;
+    const list = data?.SpecialServices;
     if (!list) return [];
     return list.map(item => ({
       value: item.SpecialServicesCode,

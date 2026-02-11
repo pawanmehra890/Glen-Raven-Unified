@@ -169,9 +169,7 @@ export const mockLineLevelItemDetailsList = [
  */
 export function getMockCommonCodeListResponse() {
   return {
-    CommonCodeList: {
-      CommonCode: mockContactTypes,
-    },
+    CommonCode: mockContactTypes,
   };
 }
 
@@ -182,26 +180,20 @@ export function getMockChargeCategoryListResponse(isDiscount: 'Y' | 'N') {
   const list =
     isDiscount === 'Y' ? mockDiscountCategories : mockChargeCategories;
   return {
-    ChargeCategoryList: {
-      ChargeCategory: list,
-    },
+    ChargeCategory: list,
   };
 }
 
 /**
  * Get mock charge name list response (optionally filtered by charge category)
  */
-export function getMockChargeNameListResponse(chargeCategory?: string): {
-  ChargeNameList: { ChargeName: ChargeNameItem[] };
-} {
+export function getMockChargeNameListResponse(chargeCategory?: string) {
   let list = [...mockChargeNames, ...mockChargeNamesForCharges];
   if (chargeCategory) {
     list = list.filter(item => item.ChargeCategory === chargeCategory);
   }
   return {
-    ChargeNameList: {
-      ChargeName: list.length > 0 ? list : mockChargeNames,
-    },
+    ChargeName: list.length > 0 ? list : mockChargeNames,
   };
 }
 

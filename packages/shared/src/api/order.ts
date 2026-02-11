@@ -7,6 +7,7 @@ import {
   getMockChargeNameListResponse,
 } from '../mocks/line-level-data';
 import { getMockSpecialServicesListResponse } from '../mocks/special-services-data';
+import { getMockCarrierServiceListResponse } from '../mocks/carrier-services-data';
 
 import { apiClient } from './index';
 
@@ -343,7 +344,7 @@ export const getChargeCategoryList = async (
 ): Promise<OrderTypes.ChargeCategoryListResponse> => {
   if (USE_LINE_LEVEL_MOCK) {
     await new Promise(resolve => setTimeout(resolve, 300));
-    const isDiscount = payload?.ChargeCategory?.IsDiscount ?? 'N';
+    const isDiscount = payload?.IsDiscount ?? 'N';
     return getMockChargeCategoryListResponse(isDiscount);
   }
   const endpoint =
@@ -369,7 +370,7 @@ export const getChargeNameList = async (
 ): Promise<OrderTypes.ChargeNameListResponse> => {
   if (USE_LINE_LEVEL_MOCK) {
     await new Promise(resolve => setTimeout(resolve, 300));
-    const chargeCategory = payload?.ChargeName?.ChargeCategory;
+    const chargeCategory = payload?.ChargeCategory;
     return getMockChargeNameListResponse(chargeCategory);
   }
   const endpoint =
@@ -395,7 +396,7 @@ export const changeOrder = async (
 ): Promise<OrderTypes.ChangeOrderResponse> => {
   if (USE_LINE_LEVEL_MOCK) {
     await new Promise(resolve => setTimeout(resolve, 400));
-    return { Order: payload.Order };
+    return { ...payload };
   }
   const endpoint =
     level === 'header'
@@ -428,13 +429,17 @@ export const getSpecialServicesList = async (
 };
 
 /**
- * Gets carrier service list
+ * Gets carrier service list (GRBFFGetCarrierServiceList)
  * @param payload - The carrier service list request payload
  * @returns The carrier service list response
  */
 export const getCarrierServiceList = async (
   payload: OrderTypes.CarrierServiceListPayload
 ): Promise<OrderTypes.CarrierServiceListResponse> => {
+  if (USE_LINE_LEVEL_MOCK) {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    return getMockCarrierServiceListResponse();
+  }
   const { data } = await apiClient.post<OrderTypes.CarrierServiceListResponse>(
     API_ENDPOINTS.ORDERS.GET_CARRIER_SERVICE_LIST,
     payload

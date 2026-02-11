@@ -68,21 +68,19 @@ export function buildChangeOrderPayload(params: {
       : undefined;
 
   return {
-    Order: {
-      DisplayLocalizedFieldInLocale: displayLocalizedFieldInLocale,
-      IgnoreOrdering: ignoreOrdering,
-      OrderHeaderKey: orderHeaderKey,
-      OrderLines: {
-        OrderLine: [
-          {
-            OrderLineKey: orderLineKey,
-            ...(lineChargePayload.length > 0 && {
-              LineCharges: { LineCharge: lineChargePayload },
-            }),
-            ...(notes && { Notes: notes }),
-          },
-        ],
-      },
+    OrderHeaderKey: orderHeaderKey,
+    DisplayLocalizedFieldInLocale: displayLocalizedFieldInLocale,
+    IgnoreOrdering: ignoreOrdering,
+    OrderLines: {
+      OrderLine: [
+        {
+          OrderLineKey: orderLineKey,
+          ...(lineChargePayload.length > 0 && {
+            LineCharges: { LineCharge: lineChargePayload },
+          }),
+          ...(notes && { Notes: notes }),
+        },
+      ],
     },
   };
 }
@@ -144,15 +142,13 @@ export function buildChangeOrderHeaderPayload(params: {
       : undefined;
 
   return {
-    Order: {
-      DisplayLocalizedFieldInLocale: displayLocalizedFieldInLocale,
-      IgnoreOrdering: ignoreOrdering,
-      OrderHeaderKey: orderHeaderKey,
-      ...(headerChargePayload.length > 0 && {
-        HeaderCharges: { HeaderCharge: headerChargePayload },
-      }),
-      ...(notes && { Notes: notes }),
-    },
+    OrderHeaderKey: orderHeaderKey,
+    DisplayLocalizedFieldInLocale: displayLocalizedFieldInLocale,
+    IgnoreOrdering: ignoreOrdering,
+    ...(headerChargePayload.length > 0 && {
+      HeaderCharges: { HeaderCharge: headerChargePayload },
+    }),
+    ...(notes && { Notes: notes }),
   };
 }
 
@@ -174,15 +170,13 @@ export function buildChangeOrderSpecialServicesPayload(params: {
   const { orderHeaderKey, specialServices, ignoreOrdering = 'Y' } = params;
 
   return {
-    Order: {
-      IgnoreOrdering: ignoreOrdering,
-      OrderHeaderKey: orderHeaderKey,
-      SpecialServices: {
-        SpecialService: specialServices.map(s => ({
-          Action: s.action,
-          SpecialServicesCode: s.specialServicesCode,
-        })),
-      },
+    OrderHeaderKey: orderHeaderKey,
+    IgnoreOrdering: ignoreOrdering,
+    SpecialServices: {
+      SpecialService: specialServices.map(s => ({
+        Action: s.action,
+        SpecialServicesCode: s.specialServicesCode,
+      })),
     },
   };
 }

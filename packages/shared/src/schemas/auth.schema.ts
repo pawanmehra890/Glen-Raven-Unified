@@ -29,3 +29,4 @@ export const emailLoginSchema = z.object({
 });
 
 export type EmailLoginFormData = z.infer<typeof emailLoginSchema>;
+

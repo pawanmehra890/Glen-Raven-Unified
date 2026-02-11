@@ -6,34 +6,89 @@ import { login } from '../../api/auth';
 import type { LoginResponse, UserRole } from '../../types';
 import { useAuthStore } from '../../stores';
 
-// Mock login function for testing purposes
+// Mock users for testing
+const mockUsers: Array<{
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: UserRole;
+}> = [
+  {
+    id: '1',
+    email: 'call-center@acuver.com',
+    firstName: 'Call Center',
+    lastName: 'User',
+    role: 'call-center',
+  },
+  {
+    id: '2',
+    email: 'inventory-control@acuver.com',
+    firstName: 'Inventory Control',
+    lastName: 'User',
+    role: 'inventory-control',
+  },
+  {
+    id: '3',
+    email: 'planning@acuver.com',
+    firstName: 'Planning',
+    lastName: 'User',
+    role: 'planning',
+  },
+  {
+    id: '4',
+    email: 'credit-control@acuver.com',
+    firstName: 'Credit Control',
+    lastName: 'User',
+    role: 'credit-control',
+  },
+  {
+    id: '5',
+    email: 'inside-sales@acuver.com',
+    firstName: 'Inside Sales',
+    lastName: 'User',
+    role: 'inside-sales',
+  },
+  {
+    id: '6',
+    email: 'it-team@acuver.com',
+    firstName: 'IT Team',
+    lastName: 'User',
+    role: 'it-team',
+  },
+];
+
+// Mock login function for testing purposes (used for mock emails only)
 const mockLogin = async (data: LoginFormData): Promise<LoginResponse> => {
+  console.log('🔵 Mock Login - Input:', data.LoginID);
   await new Promise(resolve => setTimeout(resolve, 1000));
 
-  // Mock data for testing - accepts any LoginID for demo purposes
-  const mockUser = {
-    id: '1',
-    email: data.LoginID,
-    firstName: 'Demo',
-    lastName: 'User',
-    role: 'call-center' as UserRole,
-  };
+  // Find user by email
+  const user = mockUsers.find(u => u.email === data.LoginID);
 
-  return {
+  if (!user) {
+    throw new Error('Invalid email');
+  }
+
+  console.log('🔵 Mock Login - User Found:', user.firstName);
+
+  const response: LoginResponse = {
     user: {
-      id: mockUser.id,
-      email: mockUser.email,
-      firstName: mockUser.firstName,
-      lastName: mockUser.lastName,
-      role: mockUser.role,
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      role: user.role,
       avatar: undefined,
       createdAt: new Date(),
       updatedAt: new Date(),
     },
-    accessToken: `mock-access-token-${mockUser.id}`,
-    refreshToken: `mock-refresh-token-${mockUser.id}`,
+    accessToken: `mock-access-token-${user.id}`,
+    refreshToken: `mock-refresh-token-${user.id}`,
     expiresAt: Date.now() + 3600000, // 1 hour from now
   };
+
+  return response;
 };
 
 interface UseLoginOptions {
@@ -71,25 +126,34 @@ export function useLogin(options?: UseLoginOptions) {
   const agreeValue = watch('agree');
   const rememberMeValue = watch('rememberMe');
 
-  // Use real API by default, or mock if specified
-  const loginFunction = options?.useMock ? mockLogin : login;
-
   const mutation = useMutation({
-    mutationFn: loginFunction,
+    mutationFn: async (data: LoginFormData) => {
+      // Check if LoginID matches any mock user email
+      const isMockUser = mockUsers.some(u => u.email === data.LoginID);
+      
+      if (isMockUser) {
+        console.log('🔵 Detected mock user email, using MOCK login (no API call)');
+        return mockLogin(data);
+      } else {
+        console.log('🟢 Detected real user, calling REAL API');
+        return login(data);
+      }
+    },
 
     onSuccess: async (response, variables) => {
-      console.log('Login successful:', response);
+      console.log('✅ Login successful:', response);
+      console.log('📦 Storing in Zustand');
       setAuth(response);
       await options?.onSuccess?.(response, variables as LoginFormData);
     },
     onError: error => {
-      console.error('Login error:', error);
+      console.error('❌ Login error:', error);
       options?.onError?.(error as Error);
     },
   });
 
   const onSubmit = (data: LoginFormData) => {
-    console.log('Submitting login with:', { LoginID: data.LoginID });
+    console.log('🚀 Submitting login with:', { LoginID: data.LoginID });
     mutation.mutate(data);
   };
 

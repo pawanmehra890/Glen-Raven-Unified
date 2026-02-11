@@ -19,8 +19,8 @@ const USE_LINE_LEVEL_MOCK = true;
  * @returns The created draft order response
  */
 export const createDraftOrder = async (
-  payload: OrderTypes.DraftOrderPayload
-): Promise<OrderTypes.DraftOrderResponse> => {
+  payload: OrderTypes.CreateDraftOrderPayload
+): Promise<OrderTypes.CreateDraftOrderResponse> => {
   // TODO: Uncomment when API is working
   // const { data } = await apiClient.post<OrderTypes.DraftOrderResponse>(
   //   API_ENDPOINTS.ORDERS.CREATE_DRAFT_ORDER,
@@ -65,8 +65,8 @@ export const createDraftOrder = async (
  * @returns The customer list response
  */
 export const getCompleteCustomerList = async (
-  payload: OrderTypes.CustomerListPayload
-): Promise<OrderTypes.CustomerListResponse> => {
+  payload: OrderTypes.GetCompleteCustomerListPayload
+): Promise<OrderTypes.GetCompleteCustomerListResponse> => {
   // TODO: Uncomment when API is working
   // const { data } = await apiClient.post<OrderTypes.CustomerListResponse>(
   //   API_ENDPOINTS.ORDERS.GET_COMPLETE_CUSTOMER_LIST,
@@ -207,12 +207,13 @@ export const getCompleteCustomerList = async (
  * @returns The modified fulfillment options response
  */
 export const modifyFulfillmentOptions = async (
-  payload: OrderTypes.FulfillmentOptionsPayload
-): Promise<OrderTypes.FulfillmentOptionsResponse> => {
-  const { data } = await apiClient.post<OrderTypes.FulfillmentOptionsResponse>(
-    API_ENDPOINTS.ORDERS.MODIFY_FULFILLMENT_OPTIONS,
-    payload
-  );
+  payload: OrderTypes.ModifyFulfillmentOptionsPayload
+): Promise<OrderTypes.ModifyFulfillmentOptionsResponse> => {
+  const { data } =
+    await apiClient.post<OrderTypes.ModifyFulfillmentOptionsResponse>(
+      API_ENDPOINTS.ORDERS.MODIFY_FULFILLMENT_OPTIONS,
+      payload
+    );
   return data;
 };
 
@@ -222,9 +223,9 @@ export const modifyFulfillmentOptions = async (
  * @returns The item list response
  */
 export const getCompleteItemList = async (
-  payload: OrderTypes.ItemListPayload
-): Promise<OrderTypes.ItemListResponse> => {
-  const { data } = await apiClient.post<OrderTypes.ItemListResponse>(
+  payload: OrderTypes.GetCompleteItemListPayload
+): Promise<OrderTypes.GetCompleteItemListResponse> => {
+  const { data } = await apiClient.post<OrderTypes.GetCompleteItemListResponse>(
     API_ENDPOINTS.ORDERS.GET_COMPLETE_ITEM_LIST,
     payload
   );
@@ -237,12 +238,13 @@ export const getCompleteItemList = async (
  * @returns The fulfillment options response
  */
 export const getFulfillmentOptionsWrapperService = async (
-  payload: OrderTypes.FulfillmentOptionsPayload
-): Promise<OrderTypes.FulfillmentOptionsResponse> => {
-  const { data } = await apiClient.post<OrderTypes.FulfillmentOptionsResponse>(
-    API_ENDPOINTS.ORDERS.GET_FULFILLMENT_OPTIONS_WRAPPER_SERVICE,
-    payload
-  );
+  payload: OrderTypes.GetFulfillmentOptionsWrapperServicePayload
+): Promise<OrderTypes.GetFulfillmentOptionsWrapperServiceResponse> => {
+  const { data } =
+    await apiClient.post<OrderTypes.GetFulfillmentOptionsWrapperServiceResponse>(
+      API_ENDPOINTS.ORDERS.GET_FULFILLMENT_OPTIONS_WRAPPER_SERVICE,
+      payload
+    );
   return data;
 };
 
@@ -252,12 +254,13 @@ export const getFulfillmentOptionsWrapperService = async (
  * @returns The reserve inventory response
  */
 export const reserveAvailableInventoryEx = async (
-  payload: OrderTypes.ReserveInventoryPayload
-): Promise<OrderTypes.ReserveInventoryResponse> => {
-  const { data } = await apiClient.post<OrderTypes.ReserveInventoryResponse>(
-    API_ENDPOINTS.ORDERS.RESERVE_AVAILABLE_INVENTORY_EX,
-    payload
-  );
+  payload: OrderTypes.ReserveAvailableInventoryExPayload
+): Promise<OrderTypes.ReserveAvailableInventoryExResponse> => {
+  const { data } =
+    await apiClient.post<OrderTypes.ReserveAvailableInventoryExResponse>(
+      API_ENDPOINTS.ORDERS.RESERVE_AVAILABLE_INVENTORY_EX,
+      payload
+    );
   return data;
 };
 
@@ -267,12 +270,13 @@ export const reserveAvailableInventoryEx = async (
  * @returns The order line details response
  */
 export const getOrderLineDetailsForReservedQuantity = async (
-  payload: OrderTypes.OrderLineDetailsPayload
-): Promise<OrderTypes.OrderLineDetailsResponse> => {
-  const { data } = await apiClient.post<OrderTypes.OrderLineDetailsResponse>(
-    API_ENDPOINTS.ORDERS.GET_ORDER_LINE_DETAILS_FOR_RESERVED_QUANTITY,
-    payload
-  );
+  payload: OrderTypes.GetOrderLineDetailsForReservedQuantityPayload
+): Promise<OrderTypes.GetOrderLineDetailsForReservedQuantityResponse> => {
+  const { data } =
+    await apiClient.post<OrderTypes.GetOrderLineDetailsForReservedQuantityResponse>(
+      API_ENDPOINTS.ORDERS.GET_ORDER_LINE_DETAILS_FOR_RESERVED_QUANTITY,
+      payload
+    );
   return data;
 };
 
@@ -282,9 +286,9 @@ export const getOrderLineDetailsForReservedQuantity = async (
  * @returns The inventory response
  */
 export const findInventoryEx = async (
-  payload: OrderTypes.FindInventoryPayload
-): Promise<OrderTypes.FindInventoryResponse> => {
-  const { data } = await apiClient.post<OrderTypes.FindInventoryResponse>(
+  payload: OrderTypes.FindInventoryExPayload
+): Promise<OrderTypes.FindInventoryExResponse> => {
+  const { data } = await apiClient.post<OrderTypes.FindInventoryExResponse>(
     API_ENDPOINTS.ORDERS.FIND_INVENTORY_EX,
     payload
   );

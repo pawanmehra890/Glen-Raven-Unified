@@ -2,9 +2,9 @@
 export type OrderLevel = 'line' | 'header';
 
 // Draft Order Types
-export interface DraftOrderPayload {}
+export interface CreateDraftOrderPayload {}
 
-export interface DraftOrderResponse {
+export interface CreateDraftOrderResponse {
   Order: {
     CustomerPONo: string;
     DocumentType: string;
@@ -28,43 +28,29 @@ export interface DraftOrderResponse {
 }
 
 // Customer List Types
-export interface Expression {
-  Name: string;
-  QryType: string;
-  Value: string;
-}
-
-export interface ComplexQuery {
-  Operator: string;
-  And?: {
-    Or?: {
-      Exp: Expression[];
-    };
-  };
-}
-
-export interface CustomerListPayload {
+export interface GetCompleteCustomerListPayload {
   Customer: {
     CallingOrganizationCode: string;
     MaximumRecords: string;
     QueryTimeout: string;
     BuyerOrganization: {
-      ComplexQuery: ComplexQuery;
+      ComplexQuery: {
+        Operator: string;
+        And?: {
+          Or?: {
+            Exp: {
+              Name: string;
+              QryType: string;
+              Value: string;
+            }[];
+          };
+        };
+      };
     };
   };
 }
 
-// this CustomerListResponse is dummy response for testing
-export interface CustomerContact {
-  ContactID: string;
-  ContactName: string;
-  EmailAddress: string;
-  PhoneNumber: string;
-  Title?: string;
-  IsPrimary: string;
-}
-
-export interface CustomerListResponse {
+export interface GetCompleteCustomerListResponse {
   CustomerList: {
     Customer: Array<{
       OrganizationCode: string;
@@ -79,41 +65,523 @@ export interface CustomerListResponse {
       State: string;
       ZipCode: string;
       Country: string;
-      Contacts: CustomerContact[];
+      Contacts: {
+        ContactID: string;
+        ContactName: string;
+        EmailAddress: string;
+        PhoneNumber: string;
+        Title: string;
+        IsPrimary: string;
+      }[];
     }>;
     TotalNumberOfRecords: string;
   };
 }
 
 // Fulfillment Options Types
-export interface FulfillmentOptionsPayload {}
+export interface ModifyFulfillmentOptionsPayload {
+  BillToID: string;
+  BuyerOrganizationCode: string;
+  CustomerContactID: string;
+  CustomerEMailID: string;
+  CustomerFirstName: string;
+  CustomerLastName: string;
+  CustomerPONo: string;
+  CustomerPhoneNo: string;
+  DisplayLocalizedFieldInLocale: string;
+  DocumentType: string;
+  DraftOrderFlag: string;
+  EnterpriseCode: string;
+  IgnoreOrdering: string;
+  OrderHeaderKey: string;
+  OrderNo: string;
+  OrderType: string;
+  ShipToID: string;
+  TaxExemptFlag: string;
+  TaxExemptionCertificate: string;
+  Extn: {
+    ExtnExportToCountry: string;
+    ExtnPreferredDC: string;
+  };
+  PriceInfo: {
+    Currency: string;
+  };
+  PersonInfoBillTo: {
+    AddressLine1: string;
+    AddressLine2: string;
+    City: string;
+    Company: string;
+    Country: string;
+    CountryDesc: string;
+    DayPhone: string;
+    EMailID: string;
+    FirstName: string;
+    IsCommercialAddress: string;
+    LastName: string;
+    PersonInfoKey: string;
+    State: string;
+    ZipCode: string;
+    Extn: {
+      ExtnIsTaxExempted: string;
+      ExtnTaxExemptExpiryDate: string;
+      ExtnTaxExemptionCertificate: string;
+      ExtnTaxExemptionCode: string;
+    };
+  };
+  PersonInfoSoldTo: {
+    AddressLine1: string;
+    City: string;
+    Company: string;
+    Country: string;
+    DayPhone: string;
+    EMailID: string;
+    FirstName: string;
+    IsAddressVerified: string;
+    IsCommercialAddress: string;
+    LastName: string;
+    PersonInfoKey: string;
+    State: string;
+    ZipCode: string;
+    Extn: {
+      ExtnIsTaxExempted: string;
+      ExtnTaxExemptExpiryDate: string;
+      ExtnTaxExemptionCertificate: string;
+      ExtnTaxExemptionCode: string;
+    };
+  };
+  PersonInfoShipTo: {
+    AddressLine1: string;
+    City: string;
+    Country: string;
+    DayPhone: string;
+    FirstName: string;
+    IsAddressVerified: string;
+    IsCommercialAddress: string;
+    PersonInfoKey: string;
+    State: string;
+    ZipCode: string;
+    Extn: {
+      ExtnIsTaxExempted: string;
+      ExtnTaxExemptExpiryDate: string;
+      ExtnTaxExemptionCertificate: string;
+      ExtnTaxExemptionCode: string;
+    };
+  };
+}
 
-export interface FulfillmentOptionsResponse {}
+export interface ModifyFulfillmentOptionsResponse {}
 
 // Item List Types
-export interface ItemListPayload {}
+export interface GetCompleteItemListPayload {
+  GRBFFGetCompleteItem: {
+    CallingOrganizationCode: string;
+    Currency: string;
+    ItemIDQryType: string;
+    CustomerInformation: {
+      CustomerID: string;
+    };
+    BarCode: {
+      BarCodeData: string;
+      BarCodeDataQryType: string;
+      BarCodeType: string;
+      ContextualInfo: {
+        EnterpriseCode: string;
+        OrganizationCode: string;
+      };
+    };
+  };
+}
 
-export interface ItemListResponse {}
+export interface GetCompleteItemListResponse {}
+
+// Fulfillment Options Wrapper Service Types
+export interface GetFulfillmentOptionsWrapperServicePayload {
+  AggregateSupplyOfNonRequestedTag: string;
+  DemandType: string;
+  IgnoreOrdering: string;
+  IgnoreUnpromised: string;
+  IsSubstitutionAllowed: string;
+  OrganizationCode: string;
+  SourcingClassification: string;
+  EvaluateOptions: {
+    EvaluateOption: Array<{
+      DeliveryMethod: string;
+      OptionNo: string;
+      Node?: string;
+      ShipToAddress?: {
+        AddressLine1: string;
+        AddressLine2: string;
+        City: string;
+        Company: string;
+        Country: string;
+        CountryDesc: string;
+        DayPhone: string;
+        FirstName: string;
+        IsAddressVerified: string;
+        IsCommercialAddress: string;
+        LastName: string;
+        PersonInfoKey: string;
+        State: string;
+        ZipCode: string;
+        isHistory: string;
+      };
+    }>;
+  };
+  PromiseLines: {
+    PromiseLine: Array<{
+      ItemID: string;
+      LineId: string;
+      ProductClass: string;
+      ReqEndDate: string;
+      ReqStartDate: string;
+      RequiredQty: string;
+      ShipNode: string;
+      UnitOfMeasure: string;
+    }>;
+  };
+  EvaluateOrder: {
+    OrderHeaderKey: string;
+  };
+}
+
+export interface GetFulfillmentOptionsWrapperServiceResponse {
+  EvaluateOptions: {
+    EvaluateOption: Array<{
+      ShipToAddress?: {
+        PersonInfoKey: string;
+        ZipCode: string;
+        Country: string;
+      };
+      OptionNo: string;
+      DeliveryMethod: string;
+      Node: string;
+    }>;
+  };
+  OrganizationCode: string;
+  PromiseLines: {
+    PromiseLine: Array<{
+      Options: {
+        Option: Array<{
+          OptionNo: string;
+          ProductAvailableDate: string;
+          Assignments: {
+            Assignment: Array<{
+              Procurements: Record<string, unknown>;
+              Quantity: string;
+              Supplies: {
+                Supply: {
+                  TagNumber: string;
+                  LastShipDate: string;
+                  CapacityReservationEndTimeStamp: string;
+                  OrderLineReservationKey: string;
+                  Quantity: string;
+                  RequestedReservationDate: string;
+                  AvailableQuantity: string;
+                  ItemID: string;
+                  OrderLineReference: string;
+                  CapacityReservationDate: string;
+                  ConsumedQuantity: string;
+                  UOM: string;
+                  ConsolidationGroupKey: string;
+                  FirstShipDate: string;
+                  ReservationID: string;
+                  AcrossAllTag: string;
+                  DemandType: string;
+                  OrganizationCode: string;
+                  Tag: {
+                    RevisionNo: string;
+                    TagNumber: string;
+                    BatchNo: string;
+                    LotAttribute1: string;
+                    LotNumber: string;
+                  };
+                  ShipNode: string;
+                  ProductClass: string;
+                  Track: string;
+                };
+              };
+              ShipDate: string;
+              ProductAvailDate: string;
+              SubstituteItems: Record<string, unknown>;
+            }>;
+          };
+          DeliveryDate: string;
+          HasAnyUnavailableQty: string;
+          IsUnavailable: string;
+        }>;
+      };
+      LineId: string;
+      ReqEndDate: string;
+      UnitOfMeasure: string;
+      OrderLine: {
+        OrderLineKey: string;
+      };
+      RequiredQty: string;
+      BundleFulfillmentMode: string;
+      IsBundleParent: string;
+      ProductClass: string;
+      ItemID: string;
+      ReqStartDate: string;
+    }>;
+  };
+  SourcingClassification: string;
+}
 
 // Reserve Inventory Types
-export interface ReserveInventoryPayload {}
+export interface ReserveAvailableInventoryExPayload {
+  AggregateSupplyOfNonRequestedTag: string;
+  CheckInventory: string;
+  DisplayLocalizedFieldInLocale: string;
+  IgnoreOrdering: string;
+  IsIntendToUpdate: string;
+  OrganizationCode: string;
+  ReservationParameters: {
+    AllowPartialReservation: string;
+    ReservationID: string;
+  };
+  ShipToAddress: {
+    State: string;
+  };
+  PromiseLines: {
+    PromiseLine: Array<{
+      ItemID: string;
+      LineId: string;
+      ProductClass: string;
+      ReqEndDate: string;
+      ReqStartDate: string;
+      RequiredQty: string;
+      ShipNode: string;
+      UnitOfMeasure: string;
+      Tag: {
+        BatchNo: string;
+        LotAttribute1: string;
+        LotNumber: string;
+        RevisionNo: string;
+        TagNumber: string;
+      };
+    }>;
+  };
+}
 
-export interface ReserveInventoryResponse {}
+export interface ReserveAvailableInventoryExResponse {
+  AggregateSupplyOfNonRequestedTag: string;
+  IgnoreOrdering: string;
+  OptimizationType: string;
+  CheckInventory: string;
+  DisplayLocalizedFieldInLocale: string;
+  IsIntendToUpdate: string;
+  OrganizationCode: string;
+  PromiseLines: {
+    PromiseLine: Array<{
+      ReqEndDate: string;
+      TagNumber: string;
+      BundleFulfillmentMode: string;
+      Segment: string;
+      NewItemID: string;
+      SCAC: string;
+      Reservations: {
+        QtyToBeReserved: string;
+        TotalReservedQty: string;
+        AvailableQty: string;
+      };
+      KitQty: string;
+      AutoReplacedByPreferredSubstitute: string;
+      DistributionRuleId: string;
+      ProductClass: string;
+      ReqStartDate: string;
+      FulfillmentType: string;
+      CarrierServiceCode: string;
+      DeliveryMethod: string;
+      LineId: string;
+      UnitOfMeasure: string;
+      ReceivingNode: string;
+      IsBundleParent: string;
+      ItemID: string;
+      LevelOfService: string;
+      SegmentType: string;
+      IsSubOnOrderAllowed: string;
+      BundleParentLineId: string;
+      ItemGroupCode: string;
+      RequiredQty: string;
+      ShipNode: string;
+    }>;
+    TotalNumberOfRecords: string;
+  };
+  AvailabilityBatchFailureSize: string;
+  ReservationBatchFailureSize: string;
+}
 
 // Order Line Details Types
-export interface OrderLineDetailsPayload {}
+export interface GetOrderLineDetailsForReservedQuantityPayload {
+  AggregateSupplyOfNonRequestedTag: string;
+  DemandType: string;
+  IgnoreOrdering: string;
+  IgnoreUnpromised: string;
+  MaximumRecords: string;
+  NAFTAChecked: string;
+  NonPFASInventory: string;
+  OrderLineKey: string;
+  OrganizationCode: string;
+  OverrideReservationQuantity: string;
+  ShipNode: string;
+  PromiseLines: {
+    PromiseLine: Array<{
+      ItemID: string;
+      ProductClass: string;
+      RequiredQty: string;
+      UnitOfMeasure: string;
+    }>;
+  };
+}
 
-export interface OrderLineDetailsResponse {}
+export interface GetOrderLineDetailsForReservedQuantityResponse {}
 
 // Find Inventory Types
-export interface FindInventoryPayload {}
+export interface FindInventoryExPayload {
+  AggregateSupplyOfNonRequestedTag: string;
+  IgnoreOrdering: string;
+  NonPFASInventory: string;
+  OrganizationCode: string;
+  PromiseLines: {
+    PromiseLine: Array<{
+      ItemID: string;
+      ProductClass: string;
+      RequiredQty: string;
+      ShipNode: string;
+      UnitOfMeasure: string;
+      Tag: {
+        LotAttribute1: string;
+      };
+    }>;
+  };
+}
 
-export interface FindInventoryResponse {}
+export interface FindInventoryExResponse {
+  InventorySupplies: {
+    Items: {
+      Item: Array<{
+        ItemID: string;
+        UnitOfMeasure: string;
+        OrganizationCode: string;
+        ProductClass: string;
+        Nodes: {
+          Node: Array<{
+            Node: string;
+            Description: string;
+            IdentifiedByParentAs: string;
+            OwnerKey: string;
+            Supplies: {
+              Supply: Array<{
+                ShipNode: string;
+                Quantity?: string;
+                AvailableQuantity: string;
+                FirstShipDate: string;
+                LastShipDate: string;
+                IsUnplannedSupply?: string;
+                SoftAssignedQty?: string;
+                Track: string;
+                Tag: {
+                  TagNumber: string;
+                  BatchNo: string;
+                  LotAttribute1: string;
+                  LotAttribute2?: string;
+                  LotAttribute3?: string;
+                  RevisionNo: string;
+                  LotKeyReference: string;
+                  LotNumber: string;
+                };
+              }>;
+            };
+          }>;
+        };
+      }>;
+    };
+  };
+}
 
 // Add Reservations Types
-export interface AddReservationsPayload {}
+export interface AddReservationsPayload {
+  AggregateSupplyOfNonRequestedTag: string;
+  CheckInventory: string;
+  DisplayLocalizedFieldInLocale: string;
+  IgnoreOrdering: string;
+  IsIntendToUpdate: string;
+  OrganizationCode: string;
+  ReservationParameters: {
+    AllowPartialReservation: string;
+    ReservationID: string;
+  };
+  ShipToAddress: {
+    State: string;
+  };
+  PromiseLines: {
+    PromiseLine: Array<{
+      ItemID: string;
+      LineId: string;
+      ProductClass: string;
+      ReqEndDate: string;
+      ReqStartDate: string;
+      RequiredQty: string;
+      ShipNode: string;
+      UnitOfMeasure: string;
+      Tag: {
+        BatchNo: string;
+        LotAttribute1: string;
+        LotNumber: string;
+        RevisionNo: string;
+        TagNumber: string;
+      };
+    }>;
+  };
+}
 
-export interface AddReservationsResponse {}
+export interface AddReservationsResponse {
+  AggregateSupplyOfNonRequestedTag: string;
+  IgnoreOrdering: string;
+  OptimizationType: string;
+  CheckInventory: string;
+  DisplayLocalizedFieldInLocale: string;
+  IsIntendToUpdate: string;
+  OrganizationCode: string;
+  PromiseLines: {
+    PromiseLine: Array<{
+      ReqEndDate: string;
+      TagNumber: string;
+      BundleFulfillmentMode: string;
+      Segment: string;
+      NewItemID: string;
+      SCAC: string;
+      Reservations: {
+        QtyToBeReserved: string;
+        TotalReservedQty: string;
+        AvailableQty: string;
+      };
+      KitQty: string;
+      AutoReplacedByPreferredSubstitute: string;
+      DistributionRuleId: string;
+      ProductClass: string;
+      ReqStartDate: string;
+      FulfillmentType: string;
+      CarrierServiceCode: string;
+      DeliveryMethod: string;
+      LineId: string;
+      UnitOfMeasure: string;
+      ReceivingNode: string;
+      IsBundleParent: string;
+      ItemID: string;
+      LevelOfService: string;
+      SegmentType: string;
+      IsSubOnOrderAllowed: string;
+      BundleParentLineId: string;
+      ItemGroupCode: string;
+      RequiredQty: string;
+      ShipNode: string;
+    }>;
+    TotalNumberOfRecords: string;
+  };
+  AvailabilityBatchFailureSize: string;
+  ReservationBatchFailureSize: string;
+}
 
 // Common Code List Types
 /** Attribute for OrderBy in common code list request */

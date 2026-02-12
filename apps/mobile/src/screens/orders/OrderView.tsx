@@ -171,123 +171,134 @@ export default function OrdersView({
         <View style={s.cardsWrap}>
           {visibleActiveOrders.map(order => (
             <View key={order.id} style={s.card}>
-              <View style={s.cardInner}>
-                <View style={s.cardTopRow}>
-                  <View style={s.cardTopLeft}>
-                    <Text style={s.cardLabel}>ORDER</Text>
-                    <Text style={s.cardTitle}>Order #{order.id}</Text>
+              <Pressable
+                key={order.id}
+                onPress={() =>
+                  router.push({
+                    pathname: '/orderdetails',
+                    params: { orderId: order.id },
+                  })
+                }
+                style={s.card}
+              >
+                <View style={s.cardInner}>
+                  <View style={s.cardTopRow}>
+                    <View style={s.cardTopLeft}>
+                      <Text style={s.cardLabel}>ORDER</Text>
+                      <Text style={s.cardTitle}>Order #{order.id}</Text>
+                    </View>
+
+                    {order.status === 'SHIPPED' ? (
+                      <View style={s.statusPillShipped}>
+                        <Text style={s.statusTextShipped}>SHIPPED</Text>
+                      </View>
+                    ) : (
+                      <View style={s.statusPillReady}>
+                        <Text style={s.statusTextReady}>READY FOR PICKUP</Text>
+                      </View>
+                    )}
                   </View>
 
-                  {order.status === 'SHIPPED' ? (
-                    <View style={s.statusPillShipped}>
-                      <Text style={s.statusTextShipped}>SHIPPED</Text>
+                  <View style={s.divider} />
+
+                  <View style={s.metaRow}>
+                    <View style={s.metaCol}>
+                      <Text style={s.metaLabel}>DATE</Text>
+                      <Text style={s.metaValue}>{order.dateLabel}</Text>
+                    </View>
+
+                    <View style={s.metaCol}>
+                      <Text style={s.metaLabel}>TOTAL ITEMS</Text>
+                      <Text style={s.metaValue}>{order.itemsLabel}</Text>
+                    </View>
+
+                    <View style={s.metaCol}>
+                      <Text style={s.metaLabel}>AMOUNT</Text>
+                      <Text style={s.metaValue}>{order.amountLabel}</Text>
+                    </View>
+                  </View>
+
+                  <View style={s.divider} />
+
+                  <View style={s.imagesRow}>
+                    {order.images.map((uri, idx) => (
+                      <Image
+                        key={`${order.id}-img-${idx}`}
+                        source={{ uri }}
+                        style={s.productImg}
+                        resizeMode="cover"
+                      />
+                    ))}
+
+                    <View style={s.moreTile}>
+                      <Text style={s.moreText}>+{order.moreCount}</Text>
+                    </View>
+                  </View>
+
+                  {/* Info card */}
+                  {order.infoType === 'shipping' ? (
+                    <View style={s.infoCardShipping}>
+                      <TruckSmallGreyIcon width={17} height={12} />
+                      <Text style={s.infoTextShipping}>
+                        {'Arriving by '}
+                        <Text style={s.infoBoldShipping}>
+                          {order.shippingInfo?.arrivingDate ?? 'Jan 22'}
+                        </Text>
+                        {' · '}
+                        {order.shippingInfo?.location ?? 'Memphis Hub'}
+                      </Text>
                     </View>
                   ) : (
-                    <View style={s.statusPillReady}>
-                      <Text style={s.statusTextReady}>READY FOR PICKUP</Text>
+                    <View style={s.infoCardPickup}>
+                      <StoreGreenIcon width={16} height={14} />
+                      <Text style={s.infoTextPickup}>
+                        {'Pickup available from '}
+                        <Text style={s.infoBoldPickup}>
+                          {order.pickupInfo?.availableFrom ?? 'Jan 20'}
+                        </Text>
+                        {' at\n'}
+                        {order.pickupInfo?.location ?? 'Warehouse A'}
+                      </Text>
                     </View>
                   )}
+
+                  {/* Actions row */}
+                  <View style={s.actionsRow}>
+                    <View style={s.primaryActionWrap}>
+                      {order.infoType === 'shipping' ? (
+                        <ButtonIcon
+                          title="Track Order"
+                          onPress={() => {}}
+                          variant="primary"
+                          size="medium"
+                          fullWidth
+                          leftIcon={<EyeWhiteIcon width={17} height={12} />}
+                          containerStyle={s.primaryBtnContainer}
+                          textStyle={s.primaryBtnText}
+                        />
+                      ) : (
+                        <ButtonIcon
+                          title="Pickup Details"
+                          onPress={() => {}}
+                          variant="secondary"
+                          size="medium"
+                          fullWidth
+                          containerStyle={s.pickupOutlineBtnContainer}
+                          textStyle={s.pickupOutlineBtnText}
+                        />
+                      )}
+                    </View>
+
+                    <Pressable onPress={() => {}} style={s.iconButton}>
+                      {order.infoType === 'shipping' ? (
+                        <InvoiceSheetIcon width={20} height={24} />
+                      ) : (
+                        <DownloadIcon width={14} height={14} />
+                      )}
+                    </Pressable>
+                  </View>
                 </View>
-
-                <View style={s.divider} />
-
-                <View style={s.metaRow}>
-                  <View style={s.metaCol}>
-                    <Text style={s.metaLabel}>DATE</Text>
-                    <Text style={s.metaValue}>{order.dateLabel}</Text>
-                  </View>
-
-                  <View style={s.metaCol}>
-                    <Text style={s.metaLabel}>TOTAL ITEMS</Text>
-                    <Text style={s.metaValue}>{order.itemsLabel}</Text>
-                  </View>
-
-                  <View style={s.metaCol}>
-                    <Text style={s.metaLabel}>AMOUNT</Text>
-                    <Text style={s.metaValue}>{order.amountLabel}</Text>
-                  </View>
-                </View>
-
-                <View style={s.divider} />
-
-                <View style={s.imagesRow}>
-                  {order.images.map((uri, idx) => (
-                    <Image
-                      key={`${order.id}-img-${idx}`}
-                      source={{ uri }}
-                      style={s.productImg}
-                      resizeMode="cover"
-                    />
-                  ))}
-
-                  <View style={s.moreTile}>
-                    <Text style={s.moreText}>+{order.moreCount}</Text>
-                  </View>
-                </View>
-
-                {/* Info card */}
-                {order.infoType === 'shipping' ? (
-                  <View style={s.infoCardShipping}>
-                    <TruckSmallGreyIcon width={17} height={12} />
-                    <Text style={s.infoTextShipping}>
-                      {'Arriving by '}
-                      <Text style={s.infoBoldShipping}>
-                        {order.shippingInfo?.arrivingDate ?? 'Jan 22'}
-                      </Text>
-                      {' · '}
-                      {order.shippingInfo?.location ?? 'Memphis Hub'}
-                    </Text>
-                  </View>
-                ) : (
-                  <View style={s.infoCardPickup}>
-                    <StoreGreenIcon width={16} height={14} />
-                    <Text style={s.infoTextPickup}>
-                      {'Pickup available from '}
-                      <Text style={s.infoBoldPickup}>
-                        {order.pickupInfo?.availableFrom ?? 'Jan 20'}
-                      </Text>
-                      {' at\n'}
-                      {order.pickupInfo?.location ?? 'Warehouse A'}
-                    </Text>
-                  </View>
-                )}
-
-                {/* Actions row */}
-                <View style={s.actionsRow}>
-                  <View style={s.primaryActionWrap}>
-                    {order.infoType === 'shipping' ? (
-                      <ButtonIcon
-                        title="Track Order"
-                        onPress={() => {}}
-                        variant="primary"
-                        size="medium"
-                        fullWidth
-                        leftIcon={<EyeWhiteIcon width={17} height={12} />}
-                        containerStyle={s.primaryBtnContainer}
-                        textStyle={s.primaryBtnText}
-                      />
-                    ) : (
-                      <ButtonIcon
-                        title="Pickup Details"
-                        onPress={() => {}}
-                        variant="secondary"
-                        size="medium"
-                        fullWidth
-                        containerStyle={s.pickupOutlineBtnContainer}
-                        textStyle={s.pickupOutlineBtnText}
-                      />
-                    )}
-                  </View>
-
-                  <Pressable onPress={() => {}} style={s.iconButton}>
-                    {order.infoType === 'shipping' ? (
-                      <InvoiceSheetIcon width={20} height={24} />
-                    ) : (
-                      <DownloadIcon width={14} height={14} />
-                    )}
-                  </Pressable>
-                </View>
-              </View>
+              </Pressable>
             </View>
           ))}
         </View>

@@ -62,6 +62,7 @@ function RootLayoutNav() {
         <Stack.Screen name="shopproduct" />
         <Stack.Screen name="materialproduct" />
         <Stack.Screen name="orders" />
+        <Stack.Screen name="orderdetails" />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       </Stack>
       <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />

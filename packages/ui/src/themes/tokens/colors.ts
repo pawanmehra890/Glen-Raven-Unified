@@ -162,6 +162,7 @@ export const lightColors = {
   'app-order-pickup-bg': '#F0FDF480', // background
   'app-order-pickup-border': '#DCFCE7', // border
   'app-order-pickup-text': '#065F46', // text
+  'app-order-status-partial-text': '#D97706',
 } as const;
 
 export const darkColors = {
@@ -315,6 +316,7 @@ export const darkColors = {
   'app-order-pickup-bg': '#F0FDF480', // background
   'app-order-pickup-border': '#DCFCE7', // border
   'app-order-pickup-text': '#065F46', // text
+  'app-order-status-partial-text': '#D97706',
 } as const;
 
 export type ColorPalette = typeof lightColors | typeof darkColors;

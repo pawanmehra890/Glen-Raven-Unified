@@ -3,6 +3,7 @@ import Modal from '@/components/dashboard/Modal';
 import Select from '@/components/input/select';
 import type { SelectOption } from '@/components/input/select';
 import { useTabsStore, useBreadcrumbStore } from '@glen-raven/shared';
+import { buildFlow } from '@glen-raven/shared/utils';
 import {
   useGetCompleteCustomerList,
   useModifyFulfillmentOptions,
@@ -82,28 +83,12 @@ const CustomerSelectModal = ({
         const tabId = activeTabId!;
         const finalTabId = activeTabId;
 
-        const breadcrumb = [
-          { label: 'Home', tabId: null },
-          { label: 'Customers', tabId: null },
-          // Company level → isi tab pe BusinessDetails content dikhana hai
-          {
-            label: selectedCustomer.name,
-            tabId: finalTabId,
-            contentKey: 'business-details',
-          },
-          // Contact level → isi tab pe BusinessContact content dikhana hai
-          {
-            label: selectedContact.name,
-            tabId: finalTabId,
-            contentKey: 'business-contact',
-          },
-          // Last level → Create Order (product-search-cart)
-          {
-            label: 'Create Order',
-            tabId: finalTabId,
-            contentKey: 'product-search-cart',
-          },
-        ];
+        // Build breadcrumb from flow config
+        const breadcrumb = buildFlow('order-from-customer', {
+          companyName: selectedCustomer.name,
+          contactName: selectedContact.name,
+          tabId: finalTabId!,
+        });
 
         if (content) {
           setBreadcrumb(breadcrumb);

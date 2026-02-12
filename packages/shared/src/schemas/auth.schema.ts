@@ -1,17 +1,30 @@
 import { z } from 'zod';
 
-// Schema for API login (using LoginID and Password)
-export const loginSchema = z.object({
-  LoginID: z.string().min(1, 'Login ID is required'),
+// ---------------------------------------------------------------------------
+// Web Login (apps/web login page)
+// LoginID, Password, agree (terms checkbox)
+// ---------------------------------------------------------------------------
+
+export const webLoginSchema = z.object({
+  LoginID: z.string().min(1, 'Login ID is required').trim(),
   Password: z
     .string()
     .min(1, 'Password is required')
     .max(100, 'Password must not exceed 100 characters'),
-  rememberMe: z.boolean().optional().default(false),
+  agree: z
+    .boolean()
+    .refine(val => val === true, 'You must agree to the terms and conditions'),
 });
 
-export const loginMobileSchema = z.object({
-  logonId: z.string().min(1, 'Login ID is required'),
+export type WebLoginFormData = z.infer<typeof webLoginSchema>;
+
+// ---------------------------------------------------------------------------
+// Mobile Login (apps/mobile login screen)
+// logonId, logonPassword, rememberMe
+// ---------------------------------------------------------------------------
+
+export const mobileLoginSchema = z.object({
+  logonId: z.string().min(1, 'Login ID is required').trim(),
   logonPassword: z
     .string()
     .min(1, 'Password is required')
@@ -19,28 +32,13 @@ export const loginMobileSchema = z.object({
   rememberMe: z.boolean().optional().default(false),
 });
 
-export const webLoginSchema = loginSchema.extend({
-  agree: z
-    .boolean()
-    .refine(val => val === true, 'You must agree to the terms and conditions'),
-});
-export const LoginMobileSchema = loginMobileSchema.extend({
-  agree: z
-    .boolean()
-    .refine(val => val === true, 'You must agree to the terms and conditions'),
-});
+export type MobileLoginFormData = z.infer<typeof mobileLoginSchema>;
 
-export type LoginFormData = z.infer<typeof loginSchema> & { agree?: boolean };
-export type LoginMobileFormData = z.infer<typeof loginMobileSchema> & { agree?: boolean };
+// ---------------------------------------------------------------------------
+// Web Logout (matches WebLogoutPayload)
+// ---------------------------------------------------------------------------
 
-// For backward compatibility with forms using email/password
-export const emailLoginSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
-  password: z
-    .string()
-    .min(8, 'Password must be at least 8 characters')
-    .max(100, 'Password must not exceed 100 characters'),
-  rememberMe: z.boolean().optional().default(false),
+export const webLogoutSchema = z.object({
+  UserId: z.string().min(1, 'User ID is required'),
+  SessionId: z.string().min(1, 'Session ID is required'),
 });
-
-export type EmailLoginFormData = z.infer<typeof emailLoginSchema>;

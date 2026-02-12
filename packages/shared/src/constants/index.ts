@@ -52,6 +52,7 @@ export const API_ENDPOINTS = {
     LOGIN: '/BFF/LoginPage',
     MOB_LOGIN: '/mobile/LoginPage',
     LOGOUT: '/BFF/Logout',
+    MOB_LOGOUT: '/mobile/Logout',
     REFRESH_TOKEN: '/BFF/auth/refresh-token',
     FORGOT_PASSWORD: '/BFF/auth/forgot-password',
     RESET_PASSWORD: '/BFF/auth/reset-password',

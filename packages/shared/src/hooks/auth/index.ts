@@ -1,6 +1,6 @@
 /**
  * Authentication-related hooks
  */
-export * from './useLogin'; 
-export * from './mobLogin';
-export * from './useLogout';
+export * from './useWebLogin';
+export * from './useMobileLogin';
+export * from './useWebLogout';

@@ -1,48 +1,74 @@
-import * as EnvironmentTypes from '../types/environment';
+import type { EnvTokenResponse } from '../types';
 import { apiTokenClient } from './axios.config';
+import { useAuthStore } from '../stores/auth.store';
 
 // Environment variables - platform-specific access
 // Vite (web) uses import.meta.env, Expo (mobile) uses process.env
-interface ProcessEnv {
-  VITE_ENV_CLIENT_ID?: string;
-  VITE_ENV_CLIENT_SECRET?: string;
-  VITE_ENV_GRANT_TYPE?: string;
-}
-
-declare const process: {
-  env: ProcessEnv;
-};
+declare const process: any;
 
 const ENV_CLIENT_ID = process.env.VITE_ENV_CLIENT_ID || '';
 const ENV_CLIENT_SECRET = process.env.VITE_ENV_CLIENT_SECRET || '';
-const ENV_GRANT_TYPE = process.env.VITE_ENV_GRANT_TYPE || '';
 
 /**
- * Fetches the environment tokens for the application.
- * This token is required for all API calls to the backend.
- * @returns The response from the API call.
+ * Fetches the environment access token(s) and returns the full response.
+ * Uses client_credentials grant type.
+ * Required for login flows that need the full EnvTokenResponse.
  */
-export const fetchEnvTokens =
-  async (): Promise<EnvironmentTypes.EnvTokenResponse> => {
-    // console.log('ENV_CLIENT_ID', ENV_CLIENT_ID);
-    // console.log('ENV_CLIENT_SECRET', ENV_CLIENT_SECRET);
-    // console.log('ENV_GRANT_TYPE', ENV_GRANT_TYPE);
+export async function fetchEnvTokens(): Promise<EnvTokenResponse> {
+  if (!ENV_CLIENT_ID || !ENV_CLIENT_SECRET) {
+    throw new Error(
+      'Missing required environment variables (VITE_ENV_CLIENT_ID, VITE_ENV_CLIENT_SECRET). Please check your .env file.'
+    );
+  }
+  try {
+    const response = await apiTokenClient.post<EnvTokenResponse>(
+      '/',
+      new URLSearchParams({
+        client_id: ENV_CLIENT_ID,
+        client_secret: ENV_CLIENT_SECRET,
+        grant_type: 'client_credentials',
+      }),
+      {
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+      }
+    );
 
-    // if (!ENV_CLIENT_ID || !ENV_CLIENT_SECRET || !ENV_GRANT_TYPE) {
-    //   throw new Error(
-    //     'Missing required environment variables. Please check your .env file.'
-    //   );
-    // }
+    const data = response.data;
 
-    const { data } =
-      await apiTokenClient.post<EnvironmentTypes.EnvTokenResponse>(
-        '/',
-        new URLSearchParams({
-          client_id: 'WCS-USER',
-          client_secret: 'ZivDrVoUeJy85kJfkX25vwSoBnkTZft2',
-          grant_type: 'client_credentials',
-        })
-      );
+    // Store the environment token in Zustand
+    useAuthStore.getState().setEnvToken(data);
 
     return data;
-  };
+  } catch (error) {
+    console.error('[EnvAuth] Failed to fetch environment token:', error);
+    throw new Error('Failed to authenticate with environment');
+  }
+}
+
+/**
+ * Fetches the environment access token for the application.
+ * Uses client_credentials grant type.
+ * This token is required for all API calls to the backend.
+ * Convenience wrapper that returns only the access_token string.
+ */
+export async function fetchEnvironmentToken(): Promise<string> {
+  const data = await fetchEnvTokens();
+  return data.access_token;
+}
+
+/**
+ * Gets the current environment token.
+ * Returns null if no token has been fetched yet.
+ */
+export function getCurrentToken(): string | null {
+  return useAuthStore.getState().envTokenData?.access_token || null;
+}
+
+/**
+ * Clears the current environment token.
+ */
+export function clearToken(): void {
+  useAuthStore.getState().clearEnvToken();
+}

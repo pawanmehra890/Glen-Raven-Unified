@@ -11,7 +11,7 @@ export const apiClient = axios.create({
   baseURL: API_CONFIG.BASE_URL,
   // baseURL: '/api', // Use this for local development with proxy
   headers: {
-    'Content-Type': 'application/x-www-form-urlencoded',
+    'Content-Type': 'application/json',
   },
   timeout: 30000, // 30 seconds
 });

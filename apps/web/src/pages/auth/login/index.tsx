@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLogin } from '@glen-raven/shared';
+import { useWebLogin } from '@glen-raven/shared';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import loginBg from '@/assets/images/login-bg.svg';
@@ -16,7 +16,7 @@ const Login = () => {
   const navigate = useNavigate();
 
   const { register, handleSubmit, errors, isSubmitting, agreeValue, setValue } =
-    useLogin({
+    useWebLogin({
       isWeb: true,
       onSuccess: (response: { user: { firstName: string } }) => {
         toast.success(`Welcome back, ${response.user.firstName}!`);

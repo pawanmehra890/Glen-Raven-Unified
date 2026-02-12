@@ -153,6 +153,81 @@ export function buildChangeOrderHeaderPayload(params: {
 }
 
 // ---------------------------------------------------------------------------
+// Carrier / shipping (Order root + HeaderCharges + Extn)
+// ---------------------------------------------------------------------------
+
+/** Resolved carrier selection for GRBFFChangeOrder */
+export interface CarrierSelectionInput {
+  scacAndServiceKey: string;
+  scacAndService: string;
+  scac: string;
+  freightTerms: string;
+  chargeAmount: string;
+  saturdayDelivery: boolean;
+}
+
+/**
+ * Build GRBFFChangeOrder payload for carrier/shipping selection
+ * Matches GRBFFChangeOrder root-level and HeaderCharges structure
+ */
+export function buildChangeOrderCarrierPayload(params: {
+  orderHeaderKey: string;
+  carrier: CarrierSelectionInput;
+  override?: string;
+  orderLineKeys?: string[];
+  ignoreOrdering?: string;
+}): ChangeOrderPayload {
+  const {
+    orderHeaderKey,
+    carrier,
+    override = 'Y',
+    orderLineKeys,
+    ignoreOrdering = 'Y',
+  } = params;
+
+  const payload: ChangeOrderPayload = {
+    OrderHeaderKey: orderHeaderKey,
+    IgnoreOrdering: ignoreOrdering,
+    Override: override,
+    FreightTerms: carrier.freightTerms,
+    SCAC: carrier.scac,
+    ScacAndService: carrier.scacAndService,
+    ScacAndServiceKey: carrier.scacAndServiceKey,
+    isShippingChargeApplied: 'true',
+    HeaderCharges: {
+      HeaderCharge: [
+        {
+          ChargeAmount: carrier.chargeAmount,
+          ChargeCategory: 'Shipping',
+          ChargeCategoryDescription: 'Shipping',
+          ChargeName: 'Shipping',
+          ChargeNameDescription: 'Shipping',
+          IsBillable: 'Y',
+          IsDiscount: 'N',
+          IsManual: 'Y',
+          IsShippingCharge: 'Y',
+        },
+      ],
+    },
+    Extn: {
+      ExtnTerms: carrier.freightTerms,
+      RateShopCharge: carrier.chargeAmount,
+      SaturdayDelivery: carrier.saturdayDelivery ? 'True' : 'False',
+    },
+  };
+
+  if (orderLineKeys?.length) {
+    payload.OrderLines = {
+      OrderLine: orderLineKeys.map(key => ({
+        OrderLineKey: key,
+      })),
+    };
+  }
+
+  return payload;
+}
+
+// ---------------------------------------------------------------------------
 // Special services (Order.SpecialServices)
 // ---------------------------------------------------------------------------
 

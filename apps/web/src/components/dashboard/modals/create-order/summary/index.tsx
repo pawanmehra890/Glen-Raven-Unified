@@ -1,11 +1,17 @@
 import Modal from '@/components/dashboard/Modal';
 import DataTableList from '@/components/dashboard/table/data-table-list';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import PaymentModal from '@/components/dashboard/modals/payment';
+import { useOrderList } from '@glen-raven/shared/hooks/orders';
+import { mockOrderHeaderKey } from '@glen-raven/shared/mocks';
+
 interface SummaryModalProps {
   open: boolean;
   onClose: () => void;
+  /** When provided, fetches order from GRBFFGetOrderList; otherwise mock key is used */
+  orderHeaderKey?: string;
 }
+
 interface LineItem {
   id: string;
   productId: string;
@@ -30,39 +36,69 @@ interface OrderTotal {
   grandTotal: number;
 }
 
-const SummaryModal = ({ open, onClose }: SummaryModalProps) => {
+const SummaryModal = ({
+  open,
+  onClose,
+  orderHeaderKey = mockOrderHeaderKey,
+}: SummaryModalProps) => {
   const [openPaymentModal, setOpenPaymentModal] = useState(false);
 
-  // Sample data - replace with actual data from props or state
-  const [lineItems] = useState<LineItem[]>([
-    {
-      id: '1',
-      productId: 'PROD-001',
-      productName: 'Sunbrella® Transcend Upholstery',
-      quantity: 10,
-      netPrice: 1250.0,
-    },
-  ]);
+  const { mutate: fetchOrder, data: orderData, isSubmitting } = useOrderList({
+    onError: error => console.error('Failed to load order:', error),
+  });
 
-  const [headerCharges] = useState<HeaderLevelCharge[]>([
-    {
-      id: '1',
-      shippingCost: 50.0,
-      handlingFees: 25.0,
-      orderLevelDiscount: -100.0,
-      additionalFees: 15.0,
-    },
-  ]);
+  const lineItems = useMemo((): LineItem[] => {
+    const order = orderData?.Order?.[0];
+    const lines = order?.OrderLines?.OrderLine ?? [];
+    return lines.map((line, i) => ({
+      id: line.OrderLineKey,
+      productId: line.Item?.ItemID ?? '',
+      productName: line.Item?.ItemDesc ?? '',
+      quantity: parseFloat(line.OrderedQty ?? '0') || 0,
+      netPrice: parseFloat(line.LinePriceInfo?.UnitPrice ?? '0') || 0,
+    }));
+  }, [orderData]);
 
-  const [orderTotal] = useState<OrderTotal[]>([
-    {
-      id: '1',
-      subTotal: 1250.0,
-      totalAdjustment: -10.0,
-      taxes: 125.0,
-      grandTotal: 1365.0,
-    },
-  ]);
+  const headerCharges = useMemo((): HeaderLevelCharge[] => {
+    const order = orderData?.Order?.[0];
+    const charges = order?.HeaderCharges?.HeaderCharge ?? [];
+    const overall =
+      order?.OverallTotals?.OverallChargeTotals?.OverallChargeTotal ?? [];
+    const shippingEntry = overall.find(c => c.ChargeCategory === 'Shipping');
+    const discountEntry = overall.find(c => c.ChargeCategory === 'DISCOUNT');
+    const shipping = parseFloat(shippingEntry?.GrandCharges ?? '0') || 0;
+    const discount = parseFloat(discountEntry?.GrandDiscount ?? '0') || 0;
+    return [
+      {
+        id: '1',
+        shippingCost: shipping,
+        handlingFees: 0,
+        orderLevelDiscount: -discount,
+        additionalFees: 0,
+      },
+    ];
+  }, [orderData]);
+
+  const orderTotal = useMemo((): OrderTotal[] => {
+    const order = orderData?.Order?.[0];
+    const totals = order?.OverallTotals;
+    if (!totals) return [];
+    return [
+      {
+        id: '1',
+        subTotal: parseFloat(totals.LineSubTotal ?? '0') || 0,
+        totalAdjustment: -(parseFloat(totals.GrandDiscount ?? '0') || 0),
+        taxes: parseFloat(totals.GrandTax ?? '0') || 0,
+        grandTotal: parseFloat(totals.GrandTotal ?? '0') || 0,
+      },
+    ];
+  }, [orderData]);
+
+  useEffect(() => {
+    if (open && orderHeaderKey) {
+      fetchOrder({ OrderHeaderKey: orderHeaderKey });
+    }
+  }, [open, orderHeaderKey, fetchOrder]);
 
   const handleClose = () => {
     onClose();
@@ -90,6 +126,9 @@ const SummaryModal = ({ open, onClose }: SummaryModalProps) => {
         onConfirm={handleNext}
       >
         <div className="space-y-6">
+          {isSubmitting && (
+            <p className="text-sm text-muted-foreground">Loading order...</p>
+          )}
           {/* line level summary */}
           <DataTableList<LineItem>
             title="Line Level Summary"

@@ -8,6 +8,8 @@ import {
 } from '../mocks/line-level-data';
 import { getMockSpecialServicesListResponse } from '../mocks/special-services-data';
 import { getMockCarrierServiceListResponse } from '../mocks/carrier-services-data';
+import { getMockFreightTermsListResponse } from '../mocks/freight-terms-data';
+import { getMockOrderListResponse } from '../mocks/order-list-data';
 
 import { apiClient } from './index';
 
@@ -462,13 +464,17 @@ export const getCarrierServiceList = async (
 };
 
 /**
- * Gets freight terms list
+ * Gets freight terms list (GRBFFGetFreightTermsList)
  * @param payload - The freight terms list request payload
  * @returns The freight terms list response
  */
 export const getFreightTermsList = async (
   payload: OrderTypes.FreightTermsListPayload
 ): Promise<OrderTypes.FreightTermsListResponse> => {
+  if (USE_LINE_LEVEL_MOCK) {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    return getMockFreightTermsListResponse();
+  }
   const { data } = await apiClient.post<OrderTypes.FreightTermsListResponse>(
     API_ENDPOINTS.ORDERS.GET_FREIGHT_TERMS_LIST,
     payload
@@ -477,13 +483,19 @@ export const getFreightTermsList = async (
 };
 
 /**
- * Gets order list
- * @param payload - The order list request payload
+ * Gets order list (GRBFFGetOrderList)
+ * @param payload - The order list request payload (OrderHeaderKey for single order)
  * @returns The order list response
  */
 export const getOrderList = async (
   payload: OrderTypes.OrderListPayload
 ): Promise<OrderTypes.OrderListResponse> => {
+  if (USE_LINE_LEVEL_MOCK) {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    return getMockOrderListResponse(
+      payload?.OrderHeaderKey ?? payload?.FirstOrderHeaderKey
+    );
+  }
   const { data } = await apiClient.post<OrderTypes.OrderListResponse>(
     API_ENDPOINTS.ORDERS.GET_ORDER_LIST,
     payload

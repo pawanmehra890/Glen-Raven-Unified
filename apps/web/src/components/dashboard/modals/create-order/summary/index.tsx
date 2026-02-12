@@ -1,11 +1,17 @@
 import Modal from '@/components/dashboard/Modal';
 import DataTableList from '@/components/dashboard/table/data-table-list';
-import { Button } from '@/components/ui/button';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import PaymentModal from '@/components/dashboard/modals/payment';
+import { useOrderList } from '@glen-raven/shared/hooks/orders';
+import { mockOrderHeaderKey } from '@glen-raven/shared/mocks';
+
 interface SummaryModalProps {
   open: boolean;
   onClose: () => void;
+  /** When provided, fetches order from GRBFFGetOrderList; otherwise mock key is used */
+  orderHeaderKey?: string;
 }
+
 interface LineItem {
   id: string;
   productId: string;
@@ -66,8 +72,13 @@ const SummaryModal = ({ open, onClose }: SummaryModalProps) => {
     onClose();
   };
 
-  const handleApply = () => {
-    handleClose();
+  const handleNext = () => {
+    setOpenPaymentModal(true);
+  };
+
+  const handlePaymentClose = () => {
+    setOpenPaymentModal(false);
+    onClose();
   };
 
   return (
@@ -80,9 +91,12 @@ const SummaryModal = ({ open, onClose }: SummaryModalProps) => {
         showFooter
         confirmText="Next"
         cancelText="Cancel"
-        onConfirm={handleApply}
+        onConfirm={handleNext}
       >
         <div className="space-y-6">
+          {isSubmitting && (
+            <p className="text-sm text-muted-foreground">Loading order...</p>
+          )}
           {/* line level summary */}
           <DataTableList<LineItem>
             title="Line Level Summary"
@@ -176,6 +190,8 @@ const SummaryModal = ({ open, onClose }: SummaryModalProps) => {
           />
         </div>
       </Modal>
+
+      <PaymentModal open={openPaymentModal} onClose={handlePaymentClose} />
     </>
   );
 };

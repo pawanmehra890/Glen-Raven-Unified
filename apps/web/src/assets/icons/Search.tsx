@@ -1,5 +1,5 @@
 import { JSX } from 'react';
-import { SvgIconProps } from '@glen-raven/shared/types';
+import type { SvgIconProps } from '@glen-raven/shared';
 
 export const SearchIcon = ({
   width = 32,
@@ -21,10 +21,10 @@ export const SearchIcon = ({
       <path
         d="M16.75 16.75L13.1944 13.1944M14.9722 7.86111C14.9722 9.7471 14.223 11.5558 12.8894 12.8894C11.5558 14.223 9.7471 14.9722 7.86111 14.9722C5.97513 14.9722 4.16639 14.223 2.8328 12.8894C1.4992 11.5558 0.75 9.7471 0.75 7.86111C0.75 5.97513 1.4992 4.16639 2.8328 2.8328C4.16639 1.4992 5.97513 0.75 7.86111 0.75C9.7471 0.75 11.5558 1.4992 12.8894 2.8328C14.223 4.16639 14.9722 5.97513 14.9722 7.86111Z"
         stroke="#F4F4F5"
-        stroke-width="1.5"
-        stroke-miterlimit="10"
-        stroke-linecap="round"
-        stroke-linejoin="round"
+        strokeWidth="1.5"
+        strokeMiterlimit="10"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );

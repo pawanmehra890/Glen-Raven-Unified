@@ -55,7 +55,7 @@ const OrdersTable = ({
   onRowClick,
 }: TableComponentProps<OrderRow>) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [selectedOrder, setSelectedOrder] = useState<OrderRow | null>(null);
+  const [_selectedOrder, setSelectedOrder] = useState<OrderRow | null>(null);
 
   const handleRowClick = (rowData: OrderRow) => {
     setSelectedOrder(rowData);

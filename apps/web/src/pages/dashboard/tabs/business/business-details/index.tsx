@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useTabsStore } from '@glen-raven/shared';
+import { useBreadcrumbStore, useTabsStore } from '@glen-raven/shared';
+import { buildFlow } from '@glen-raven/shared/utils';
 import { getTabContent } from '@/utils/tabContentMap';
 import { OrderUserInfo } from '@/components/dashboard/order-tracking';
 import TableSearchHeader from '@/components/dashboard/search/table-search-header';
@@ -130,6 +131,8 @@ const orderData = {
     { label: 'Active', variant: 'active' as const },
   ],
   orderNumber: '4445636',
+  poNumber: '#315156465',
+  paymentTerms: 'Net 30',
   orderStatus: 'confirmed',
   orderDate: new Date('2024-05-28T10:30:00'),
   contactDetails: contactDetailsData.details,
@@ -169,6 +172,8 @@ const contactsData: ContactRow[] = [
 const BusinessDetails = () => {
   const [searchValue, setSearchValue] = useState('');
   const { activeTabId, updateTabContent } = useTabsStore();
+  const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
+  const tabs = useTabsStore(s => s.tabs);
 
   const paymentTerm = orderData.paymentTerms;
 
@@ -198,6 +203,7 @@ const BusinessDetails = () => {
           </Button>
         </div>
       </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] h-[calc(100vh-120px)]">
         <div className="flex flex-col overflow-hidden">
           <div className="mt-[12px]">
@@ -224,7 +230,18 @@ const BusinessDetails = () => {
                 const tabTitle = row['Contact Name'];
                 const content = getTabContent('business-contact');
                 if (content && tabId) {
-                  updateTabContent(tabId, content, tabTitle);
+                  const activeTab = tabs.find(t => t.id === tabId);
+                  
+                  // Build breadcrumb from flow config
+                  const baseBreadcrumb = activeTab?.breadcrumb || [];
+                  const breadcrumb = buildFlow(
+                    'business-contact',
+                    { contactName: tabTitle, tabId },
+                    baseBreadcrumb
+                  );
+                  
+                  setBreadcrumb(breadcrumb);
+                  updateTabContent(tabId, content, tabTitle, breadcrumb);
                 }
               }}
             />

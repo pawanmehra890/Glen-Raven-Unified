@@ -88,7 +88,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
   activeSearchId,
   showUpdateButton = false,
   showBorder = true,
-  searchValue: immediateSearchValue,
+  searchValue: _immediateSearchValue,
 }) => {
   const isControlled = typeof value !== 'undefined';
   const [internal, setInternal] = React.useState(defaultValue ?? '');

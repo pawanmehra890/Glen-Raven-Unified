@@ -32,6 +32,7 @@ export { LocationIcon } from './Location';
 export { SelectedIcon } from './Selected';
 export { ShareIcon } from './Share';
 export { TruckSmallIcon } from './TruckSmall';
+export { DeliveryDateIcon } from './DeliveryDate';
 
 export { Password } from './Password';
 export { Email } from './Email';

@@ -64,7 +64,8 @@ export default function MaterialProductScreen() {
       id: '#603125',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$1,000 - $1,000',
-      image: require('@/assets/images/Product_03.png'),
+      image:
+        'https://cdn.pixabay.com/photo/2017/08/21/22/30/red-2667172_1280.jpg',
       hasNewBadge: true,
       offer: '56% off',
     },
@@ -72,35 +73,40 @@ export default function MaterialProductScreen() {
       id: '#603126',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('@/assets/images/Product_04.png'),
+      image:
+        'https://cdn.pixabay.com/photo/2016/10/17/13/53/velvet-1747666_1280.jpg',
       hasPlusBadge: true,
     },
     {
       id: '#603127',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('@/assets/images/Product_05.png'),
+      image:
+        'https://cdn.pixabay.com/photo/2020/06/04/17/20/fabric-5259680_1280.jpg',
       hasNewBadge: true,
     },
     {
       id: '#603128',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('@/assets/images/Product_06.png'),
+      image:
+        'https://cdn.pixabay.com/photo/2020/06/04/17/21/fabric-5259683_1280.jpg',
       hasNewBadge: true,
     },
     {
       id: '#603125',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$1,000 - $1,000',
-      image: require('@/assets/images/Product_03.png'),
+      image:
+        'https://cdn.pixabay.com/photo/2016/10/17/13/51/navy-blue-1747663_1280.jpg',
       hasNewBadge: true,
     },
     {
       id: '#603126',
       title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
       price: '$17.24 - $19.03',
-      image: require('@/assets/images/Product_04.png'),
+      image:
+        'https://cdn.pixabay.com/photo/2020/06/04/17/25/fabric-5259707_1280.jpg',
       hasNewBadge: true,
       offer: '56% off',
     },

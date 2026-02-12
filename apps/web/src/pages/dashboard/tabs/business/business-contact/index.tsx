@@ -6,7 +6,8 @@ import {
 import TableSearchHeader from '@/components/dashboard/search/table-search-header';
 import { Button } from '@/components/ui/button';
 import { PlusIcon } from '@/assets/icons';
-import { useTabsStore } from '@glen-raven/shared';
+import { useTabsStore, useBreadcrumbStore } from '@glen-raven/shared';
+import { buildFlow } from '@glen-raven/shared/utils';
 import { getTabContent } from '@/utils/tabContentMap';
 import ContactDetailsTable from '@/components/dashboard/table/contact-details-table';
 type ContactDetailsSection = {
@@ -95,7 +96,8 @@ const rowData = [
 
 const BusinessContact = () => {
   const [searchValue, setSearchValue] = useState('');
-  const { activeTabId, updateTabContent } = useTabsStore();
+  const { tabs, activeTabId, updateTabContent } = useTabsStore();
+  const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
 
   const discounts = [
     {
@@ -115,40 +117,49 @@ const BusinessContact = () => {
   return (
     <>
       {/* Order User Info Section */}
+      <div className="flex items-center justify-between bg-[#FFFFFF] py-[18px] px-[24px] border-b border-[#A4A4A429]">
+        <OrderUserInfo
+          customerName={orderData.customerName}
+          customerTags={orderData.customerTags}
+          poNumber={orderData.poNumber}
+          paymentTerms={orderData.paymentTerms}
+          contactDetails={orderData.contactDetails}
+          customerNotes={orderData.customerNotes}
+        />
+        <div className="">
+          <Button
+            variant="tertiary"
+            size="default"
+            onClick={() => {
+              const content = getTabContent('product-search-cart');
+              const draftOrderId = orderData.orderNumber;
+              const tabId = activeTabId;
+              const tabTitle = `Draft Order ID #${draftOrderId}`;
+              if (content && tabId) {
+                const activeTab = tabs.find(t => t.id === tabId);
+                
+                // Build breadcrumb from flow config
+                const baseBreadcrumb = activeTab?.breadcrumb || [];
+                const breadcrumb = buildFlow(
+                  'product-search-cart',
+                  { tabId },
+                  baseBreadcrumb
+                );
+                
+                setBreadcrumb(breadcrumb);
+                updateTabContent(tabId, content, tabTitle, breadcrumb);
+              }
+            }}
+            className="gap-2"
+          >
+            Create Order
+            <PlusIcon className="w-4 h-4" />
+          </Button>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] h-[calc(100vh-100px)]">
         <div className="flex flex-col overflow-hidden">
-          <div className="flex items-center justify-between bg-[#FFFFFF] py-[18px] px-[24px] border-b border-[#A4A4A429]">
-            <OrderUserInfo
-              customerName={orderData.customerName}
-              customerTags={orderData.customerTags}
-              poNumber={orderData.poNumber}
-              paymentTerms={orderData.paymentTerms}
-              contactDetails={orderData.contactDetails}
-              customerNotes={orderData.customerNotes}
-            />
-            <div className="">
-              <Button
-                variant="tertiary"
-                size="default"
-                onClick={() => {
-                  const content = getTabContent('product-search-cart');
-                  const draftOrderId = orderData.orderNumber;
-                  // Use current tab (do NOT create new), just change title + content
-                  const tabId = activeTabId;
-                  const tabTitle = `Draft Order ID #${draftOrderId}`;
-                  if (content && tabId) {
-                    // Replace existing tab content and title only
-                    updateTabContent(tabId, content, tabTitle);
-                  }
-                }}
-                className="gap-2"
-              >
-                Create Order
-                <PlusIcon className="w-4 h-4" />
-              </Button>
-            </div>
-          </div>
-
           <div className="mt-[12px]">
             <TableSearchHeader
               title="All Orders"

@@ -53,7 +53,7 @@ const OrderHeader: React.FC<OrderHeaderProps> = ({
   orderDate,
   orderNotes,
   onOrderNotesClick,
-  dropdownContentWidth,
+  dropdownContentWidth: _dropdownContentWidth,
   className,
 }) => {
   const orderInfoData: OrderInfoData = {

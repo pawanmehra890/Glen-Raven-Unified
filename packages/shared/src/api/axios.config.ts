@@ -2,14 +2,27 @@
 import axios, { AxiosRequestConfig, AxiosError } from 'axios';
 import { API_CONFIG } from '../constants';
 import type { ApiResponse } from '../types';
+import { useAuthStore } from '../stores/auth.store';
 
 /**
  * Create axios instance with default config
  */
 export const apiClient = axios.create({
-  baseURL: `${API_CONFIG.BASE_URL}/${API_CONFIG.VERSION}`,
+  baseURL: API_CONFIG.BASE_URL,
+  // baseURL: '/api', // Use this for local development with proxy
   headers: {
     'Content-Type': 'application/json',
+  },
+  timeout: 30000, // 30 seconds
+});
+
+// Token endpoint: full URL from env, or /token-dev for web dev proxy
+const tokenBaseUrl = process.env.VITE_ENV_TOKEN_URL;
+
+export const apiTokenClient = axios.create({
+  baseURL: tokenBaseUrl,
+  headers: {
+    'Content-Type': 'application/x-www-form-urlencoded',
   },
   timeout: 30000, // 30 seconds
 });
@@ -25,15 +38,31 @@ export function setTokenGetter(getter: () => Promise<string | null>) {
   getAccessToken = getter;
 }
 
+// Environment variables - platform-specific access
+declare const process: any;
+
 /**
- * Request interceptor to add auth token
+ * Request interceptor to add auth tokens
+ * Priority: Static Env Token > User access token > Internal Environment token
  */
 apiClient.interceptors.request.use(
   async config => {
-    const token = await getAccessToken();
+    // Get tokens from Zustand store
+    const { envTokenData } = useAuthStore.getState();
+
+    // Priority order for tokens:
+    // 1. Internal environment token (fetched dynamically)
+    // 2. User access token (from storage)
+    const token =
+      envTokenData?.access_token || (await getAccessToken());
+
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+      console.log('Authorization header set with token');
+    } else {
+      console.warn('No token available for authorization');
     }
+
     return config;
   },
   error => Promise.reject(error)

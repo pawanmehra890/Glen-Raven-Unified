@@ -1,17 +1,35 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage, devtools } from 'zustand/middleware';
-import type { User, AuthResponse } from '../types';
+import type { User, LoginResponse, EnvTokenResponse } from '../types';
+
+/** No-op storage for environments without localStorage (e.g. React Native) */
+const noopStorage = {
+  getItem: () => null,
+  setItem: () => {},
+  removeItem: () => {},
+};
+
+/** Use localStorage on web; noop on React Native (avoids "storage unavailable" warnings) */
+const getAuthStorage = () =>
+  typeof localStorage !== 'undefined' ? localStorage : noopStorage;
 
 interface AuthState {
   user: User | null;
   accessToken: string | null;
   refreshToken: string | null;
   isAuthenticated: boolean;
+  isGuest: boolean;
+
+  // Environment token data (access token is at envTokenData.access_token)
+  envTokenData: EnvTokenResponse | null;
 
   // Actions
-  setAuth: (data: AuthResponse) => void;
+  setAuth: (data: LoginResponse) => void;
   clearAuth: () => void;
   updateUser: (user: Partial<User>) => void;
+  setGuest: (isGuest: boolean) => void;
+  setEnvToken: (data: EnvTokenResponse) => void;
+  clearEnvToken: () => void;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -22,8 +40,10 @@ export const useAuthStore = create<AuthState>()(
         accessToken: null,
         refreshToken: null,
         isAuthenticated: false,
+        isGuest: false,
+        envTokenData: null,
 
-        setAuth: (data: AuthResponse) => {
+        setAuth: (data: LoginResponse) => {
           set({
             user: data.user,
             accessToken: data.accessToken,
@@ -49,15 +69,33 @@ export const useAuthStore = create<AuthState>()(
             });
           }
         },
+
+        setGuest: (isGuest: boolean) => {
+          set({ isGuest });
+        },
+
+        setEnvToken: (data: EnvTokenResponse) => {
+          set({
+            envTokenData: data,
+          });
+        },
+
+        clearEnvToken: () => {
+          set({
+            envTokenData: null,
+          });
+        },
       }),
       {
         name: 'auth-storage',
-        storage: createJSONStorage(() => localStorage),
+        storage: createJSONStorage(getAuthStorage),
         partialize: state => ({
           user: state.user,
-          accessToken: state.accessToken,
-          refreshToken: state.refreshToken,
+          // accessToken: state.accessToken,
+          // refreshToken: state.refreshToken,
           isAuthenticated: state.isAuthenticated,
+          // envToken: state.envTokenData?.access_token,
+          envTokenData: state.envTokenData,
         }),
       }
     ),

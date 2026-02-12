@@ -42,6 +42,9 @@ const CartInProducts = React.lazy(
 const Allocation = React.lazy(
   () => import('@/pages/dashboard/tabs/business/allocation')
 );
+const CustomerSelection = React.lazy(
+  () => import('@/pages/dashboard/tabs/order-customer-selection')
+);
 /**
  * Map of tab IDs to their content components
  * This is used to restore tab content after page refresh
@@ -66,10 +69,26 @@ export const TAB_CONTENT_MAP: Record<string, () => React.ReactNode> = {
 
 /**
  * Get content component for a tab ID
- * Draft order tabs (id starting with "draft-order-") use product-search-cart content
+ *
+ * - Static IDs: direct lookup in TAB_CONTENT_MAP
+ * - Dynamic IDs (prefix-based):
+ *    - draft-order-xxxx       → product-search-cart
+ *    - create-order-xxxx / create-order → create-order
+ *    - business-details-xxxx  → business-details
+ *    - (extend with more prefixes as needed)
  */
 export const getTabContent = (tabId: string): React.ReactNode | null => {
-  const key = tabId.startsWith('draft-order-') ? 'product-search-cart' : tabId;
+  let key = tabId;
+
+  if (tabId.startsWith('draft-order-')) {
+    // key = 'product-search-cart';
+    key = 'create-order';
+  } else if (tabId.startsWith('create-order')) {
+    key = 'create-order';
+  } else if (tabId.startsWith('business-details-')) {
+    key = 'business-details';
+  }
+
   const contentFactory = TAB_CONTENT_MAP[key];
   return contentFactory ? contentFactory() : null;
 };

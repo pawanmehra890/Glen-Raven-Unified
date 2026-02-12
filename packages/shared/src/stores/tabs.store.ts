@@ -1,10 +1,20 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage, devtools } from 'zustand/middleware';
 
+export type BreadcrumbItem = {
+  label: string;
+  /** null = Home, string = tab id to navigate to */
+  tabId: string | null;
+  /** Key for tab content (e.g. 'business-details', 'business-contact', 'product-search-cart') – used when clicking breadcrumb to restore content */
+  contentKey?: string;
+};
+
 export interface ITab {
   id: string;
   title: string;
   content?: React.ReactNode; // Made optional since we can't serialize React nodes
+  breadcrumb?: BreadcrumbItem[];
+  data?: Record<string, any>; // Custom data to store with the tab
 }
 
 interface TabsState {
@@ -16,8 +26,11 @@ interface TabsState {
   updateTabContent: (
     tabId: string,
     content: React.ReactNode,
-    title?: string
+    title?: string,
+    breadcrumb?: BreadcrumbItem[]
   ) => void;
+  updateTabData: (tabId: string, data: Record<string, any>) => void;
+  getTabData: (tabId: string) => Record<string, any> | undefined;
   closeTab: (tabId: string) => void;
   setActiveTabId: (tabId: string | null) => void;
   reorderTabs: (fromIndex: number, toIndex: number) => void;
@@ -34,7 +47,6 @@ export const useTabsStore = create<TabsState>()(
 
         addTab: (tab: ITab) => {
           const { tabs } = get();
-
           // Check if tab already exists
           const existingTabIndex = tabs.findIndex(t => t.id === tab.id);
           if (existingTabIndex !== -1) {
@@ -58,7 +70,8 @@ export const useTabsStore = create<TabsState>()(
         updateTabContent: (
           tabId: string,
           content: React.ReactNode,
-          title?: string
+          title?: string,
+          breadcrumb?: BreadcrumbItem[]
         ) => {
           const { tabs } = get();
           const updatedTabs = tabs.map(t =>
@@ -67,10 +80,30 @@ export const useTabsStore = create<TabsState>()(
                   ...t,
                   content,
                   ...(title ? { title } : {}),
+                  ...(breadcrumb ? { breadcrumb } : {}),
                 }
               : t
           );
           set({ tabs: updatedTabs });
+        },
+
+        updateTabData: (tabId: string, data: Record<string, any>) => {
+          const { tabs } = get();
+          const updatedTabs = tabs.map(t =>
+            t.id === tabId
+              ? {
+                  ...t,
+                  data: { ...t.data, ...data },
+                }
+              : t
+          );
+          set({ tabs: updatedTabs });
+        },
+
+        getTabData: (tabId: string) => {
+          const { tabs } = get();
+          const tab = tabs.find(t => t.id === tabId);
+          return tab?.data;
         },
 
         closeTab: (tabId: string) => {

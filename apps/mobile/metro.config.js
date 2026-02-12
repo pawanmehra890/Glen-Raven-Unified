@@ -1,6 +1,9 @@
 const { getDefaultConfig } = require('expo/metro-config');
 const path = require('path');
 
+// Load .env before Metro/Babel so process.env has env vars for transform-inline-environment-variables
+require('dotenv').config({ path: path.resolve(__dirname, '.env') });
+
 const projectRoot = __dirname;
 const monorepoRoot = path.resolve(projectRoot, '../..');
 

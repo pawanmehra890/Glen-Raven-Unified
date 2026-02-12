@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useAuthStore } from '@glen-raven/shared';
 import {
   Dimensions,
   Image,
@@ -239,6 +240,7 @@ function ExpandableCard({
 export default function ProductDetailsView(props: Props) {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const { isGuest } = useAuthStore();
   const styles = useMemo(() => makeStyles(colors), [colors]);
 
   const {
@@ -621,7 +623,9 @@ export default function ProductDetailsView(props: Props) {
           onPress={onAddToCart}
           style={({ pressed }) => [styles.addBtn, pressed && styles.pressed]}
         >
-          <Text style={styles.addBtnText}>Add To Cart</Text>
+          <Text style={styles.addBtnText}>
+            {isGuest ? 'Login for Price' : 'Add To Cart'}
+          </Text>
           <AddIcon width={18} height={18} color="#ffffff" />
         </Pressable>
       </View>
@@ -830,13 +834,13 @@ const makeStyles = (colors: any) =>
     },
     originalPriceText: {
       fontSize: typography.fontSize.base,
-      fontWeight: typography.fontWeight.regular,
+      fontWeight: typography.fontWeight.normal,
       color: colors['app-text-muted'] || '#737373',
       textDecorationLine: 'line-through',
     },
     originalUnitText: {
       fontSize: typography.fontSize.sm,
-      fontWeight: typography.fontWeight.regular,
+      fontWeight: typography.fontWeight.normal,
       color: colors['app-text-muted'] || '#737373',
     },
 
@@ -862,14 +866,14 @@ const makeStyles = (colors: any) =>
     },
     tableBodyText: {
       fontSize: typography.fontSize.sm,
-      fontWeight: typography.fontWeight.regular,
+      fontWeight: typography.fontWeight.normal,
       color: colors['app-text-muted'] || '#6C6C6C',
       textAlign: 'center',
       marginTop: 4,
     },
     tableBodyTextSep: {
       fontSize: 6,
-      fontWeight: typography.fontWeight.regular,
+      fontWeight: typography.fontWeight.normal,
       color: colors['app-text-muted'] || '#6C6C6C',
       textAlign: 'center',
       marginTop: 4,

@@ -24,15 +24,15 @@ const CustomerCard = ({ item, onClick }: Props) => {
   return (
     <SearchCard onClick={handleClick}>
       {/* Top Row: Company Name and ID */}
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="text-lg font-semibold text-[#333333]">
+      <div className="flex items-center justify-between mb-2">
+        <h3 className="text-base font-semibold text-[#333333]">
           {item.companyName || 'Unknown Company'}
         </h3>
         {item.customerId && (
           <div className="text-right">
-            <div className="text-sm text-gray-500">
+            <div className="text-xs text-gray-500">
               Company ID:
-              <span className="text-sm font-semibold text-[#3F4560]">
+              <span className="text-xs font-semibold text-[#3F4560]">
                 {item.customerId}
               </span>
             </div>

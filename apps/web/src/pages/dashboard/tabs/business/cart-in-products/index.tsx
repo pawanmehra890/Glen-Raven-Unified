@@ -336,7 +336,6 @@ const CartInProducts = () => {
                     }}
                     placeholder="Search Product"
                     title=""
-                    groupHeading="Suggested"
                     emptyMessage="Start typing to search products..."
                     contentWidth={550}
                     buttonInside={true}

@@ -2,33 +2,31 @@ import { useState, useEffect } from 'react';
 import Modal from '@/components/dashboard/Modal';
 import Select from '@/components/input/select';
 import type { SelectOption } from '@/components/input/select';
-import { Input } from '@/components/ui/input';
-import { useTabsStore } from '@glen-raven/shared';
+import { useTabsStore, useBreadcrumbStore } from '@glen-raven/shared';
+import { buildFlow } from '@glen-raven/shared/utils';
+import {
+  useGetCompleteCustomerList,
+  useModifyFulfillmentOptions,
+} from '@glen-raven/shared/hooks/orders';
 import { getTabContent } from '@/utils/tabContentMap';
 
 export type CustomerContactValue = string;
 
-export interface CustomerSelectContactData {
-  customerName: string;
-  contacts: SelectOption[];
+interface SelectedCustomer {
+  id: string;
+  name: string;
 }
 
-const defaultData: CustomerSelectContactData = {
-  customerName: 'Acme Corporation',
-  contacts: [
-    { value: '1', label: 'John Smith' },
-    { value: '2', label: 'Jane Doe' },
-  ],
-};
+interface SelectedContact {
+  id: string;
+  name: string;
+}
 
 type Props = {
   open: boolean;
   onClose: () => void;
   onCancel?: () => void;
   title?: string;
-  data?: CustomerSelectContactData;
-  value?: CustomerContactValue;
-  defaultValue?: CustomerContactValue;
   onAttach?: (contactValue: CustomerContactValue) => void;
 };
 
@@ -37,56 +35,270 @@ const CustomerSelectModal = ({
   onClose,
   onCancel,
   title = 'Select Contact',
-  data = defaultData,
-  value,
-  defaultValue = '',
   onAttach,
 }: Props) => {
   const { activeTabId, updateTabContent, addTab } = useTabsStore();
-  const isControlled = value !== undefined;
-  const [customerName, setCustomerName] = useState(data.customerName);
-  const [contactName, setContactName] = useState<CustomerContactValue>(
-    isControlled ? (value as string) : defaultValue
-  );
+  const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
 
+  const [customerData, setCustomerData] = useState<any[]>([]);
+  const [customersList, setCustomersList] = useState<SelectOption[]>([]);
+  const [contactsList, setContactsList] = useState<SelectOption[]>([]);
+  const [selectedCustomer, setSelectedCustomer] =
+    useState<SelectedCustomer | null>(null);
+  const [selectedContact, setSelectedContact] =
+    useState<SelectedContact | null>(null);
+
+  // Hook to fetch customer list
+  const { mutate: fetchCustomers, isSubmitting: isLoadingCustomers } =
+    useGetCompleteCustomerList({
+      onSuccess: response => {
+        // Store full customer data
+        setCustomerData(response.CustomerList.Customer);
+
+        // Convert API response to SelectOption format
+        const customerOptions: SelectOption[] =
+          response.CustomerList.Customer.map((customer: any) => ({
+            value: customer.OrganizationCode,
+            label: customer.OrganizationName,
+          }));
+        setCustomersList(customerOptions);
+      },
+      onError: error => {
+        console.error('Error fetching customers:', error);
+      },
+    });
+
+  // Hook to modify fulfillment options
+  const { mutate: modifyFulfillmentOptions, isSubmitting: isModifying } =
+    useModifyFulfillmentOptions({
+      onSuccess: response => {
+        console.log('Fulfillment options modified successfully', response);
+
+        // Now update tab content after successful API call
+        if (!selectedCustomer || !selectedContact) return;
+
+        const tabTitle = `Title`;
+        const content = getTabContent('product-search-cart');
+
+        const tabId = activeTabId!;
+        const finalTabId = activeTabId;
+
+        // Build breadcrumb from flow config
+        const breadcrumb = buildFlow('order-from-customer', {
+          companyName: selectedCustomer.name,
+          contactName: selectedContact.name,
+          tabId: finalTabId!,
+        });
+
+        if (content) {
+          setBreadcrumb(breadcrumb);
+          if (activeTabId) {
+            updateTabContent(activeTabId, content, tabTitle, breadcrumb);
+          } else {
+            addTab({
+              id: tabId,
+              title: tabTitle,
+              content,
+              breadcrumb,
+            });
+          }
+        }
+        onAttach?.(selectedContact.id);
+        onClose();
+      },
+      onError: (error: Error) => {
+        console.error('Error modifying fulfillment options:', error);
+      },
+    });
+
+  const isApplyDisabled =
+    !selectedCustomer || !selectedContact || isLoadingCustomers || isModifying;
+
+  const handleAttach = () => {
+    if (!selectedCustomer || !selectedContact) return;
+
+    // Find the selected customer data
+    const customer = customerData.find(
+      (c: any) => c.OrganizationCode === selectedCustomer.id
+    );
+
+    // Find the selected contact data
+    const contact = customer?.Contacts?.find(
+      (c: any) => c.ContactID === selectedContact.id
+    );
+
+    if (!customer || !contact) {
+      console.error('Customer or contact data not found');
+      return;
+    }
+
+    // Build the payload for modifyFulfillmentOptions
+    const payload = {
+      BillToID: customer.OrganizationCode || '',
+      BuyerOrganizationCode: customer.BuyerOrganizationCode || '',
+      CustomerContactID: contact.ContactID || '',
+      CustomerEMailID: contact.EmailAddress || '',
+      CustomerFirstName: contact.ContactName?.split(' ')[0] || '',
+      CustomerLastName:
+        contact.ContactName?.split(' ').slice(1).join(' ') || '',
+      CustomerPONo: '',
+      CustomerPhoneNo: contact.PhoneNumber || '',
+      DisplayLocalizedFieldInLocale: 'en_US_EST',
+      DocumentType: '0001',
+      DraftOrderFlag: 'Y',
+      EnterpriseCode: 'TV',
+      IgnoreOrdering: 'Y',
+      OrderHeaderKey: '',
+      OrderNo: '',
+      OrderType: ' ',
+      ShipToID: customer.OrganizationCode || '',
+      TaxExemptFlag: 'N',
+      TaxExemptionCertificate: '',
+      Extn: {
+        ExtnExportToCountry: '',
+        ExtnPreferredDC: 'TE',
+      },
+      PriceInfo: {
+        Currency: 'USD',
+      },
+      PersonInfoBillTo: {
+        AddressLine1: customer.AddressLine1 || '',
+        AddressLine2: customer.AddressLine2 || '',
+        City: customer.City || '',
+        Company: customer.OrganizationName || '',
+        Country: customer.Country || '',
+        CountryDesc: customer.Country || '',
+        DayPhone: customer.PhoneNumber || '',
+        EMailID: customer.EmailAddress || '',
+        FirstName: '',
+        IsCommercialAddress: 'N',
+        LastName: '',
+        PersonInfoKey: '',
+        State: customer.State || '',
+        ZipCode: customer.ZipCode || '',
+        Extn: {
+          ExtnIsTaxExempted: 'N',
+          ExtnTaxExemptExpiryDate: '1900-01-01',
+          ExtnTaxExemptionCertificate: '',
+          ExtnTaxExemptionCode: '',
+        },
+      },
+      PersonInfoSoldTo: {
+        AddressLine1: customer.AddressLine1 || '',
+        City: customer.City || '',
+        Company: customer.OrganizationName || '',
+        Country: customer.Country || '',
+        DayPhone: contact.PhoneNumber || '',
+        EMailID: contact.EmailAddress || '',
+        FirstName: contact.ContactName?.split(' ')[0] || '',
+        IsAddressVerified: 'N',
+        IsCommercialAddress: 'Y',
+        LastName: contact.ContactName?.split(' ').slice(1).join(' ') || '',
+        PersonInfoKey: '',
+        State: customer.State || '',
+        ZipCode: customer.ZipCode || '',
+        Extn: {
+          ExtnIsTaxExempted: 'N',
+          ExtnTaxExemptExpiryDate: '1900-01-01',
+          ExtnTaxExemptionCertificate: '',
+          ExtnTaxExemptionCode: '',
+        },
+      },
+      PersonInfoShipTo: {
+        AddressLine1: customer.AddressLine1 || '',
+        City: customer.City || '',
+        Country: customer.Country || '',
+        DayPhone: contact.PhoneNumber || '',
+        FirstName: contact.ContactName?.split(' ')[0] || '',
+        IsAddressVerified: 'N',
+        IsCommercialAddress: 'Y',
+        PersonInfoKey: '',
+        State: customer.State || '',
+        ZipCode: customer.ZipCode || '',
+        Extn: {
+          ExtnIsTaxExempted: 'N',
+          ExtnTaxExemptExpiryDate: '1900-01-01',
+          ExtnTaxExemptionCertificate: '',
+          ExtnTaxExemptionCode: '',
+        },
+      },
+    };
+
+    // Call the modify fulfillment options API
+    // Tab content will be updated in the onSuccess callback
+    modifyFulfillmentOptions(payload);
+  };
+
+  // Update contacts when customer is selected
+  useEffect(() => {
+    if (!selectedCustomer || !customerData.length) {
+      setContactsList([]);
+      return;
+    }
+
+    // Find the selected customer
+    const customer = customerData.find(
+      (c: any) => c.OrganizationCode === selectedCustomer.id
+    );
+
+    if (customer?.Contacts) {
+      // Convert contacts to SelectOption format
+      const contactOptions: SelectOption[] = customer.Contacts.map(
+        (contact: any) => ({
+          value: contact.ContactID,
+          label: `${contact.ContactName}${contact.Title ? ` - ${contact.Title}` : ''}${contact.IsPrimary === 'Y' ? ' (Primary)' : ''}`,
+        })
+      );
+      setContactsList(contactOptions);
+      // Reset contact selection when customer changes
+      setSelectedContact(null);
+    } else {
+      setContactsList([]);
+    }
+  }, [selectedCustomer, customerData]);
+
+  // Load initial customer data when modal opens
+  useEffect(() => {
+    if (open && customersList.length === 0) {
+      fetchCustomers({
+        Customer: {
+          CallingOrganizationCode: 'TV',
+          MaximumRecords: '10',
+          QueryTimeout: '60',
+          BuyerOrganization: {
+            ComplexQuery: {
+              Operator: 'OR',
+              And: {
+                Or: {
+                  Exp: [
+                    {
+                      Name: 'OrganizationName',
+                      QryType: 'LIKE',
+                      Value: 'DAVID',
+                    },
+                    {
+                      Name: 'OrganizationCode',
+                      QryType: 'LIKE',
+                      Value: 'DAVID',
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        },
+      });
+    }
+  }, [open, customersList.length, fetchCustomers]);
+
+  // Reset state when modal opens
   useEffect(() => {
     if (open) {
-      setCustomerName(data.customerName);
-      setContactName(isControlled ? (value as string) : defaultValue);
+      setSelectedCustomer(null);
+      setSelectedContact(null);
+      setContactsList([]);
     }
-  }, [
-    open,
-    data.customerName,
-    data.contacts,
-    isControlled,
-    value,
-    defaultValue,
-  ]);
-
-  const selected = isControlled ? (value as string) : contactName;
-
-  function handleAttach() {
-    const next = String(selected ?? '').trim();
-    if (!next) return;
-    if (!isControlled) setContactName(next);
-
-    const draftOrderId = Date.now().toString().slice(-7);
-    const tabTitle = `Draft Order ID #${draftOrderId}`;
-    const content = getTabContent('product-search-cart');
-
-    if (content) {
-      if (activeTabId) {
-        // Update existing tab (no new tab)
-        updateTabContent(activeTabId, content, tabTitle);
-      } else {
-        // No tab open (e.g. on home) – add one so draft is visible
-        addTab({ id: 'draft-order', title: tabTitle, content });
-      }
-    }
-
-    onAttach?.(next);
-    onClose();
-  }
+  }, [open]);
 
   return (
     <Modal
@@ -99,18 +311,36 @@ const CustomerSelectModal = ({
       confirmText="Attach"
       cancelText="Cancel"
       onConfirm={handleAttach}
-      confirmDisabled={!selected?.trim()}
+      confirmDisabled={isApplyDisabled}
+      confirmLoading={isModifying}
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-2">
           <label className="block text-sm font-medium text-destructive-text-color">
             Customer Name
           </label>
-          <Input
-            value={customerName}
-            onChange={e => setCustomerName(e.target.value)}
-            placeholder="Customer Name"
-            className="w-full"
+          <Select
+            options={customersList}
+            value={selectedCustomer?.id || ''}
+            onChange={v => {
+              const customer = customersList.find(c => c.value === v);
+              if (customer) {
+                setSelectedCustomer({
+                  id: customer.value,
+                  name: customer.label,
+                });
+              } else {
+                setSelectedCustomer(null);
+              }
+            }}
+            placeholder={
+              isLoadingCustomers
+                ? 'Loading customers...'
+                : 'Search and select customer...'
+            }
+            showSearch={true}
+            showClear={true}
+            disabled={isLoadingCustomers}
           />
         </div>
         <div className="space-y-2">
@@ -118,14 +348,32 @@ const CustomerSelectModal = ({
             Contact Name
           </label>
           <Select
-            options={data.contacts}
-            value={selected}
+            options={contactsList}
+            value={selectedContact?.id || ''}
             onChange={v => {
-              if (!isControlled) setContactName(v ?? '');
+              const contact = contactsList.find(c => c.value === v);
+              if (contact) {
+                setSelectedContact({ id: contact.value, name: contact.label });
+              } else {
+                setSelectedContact(null);
+              }
             }}
-            placeholder="Select"
-            showSearch={false}
+            placeholder={
+              isLoadingCustomers
+                ? 'Loading...'
+                : !selectedCustomer
+                  ? 'Select a customer first'
+                  : contactsList.length === 0
+                    ? 'No contacts available'
+                    : 'Select contact'
+            }
+            showSearch={true}
             showClear={false}
+            disabled={
+              isLoadingCustomers ||
+              !selectedCustomer ||
+              contactsList.length === 0
+            }
           />
         </div>
       </div>

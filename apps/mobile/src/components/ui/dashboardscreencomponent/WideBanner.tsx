@@ -9,6 +9,7 @@ interface WideBannerProps {
   subtitle: string;
   buttonText: string;
   image: any;
+  onPress: () => void;
 }
 const { fontSize, fontWeight } = typography;
 
@@ -17,6 +18,7 @@ const WideBanner: React.FC<WideBannerProps> = ({
   subtitle,
   buttonText,
   image,
+  onPress,
 }) => {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
@@ -26,7 +28,7 @@ const WideBanner: React.FC<WideBannerProps> = ({
       <View style={dynamicStyles.overlay}>
         <Text style={dynamicStyles.title}>{title}</Text>
         <Text style={dynamicStyles.subtitle}>{subtitle}</Text>
-        <TouchableOpacity style={dynamicStyles.button}>
+        <TouchableOpacity onPress={onPress} style={dynamicStyles.button}>
           <Text style={dynamicStyles.buttonText}>{buttonText}</Text>
         </TouchableOpacity>
       </View>

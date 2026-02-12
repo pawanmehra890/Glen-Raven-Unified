@@ -1,12 +1,14 @@
 import { type INavigationItem } from '@/constants/navigation';
 import { cn } from '@/lib/utils';
 import { useTabsStore } from '@glen-raven/shared';
+import type { OnMenuItemClick } from '@/constants/navigation';
 
 interface IMenuItemProps {
   item: INavigationItem;
   isActive: boolean;
   variant?: 'default' | 'bordered' | 'background';
   onAfterClick?: () => void;
+  onMenuItemClick?: OnMenuItemClick;
 }
 
 const MenuItem: React.FC<IMenuItemProps> = ({
@@ -14,6 +16,7 @@ const MenuItem: React.FC<IMenuItemProps> = ({
   isActive,
   variant = 'default',
   onAfterClick,
+  onMenuItemClick,
 }) => {
   const { addTab, goToHome } = useTabsStore();
 
@@ -22,12 +25,15 @@ const MenuItem: React.FC<IMenuItemProps> = ({
   const handleMenuClick = (item: INavigationItem) => {
     if (item.isHome) {
       goToHome();
-    } else if (item.getContent) {
-      addTab({
-        id: item.id,
-        title: item.name.replace('\n', ' '),
-        content: item.getContent(),
-      });
+    } else {
+      onMenuItemClick?.(item.id);
+      if (item.getContent) {
+        addTab({
+          id: item.id,
+          title: item.name.replace('\n', ' '),
+          content: item.getContent(),
+        });
+      }
     }
     onAfterClick?.();
   };

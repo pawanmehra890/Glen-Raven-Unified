@@ -1,26 +1,83 @@
-import AddChargesModal from '@/components/dashboard/modals/create-order/charges';
+import { useEffect, useMemo } from 'react';
+import {
+  useChargeCategoryList,
+  useChangeOrder,
+} from '@glen-raven/shared/hooks/orders';
+import { buildChangeOrderPayload } from '@glen-raven/shared/utils';
+import {
+  mockLineLevelItemDetails,
+  mockOrderHeaderKey,
+  mockOrderLineKey,
+} from '@glen-raven/shared/mocks';
+import AddChargesModal from '@/components/dashboard/modals/create-order/add-charges';
+
+const CHARGE_CATEGORY_PAYLOAD_DISCOUNT = {
+  CallingOrganizationCode: '',
+  DisplayLocalizedFieldInLocale: 'en_US_EST',
+  DocumentType: '',
+  IgnoreOrdering: 'Y',
+  MaximumRecords: '5000',
+  IsDiscount: 'Y' as const,
+};
 
 type AddLineLevelDiscountsModalProps = {
   open: boolean;
   onClose: () => void;
+  orderHeaderKey?: string;
+  orderLineKey?: string;
 };
 
 const AddLineLevelDiscountsModal = ({
   open,
   onClose,
+  orderHeaderKey = mockOrderHeaderKey,
+  orderLineKey = mockOrderLineKey,
 }: AddLineLevelDiscountsModalProps) => {
-  const itemDetails = {
-    image: 'https://placehold.co/80x44',
-    name: 'Sunbrella® Transcend Upholstery54" Overdraw Neon 87002-0006',
-    sku: '743969',
-  };
+  const { mutateAsync: changeOrderMutateAsync } = useChangeOrder('line', {
+    onError: error => console.error('Change order failed:', error),
+  });
 
-  const handleApply = (discounts: any, contactInfo: any) => {
-    console.log('Line Level Discounts Applied:', {
-      discounts,
-      contactInfo,
+  const { mutate: fetchChargeCategories, data: chargeCategoryData } =
+    useChargeCategoryList('line', {
+      onError: error => {
+        console.error('Failed to load charge categories:', error);
+      },
     });
-    onClose(); // optional auto-close
+
+  const chargeCategoryOptions = useMemo(() => {
+    const list = chargeCategoryData?.ChargeCategory;
+    if (!list) return [];
+    return list.map(item => ({
+      value: item.ChargeCategory,
+      label: item.Description,
+    }));
+  }, [chargeCategoryData]);
+
+  useEffect(() => {
+    if (open) {
+      fetchChargeCategories(CHARGE_CATEGORY_PAYLOAD_DISCOUNT);
+    }
+  }, [open, fetchChargeCategories]);
+
+  const itemDetails = mockLineLevelItemDetails;
+
+  const handleApply = async (discounts: any, contactInfo: any) => {
+    const payload = buildChangeOrderPayload({
+      orderHeaderKey,
+      orderLineKey,
+      lineCharges: discounts.map((c: any) => ({
+        chargeCategory: c.chargeCategory,
+        chargeName: c.chargeName,
+        chargeAmount: c.chargeAmount,
+        note: c.note,
+      })),
+      contactInfo: {
+        contactType: contactInfo.contactType,
+        contactDetails: contactInfo.contactDetails,
+      },
+    });
+    await changeOrderMutateAsync(payload);
+    onClose();
   };
 
   return (
@@ -31,6 +88,7 @@ const AddLineLevelDiscountsModal = ({
       type="line-level"
       itemDetails={itemDetails}
       onApply={handleApply}
+      chargeCategoryOptions={chargeCategoryOptions}
     />
   );
 };

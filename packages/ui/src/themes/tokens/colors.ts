@@ -31,7 +31,6 @@ export const lightColors = {
   gray: '#6B7280',
   'gray-foreground': '#FFFFFF',
   border: '#E5E7EB',
-  accountyet: '#A6AAC5',
   'gray-text': '#52525B',
 
   // --- Web Component Colors ---
@@ -60,6 +59,7 @@ export const lightColors = {
   textInputBgColor: '#F2F3F7',
   'bg-gust-bg': '#010E23',
   'new-arrival-bg': '#00C40A',
+  'trivantage-bg': '#D41246',
 
   // --- App Component Colors ---
   // Button
@@ -214,6 +214,7 @@ export const darkColors = {
   textInputBgColor: '#F2F3F7',
   'bg-gust-bg': '#010E23',
   'new-arrival-bg': '#00C40A',
+  'trivantage-bg': '#D41246',
   // --- App Component Colors ---
   // Button
   'app-button-primary-bg': '#001A4D',

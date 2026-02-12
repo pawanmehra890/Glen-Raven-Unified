@@ -3,6 +3,7 @@ import { useState, useCallback } from 'react';
 
 // Category exports
 export * from './auth';
+export * from './environment';
 export * from './utils';
 export * from './saved-searches';
 export * from './tables';
@@ -66,8 +67,8 @@ export function useAsync<T>() {
 /**
  * Hook for debounced value
  */
-export function useDebounce<T>(value: T, delay: number): T {
-  const [debouncedValue, setDebouncedValue] = useState(value);
+export function useDebounce<T>(value: T, _delay: number): T {
+  const [debouncedValue] = useState(value);
 
   // Note: useEffect is imported from 'react' in actual usage
   // This is a simplified version - implement with useEffect in consuming app

@@ -1,3 +1,6 @@
+// Load .env into process.env so transform-inline-environment-variables can inline them
+require('dotenv').config({ path: require('path').resolve(__dirname, '.env') });
+
 module.exports = function (api) {
   api.cache(true);
   return {

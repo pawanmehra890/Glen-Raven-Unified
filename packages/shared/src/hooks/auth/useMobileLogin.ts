@@ -1,7 +1,11 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { loginMobileSchema, LoginMobileSchema, type LoginMobileFormData } from '../../schemas';
+import {
+  loginMobileSchema,
+  LoginMobileSchema,
+  type LoginMobileFormData,
+} from '../../schemas';
 import { mob_login } from '../../api/auth';
 import type { LoginResponse, UserRole } from '../../types';
 import { useAuthStore } from '../../stores';
@@ -14,49 +18,49 @@ const mockUsers: Array<{
   lastName: string;
   role: UserRole;
 }> = [
-    {
-      id: '1',
-      email: 'call-center@acuver.com',
-      firstName: 'Call Center',
-      lastName: 'User',
-      role: 'call-center',
-    },
-    {
-      id: '2',
-      email: 'inventory-control@acuver.com',
-      firstName: 'Inventory Control',
-      lastName: 'User',
-      role: 'inventory-control',
-    },
-    {
-      id: '3',
-      email: 'planning@acuver.com',
-      firstName: 'Planning',
-      lastName: 'User',
-      role: 'planning',
-    },
-    {
-      id: '4',
-      email: 'credit-control@acuver.com',
-      firstName: 'Credit Control',
-      lastName: 'User',
-      role: 'credit-control',
-    },
-    {
-      id: '5',
-      email: 'inside-sales@acuver.com',
-      firstName: 'Inside Sales',
-      lastName: 'User',
-      role: 'inside-sales',
-    },
-    {
-      id: '6',
-      email: 'it-team@acuver.com',
-      firstName: 'IT Team',
-      lastName: 'User',
-      role: 'it-team',
-    },
-  ];
+  {
+    id: '1',
+    email: 'call-center@acuver.com',
+    firstName: 'Call Center',
+    lastName: 'User',
+    role: 'call-center',
+  },
+  {
+    id: '2',
+    email: 'inventory-control@acuver.com',
+    firstName: 'Inventory Control',
+    lastName: 'User',
+    role: 'inventory-control',
+  },
+  {
+    id: '3',
+    email: 'planning@acuver.com',
+    firstName: 'Planning',
+    lastName: 'User',
+    role: 'planning',
+  },
+  {
+    id: '4',
+    email: 'credit-control@acuver.com',
+    firstName: 'Credit Control',
+    lastName: 'User',
+    role: 'credit-control',
+  },
+  {
+    id: '5',
+    email: 'inside-sales@acuver.com',
+    firstName: 'Inside Sales',
+    lastName: 'User',
+    role: 'inside-sales',
+  },
+  {
+    id: '6',
+    email: 'it-team@acuver.com',
+    firstName: 'IT Team',
+    lastName: 'User',
+    role: 'it-team',
+  },
+];
 
 // Mock login function for testing purposes (used for mock emails only)
 const mockLogin = async (data: LoginMobileFormData): Promise<LoginResponse> => {
@@ -101,7 +105,7 @@ interface UseLoginOptions {
   useMock?: boolean; // Option to use mock data for testing
 }
 
-export function mobLogin(options?: UseLoginOptions) {
+export function useMobileLogin(options?: UseLoginOptions) {
   const schema = options?.isWeb ? LoginMobileSchema : loginMobileSchema;
   const setAuth = useAuthStore(state => state.setAuth);
 

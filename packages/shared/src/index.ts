@@ -13,7 +13,7 @@ export * from './logger';
 export * from './formatters';
 export * from './stores';
 export * from './config';
- 
+
 // ============================================
 // Type-Only Exports
 // ============================================
@@ -22,5 +22,5 @@ export type { SvgIconProps } from './types/ui';
 // ============================================
 // Named Exports
 // ============================================
-export { useLogin, mobLogin } from './hooks/auth';
+export { useLogin, useMobileLogin } from './hooks/auth';
 export { Logger } from './logger';

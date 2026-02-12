@@ -6,24 +6,19 @@ import QuickLinks from '@/components/layouts/dashboard/leftsidebar/quick-links';
 import Divider from '@/components/divider';
 import { ChevronRightIcon } from '@/assets/icons';
 import Status from '@/components/layouts/dashboard/leftsidebar/status';
-import type { OnMenuItemClick } from '@/constants/navigation';
 
-interface ILeftSidebarProps {
-  onMenuItemClick?: OnMenuItemClick;
-}
-
-const LeftSidebar: React.FC<ILeftSidebarProps> = ({ onMenuItemClick }) => {
+const LeftSidebar = () => {
   const [showDrawer, setShowDrawer] = useState<boolean>(false);
 
   return (
     <aside className="w-32 relative bg-white">
       <div className="h-[calc(100vh-48px)] px-3 py-5 border-r-[0.50px] border-slate-200 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-        <Menus onMenuItemClick={onMenuItemClick} />
+        <Menus />
 
         {/* Divider */}
         <Divider className="my-5" />
 
-        <QuickLinks onMenuItemClick={onMenuItemClick} />
+        <QuickLinks />
 
         <Status />
       </div>
@@ -36,12 +31,7 @@ const LeftSidebar: React.FC<ILeftSidebarProps> = ({ onMenuItemClick }) => {
         <ChevronRightIcon className="w-5 h-5 text-tertiary-foreground" />
       </button>
 
-      {showDrawer && (
-        <LeftSidebarDrawer
-          setShowDrawer={setShowDrawer}
-          onMenuItemClick={onMenuItemClick}
-        />
-      )}
+      {showDrawer && <LeftSidebarDrawer setShowDrawer={setShowDrawer} />}
     </aside>
   );
 };

@@ -1,14 +1,13 @@
 import { type INavigationItem } from '@/constants/navigation';
 import { cn } from '@/lib/utils';
 import { useTabsStore } from '@glen-raven/shared';
-import type { OnMenuItemClick } from '@/constants/navigation';
+import { SpinnerIcon } from '@/assets/icons';
 
 interface IMenuItemProps {
   item: INavigationItem;
   isActive: boolean;
   variant?: 'default' | 'bordered' | 'background';
   onAfterClick?: () => void;
-  onMenuItemClick?: OnMenuItemClick;
 }
 
 const MenuItem: React.FC<IMenuItemProps> = ({
@@ -16,32 +15,29 @@ const MenuItem: React.FC<IMenuItemProps> = ({
   isActive,
   variant = 'default',
   onAfterClick,
-  onMenuItemClick,
 }) => {
   const { addTab, goToHome } = useTabsStore();
 
   const IconComponent = item.icon;
 
-  const handleMenuClick = (item: INavigationItem) => {
+  const handleMenuClick = async (item: INavigationItem) => {
     if (item.isHome) {
       goToHome();
+      onAfterClick?.();
     } else {
-      onMenuItemClick?.(item.id);
-      if (item.getContent) {
-        addTab({
-          id: item.id,
-          title: item.name.replace('\n', ' '),
-          content: item.getContent(),
-        });
+      // Call onClick handler if provided
+      if (item.onClick) {
+        await item.onClick(addTab);
+        onAfterClick?.();
       }
     }
-    onAfterClick?.();
   };
 
   return (
     <button
       onClick={() => handleMenuClick(item)}
-      className="self-stretch flex flex-col justify-start items-center gap-1.5 group"
+      disabled={item.disabled || item.loading}
+      className="self-stretch flex flex-col justify-start items-center gap-1.5 group disabled:opacity-50 disabled:cursor-not-allowed"
     >
       <div className="self-stretch inline-flex justify-center items-center gap-1.5">
         <div
@@ -51,15 +47,29 @@ const MenuItem: React.FC<IMenuItemProps> = ({
             variant === 'bordered' &&
               'shadow-[0px_0px_5px_0px_rgba(0,0,0,0.08)]',
             variant === 'background' && 'bg-gray-100',
-            isActive ? 'bg-tertiary' : 'group-hover:bg-tertiary'
+            isActive ? 'bg-tertiary' : 'group-hover:bg-tertiary',
+            (item.disabled || item.loading) && 'cursor-not-allowed'
           )}
         >
-          <IconComponent
-            className={cn([
-              'w-5 h-5 group-hover:text-tertiary-foreground transition-all',
-              isActive ? 'text-tertiary-foreground' : '',
-            ])}
-          />
+          {item.loading ? (
+            <SpinnerIcon
+              className={cn([
+                'w-5 h-5 animate-spin',
+                isActive
+                  ? 'text-tertiary-foreground'
+                  : 'text-gray-500 group-hover:text-tertiary-foreground transition-all',
+              ])}
+              width={20}
+              height={20}
+            />
+          ) : IconComponent ? (
+            <IconComponent
+              className={cn([
+                'w-5 h-5 group-hover:text-tertiary-foreground transition-all',
+                isActive ? 'text-tertiary-foreground' : '',
+              ])}
+            />
+          ) : null}
         </div>
       </div>
       <p

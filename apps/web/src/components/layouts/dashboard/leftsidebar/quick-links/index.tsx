@@ -1,13 +1,9 @@
-import { getActionItems, type INavigationItem } from '@/constants/navigation';
+import { type INavigationItem } from '@/constants/navigation';
 import { useAuthStore, useTabsStore } from '@glen-raven/shared';
 import MenuItem from '@/components/layouts/dashboard/leftsidebar/menu-item';
-import type { OnMenuItemClick } from '@/constants/navigation';
+import { useActionItems } from '@/hooks';
 
-interface IQuickLinksProps {
-  onMenuItemClick?: OnMenuItemClick;
-}
-
-const QuickLinks: React.FC<IQuickLinksProps> = ({ onMenuItemClick }) => {
+const QuickLinks = () => {
   const { activeTabId } = useTabsStore();
   const authUser = useAuthStore(state => state.user);
 
@@ -18,11 +14,10 @@ const QuickLinks: React.FC<IQuickLinksProps> = ({ onMenuItemClick }) => {
     return activeTabId === item.id;
   };
 
-  const actionItems = getActionItems(authUser?.role || '');
+  const actionItems = useActionItems(authUser?.role || '');
 
-  if (!actionItems || actionItems.length === 0) {
-    return null; // Don't render the section if there are no action items
-  }
+  // Don't render the section if there are no action items
+  if (!actionItems || actionItems.length === 0) return null;
 
   return (
     <div className="self-stretch flex flex-col justify-start items-center gap-4 mb-2">
@@ -36,7 +31,6 @@ const QuickLinks: React.FC<IQuickLinksProps> = ({ onMenuItemClick }) => {
               item={item}
               isActive={isActive}
               variant="background"
-              onMenuItemClick={onMenuItemClick}
             />
           );
         })}

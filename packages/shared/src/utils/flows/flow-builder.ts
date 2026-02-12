@@ -3,7 +3,7 @@ import { FLOWS } from './flow-config';
 
 /**
  * Flow Builder
- * 
+ *
  * Simple utility to build breadcrumb trails from flow definitions.
  * Just pass the flow ID and dynamic params, get back the complete breadcrumb.
  */
@@ -20,17 +20,17 @@ function replacePlaceholders(template: string, params: FlowParams): string {
 
 /**
  * Build breadcrumb trail from flow definition
- * 
+ *
  * @param flowId - The flow ID from FLOWS config
  * @param params - Dynamic parameters to replace placeholders
  * @param parentBreadcrumb - Optional parent breadcrumb (for nested flows)
  * @returns Complete breadcrumb trail
- * 
+ *
  * @example
  * // Simple flow
  * buildFlow('business-details', { companyName: 'Acme Corp', tabId: 'tab-123' })
  * // Returns: [Home, Customers, Acme Corp]
- * 
+ *
  * @example
  * // Nested flow
  * buildFlow('business-contact', { contactName: 'John Doe', tabId: 'tab-123' }, parentBreadcrumb)

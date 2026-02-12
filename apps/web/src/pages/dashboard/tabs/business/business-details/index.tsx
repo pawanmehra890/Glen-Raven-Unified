@@ -231,7 +231,7 @@ const BusinessDetails = () => {
                 const content = getTabContent('business-contact');
                 if (content && tabId) {
                   const activeTab = tabs.find(t => t.id === tabId);
-                  
+
                   // Build breadcrumb from flow config
                   const baseBreadcrumb = activeTab?.breadcrumb || [];
                   const breadcrumb = buildFlow(
@@ -239,7 +239,7 @@ const BusinessDetails = () => {
                     { contactName: tabTitle, tabId },
                     baseBreadcrumb
                   );
-                  
+
                   setBreadcrumb(breadcrumb);
                   updateTabContent(tabId, content, tabTitle, breadcrumb);
                 }

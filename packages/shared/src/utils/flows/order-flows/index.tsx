@@ -13,7 +13,11 @@ export const ORDER_FLOWS: Record<string, FlowDefinition> = {
     contentKey: 'draft-order',
     steps: [
       { label: 'Home', tabId: null },
-      { label: 'Draft Order ID #{orderNumber}', tabId: '{tabId}', contentKey: 'draft-order' },
+      {
+        label: 'Draft Order ID #{orderNumber}',
+        tabId: '{tabId}',
+        contentKey: 'draft-order',
+      },
     ],
   },
 
@@ -25,7 +29,11 @@ export const ORDER_FLOWS: Record<string, FlowDefinition> = {
     steps: [
       { label: 'Home', tabId: null },
       { label: 'Orders', tabId: null },
-      { label: 'Order #{orderNumber}', tabId: '{tabId}', contentKey: 'order-details' },
+      {
+        label: 'Order #{orderNumber}',
+        tabId: '{tabId}',
+        contentKey: 'order-details',
+      },
     ],
   },
 
@@ -47,7 +55,11 @@ export const ORDER_FLOWS: Record<string, FlowDefinition> = {
     contentKey: 'order-tracking',
     steps: [
       { label: 'Home', tabId: null },
-      { label: 'Order Tracking', tabId: '{tabId}', contentKey: 'order-tracking' },
+      {
+        label: 'Order Tracking',
+        tabId: '{tabId}',
+        contentKey: 'order-tracking',
+      },
     ],
   },
 };

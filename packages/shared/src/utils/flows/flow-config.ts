@@ -4,12 +4,12 @@ import { ORDER_FLOWS } from './order-flows';
 
 /**
  * Flow Configuration Registry
- * 
+ *
  * All flows are organized by category in separate folders:
  * - business-flows/  → Customer & business related flows
  * - order-flows/     → Order related flows
  * - return-flows/    → Return related flows
- * 
+ *
  * This is the central registry that combines all flows.
  */
 

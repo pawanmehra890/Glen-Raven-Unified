@@ -1,8 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import type {
-  OrderListPayload,
-  OrderListResponse,
-} from '../../types/orders';
+import type { OrderListPayload, OrderListResponse } from '../../types/orders';
 import { getOrderList } from '@glen-raven/shared/api/order';
 
 interface UseOrderListOptions {

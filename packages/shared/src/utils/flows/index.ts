@@ -1,8 +1,8 @@
 /**
  * Flow System
- * 
+ *
  * Configuration-driven breadcrumb flow system organized by categories.
- * 
+ *
  * Structure:
  * - base.ts              → Common breadcrumb items
  * - types.ts             → Flow type definitions
@@ -11,10 +11,10 @@
  * - business-flows/      → Business & customer flows
  * - order-flows/         → Order related flows
  * - return-flows/        → Return related flows
- * 
+ *
  * @example
  * import { buildFlow } from '@glen-raven/shared/utils';
- * 
+ *
  * // Use any flow from any category
  * const breadcrumb = buildFlow('business-details', {
  *   companyName: 'Acme Corp',

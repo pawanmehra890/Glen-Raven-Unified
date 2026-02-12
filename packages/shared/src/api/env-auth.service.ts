@@ -8,7 +8,6 @@ declare const process: any;
 
 const ENV_CLIENT_ID = process.env.VITE_ENV_CLIENT_ID || '';
 const ENV_CLIENT_SECRET = process.env.VITE_ENV_CLIENT_SECRET || '';
-const ENV_STATIC_TOKEN = process.env.VITE_ENV_STATIC_TOKEN || '';
 
 /**
  * Fetches the environment access token for the application.
@@ -16,12 +15,6 @@ const ENV_STATIC_TOKEN = process.env.VITE_ENV_STATIC_TOKEN || '';
  * This token is required for all API calls to the backend.
  */
 export async function fetchEnvironmentToken(): Promise<string> {
-  // If a static token is provided in .env, use it and skip fetching
-  if (ENV_STATIC_TOKEN) {
-    console.log('[EnvAuth] Using static environment token from .env');
-    return ENV_STATIC_TOKEN;
-  }
-
   if (!ENV_CLIENT_ID || !ENV_CLIENT_SECRET) {
     throw new Error(
       'Missing required environment variables (VITE_ENV_CLIENT_ID, VITE_ENV_CLIENT_SECRET). Please check your .env file.'

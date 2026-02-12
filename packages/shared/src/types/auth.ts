@@ -6,10 +6,6 @@ export interface LoginPayload {
   Password: string;
 }
 
-export interface LoginMobilePayload {
-  logonId: string;
-  logonPassword: string;
-}
 
 export interface LoginResponse {
   user: User;

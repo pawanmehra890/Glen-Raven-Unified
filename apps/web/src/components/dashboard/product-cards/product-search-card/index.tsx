@@ -1,12 +1,47 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowOutwardIcon } from '@/assets/icons';
 import {
   type OrderProductDetailProps,
   QuantityAndActions,
 } from '@/components/dashboard/product-cards/product-cart-details';
 import { cn } from '@/lib/utils';
-import { useTabsStore } from '@glen-raven/shared';
+import { useTabsStore, useOrderStore } from '@glen-raven/shared';
+import { 
+  useGetFulfillmentOptionsWrapperService,
+  useReserveAvailableInventoryEx,
+  useModifyFulfillmentOptions,
+} from '@glen-raven/shared/hooks/orders';
+import type {
+  GetFulfillmentOptionsWrapperServiceResponse,
+  ReserveAvailableInventoryExResponse,
+  ModifyFulfillmentOptionsResponse,
+} from '@glen-raven/shared/types/orders';
 import { getTabContent } from '@/utils/tabContentMap';
+
+// Helper to build ShipToAddress payload for GetFulfillmentOptionsWrapperService
+const buildShipToAddressForFulfillment = (addressData: any, customerData: any) => {
+  const fullName = customerData?.customerName || '';
+  const [firstName, ...rest] = fullName.split(' ');
+  const lastName = rest.join(' ');
+
+  return {
+    AddressLine1: addressData?.shipToAddress?.addressLine1 || '21292 FLIPPIN RD',
+    AddressLine2: addressData?.shipToAddress?.addressLine2 || '',
+    City: addressData?.shipToAddress?.city || 'WARSAW',
+    Company: '',
+    Country: addressData?.shipToAddress?.country || 'US',
+    CountryDesc: 'US',
+    DayPhone: customerData?.customerPhone || '',
+    FirstName: firstName || '',
+    IsAddressVerified: 'N',
+    IsCommercialAddress: 'Y',
+    LastName: lastName || '',
+    PersonInfoKey: addressData?.shipToAddress?.personInfoKey || '',
+    State: addressData?.shipToAddress?.state || 'MO',
+    ZipCode: addressData?.shipToAddress?.zipCode || '65355',
+    isHistory: 'N',
+  };
+};
 
 export interface ProductSearchCardProps {
   /** Compact meta shown on the card */
@@ -36,14 +71,212 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   className,
 }) => {
   const { activeTabId, updateTabContent } = useTabsStore();
+  const { currentOrder, customerData, addressData, addCartItem } = useOrderStore();
+  
+  // State to store intermediate API data
+  const [currentProductData, setCurrentProductData] = useState<{
+    itemId: string;
+    quantity: string;
+    tagNumber?: string;
+    shipNode?: string;
+    batchNo?: string;
+  } | null>(null);
+
+  // API Hooks - Same chain as product-cart-details
+  const { mutate: getFulfillmentOptions, isSubmitting: isGettingFulfillment } = 
+    useGetFulfillmentOptionsWrapperService({
+      onSuccess: (fulfillmentResponse: GetFulfillmentOptionsWrapperServiceResponse) => {
+        console.log('✅ [SEARCH CARD] STEP 4.2 SUCCESS: Got fulfillment options');
+        
+        const promiseLine = fulfillmentResponse.PromiseLines?.PromiseLine?.[0];
+        const option = promiseLine?.Options?.Option?.[0];
+        const assignment = option?.Assignments?.Assignment?.[0];
+        const supply = assignment?.Supplies?.Supply;
+        
+        const tagNumber = supply?.TagNumber;
+        const shipNode = supply?.ShipNode;
+        const batchNo = supply?.Tag?.BatchNo;
+        
+        console.log('🏷️ [SEARCH CARD] TagNumber:', tagNumber);
+        console.log('🏢 [SEARCH CARD] ShipNode:', shipNode);
+        
+        setCurrentProductData({
+          itemId: productId,
+          quantity: '2', // Default quantity from search
+          tagNumber,
+          shipNode,
+          batchNo,
+        });
+        
+        if (tagNumber && shipNode) {
+          reserveInventory({
+            AggregateSupplyOfNonRequestedTag: 'N',
+            CheckInventory: 'Y',
+            DisplayLocalizedFieldInLocale: 'en_US_EST',
+            IgnoreOrdering: 'Y',
+            IsIntendToUpdate: 'N',
+            OrganizationCode: 'TV',
+            ReservationParameters: {
+              AllowPartialReservation: 'N',
+              ReservationID: `${currentOrder?.orderHeaderKey}_${Date.now()}`,
+            },
+            ShipToAddress: {
+              State: addressData?.shipToAddress?.state || 'MO',
+            },
+            PromiseLines: {
+              PromiseLine: [{
+                ItemID: productId,
+                LineId: '1',
+                ProductClass: 'A',
+                ReqEndDate: '',
+                ReqStartDate: '',
+                RequiredQty: '2',
+                ShipNode: shipNode,
+                UnitOfMeasure: unitLabel,
+                Tag: {
+                  BatchNo: tagNumber,
+                  LotAttribute1: 'N',
+                  LotNumber: '',
+                  RevisionNo: 'Y',
+                  TagNumber: tagNumber,
+                },
+              }],
+            },
+          });
+        }
+      },
+      onError: (error: Error) => {
+        console.error('❌ [SEARCH CARD] STEP 4.2 FAILED:', error);
+      },
+    });
+
+  const { mutate: reserveInventory, isSubmitting: isReserving } = 
+    useReserveAvailableInventoryEx({
+      onSuccess: (_reserveResponse: ReserveAvailableInventoryExResponse) => {
+        console.log('✅ [SEARCH CARD] STEP 4.3 SUCCESS: Inventory reserved');
+        
+        addLineItem({
+          OrderHeaderKey: currentOrder?.orderHeaderKey || '',
+          EnterpriseCode: 'TV',
+          DocumentType: '0001',
+          OrderLines: {
+            OrderLine: [{
+              OrderedQty: currentProductData?.quantity || '2',
+              DeliveryMethod: 'SHP',
+              ShipNode: currentProductData?.shipNode || 'TE',
+              Item: {
+                ItemID: productId,
+                UnitOfMeasure: unitLabel,
+              },
+              LinePriceInfo: {
+                ListPrice: currentPriceRange.replace('$', ''),
+              },
+              OrderLineReservations: {
+                OrderLineReservation: [{
+                  ReservationID: '',
+                  TagNumber: currentProductData?.tagNumber || '',
+                  Quantity: currentProductData?.quantity || '2',
+                }],
+              },
+            }],
+          },
+        });
+      },
+      onError: (error: Error) => {
+        console.error('❌ [SEARCH CARD] STEP 4.3 FAILED:', error);
+      },
+    });
+
+  const { mutate: addLineItem, isSubmitting: isAddingLineItem } = 
+    useModifyFulfillmentOptions({
+      onSuccess: (_response: ModifyFulfillmentOptionsResponse) => {
+        console.log('✅ [SEARCH CARD] STEP 4.4 SUCCESS: Line item added');
+        
+        // Add item to cart store
+        if (currentProductData) {
+          addCartItem({
+            lineId: Date.now().toString(),
+            itemId: productId,
+            itemName: productName,
+            sku: detail.sku || productId,
+            description: detail.description,
+            quantity: currentProductData.quantity,
+            unitOfMeasure: unitLabel,
+            listPrice: currentPriceRange.replace('$', ''),
+            currentPrice: currentPriceRange.replace('$', ''),
+            lineTotal: (parseFloat(currentPriceRange.replace('$', '')) * parseFloat(currentProductData.quantity)).toFixed(2),
+            deliveryMethod: 'SHP',
+            shipNode: currentProductData.shipNode || 'TE',
+            tagNumber: currentProductData.tagNumber,
+            batchNo: currentProductData.batchNo,
+            reservationId: `${currentOrder?.orderHeaderKey}_${Date.now()}`,
+            imageUrl: detail.mainImage,
+            color: colour,
+            size: size,
+          });
+          
+          console.log('🛒 [SEARCH CARD] Item added to cart store');
+        }
+        
+        // Navigate to cart page
+        const tabId = activeTabId;
+        const content = getTabContent('cart-in-products');
+        if (tabId && content) {
+          updateTabContent(tabId, content);
+        }
+      },
+      onError: (error: Error) => {
+        console.error('❌ [SEARCH CARD] STEP 4.4 FAILED:', error);
+      },
+    });
+
+  const isAddingToCart = isGettingFulfillment || isReserving || isAddingLineItem;
 
   const handleAddToCart = () => {
-    const tabId = activeTabId;
-    const content = getTabContent('cart-in-products');
 
-    if (tabId && content) {
-      updateTabContent(tabId, content);
+    
+    if (!currentOrder?.orderHeaderKey) {
+      console.error('❌ No order found!');
+      return;
     }
+    
+    if (!customerData?.customerId) {
+      console.error('❌ No customer selected!');
+      return;
+    }
+    
+    // Start API chain
+    getFulfillmentOptions({
+      AggregateSupplyOfNonRequestedTag: 'N',
+      DemandType: 'OPEN_ORDER',
+      IgnoreOrdering: '',
+      IgnoreUnpromised: 'N',
+      IsSubstitutionAllowed: 'Y',
+      OrganizationCode: 'TV',
+      SourcingClassification: 'TE',
+      EvaluateOrder: {
+        OrderHeaderKey: currentOrder.orderHeaderKey,
+      },
+      PromiseLines: {
+        PromiseLine: [{
+          ItemID: productId,
+          LineId: '1',
+          ProductClass: 'A',
+          ReqEndDate: '',
+          ReqStartDate: '',
+          RequiredQty: '2',
+          ShipNode: '',
+          UnitOfMeasure: unitLabel,
+        }],
+      },
+      EvaluateOptions: {
+        EvaluateOption: [{
+          DeliveryMethod: 'SHP',
+          OptionNo: '1',
+          ShipToAddress: buildShipToAddressForFulfillment(addressData, customerData),
+        }],
+      },
+    });
   };
 
   return (
@@ -110,6 +343,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
         <QuantityAndActions
           unitLabel={unitLabel}
           onAddToCart={handleAddToCart}
+          isLoading={isAddingToCart}
         />
       </div>
     </div>

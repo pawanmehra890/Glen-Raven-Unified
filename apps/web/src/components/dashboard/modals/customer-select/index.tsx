@@ -9,6 +9,7 @@ import {
   useModifyFulfillmentOptions,
 } from '@glen-raven/shared/hooks/orders';
 import { getTabContent } from '@/utils/tabContentMap';
+import { useOrderStore } from '@glen-raven/shared/stores/order.store';
 
 export type CustomerContactValue = string;
 
@@ -39,7 +40,13 @@ const CustomerSelectModal = ({
 }: Props) => {
   const { activeTabId, updateTabContent, addTab } = useTabsStore();
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
+  const { 
+    setCurrentOrder: storeCurrentOrder, 
+    setCustomerData: storeCustomerData, 
+    setAddressData: storeAddressData 
+  } = useOrderStore();
 
+  
   const [customerData, setCustomerData] = useState<any[]>([]);
   const [customersList, setCustomersList] = useState<SelectOption[]>([]);
   const [contactsList, setContactsList] = useState<SelectOption[]>([]);
@@ -47,6 +54,7 @@ const CustomerSelectModal = ({
     useState<SelectedCustomer | null>(null);
   const [selectedContact, setSelectedContact] =
     useState<SelectedContact | null>(null);
+
 
   // Hook to fetch customer list
   const { mutate: fetchCustomers, isSubmitting: isLoadingCustomers } =
@@ -72,12 +80,111 @@ const CustomerSelectModal = ({
   const { mutate: modifyFulfillmentOptions, isSubmitting: isModifying } =
     useModifyFulfillmentOptions({
       onSuccess: response => {
-        console.log('Fulfillment options modified successfully', response);
+        console.log('✅ STEP 3 SUCCESS: Customer attached to order');
+        console.log('📥 ModifyFulfillmentOptions Response:', response);
+        console.log('📋 OrderHeaderKey:', response.OrderHeaderKey);
 
         // Now update tab content after successful API call
         if (!selectedCustomer || !selectedContact) return;
 
-        const tabTitle = `Title`;
+        // Find the full customer and contact data
+        const customer = customerData.find(
+          (c: any) => c.OrganizationCode === selectedCustomer.id
+        );
+        const contact = customer?.CustomerContactList?.CustomerContact?.find(
+          (c: any) => c.CustomerContactID === selectedContact.id
+        );
+
+        if (!customer || !contact) return;
+
+        // Get addresses
+        const billToAddress = contact.DefaultBillToAddress || customer.DefaultBillToAddress;
+        const shipToAddress = contact.DefaultShipToAddress || customer.DefaultShipToAddress;
+        const soldToAddress = contact.DefaultSoldToAddress || customer.DefaultSoldToAddress;
+
+        // Store order data in order store
+        storeCurrentOrder({
+          orderHeaderKey: response.OrderHeaderKey || '202601271233086557266055', // From API response
+          orderNo: 'Y105224646', // Will come from createDraftOrder API
+          orderDate: new Date(),
+          orderStatus: 'draft',
+          poNumber: '#315156465',
+          paymentTerms: 'Net 30',
+          fulfillmentMethod: 'shipping',
+          documentType: '0001',
+          enterpriseCode: 'TV',
+        });
+
+        // Store customer data
+        storeCustomerData({
+          customerName: `${contact.FirstName || ''} ${contact.LastName || ''}`.trim() || customer.OrganizationName,
+          customerEmail: contact.EmailID || '',
+          customerPhone: contact.DayPhone || '',
+          customerId: customer.CustomerID,
+          organizationCode: customer.OrganizationCode,
+          organizationName: customer.OrganizationName,
+          customerTags: [
+            { label: 'Trivantage +', variant: 'trivant' as const },
+            { label: 'Active', variant: 'active' as const },
+          ],
+          contactDetails: [
+            { label: 'Email ID', value: contact.EmailID || 'N/A' },
+            { label: 'Contact No', value: contact.DayPhone || 'N/A' },
+            { 
+              label: 'Billing Address', 
+              value: billToAddress 
+                ? `${billToAddress.AddressLine1}, ${billToAddress.City}, ${billToAddress.State} ${billToAddress.ZipCode}`
+                : 'N/A'
+            },
+            { label: 'Customer Since', value: '10-10-2022' },
+          ],
+          customerNotes: [
+            {
+              label: 'Customer prefers email communication for all order updates.',
+              value: new Date().toLocaleDateString('en-US'),
+            },
+            {
+              label: '+ Add More',
+              value: '',
+              onClick: () => console.log('Add note'),
+            },
+          ],
+        });
+
+        // Store address data
+        if (billToAddress && shipToAddress && soldToAddress) {
+          storeAddressData({
+            billToAddress: {
+              addressLine1: billToAddress.AddressLine1,
+              addressLine2: billToAddress.AddressLine2,
+              city: billToAddress.City,
+              state: billToAddress.State,
+              zipCode: billToAddress.ZipCode,
+              country: billToAddress.Country,
+              personInfoKey: billToAddress.PersonInfoKey,
+            },
+            shipToAddress: {
+              addressLine1: shipToAddress.AddressLine1,
+              addressLine2: shipToAddress.AddressLine2,
+              city: shipToAddress.City,
+              state: shipToAddress.State,
+              zipCode: shipToAddress.ZipCode,
+              country: shipToAddress.Country,
+              personInfoKey: shipToAddress.PersonInfoKey,
+            },
+            soldToAddress: {
+              addressLine1: soldToAddress.AddressLine1,
+              addressLine2: soldToAddress.AddressLine2,
+              city: soldToAddress.City,
+              state: soldToAddress.State,
+              zipCode: soldToAddress.ZipCode,
+              country: soldToAddress.Country,
+              personInfoKey: soldToAddress.PersonInfoKey,
+            },
+          });
+        }
+
+        const tabTitle = `Order Draft`;
         const content = getTabContent('product-search-cart');
 
         const tabId = activeTabId!;
@@ -122,9 +229,9 @@ const CustomerSelectModal = ({
       (c: any) => c.OrganizationCode === selectedCustomer.id
     );
 
-    // Find the selected contact data
-    const contact = customer?.Contacts?.find(
-      (c: any) => c.ContactID === selectedContact.id
+    // Find the selected contact data (NEW STRUCTURE)
+    const contact = customer?.CustomerContactList?.CustomerContact?.find(
+      (c: any) => c.CustomerContactID === selectedContact.id
     );
 
     if (!customer || !contact) {
@@ -132,26 +239,31 @@ const CustomerSelectModal = ({
       return;
     }
 
-    // Build the payload for modifyFulfillmentOptions
+    // Get addresses from proper structure (CustomerContact or Customer level)
+    // Priority: 1. Contact level, 2. Customer level
+    const billToAddress = contact.DefaultBillToAddress || customer.DefaultBillToAddress;
+    const shipToAddress = contact.DefaultShipToAddress || customer.DefaultShipToAddress;
+    const soldToAddress = contact.DefaultSoldToAddress || customer.DefaultSoldToAddress;
+
+    // Build the payload for modifyFulfillmentOptions (AS PER DOCUMENTATION)
     const payload = {
-      BillToID: customer.OrganizationCode || '',
+      BillToID: billToAddress?.CustomerAdditionalAddressID || customer.CustomerID || '',
       BuyerOrganizationCode: customer.BuyerOrganizationCode || '',
-      CustomerContactID: contact.ContactID || '',
-      CustomerEMailID: contact.EmailAddress || '',
-      CustomerFirstName: contact.ContactName?.split(' ')[0] || '',
-      CustomerLastName:
-        contact.ContactName?.split(' ').slice(1).join(' ') || '',
+      CustomerContactID: contact.CustomerContactID || '',
+      CustomerEMailID: contact.EmailID || '',
+      CustomerFirstName: contact.FirstName || '',
+      CustomerLastName: contact.LastName || '',
       CustomerPONo: '',
-      CustomerPhoneNo: contact.PhoneNumber || '',
+      CustomerPhoneNo: contact.DayPhone || '',
       DisplayLocalizedFieldInLocale: 'en_US_EST',
       DocumentType: '0001',
       DraftOrderFlag: 'Y',
       EnterpriseCode: 'TV',
       IgnoreOrdering: 'Y',
-      OrderHeaderKey: '',
-      OrderNo: '',
+      OrderHeaderKey: '202601271233086557266055', // This will come from createDraftOrder response
+      OrderNo: 'Y105224646', // This will come from createDraftOrder response
       OrderType: ' ',
-      ShipToID: customer.OrganizationCode || '',
+      ShipToID: shipToAddress?.CustomerAdditionalAddressID || customer.CustomerID || '',
       TaxExemptFlag: 'N',
       TaxExemptionCertificate: '',
       Extn: {
@@ -161,21 +273,23 @@ const CustomerSelectModal = ({
       PriceInfo: {
         Currency: 'USD',
       },
+      // BillTo Address from customer/contact
       PersonInfoBillTo: {
-        AddressLine1: customer.AddressLine1 || '',
-        AddressLine2: customer.AddressLine2 || '',
-        City: customer.City || '',
-        Company: customer.OrganizationName || '',
-        Country: customer.Country || '',
-        CountryDesc: customer.Country || '',
-        DayPhone: customer.PhoneNumber || '',
-        EMailID: customer.EmailAddress || '',
-        FirstName: '',
-        IsCommercialAddress: 'N',
-        LastName: '',
-        PersonInfoKey: '',
-        State: customer.State || '',
-        ZipCode: customer.ZipCode || '',
+        AddressLine1: billToAddress?.AddressLine1 || '',
+        AddressLine2: billToAddress?.AddressLine2 || '',
+        City: billToAddress?.City || '',
+        Company: billToAddress?.Company || customer.OrganizationName || '',
+        Country: billToAddress?.Country || 'US',
+        CountryDesc: billToAddress?.CountryDesc || 'US',
+        DayPhone: billToAddress?.DayPhone || '',
+        EMailID: billToAddress?.EMailID || '',
+        FirstName: billToAddress?.FirstName || '',
+        IsCommercialAddress: billToAddress?.IsCommercialAddress || 'N',
+        LastName: billToAddress?.LastName || '',
+        PersonID: '',
+        PersonInfoKey: billToAddress?.PersonInfoKey || '',
+        State: billToAddress?.State || '',
+        ZipCode: billToAddress?.ZipCode || '',
         Extn: {
           ExtnIsTaxExempted: 'N',
           ExtnTaxExemptExpiryDate: '1900-01-01',
@@ -183,20 +297,21 @@ const CustomerSelectModal = ({
           ExtnTaxExemptionCode: '',
         },
       },
+      // SoldTo Address from customer/contact
       PersonInfoSoldTo: {
-        AddressLine1: customer.AddressLine1 || '',
-        City: customer.City || '',
-        Company: customer.OrganizationName || '',
-        Country: customer.Country || '',
-        DayPhone: contact.PhoneNumber || '',
-        EMailID: contact.EmailAddress || '',
-        FirstName: contact.ContactName?.split(' ')[0] || '',
-        IsAddressVerified: 'N',
-        IsCommercialAddress: 'Y',
-        LastName: contact.ContactName?.split(' ').slice(1).join(' ') || '',
-        PersonInfoKey: '',
-        State: customer.State || '',
-        ZipCode: customer.ZipCode || '',
+        AddressLine1: soldToAddress?.AddressLine1 || '',
+        City: soldToAddress?.City || '',
+        Company: soldToAddress?.Company || customer.OrganizationName || '',
+        Country: soldToAddress?.Country || 'US',
+        DayPhone: soldToAddress?.DayPhone || contact.DayPhone || '',
+        EMailID: soldToAddress?.EMailID || contact.EmailID || '',
+        FirstName: soldToAddress?.FirstName || contact.FirstName || '',
+        IsAddressVerified: soldToAddress?.IsAddressVerified || 'N',
+        IsCommercialAddress: soldToAddress?.IsCommercialAddress || 'Y',
+        LastName: soldToAddress?.LastName || contact.LastName || '',
+        PersonInfoKey: soldToAddress?.PersonInfoKey || '',
+        State: soldToAddress?.State || '',
+        ZipCode: soldToAddress?.ZipCode || '',
         Extn: {
           ExtnIsTaxExempted: 'N',
           ExtnTaxExemptExpiryDate: '1900-01-01',
@@ -204,17 +319,21 @@ const CustomerSelectModal = ({
           ExtnTaxExemptionCode: '',
         },
       },
+      // ShipTo Address from customer/contact
       PersonInfoShipTo: {
-        AddressLine1: customer.AddressLine1 || '',
-        City: customer.City || '',
-        Country: customer.Country || '',
-        DayPhone: contact.PhoneNumber || '',
-        FirstName: contact.ContactName?.split(' ')[0] || '',
-        IsAddressVerified: 'N',
-        IsCommercialAddress: 'Y',
-        PersonInfoKey: '',
-        State: customer.State || '',
-        ZipCode: customer.ZipCode || '',
+        AddressLine1: shipToAddress?.AddressLine1 || '',
+        AddressLine2: shipToAddress?.AddressLine2 || '',
+        City: shipToAddress?.City || '',
+        Company: shipToAddress?.Company || '',
+        Country: shipToAddress?.Country || 'US',
+        DayPhone: shipToAddress?.DayPhone || '',
+        FirstName: shipToAddress?.FirstName || '',
+        IsAddressVerified: shipToAddress?.IsAddressVerified || 'N',
+        IsCommercialAddress: shipToAddress?.IsCommercialAddress || 'Y',
+        LastName: shipToAddress?.LastName || '',
+        PersonInfoKey: shipToAddress?.PersonInfoKey || '',
+        State: shipToAddress?.State || '',
+        ZipCode: shipToAddress?.ZipCode || '',
         Extn: {
           ExtnIsTaxExempted: 'N',
           ExtnTaxExemptExpiryDate: '1900-01-01',
@@ -224,7 +343,10 @@ const CustomerSelectModal = ({
       },
     };
 
-    // Call the modify fulfillment options API
+    console.log('📦 STEP 3: Attaching Customer to Draft Order');
+    console.log('📤 ModifyFulfillmentOptions Payload:', payload);
+    
+    // Call the modify fulfillment options API (STEP 3: Attach Customer)
     // Tab content will be updated in the onSuccess callback
     modifyFulfillmentOptions(payload);
   };
@@ -241,12 +363,13 @@ const CustomerSelectModal = ({
       (c: any) => c.OrganizationCode === selectedCustomer.id
     );
 
-    if (customer?.Contacts) {
+    // NEW STRUCTURE: CustomerContactList.CustomerContact
+    if (customer?.CustomerContactList?.CustomerContact) {
       // Convert contacts to SelectOption format
-      const contactOptions: SelectOption[] = customer.Contacts.map(
+      const contactOptions: SelectOption[] = customer.CustomerContactList.CustomerContact.map(
         (contact: any) => ({
-          value: contact.ContactID,
-          label: `${contact.ContactName}${contact.Title ? ` - ${contact.Title}` : ''}${contact.IsPrimary === 'Y' ? ' (Primary)' : ''}`,
+          value: contact.CustomerContactID,
+          label: `${contact.FirstName || ''} ${contact.LastName || ''}`.trim() || contact.CustomerContactID,
         })
       );
       setContactsList(contactOptions);

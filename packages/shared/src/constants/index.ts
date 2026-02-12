@@ -81,6 +81,7 @@ export const API_ENDPOINTS = {
     GET_CARRIER_SERVICE_LIST: '/BFF/GRBFFGetCarrierServiceList',
     GET_FREIGHT_TERMS_LIST: '/BFF/orders/get-freight-terms-list',
     GET_ORDER_LIST: '/BFF/orders/get-order-list',
+    ADD_LINE_ITEM: '/BFF/orders/add-line-item',
   },
 } as const;
 

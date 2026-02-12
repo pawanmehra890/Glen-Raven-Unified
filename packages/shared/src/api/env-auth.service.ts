@@ -54,7 +54,7 @@ export async function fetchEnvironmentToken(): Promise<string> {
  * Returns null if no token has been fetched yet.
  */
 export function getCurrentToken(): string | null {
-  return useAuthStore.getState().envToken;
+  return useAuthStore.getState().envTokenData?.access_token || null;
 }
 
 /**

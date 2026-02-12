@@ -38,13 +38,13 @@ const Breadcrumb = () => {
           className="flex items-center gap-[8px]"
         >
           {index > 0 && (
-            <ArrowRightIcon color="#6B7280" width={7} height={12} />
+            <ArrowRightIcon color="#6B7280" width={5} height={7} />
           )}
           <button
             type="button"
             onClick={() => handleNavigate(index)}
             className={cn(
-              'hover:text-[#111827] hover:underline font-medium transition-colors',
+              'hover:text-[#111827] text-[12px] hover:underline font-medium transition-colors',
               index === trail.length - 1
                 ? 'text-[#111827] cursor-default no-underline'
                 : 'text-[#6B7280] cursor-pointer'

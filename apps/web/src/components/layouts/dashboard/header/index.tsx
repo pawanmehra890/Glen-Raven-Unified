@@ -23,39 +23,7 @@ import {
 import { Button } from '@/components/ui/button';
 
 const Header = () => {
-  const { tabs, activeTabId, updateTabContent } = useTabsStore();
-  const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
-
-  // Sync breadcrumb when active tab changes
-  useEffect(() => {
-    if (activeTabId === null) {
-      setBreadcrumb([BASE_BREADCRUMBS.HOME]);
-    } else {
-      const activeTab = tabs.find(t => t.id === activeTabId);
-      if (activeTab?.breadcrumb && activeTab.breadcrumb.length > 0) {
-        setBreadcrumb(activeTab.breadcrumb);
-      } else {
-        setBreadcrumb([
-          BASE_BREADCRUMBS.HOME,
-          { label: activeTab?.title ?? 'Tab', tabId: activeTabId },
-        ]);
-      }
-    }
-  }, [activeTabId, tabs, setBreadcrumb]);
-
-  // Restore tab content after page refresh
-  useEffect(() => {
-    tabs.forEach((tab: ITab) => {
-      if (!tab.content && tab.id) {
-        const content = getTabContent(tab.id);
-        if (content) {
-          // Use updateTabContent to avoid changing activeTabId
-          updateTabContent(tab.id, content);
-        }
-      }
-    });
-  }, []); // Run only once on mount
-
+  // Breadcrumb sync is handled in DashboardLayout - no need to duplicate here
   const authUser = useAuthStore(state => state.user);
   const clearAuth = useAuthStore(state => state.clearAuth);
   const clearEnvToken = useAuthStore(state => state.clearEnvToken);

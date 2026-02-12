@@ -1,18 +1,18 @@
 import { useMutation } from '@tanstack/react-query';
-import type { LogoutPayload, LogoutResponse } from '@glen-raven/shared/types';
-import { logout } from '@glen-raven/shared/api';
+import type { WebLogoutPayload, WebLogoutResponse } from '../../types/auth';
+import { web_logout } from '../../api/auth';
 
-interface UseLogoutOptions {
+interface UseWebLogoutOptions {
   onSuccess?: (
-    response: LogoutResponse,
-    variables: LogoutPayload
+    response: WebLogoutResponse,
+    variables: WebLogoutPayload
   ) => void | Promise<void>;
   onError?: (error: Error) => void;
 }
 
-export const useLogout = (options?: UseLogoutOptions) => {
+export const useWebLogout = (options?: UseWebLogoutOptions) => {
   const mutation = useMutation({
-    mutationFn: logout,
+    mutationFn: web_logout,
     onSuccess: async (response, variables) => {
       await options?.onSuccess?.(response, variables);
     },

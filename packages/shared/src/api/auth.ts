@@ -1,51 +1,112 @@
 import { API_ENDPOINTS } from '../constants';
 import * as AuthTypes from '../types/auth';
+import type { UserRole } from '../types';
 import { apiClient } from './index';
 
+/** Use mock data for login until API is ready */
+const USE_LOGIN_MOCK = true;
+
+/** Use mock logout for web until API is ready */
+const USE_LOGOUT_MOCK = true;
+
+// Mock users for testing
+const mockUsers: Array<{
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: UserRole;
+}> = [
+  {
+    id: '1',
+    email: 'call-center@acuver.com',
+    firstName: 'Call Center',
+    lastName: 'User',
+    role: 'call-center',
+  },
+  {
+    id: '2',
+    email: 'inventory-control@acuver.com',
+    firstName: 'Inventory Control',
+    lastName: 'User',
+    role: 'inventory-control',
+  },
+  {
+    id: '3',
+    email: 'planning@acuver.com',
+    firstName: 'Planning',
+    lastName: 'User',
+    role: 'planning',
+  },
+  {
+    id: '4',
+    email: 'credit-control@acuver.com',
+    firstName: 'Credit Control',
+    lastName: 'User',
+    role: 'credit-control',
+  },
+  {
+    id: '5',
+    email: 'inside-sales@acuver.com',
+    firstName: 'Inside Sales',
+    lastName: 'User',
+    role: 'inside-sales',
+  },
+  {
+    id: '6',
+    email: 'it-team@acuver.com',
+    firstName: 'IT Team',
+    lastName: 'User',
+    role: 'it-team',
+  },
+];
+
 /**
- * User login
- * @param payload - The login credentials (LoginID and Password)
- * @returns The login response with user details and token
+ * Web login
  */
-export const login = async (
-  payload: AuthTypes.LoginPayload | any
-): Promise<AuthTypes.LoginResponse> => {
-  try {
-    // Extract only the required fields for the API (remove UI-only fields like agree, rememberMe)
-    const apiPayload: AuthTypes.LoginPayload = {
-      LoginID: payload.LoginID,
-      Password: payload.Password,
-    };
+export const web_login = async (
+  payload: AuthTypes.WebLoginPayload
+): Promise<AuthTypes.WebLoginResponse> => {
+  if (USE_LOGIN_MOCK) {
+    // Mock login for testing purposes
+    console.log('🔵 Mock Login - Input:', payload.LoginID);
 
-    console.log('Sending to API:', apiPayload);
+    // Simulate API delay for testing (1 second)
+    await new Promise(resolve => setTimeout(resolve, 1000));
 
-    // Make the API call with LoginID and Password only
-    const { data } = await apiClient.post<AuthTypes.ApiLoginResponse>(
-      API_ENDPOINTS.AUTH.LOGIN,
-      apiPayload
-    );
+    // Find user by email
+    const user = mockUsers.find(u => u.email === payload.LoginID);
 
-    console.log('Login API Response:', data);
+    if (!user) {
+      throw new Error('Invalid email or credentials');
+    }
 
-    // Transform the API response to match our internal LoginResponse format
-    // TODO: Update this transformation based on your actual API response structure
-    const transformedResponse: AuthTypes.LoginResponse = {
+    console.log('🔵 Mock Login - User Found:', user.firstName);
+
+    // Static mock response for testing
+    return {
       user: {
-        id: data.userId || data.id || '1',
-        email: data.email || payload.LoginID,
-        firstName: data.firstName || data.first_name || 'User',
-        lastName: data.lastName || data.last_name || '',
-        role: data.role || 'call-center',
-        avatar: data.avatar || undefined,
-        createdAt: new Date(data.createdAt || Date.now()),
-        updatedAt: new Date(data.updatedAt || Date.now()),
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+        avatar: undefined,
+        createdAt: new Date(),
+        updatedAt: new Date(),
       },
-      accessToken: data.accessToken || data.access_token || data.token || '',
-      refreshToken: data.refreshToken || data.refresh_token || '',
-      expiresAt: data.expiresAt || data.expires_at || Date.now() + 3600000,
+      accessToken: `mock-access-token-${user.id}`,
+      refreshToken: `mock-refresh-token-${user.id}`,
+      expiresAt: Date.now() + 3600000, // 1 hour from now
     };
+  }
 
-    return transformedResponse;
+  try {
+    const { data } = await apiClient.post<AuthTypes.WebLoginResponse>(
+      API_ENDPOINTS.AUTH.LOGIN,
+      payload
+    );
+    return data;
   } catch (error: any) {
     console.error('Login failed:', error);
     throw new Error(
@@ -55,28 +116,27 @@ export const login = async (
 };
 
 /**
- * User logout
- * @param payload - The logout payload
- * @returns The logout response
+ * Web logout
  */
-export const logout = async (
-  payload: AuthTypes.LogoutPayload
-): Promise<AuthTypes.LogoutResponse> => {
-  // TODO: Uncomment when API is working
-  // const { data } = await apiClient.post<AuthTypes.LogoutResponse>(
-  //   API_ENDPOINTS.AUTH.LOGOUT,
-  //   payload
-  // );
-  // return data;
+export const web_logout = async (
+  payload: AuthTypes.WebLogoutPayload
+): Promise<AuthTypes.WebLogoutResponse> => {
+  if (USE_LOGOUT_MOCK) {
+    console.log('🔵 Mock Logout - UserId:', payload.UserId);
+    await new Promise(resolve => setTimeout(resolve, 300));
+    return {};
+  }
 
-  // Ignore payload for static response
-  void payload;
-
-  // Simulate API delay for testing (1 second)
-  await new Promise(resolve => setTimeout(resolve, 1000));
-
-  // Static response for testing
-  return {};
+  try {
+    const { data } = await apiClient.post<AuthTypes.WebLogoutResponse>(
+      API_ENDPOINTS.AUTH.LOGOUT,
+      payload
+    );
+    return data ?? {};
+  } catch (error) {
+    console.error('Logout failed:', error);
+    throw error;
+  }
 };
 
 /**
@@ -131,48 +191,23 @@ export const resetPassword = async (
  */
 
 export const mob_login = async (
-  payload: AuthTypes.LoginMobilePayload | any
-): Promise<AuthTypes.LoginResponse> => {
+  payload: AuthTypes.MobileLoginPayload
+): Promise<AuthTypes.MobileLoginResponse> => {
   try {
-    // Extract only the required fields for the API (remove UI-only fields like agree, rememberMe)
-    const apiPayload: AuthTypes.LoginMobilePayload = {
-      logonId: payload.logonId,
-      logonPassword: payload.logonPassword,
-    };
-
-    console.log('Sending to API using mob:', apiPayload);
-
-    // Make the API call with LoginID and Password only
-    const { data } = await apiClient.post<AuthTypes.ApiLoginResponse>(
+    const { data } = await apiClient.post<AuthTypes.MobileLoginResponse>(
       API_ENDPOINTS.AUTH.MOB_LOGIN,
-      apiPayload
+      payload
     );
-
-    console.log('mob Login API Response:', data);
-
-    // Transform the API response to match our internal LoginResponse format
-    // TODO: Update this transformation based on your actual API response structure
-    const transformedResponse: AuthTypes.LoginResponse = {
-      user: {
-        id: data.userId || data.id || '1',
-        email: data.email || payload.logonId,
-        firstName: data.firstName || data.first_name || 'User',
-        lastName: data.lastName || data.last_name || '',
-        role: data.role || 'call-center',
-        avatar: data.avatar || undefined,
-        createdAt: new Date(data.createdAt || Date.now()),
-        updatedAt: new Date(data.updatedAt || Date.now()),
-      },
-      accessToken: data.accessToken || data.access_token || data.token || '',
-      refreshToken: data.refreshToken || data.refresh_token || '',
-      expiresAt: data.expiresAt || data.expires_at || Date.now() + 3600000,
-    };
-
-    return transformedResponse;
+    return data;
   } catch (error: any) {
-    console.error('Login failed:', error);
+    const responseData = error.response?.data;
+    const serverMessage =
+      typeof responseData === 'object'
+        ? responseData?.message ?? responseData?.error ?? JSON.stringify(responseData)
+        : String(responseData ?? '');
+    console.error('Mobile login failed:', error.response?.status, serverMessage);
     throw new Error(
-      error.response?.data?.message || 'Login failed. Please try again.'
+      serverMessage || error.message || 'Login failed. Please try again.'
     );
   }
 };

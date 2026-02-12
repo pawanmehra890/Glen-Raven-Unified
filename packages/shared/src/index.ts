@@ -22,5 +22,9 @@ export type { SvgIconProps } from './types/ui';
 // ============================================
 // Named Exports
 // ============================================
-export { useLogin, mobLogin } from './hooks/auth';
+export {
+  useWebLogin,
+  useMobileLogin,
+  useWebLogout,
+} from './hooks/auth';
 export { Logger } from './logger';

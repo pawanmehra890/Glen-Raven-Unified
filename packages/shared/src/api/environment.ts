@@ -10,11 +10,11 @@ const ENV_CLIENT_ID = process.env.VITE_ENV_CLIENT_ID || '';
 const ENV_CLIENT_SECRET = process.env.VITE_ENV_CLIENT_SECRET || '';
 
 /**
- * Fetches the environment access token for the application.
+ * Fetches the environment access token(s) and returns the full response.
  * Uses client_credentials grant type.
- * This token is required for all API calls to the backend.
+ * Required for login flows that need the full EnvTokenResponse.
  */
-export async function fetchEnvironmentToken(): Promise<string> {
+export async function fetchEnvTokens(): Promise<EnvTokenResponse> {
   if (!ENV_CLIENT_ID || !ENV_CLIENT_SECRET) {
     throw new Error(
       'Missing required environment variables (VITE_ENV_CLIENT_ID, VITE_ENV_CLIENT_SECRET). Please check your .env file.'
@@ -40,12 +40,22 @@ export async function fetchEnvironmentToken(): Promise<string> {
     // Store the environment token in Zustand
     useAuthStore.getState().setEnvToken(data);
 
-    console.log('data', data);
-    return data.access_token;
+    return data;
   } catch (error) {
     console.error('[EnvAuth] Failed to fetch environment token:', error);
     throw new Error('Failed to authenticate with environment');
   }
+}
+
+/**
+ * Fetches the environment access token for the application.
+ * Uses client_credentials grant type.
+ * This token is required for all API calls to the backend.
+ * Convenience wrapper that returns only the access_token string.
+ */
+export async function fetchEnvironmentToken(): Promise<string> {
+  const data = await fetchEnvTokens();
+  return data.access_token;
 }
 
 /**

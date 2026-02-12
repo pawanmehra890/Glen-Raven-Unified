@@ -22,7 +22,7 @@ const tokenBaseUrl = process.env.VITE_ENV_TOKEN_URL;
 export const apiTokenClient = axios.create({
   baseURL: tokenBaseUrl,
   headers: {
-    'Content-Type': 'application/json',
+    'Content-Type': 'application/x-www-form-urlencoded',
   },
   timeout: 30000, // 30 seconds
 });

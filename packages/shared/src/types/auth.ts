@@ -1,37 +1,59 @@
 import { User } from './user';
 
-// Login Types
-export interface LoginPayload {
+// ---------------------------------------------------------------------------
+// Web Login
+// ---------------------------------------------------------------------------
+export interface WebLoginPayload {
   LoginID: string;
   Password: string;
 }
 
-export interface LoginMobilePayload {
-  logonId: string;
-  logonPassword: string;
-}
-
-export interface LoginResponse {
+export interface WebLoginResponse {
   user: User;
   accessToken: string;
   refreshToken: string;
   expiresAt: number;
 }
 
-// API Login Response (from backend)
-export interface ApiLoginResponse {
-  // Add the actual fields from your API response here
-  // For now, we'll handle the transformation in the service
-  [key: string]: any;
+// ---------------------------------------------------------------------------
+// Mobile Login
+// ---------------------------------------------------------------------------
+export interface MobileLoginPayload {
+  logonId: string;
+  logonPassword: string;
 }
 
-// Logout Types
-export interface LogoutPayload {
+export interface MobileLoginResponse {
+  WCToken: string;
+  userId: string;
+  WCTrustedToken?: string;
+  personalizationID?: string;
+}
+
+// ---------------------------------------------------------------------------
+// Shared (auth store format - both platforms map to this)
+// ---------------------------------------------------------------------------
+export type LoginResponse = WebLoginResponse;
+
+// ---------------------------------------------------------------------------
+// Web Logout
+// ---------------------------------------------------------------------------
+export interface WebLogoutPayload {
   UserId: string;
   SessionId: string;
 }
 
-export interface LogoutResponse {}
+export interface WebLogoutResponse {}
+
+// ---------------------------------------------------------------------------
+// Mobile Logout
+// ---------------------------------------------------------------------------
+export interface MobileLogoutPayload {
+  userId?: string;
+  WCToken?: string;
+}
+
+export interface MobileLogoutResponse {}
 
 // Refresh Token Types
 export interface RefreshTokenPayload {}

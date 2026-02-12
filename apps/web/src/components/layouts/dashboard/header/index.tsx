@@ -8,7 +8,7 @@ import {
   useAuthStore,
   useTabsStore,
   useBreadcrumbStore,
-  useLogout,
+  useWebLogout,
   type ITab,
 } from '@glen-raven/shared';
 import { BASE_BREADCRUMBS } from '@glen-raven/shared/utils';
@@ -63,7 +63,7 @@ const Header = () => {
   const clearBreadcrumb = useBreadcrumbStore(state => state.setBreadcrumb);
   const navigate = useNavigate();
 
-  const { mutate: logoutUser, isSubmitting: isLoggingOut } = useLogout({
+  const { mutate: logoutUser, isSubmitting: isLoggingOut } = useWebLogout({
     onSuccess: () => {
       // Clear all stores after successful logout
       clearAuth();

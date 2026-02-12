@@ -2,6 +2,17 @@ import { create } from 'zustand';
 import { persist, createJSONStorage, devtools } from 'zustand/middleware';
 import type { User, LoginResponse, EnvTokenResponse } from '../types';
 
+/** No-op storage for environments without localStorage (e.g. React Native) */
+const noopStorage = {
+  getItem: () => null,
+  setItem: () => {},
+  removeItem: () => {},
+};
+
+/** Use localStorage on web; noop on React Native (avoids "storage unavailable" warnings) */
+const getAuthStorage = () =>
+  typeof localStorage !== 'undefined' ? localStorage : noopStorage;
+
 interface AuthState {
   user: User | null;
   accessToken: string | null;
@@ -77,7 +88,7 @@ export const useAuthStore = create<AuthState>()(
       }),
       {
         name: 'auth-storage',
-        storage: createJSONStorage(() => localStorage),
+        storage: createJSONStorage(getAuthStorage),
         partialize: state => ({
           user: state.user,
           // accessToken: state.accessToken,

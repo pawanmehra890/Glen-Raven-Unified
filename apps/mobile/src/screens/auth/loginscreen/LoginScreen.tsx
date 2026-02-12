@@ -3,7 +3,7 @@ import { Button } from '@/src/components/ui/Button';
 import { CheckBox } from '@/src/components/ui/CheckBox';
 import { TextInput } from '@/src/components/ui/TextInput';
 import { useTheme } from '@glen-raven/ui/themes';
-import { mobLogin, useAuthStore } from '@glen-raven/shared';
+import { useMobileLogin, useAuthStore } from '@glen-raven/shared';
 import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
 import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -32,7 +32,7 @@ export const LoginScreen: React.FC = () => {
     isSubmitting,
     setValue,
     rememberMeValue,
-  } = mobLogin({
+  } = useMobileLogin({
     onSuccess: async response => {
       console.log('Login Success:', response);
       console.log(`Welcome back, ${response.user.firstName}!`);

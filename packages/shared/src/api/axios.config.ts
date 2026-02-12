@@ -53,8 +53,7 @@ apiClient.interceptors.request.use(
     // Priority order for tokens:
     // 1. Internal environment token (fetched dynamically)
     // 2. User access token (from storage)
-    const token =
-      envTokenData?.access_token || (await getAccessToken());
+    const token = envTokenData?.access_token || (await getAccessToken());
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;

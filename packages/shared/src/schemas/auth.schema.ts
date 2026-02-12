@@ -31,7 +31,9 @@ export const LoginMobileSchema = loginMobileSchema.extend({
 });
 
 export type LoginFormData = z.infer<typeof loginSchema> & { agree?: boolean };
-export type LoginMobileFormData = z.infer<typeof loginMobileSchema> & { agree?: boolean };
+export type LoginMobileFormData = z.infer<typeof loginMobileSchema> & {
+  agree?: boolean;
+};
 
 // For backward compatibility with forms using email/password
 export const emailLoginSchema = z.object({

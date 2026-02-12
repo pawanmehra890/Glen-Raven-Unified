@@ -102,8 +102,7 @@ const SelectCarrierModal: React.FC<ISelectCarrierModalProps> = ({
 
   const { mutate: fetchFreightTerms, data: freightTermsData } =
     useFreightTermsList({
-      onError: error =>
-        console.error('Failed to load freight terms:', error),
+      onError: error => console.error('Failed to load freight terms:', error),
     });
 
   const carrierOptionsFromApi = useMemo(() => {

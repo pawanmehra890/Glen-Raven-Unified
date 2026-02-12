@@ -306,7 +306,10 @@ const CallCenterPersona = () => {
                 const tabContent = getTabContent('business-details');
                 const companyName = customer.companyName || 'Business Details';
                 // Build breadcrumb from flow config
-                const breadcrumb = buildFlow('business-details', { companyName, tabId });
+                const breadcrumb = buildFlow('business-details', {
+                  companyName,
+                  tabId,
+                });
                 setBreadcrumb(breadcrumb);
 
                 addTab({

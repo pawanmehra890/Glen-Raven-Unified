@@ -124,8 +124,6 @@ export const resetPassword = async (
   return data;
 };
 
-
-
 /**
  * User Mobile login
  * @param  mobile payload - The login credentials (LoginID and Password)

@@ -14,7 +14,11 @@ export const BUSINESS_FLOWS: Record<string, FlowDefinition> = {
     steps: [
       { label: 'Home', tabId: null },
       { label: 'Customers', tabId: null },
-      { label: '{companyName}', tabId: '{tabId}', contentKey: 'business-details' },
+      {
+        label: '{companyName}',
+        tabId: '{tabId}',
+        contentKey: 'business-details',
+      },
     ],
   },
 
@@ -25,7 +29,11 @@ export const BUSINESS_FLOWS: Record<string, FlowDefinition> = {
     contentKey: 'business-contact',
     requiresParent: true,
     steps: [
-      { label: '{contactName}', tabId: '{tabId}', contentKey: 'business-contact' },
+      {
+        label: '{contactName}',
+        tabId: '{tabId}',
+        contentKey: 'business-contact',
+      },
     ],
   },
 
@@ -36,7 +44,11 @@ export const BUSINESS_FLOWS: Record<string, FlowDefinition> = {
     contentKey: 'product-search-cart',
     requiresParent: true,
     steps: [
-      { label: 'Create Order', tabId: '{tabId}', contentKey: 'product-search-cart' },
+      {
+        label: 'Create Order',
+        tabId: '{tabId}',
+        contentKey: 'product-search-cart',
+      },
     ],
   },
 
@@ -47,7 +59,11 @@ export const BUSINESS_FLOWS: Record<string, FlowDefinition> = {
     contentKey: 'create-business',
     steps: [
       { label: 'Home', tabId: null },
-      { label: 'Create Business', tabId: '{tabId}', contentKey: 'create-business' },
+      {
+        label: 'Create Business',
+        tabId: '{tabId}',
+        contentKey: 'create-business',
+      },
     ],
   },
 
@@ -59,15 +75,21 @@ export const BUSINESS_FLOWS: Record<string, FlowDefinition> = {
     steps: [
       { label: 'Home', tabId: null },
       { label: 'Customers', tabId: null },
-      { label: '{companyName}', tabId: '{tabId}', contentKey: 'business-details' },
-      { label: '{contactName}', tabId: '{tabId}', contentKey: 'business-contact' },
-      { label: 'Create Order', tabId: '{tabId}', contentKey: 'product-search-cart' },
+      {
+        label: '{companyName}',
+        tabId: '{tabId}',
+        contentKey: 'business-details',
+      },
+      {
+        label: '{contactName}',
+        tabId: '{tabId}',
+        contentKey: 'business-contact',
+      },
+      {
+        label: 'Create Order',
+        tabId: '{tabId}',
+        contentKey: 'product-search-cart',
+      },
     ],
   },
 };
-
-const createorderFlow=[
-  {
-    
-  }
-]

@@ -43,7 +43,11 @@ const SummaryModal = ({
 }: SummaryModalProps) => {
   const [openPaymentModal, setOpenPaymentModal] = useState(false);
 
-  const { mutate: fetchOrder, data: orderData, isSubmitting } = useOrderList({
+  const {
+    mutate: fetchOrder,
+    data: orderData,
+    isSubmitting,
+  } = useOrderList({
     onError: error => console.error('Failed to load order:', error),
   });
 

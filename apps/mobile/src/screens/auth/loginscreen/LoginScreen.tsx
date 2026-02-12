@@ -37,9 +37,8 @@ export const LoginScreen: React.FC = () => {
       console.log('Login Success:', response);
       console.log(`Welcome back, ${response.user.firstName}!`);
       // await AsyncStorage.setItem('token', response.accessToken);
-      useAuthStore.getState().setGuest(false)
-      router.replace({ pathname: '/(tabs)/home' as any })
-
+      useAuthStore.getState().setGuest(false);
+      router.replace({ pathname: '/(tabs)/home' as any });
     },
     onError: error => {
       console.error('Login Error:', error);

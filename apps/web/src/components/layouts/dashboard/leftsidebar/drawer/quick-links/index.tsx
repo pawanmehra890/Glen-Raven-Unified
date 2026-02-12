@@ -1,17 +1,13 @@
-import { getActionItems, type INavigationItem } from '@/constants/navigation';
+import { type INavigationItem } from '@/constants/navigation';
 import { useAuthStore, useTabsStore } from '@glen-raven/shared';
 import MenuItem from '@/components/layouts/dashboard/leftsidebar/menu-item';
-import type { OnMenuItemClick } from '@/constants/navigation';
+import { useActionItems } from '@/hooks';
 
 interface IQuickLinksProps {
   setShowDrawer: React.Dispatch<React.SetStateAction<boolean>>;
-  onMenuItemClick?: OnMenuItemClick;
 }
 
-const QuickLinks: React.FC<IQuickLinksProps> = ({
-  setShowDrawer,
-  onMenuItemClick,
-}) => {
+const QuickLinks: React.FC<IQuickLinksProps> = ({ setShowDrawer }) => {
   const { activeTabId } = useTabsStore();
   const authUser = useAuthStore(state => state.user);
 
@@ -22,11 +18,10 @@ const QuickLinks: React.FC<IQuickLinksProps> = ({
     return activeTabId === item.id;
   };
 
-  const actionItems = getActionItems(authUser?.role || '');
+  const actionItems = useActionItems(authUser?.role || '');
 
-  if (!actionItems || actionItems.length === 0) {
-    return null; // Don't render the section if there are no action items
-  }
+  // Don't render the section if there are no action items
+  if (!actionItems || actionItems.length === 0) return null;
 
   return (
     <div className="flex flex-col gap-2">
@@ -44,7 +39,6 @@ const QuickLinks: React.FC<IQuickLinksProps> = ({
                 item={item}
                 isActive={isActive}
                 onAfterClick={() => setShowDrawer(false)}
-                onMenuItemClick={onMenuItemClick}
                 variant="bordered"
               />
             );

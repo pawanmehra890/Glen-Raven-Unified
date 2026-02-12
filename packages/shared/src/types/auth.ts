@@ -6,6 +6,11 @@ export interface LoginPayload {
   Password: string;
 }
 
+export interface LoginMobilePayload {
+  logonId: string;
+  logonPassword: string;
+}
+
 export interface LoginResponse {
   user: User;
   accessToken: string;
@@ -26,19 +31,19 @@ export interface LogoutPayload {
   SessionId: string;
 }
 
-export interface LogoutResponse {}
+export interface LogoutResponse { }
 
 // Refresh Token Types
-export interface RefreshTokenPayload {}
+export interface RefreshTokenPayload { }
 
-export interface RefreshTokenResponse {}
+export interface RefreshTokenResponse { }
 
 // Forgot Password Types
-export interface ForgotPasswordPayload {}
+export interface ForgotPasswordPayload { }
 
-export interface ForgotPasswordResponse {}
+export interface ForgotPasswordResponse { }
 
 // Reset Password Types
-export interface ResetPasswordPayload {}
+export interface ResetPasswordPayload { }
 
-export interface ResetPasswordResponse {}
+export interface ResetPasswordResponse { }

@@ -38,9 +38,12 @@ export function setTokenGetter(getter: () => Promise<string | null>) {
   getAccessToken = getter;
 }
 
+// Environment variables - platform-specific access
+declare const process: any;
+
 /**
  * Request interceptor to add auth tokens
- * Priority: User access token > Environment token
+ * Priority: Static Env Token > User access token > Internal Environment token
  */
 apiClient.interceptors.request.use(
   async config => {

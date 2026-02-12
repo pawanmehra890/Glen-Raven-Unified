@@ -8,7 +8,7 @@ import { useAuthStore } from '../../stores';
 
 // Mock users for testing
 const mockUsers: Array<{
-  id: string;
+  id: string; 
   email: string;
   firstName: string;
   lastName: string;

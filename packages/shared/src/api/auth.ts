@@ -123,3 +123,58 @@ export const resetPassword = async (
   );
   return data;
 };
+
+
+
+/**
+ * User Mobile login
+ * @param  mobile payload - The login credentials (LoginID and Password)
+ * @returns The login response with user details and token
+ */
+
+export const mob_login = async (
+  payload: AuthTypes.LoginMobilePayload | any
+): Promise<AuthTypes.LoginResponse> => {
+  try {
+    // Extract only the required fields for the API (remove UI-only fields like agree, rememberMe)
+    const apiPayload: AuthTypes.LoginMobilePayload = {
+      logonId: payload.logonId,
+      logonPassword: payload.logonPassword,
+    };
+
+    console.log('Sending to API using mob:', apiPayload);
+
+    // Make the API call with LoginID and Password only
+    const { data } = await apiClient.post<AuthTypes.ApiLoginResponse>(
+      API_ENDPOINTS.AUTH.MOB_LOGIN,
+      apiPayload
+    );
+
+    console.log('mob Login API Response:', data);
+
+    // Transform the API response to match our internal LoginResponse format
+    // TODO: Update this transformation based on your actual API response structure
+    const transformedResponse: AuthTypes.LoginResponse = {
+      user: {
+        id: data.userId || data.id || '1',
+        email: data.email || payload.logonId,
+        firstName: data.firstName || data.first_name || 'User',
+        lastName: data.lastName || data.last_name || '',
+        role: data.role || 'call-center',
+        avatar: data.avatar || undefined,
+        createdAt: new Date(data.createdAt || Date.now()),
+        updatedAt: new Date(data.updatedAt || Date.now()),
+      },
+      accessToken: data.accessToken || data.access_token || data.token || '',
+      refreshToken: data.refreshToken || data.refresh_token || '',
+      expiresAt: data.expiresAt || data.expires_at || Date.now() + 3600000,
+    };
+
+    return transformedResponse;
+  } catch (error: any) {
+    console.error('Login failed:', error);
+    throw new Error(
+      error.response?.data?.message || 'Login failed. Please try again.'
+    );
+  }
+};

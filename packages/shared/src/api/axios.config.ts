@@ -55,7 +55,6 @@ apiClient.interceptors.request.use(
     // 2. Internal environment token (fetched dynamically)
     // 3. User access token (from storage)
     const token =
-      process.env.VITE_ENV_STATIC_TOKEN ||
       envTokenData?.access_token ||
       (await getAccessToken());
 

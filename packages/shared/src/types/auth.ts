@@ -18,6 +18,7 @@ export interface LoginResponse {
   expiresAt: number;
 }
 
+
 // API Login Response (from backend)
 export interface ApiLoginResponse {
   // Add the actual fields from your API response here
@@ -47,3 +48,22 @@ export interface ForgotPasswordResponse { }
 export interface ResetPasswordPayload { }
 
 export interface ResetPasswordResponse { }
+
+
+
+
+
+// mob api interface 
+
+export interface LoginMobilePayload {
+  logonId: string;
+  logonPassword: string;
+}
+
+
+export interface LoginMobileResponse {
+  WCToken: string;
+  userId: string;
+  WCTrustedToken: string;
+  personalizationID: string;
+}

@@ -134,7 +134,7 @@ export const resetPassword = async (
 
 export const mob_login = async (
   payload: AuthTypes.LoginMobilePayload | any
-): Promise<AuthTypes.LoginResponse> => {
+): Promise<AuthTypes.LoginMobileResponse> => {
   try {
     // Extract only the required fields for the API (remove UI-only fields like agree, rememberMe)
     const apiPayload: AuthTypes.LoginMobilePayload = {
@@ -152,22 +152,14 @@ export const mob_login = async (
 
     console.log('mob Login API Response:', data);
 
-    // Transform the API response to match our internal LoginResponse format
+    // Transform the API response to match our internal LoginMobileResponse format
     // TODO: Update this transformation based on your actual API response structure
-    const transformedResponse: AuthTypes.LoginResponse = {
-      user: {
-        id: data.userId || data.id || '1',
-        email: data.email || payload.logonId,
-        firstName: data.firstName || data.first_name || 'User',
-        lastName: data.lastName || data.last_name || '',
-        role: data.role || 'call-center',
-        avatar: data.avatar || undefined,
-        createdAt: new Date(data.createdAt || Date.now()),
-        updatedAt: new Date(data.updatedAt || Date.now()),
-      },
-      accessToken: data.accessToken || data.access_token || data.token || '',
-      refreshToken: data.refreshToken || data.refresh_token || '',
-      expiresAt: data.expiresAt || data.expires_at || Date.now() + 3600000,
+    const transformedResponse: AuthTypes.LoginMobileResponse = {
+
+      WCToken: data.WCToken,
+      userId: data.userId,
+      WCTrustedToken: data.WCTrustedToken,
+      personalizationID: data.personalizationID,
     };
 
     return transformedResponse;

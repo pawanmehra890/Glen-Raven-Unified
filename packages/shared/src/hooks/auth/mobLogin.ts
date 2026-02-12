@@ -128,7 +128,7 @@ export function mobLogin(options?: UseLoginOptions) {
 
   const mutation = useMutation({
     mutationFn: async (data: LoginMobileFormData) => {
-      // Check if LoginID matches any mock user email
+      // Check if logonId matches any mock user email
       const isMockUser = mockUsers.some(u => u.email === data.logonId);
 
       if (isMockUser) {
@@ -155,7 +155,7 @@ export function mobLogin(options?: UseLoginOptions) {
   });
 
   const onSubmit = (data: LoginMobileFormData) => {
-    console.log('🚀 Submitting mob_login with:', { LoginID: data.logonId });
+    console.log('🚀 Submitting mob_login with:', { logonId: data.logonId });
     mutation.mutate(data);
   };
 

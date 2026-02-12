@@ -12,7 +12,6 @@ module.exports = function (api) {
             'VITE_ENV_CLIENT_ID',
             'VITE_ENV_USERNAME',
             'VITE_ENV_PASSWORD',
-            'VITE_ENV_STATIC_TOKEN',
           ],
         },
       ],

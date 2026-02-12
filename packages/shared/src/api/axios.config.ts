@@ -47,8 +47,11 @@ apiClient.interceptors.request.use(
     // Get tokens from Zustand store
     const { envTokenData } = useAuthStore.getState();
 
-    // Use user access token if available, otherwise use environment token from envTokenData
-    const token = envTokenData?.access_token || (await getAccessToken());
+    // Priority order for tokens:
+    // 1. Internal environment token (fetched dynamically)
+    // 2. User access token (from storage)
+    const token =
+      envTokenData?.access_token || (await getAccessToken());
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;

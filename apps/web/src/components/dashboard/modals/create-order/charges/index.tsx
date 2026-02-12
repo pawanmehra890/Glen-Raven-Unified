@@ -1,11 +1,46 @@
 import Modal from '@/components/dashboard/Modal';
+import Select from '@/components/input/select';
+import DataTableList from '@/components/dashboard/table/data-table-list';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useState } from 'react';
 
+interface AddedCharge {
+  id: string;
+  chargeCategory: string;
+  chargeName: string;
+  chargeAmount: string;
+  note: string;
+  highPriority: boolean;
+  internal: boolean;
+}
+
+const contactTypeOptions = [
+  { value: 'email', label: 'Email' },
+  { value: 'phone', label: 'Phone' },
+  { value: 'sms', label: 'SMS' },
+];
+
+const chargeCategoryOptions = [
+  { value: 'shipping', label: 'Shipping' },
+  { value: 'handling', label: 'Handling' },
+  { value: 'insurance', label: 'Insurance' },
+];
+
+const chargeNameOptions = [
+  { value: 'express', label: 'Express Delivery' },
+  { value: 'standard', label: 'Standard Delivery' },
+  { value: 'overnight', label: 'Overnight Delivery' },
+];
+
 const ChargesModal = () => {
   const [open, setOpen] = useState<boolean>(false);
+  const [contactInfo, setContactInfo] = useState({
+    contactType: '',
+    contactDetails: '',
+  });
+  const [addedCharges, setAddedCharges] = useState<AddedCharge[]>([]);
 
   const handleClose = () => {
     setOpen(false);
@@ -19,6 +54,10 @@ const ChargesModal = () => {
   const handleConfirm = () => {
     setOpen(false);
     console.log('Confirming charges');
+  };
+
+  const handleRemoveCharge = (id: string | number) => {
+    setAddedCharges(prev => prev.filter(c => c.id !== String(id)));
   };
 
   return (
@@ -123,7 +162,7 @@ const ChargesModal = () => {
               Add Charge
             </Button>
           </div>
-        </form>
+        </div>
 
         <div className="grid grid-cols-12 gap-4">
           <div className="col-span-12 md:col-span-6 space-y-2">

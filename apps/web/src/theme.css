@@ -89,6 +89,33 @@
   --color-app-input-bg: #F9FAFB;
   --color-app-input-border-focus: #0A185B;
   --color-app-icon-default: #222B45;
+  --color-app-orders-empty-title: #0F172A;
+  --color-app-orders-empty-subtitle: #64748B;
+  --color-app-banner-title: #FFFFFFCC;
+  --color-app-banner-subtitle: #FFFFFF;
+  --color-app-orders-chip-selected-bg: #00012B;
+  --color-app-orders-chip-selected-text: #FFFFFF;
+  --color-app-orders-chip-unselected-bg: #FFFFFF;
+  --color-app-orders-chip-unselected-text: #475569;
+  --color-app-orders-chip-unselected-border: #E2E8F0;
+  --color-app-orders-chip-shadow: #0000000D;
+  --color-app-orders-card-bg: #FFFFFF;
+  --color-app-orders-card-divider: #E2E8F0;
+  --color-app-orders-card-shadow: #0000000D;
+  --color-app-orders-card-label: #64748B;
+  --color-app-orders-card-title: #0F172A;
+  --color-app-order-status-shipped-bg: #E7EFFC;
+  --color-app-order-status-shipped-text: #00012B;
+  --color-app-order-status-ready-bg: #E7F4E9;
+  --color-app-order-status-ready-text: #1E4620;
+  --color-app-orders-more-tile-bg: #F1F5F9;
+  --color-app-orders-image-placeholder-bg: #E2E8F0;
+  --color-app-surface-subtle: #F8FAFC;
+  --color-app-text-secondary: #334155;
+  --color-app-order-pickup-bg: #F0FDF480;
+  --color-app-order-pickup-border: #DCFCE7;
+  --color-app-order-pickup-text: #065F46;
+  --color-app-order-status-partial-text: #D97706;
 }
 
 .dark {
@@ -169,4 +196,31 @@
   --color-app-input-bg: #F9FAFB;
   --color-app-input-border-focus: #0A185B;
   --color-app-icon-default: #222B45;
+  --color-app-orders-empty-title: #0F172A;
+  --color-app-orders-empty-subtitle: #64748B;
+  --color-app-banner-title: #FFFFFFCC;
+  --color-app-banner-subtitle: #FFFFFF;
+  --color-app-orders-chip-selected-bg: #00012B;
+  --color-app-orders-chip-selected-text: #FFFFFF;
+  --color-app-orders-chip-unselected-bg: #FFFFFF;
+  --color-app-orders-chip-unselected-text: #475569;
+  --color-app-orders-chip-unselected-border: #E2E8F0;
+  --color-app-orders-chip-shadow: #0000000D;
+  --color-app-orders-card-bg: #FFFFFF;
+  --color-app-orders-card-divider: #E2E8F0;
+  --color-app-orders-card-shadow: #0000000D;
+  --color-app-orders-card-label: #64748B;
+  --color-app-orders-card-title: #0F172A;
+  --color-app-order-status-shipped-bg: #E7EFFC;
+  --color-app-order-status-shipped-text: #00012B;
+  --color-app-order-status-ready-bg: #E7F4E9;
+  --color-app-order-status-ready-text: #1E4620;
+  --color-app-orders-more-tile-bg: #F1F5F9;
+  --color-app-orders-image-placeholder-bg: #E2E8F0;
+  --color-app-surface-subtle: #F8FAFC;
+  --color-app-text-secondary: #334155;
+  --color-app-order-pickup-bg: #F0FDF480;
+  --color-app-order-pickup-border: #DCFCE7;
+  --color-app-order-pickup-text: #065F46;
+  --color-app-order-status-partial-text: #D97706;
 }

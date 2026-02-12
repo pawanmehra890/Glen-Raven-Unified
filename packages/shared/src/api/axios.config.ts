@@ -11,7 +11,7 @@ export const apiClient = axios.create({
   baseURL: API_CONFIG.BASE_URL,
   // baseURL: '/api', // Use this for local development with proxy
   headers: {
-    'Content-Type': 'application/json',
+    'Content-Type': 'application/x-www-form-urlencoded',
   },
   timeout: 30000, // 30 seconds
 });
@@ -22,7 +22,7 @@ const tokenBaseUrl = process.env.VITE_ENV_TOKEN_URL;
 export const apiTokenClient = axios.create({
   baseURL: tokenBaseUrl,
   headers: {
-    'Content-Type': 'application/json',
+    'Content-Type': 'application/x-www-form-urlencoded',
   },
   timeout: 30000, // 30 seconds
 });

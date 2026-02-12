@@ -1,6 +1,62 @@
 import { API_ENDPOINTS } from '../constants';
 import * as AuthTypes from '../types/auth';
+import type { UserRole } from '../types';
 import { apiClient } from './index';
+
+/** Use mock data for login until API is ready */
+const USE_LOGIN_MOCK = true;
+
+// Mock users for testing
+const mockUsers: Array<{
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: UserRole;
+}> = [
+  {
+    id: '1',
+    email: 'call-center@acuver.com',
+    firstName: 'Call Center',
+    lastName: 'User',
+    role: 'call-center',
+  },
+  {
+    id: '2',
+    email: 'inventory-control@acuver.com',
+    firstName: 'Inventory Control',
+    lastName: 'User',
+    role: 'inventory-control',
+  },
+  {
+    id: '3',
+    email: 'planning@acuver.com',
+    firstName: 'Planning',
+    lastName: 'User',
+    role: 'planning',
+  },
+  {
+    id: '4',
+    email: 'credit-control@acuver.com',
+    firstName: 'Credit Control',
+    lastName: 'User',
+    role: 'credit-control',
+  },
+  {
+    id: '5',
+    email: 'inside-sales@acuver.com',
+    firstName: 'Inside Sales',
+    lastName: 'User',
+    role: 'inside-sales',
+  },
+  {
+    id: '6',
+    email: 'it-team@acuver.com',
+    firstName: 'IT Team',
+    lastName: 'User',
+    role: 'it-team',
+  },
+];
 
 /**
  * User login
@@ -10,6 +66,41 @@ import { apiClient } from './index';
 export const login = async (
   payload: AuthTypes.LoginPayload | any
 ): Promise<AuthTypes.LoginResponse> => {
+  if (USE_LOGIN_MOCK) {
+    // Mock login for testing purposes
+    console.log('🔵 Mock Login - Input:', payload.LoginID);
+
+    // Simulate API delay for testing (1 second)
+    await new Promise(resolve => setTimeout(resolve, 1000));
+
+    // Find user by email
+    const user = mockUsers.find(u => u.email === payload.LoginID);
+
+    if (!user) {
+      throw new Error('Invalid email or credentials');
+    }
+
+    console.log('🔵 Mock Login - User Found:', user.firstName);
+
+    // Static mock response for testing
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+        avatar: undefined,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      accessToken: `mock-access-token-${user.id}`,
+      refreshToken: `mock-refresh-token-${user.id}`,
+      expiresAt: Date.now() + 3600000, // 1 hour from now
+    };
+  }
+
+  // TODO: Uncomment when API is working
   try {
     // Extract only the required fields for the API (remove UI-only fields like agree, rememberMe)
     const apiPayload: AuthTypes.LoginPayload = {
@@ -17,7 +108,7 @@ export const login = async (
       Password: payload.Password,
     };
 
-    console.log('Sending to API:', apiPayload);
+    console.log('🟢 Sending to Real API:', apiPayload);
 
     // Make the API call with LoginID and Password only
     const { data } = await apiClient.post<AuthTypes.ApiLoginResponse>(
@@ -28,7 +119,6 @@ export const login = async (
     console.log('Login API Response:', data);
 
     // Transform the API response to match our internal LoginResponse format
-    // TODO: Update this transformation based on your actual API response structure
     const transformedResponse: AuthTypes.LoginResponse = {
       user: {
         id: data.userId || data.id || '1',

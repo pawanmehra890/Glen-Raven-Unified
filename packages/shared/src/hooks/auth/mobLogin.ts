@@ -1,70 +1,70 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { loginSchema, webLoginSchema, type LoginFormData } from '../../schemas';
+import { loginMobileSchema, LoginMobileSchema, type LoginMobileFormData } from '../../schemas';
 import { mob_login } from '../../api/auth';
 import type { LoginResponse, UserRole } from '../../types';
 import { useAuthStore } from '../../stores';
 
 // Mock users for testing
 const mockUsers: Array<{
-  id: string; 
+  id: string;
   email: string;
   firstName: string;
   lastName: string;
   role: UserRole;
 }> = [
-  {
-    id: '1',
-    email: 'call-center@acuver.com',
-    firstName: 'Call Center',
-    lastName: 'User',
-    role: 'call-center',
-  },
-  {
-    id: '2',
-    email: 'inventory-control@acuver.com',
-    firstName: 'Inventory Control',
-    lastName: 'User',
-    role: 'inventory-control',
-  },
-  {
-    id: '3',
-    email: 'planning@acuver.com',
-    firstName: 'Planning',
-    lastName: 'User',
-    role: 'planning',
-  },
-  {
-    id: '4',
-    email: 'credit-control@acuver.com',
-    firstName: 'Credit Control',
-    lastName: 'User',
-    role: 'credit-control',
-  },
-  {
-    id: '5',
-    email: 'inside-sales@acuver.com',
-    firstName: 'Inside Sales',
-    lastName: 'User',
-    role: 'inside-sales',
-  },
-  {
-    id: '6',
-    email: 'it-team@acuver.com',
-    firstName: 'IT Team',
-    lastName: 'User',
-    role: 'it-team',
-  },
-];
+    {
+      id: '1',
+      email: 'call-center@acuver.com',
+      firstName: 'Call Center',
+      lastName: 'User',
+      role: 'call-center',
+    },
+    {
+      id: '2',
+      email: 'inventory-control@acuver.com',
+      firstName: 'Inventory Control',
+      lastName: 'User',
+      role: 'inventory-control',
+    },
+    {
+      id: '3',
+      email: 'planning@acuver.com',
+      firstName: 'Planning',
+      lastName: 'User',
+      role: 'planning',
+    },
+    {
+      id: '4',
+      email: 'credit-control@acuver.com',
+      firstName: 'Credit Control',
+      lastName: 'User',
+      role: 'credit-control',
+    },
+    {
+      id: '5',
+      email: 'inside-sales@acuver.com',
+      firstName: 'Inside Sales',
+      lastName: 'User',
+      role: 'inside-sales',
+    },
+    {
+      id: '6',
+      email: 'it-team@acuver.com',
+      firstName: 'IT Team',
+      lastName: 'User',
+      role: 'it-team',
+    },
+  ];
 
 // Mock login function for testing purposes (used for mock emails only)
-const mockLogin = async (data: LoginFormData): Promise<LoginResponse> => {
-  console.log('🔵 Mock Login - Input:', data.LoginID);
+const mockLogin = async (data: LoginMobileFormData): Promise<LoginResponse> => {
+  console.log('🔵 Mock Login - Input:', data.logonId);
   await new Promise(resolve => setTimeout(resolve, 1000));
 
   // Find user by email
-  const user = mockUsers.find(u => u.email === data.LoginID);
+  const user = mockUsers.find(u => u.email === data.logonId);
 
   if (!user) {
     throw new Error('Invalid email');
@@ -94,7 +94,7 @@ const mockLogin = async (data: LoginFormData): Promise<LoginResponse> => {
 interface UseLoginOptions {
   onSuccess?: (
     response: LoginResponse,
-    variables: LoginFormData
+    variables: LoginMobileFormData
   ) => void | Promise<void>;
   onError?: (error: Error) => void;
   isWeb?: boolean;
@@ -102,7 +102,7 @@ interface UseLoginOptions {
 }
 
 export function mobLogin(options?: UseLoginOptions) {
-  const schema = options?.isWeb ? webLoginSchema : loginSchema;
+  const schema = options?.isWeb ? LoginMobileSchema : loginMobileSchema;
   const setAuth = useAuthStore(state => state.setAuth);
 
   const {
@@ -113,11 +113,11 @@ export function mobLogin(options?: UseLoginOptions) {
     watch,
     setValue,
     reset,
-  } = useForm<LoginFormData>({
+  } = useForm<LoginMobileFormData>({
     resolver: zodResolver(schema) as any,
     defaultValues: {
-      LoginID: '',
-      Password: '',
+      logonId: '',
+      logonPassword: '',
       agree: false,
       rememberMe: false,
     },
@@ -127,9 +127,9 @@ export function mobLogin(options?: UseLoginOptions) {
   const rememberMeValue = watch('rememberMe');
 
   const mutation = useMutation({
-    mutationFn: async (data: LoginFormData) => {
+    mutationFn: async (data: LoginMobileFormData) => {
       // Check if LoginID matches any mock user email
-      const isMockUser = mockUsers.some(u => u.email === data.LoginID);
+      const isMockUser = mockUsers.some(u => u.email === data.logonId);
 
       if (isMockUser) {
         console.log(
@@ -146,7 +146,7 @@ export function mobLogin(options?: UseLoginOptions) {
       console.log('✅ Login successful:', response);
       console.log('📦 Storing in Zustand');
       setAuth(response);
-      await options?.onSuccess?.(response, variables as LoginFormData);
+      await options?.onSuccess?.(response, variables as LoginMobileFormData);
     },
     onError: error => {
       console.error('❌ Login error:', error);
@@ -154,8 +154,8 @@ export function mobLogin(options?: UseLoginOptions) {
     },
   });
 
-  const onSubmit = (data: LoginFormData) => {
-    console.log('🚀 Submitting mob_login with:', { LoginID: data.LoginID });
+  const onSubmit = (data: LoginMobileFormData) => {
+    console.log('🚀 Submitting mob_login with:', { LoginID: data.logonId });
     mutation.mutate(data);
   };
 

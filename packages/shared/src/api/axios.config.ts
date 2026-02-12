@@ -35,17 +35,26 @@ export function setTokenGetter(getter: () => Promise<string | null>) {
   getAccessToken = getter;
 }
 
+// Environment variables - platform-specific access
+declare const process: any;
+
 /**
  * Request interceptor to add auth tokens
- * Priority: User access token > Environment token
+ * Priority: Static Env Token > User access token > Internal Environment token
  */
 apiClient.interceptors.request.use(
   async config => {
     // Get tokens from Zustand store
     const { envTokenData } = useAuthStore.getState();
 
-    // Use user access token if available, otherwise use environment token from envTokenData
-    const token = envTokenData?.access_token || (await getAccessToken());
+    // Priority order for tokens:
+    // 1. Static environment token (from .env)
+    // 2. Internal environment token (fetched dynamically)
+    // 3. User access token (from storage)
+    const token =
+      process.env.VITE_ENV_STATIC_TOKEN ||
+      envTokenData?.access_token ||
+      (await getAccessToken());
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;

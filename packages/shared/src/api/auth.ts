@@ -133,13 +133,13 @@ export const resetPassword = async (
  */
 
 export const mob_login = async (
-  payload: AuthTypes.LoginPayload | any
+  payload: AuthTypes.LoginMobilePayload | any
 ): Promise<AuthTypes.LoginResponse> => {
   try {
     // Extract only the required fields for the API (remove UI-only fields like agree, rememberMe)
-    const apiPayload: AuthTypes.LoginPayload = {
-      LoginID: payload.LoginID,
-      Password: payload.Password,
+    const apiPayload: AuthTypes.LoginMobilePayload = {
+      logonId: payload.logonId,
+      logonPassword: payload.logonPassword,
     };
 
     console.log('Sending to API using mob:', apiPayload);
@@ -157,7 +157,7 @@ export const mob_login = async (
     const transformedResponse: AuthTypes.LoginResponse = {
       user: {
         id: data.userId || data.id || '1',
-        email: data.email || payload.LoginID,
+        email: data.email || payload.logonId,
         firstName: data.firstName || data.first_name || 'User',
         lastName: data.lastName || data.last_name || '',
         role: data.role || 'call-center',

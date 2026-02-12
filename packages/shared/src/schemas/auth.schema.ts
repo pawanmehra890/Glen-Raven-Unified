@@ -10,13 +10,28 @@ export const loginSchema = z.object({
   rememberMe: z.boolean().optional().default(false),
 });
 
+export const loginMobileSchema = z.object({
+  logonId: z.string().min(1, 'Login ID is required'),
+  logonPassword: z
+    .string()
+    .min(1, 'Password is required')
+    .max(100, 'Password must not exceed 100 characters'),
+  rememberMe: z.boolean().optional().default(false),
+});
+
 export const webLoginSchema = loginSchema.extend({
+  agree: z
+    .boolean()
+    .refine(val => val === true, 'You must agree to the terms and conditions'),
+});
+export const LoginMobileSchema = loginMobileSchema.extend({
   agree: z
     .boolean()
     .refine(val => val === true, 'You must agree to the terms and conditions'),
 });
 
 export type LoginFormData = z.infer<typeof loginSchema> & { agree?: boolean };
+export type LoginMobileFormData = z.infer<typeof loginMobileSchema> & { agree?: boolean };
 
 // For backward compatibility with forms using email/password
 export const emailLoginSchema = z.object({

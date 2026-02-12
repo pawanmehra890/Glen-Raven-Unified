@@ -50,7 +50,7 @@ export const ROUTES = {
 export const API_ENDPOINTS = {
   AUTH: {
     LOGIN: '/BFF/LoginPage',
-    MOB_LOGIN: '/BFF/mobile/LoginPage',
+    MOB_LOGIN: '/mobile/LoginPage',
     LOGOUT: '/BFF/Logout',
     REFRESH_TOKEN: '/BFF/auth/refresh-token',
     FORGOT_PASSWORD: '/BFF/auth/forgot-password',

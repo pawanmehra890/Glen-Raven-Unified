@@ -52,18 +52,13 @@ export const LoginScreen: React.FC = () => {
     },
   });
 
-  const loginIDValue = useWatch({
+  const { logonId, logonPassword: passwordFieldValue } = useWatch({
     control,
-    name: 'LoginID',
-    defaultValue: '',
   });
 
-  const isLoginIDEntered = loginIDValue && loginIDValue.trim().length > 0;
-
-  // const handleSubmit = async () => {
-  //   useAuthStore.getState().setGuest(false);
-  //   router.replace({ pathname: '/(tabs)/home' as any });
-  // };
+  const isFormValid =
+    (logonId?.trim()?.length ?? 0) > 0 &&
+    (passwordFieldValue?.trim()?.length ?? 0) > 0;
 
   const handleBrowseAsGuest = async () => {
     useAuthStore.getState().setGuest(true);
@@ -103,7 +98,7 @@ export const LoginScreen: React.FC = () => {
 
           <Controller
             control={control}
-            name="LoginID"
+            name="logonId"
             render={({ field: { onChange, value } }) => (
               <View>
                 <TextInput
@@ -111,7 +106,7 @@ export const LoginScreen: React.FC = () => {
                   value={value}
                   onChangeText={onChange}
                   icon={<Profile />}
-                  error={errors.LoginID?.message}
+                  error={errors.logonId?.message}
                   keyboardType="email-address"
                   containerStyle={dynamicStyles.inputContainer}
                 />
@@ -121,7 +116,7 @@ export const LoginScreen: React.FC = () => {
 
           <Controller
             control={control}
-            name="Password"
+            name="logonPassword"
             render={({ field: { onChange, value } }) => (
               <TextInput
                 placeholder="Password"
@@ -129,7 +124,7 @@ export const LoginScreen: React.FC = () => {
                 onChangeText={onChange}
                 icon={<Password />}
                 secureTextEntry
-                error={errors.Password?.message}
+                error={errors.logonPassword?.message}
                 containerStyle={dynamicStyles.passwordContainer}
               />
             )}
@@ -154,9 +149,10 @@ export const LoginScreen: React.FC = () => {
               title="Continue"
               onPress={handleSubmit}
               loading={isSubmitting}
+              disabled={!isFormValid}
               fullWidth
               size="large"
-              variant={isLoginIDEntered ? 'primary' : 'secondary'}
+              variant={isFormValid ? 'primary' : 'secondary'}
               containerStyle={dynamicStyles.continueButton}
             />
             <Button

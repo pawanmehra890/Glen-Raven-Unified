@@ -37,7 +37,9 @@ const Breadcrumb = () => {
           key={`${item.label}-${index}`}
           className="flex items-center gap-[8px]"
         >
-          <ArrowRightIcon color="#6B7280" width={7} height={12} />
+          {index > 0 && (
+            <ArrowRightIcon color="#6B7280" width={7} height={12} />
+          )}
           <button
             type="button"
             onClick={() => handleNavigate(index)}

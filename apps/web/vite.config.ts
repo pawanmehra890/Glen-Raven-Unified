@@ -20,8 +20,9 @@ export default defineConfig(({ mode }) => {
     define: {
       'process.env.VITE_ENV_TOKEN_URL': JSON.stringify(env.VITE_ENV_TOKEN_URL),
       'process.env.VITE_ENV_CLIENT_ID': JSON.stringify(env.VITE_ENV_CLIENT_ID),
-      'process.env.VITE_ENV_USERNAME': JSON.stringify(env.VITE_ENV_USERNAME),
-      'process.env.VITE_ENV_PASSWORD': JSON.stringify(env.VITE_ENV_PASSWORD),
+      'process.env.VITE_ENV_CLIENT_SECRET': JSON.stringify(
+        env.VITE_ENV_CLIENT_SECRET
+      ),
     },
     server: {
       port: 5173,
@@ -33,7 +34,7 @@ export default defineConfig(({ mode }) => {
           secure: true,
           rewrite: path => path.replace(/^\/api/, '/grdev/BFF'),
         },
-        '/token': {
+        '/token-dev': {
           target: 'https://aekyam-gr-qa-api-gw.acuverinnovation.com',
           changeOrigin: true,
           secure: true,

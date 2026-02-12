@@ -7,6 +7,7 @@ import TableSearchHeader from '@/components/dashboard/search/table-search-header
 import { Button } from '@/components/ui/button';
 import { PlusIcon } from '@/assets/icons';
 import { useTabsStore, useBreadcrumbStore } from '@glen-raven/shared';
+import { buildFlow } from '@glen-raven/shared/utils';
 import { getTabContent } from '@/utils/tabContentMap';
 import ContactDetailsTable from '@/components/dashboard/table/contact-details-table';
 type ContactDetailsSection = {
@@ -136,23 +137,15 @@ const BusinessContact = () => {
               const tabTitle = `Draft Order ID #${draftOrderId}`;
               if (content && tabId) {
                 const activeTab = tabs.find(t => t.id === tabId);
-                const baseBreadcrumb = activeTab?.breadcrumb ?? [
-                  { label: 'Home', tabId: null },
-                  { label: 'Customers', tabId: null },
-                  {
-                    label: activeTab?.title ?? 'Business',
-                    tabId,
-                    contentKey: 'business-details',
-                  },
-                ];
-                const breadcrumb = [
-                  ...baseBreadcrumb,
-                  {
-                    label: 'Create Order',
-                    tabId,
-                    contentKey: 'product-search-cart',
-                  },
-                ];
+                
+                // Build breadcrumb from flow config
+                const baseBreadcrumb = activeTab?.breadcrumb || [];
+                const breadcrumb = buildFlow(
+                  'product-search-cart',
+                  { tabId },
+                  baseBreadcrumb
+                );
+                
                 setBreadcrumb(breadcrumb);
                 updateTabContent(tabId, content, tabTitle, breadcrumb);
               }

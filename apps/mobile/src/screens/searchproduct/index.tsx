@@ -26,22 +26,30 @@ const MOCK_DATA = {
     {
       id: '1',
       label: 'Sunbrella wining Black fabric',
-      image: require('@/assets/images/Product_01.png'),
+      image: {
+        uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/25/fabric-5259707_1280.jpg',
+      },
     },
     {
       id: '2',
       label: 'Some hardware name',
-      image: require('@/assets/images/Product_02.png'),
+      image: {
+        uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/29/fabric-5259748_1280.jpg',
+      },
     },
     {
       id: '3',
       label: 'Single Line Name',
-      image: require('@/assets/images/Product_03.png'),
+      image: {
+        uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/21/fabric-5259684_1280.jpg',
+      },
     },
     {
       id: '4',
       label: 'Some hardware name',
-      image: require('@/assets/images/Product_04.png'),
+      image: {
+        uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/25/fabric-5259707_1280.jpg',
+      },
     },
   ],
   SHOP_BY_MARKET: [
@@ -87,22 +95,30 @@ const MOCK_DATA = {
     {
       id: '1',
       title: 'Sunbrella ‘45 yards’ black fabric',
-      image: require('@/assets/images/Product_01.png'),
+      image: {
+        uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/29/fabric-5259748_1280.jpg',
+      },
     },
     {
       id: '2',
       title: 'Sunbrella ‘45 yards’ White fabric',
-      image: require('@/assets/images/Product_02.png'),
+      image: {
+        uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/29/fabric-5259748_1280.jpg',
+      },
     },
     {
       id: '3',
       title: 'Sunbrella ‘45 yards’ Yellow fabric',
-      image: require('@/assets/images/Product_03.png'),
+      image: {
+        uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/25/fabric-5259707_1280.jpg',
+      },
     },
     {
       id: '4',
       title: 'Sunbrella ‘45 yards’ Neon fabric',
-      image: require('@/assets/images/Product_04.png'),
+      image: {
+        uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/29/fabric-5259748_1280.jpg',
+      },
     },
   ],
 };

@@ -38,7 +38,6 @@ export const useAuthStore = create<AuthState>()(
             accessToken: data.accessToken,
             refreshToken: data.refreshToken,
             isAuthenticated: true,
-            isGuest: false,
           });
         },
 
@@ -84,7 +83,6 @@ export const useAuthStore = create<AuthState>()(
           // accessToken: state.accessToken,
           // refreshToken: state.refreshToken,
           isAuthenticated: state.isAuthenticated,
-          isGuest: state.isGuest,
           // envToken: state.envTokenData?.access_token,
           envTokenData: state.envTokenData,
         }),

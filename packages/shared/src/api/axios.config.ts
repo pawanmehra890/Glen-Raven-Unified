@@ -16,8 +16,11 @@ export const apiClient = axios.create({
   timeout: 30000, // 30 seconds
 });
 
+// Token endpoint: full URL from env, or /token-dev for web dev proxy
+const tokenBaseUrl = process.env.VITE_ENV_TOKEN_URL;
+
 export const apiTokenClient = axios.create({
-  baseURL: '/token-dev/',
+  baseURL: tokenBaseUrl,
   headers: {
     'Content-Type': 'application/x-www-form-urlencoded',
   },
@@ -35,17 +38,23 @@ export function setTokenGetter(getter: () => Promise<string | null>) {
   getAccessToken = getter;
 }
 
+// Environment variables - platform-specific access
+declare const process: any;
+
 /**
  * Request interceptor to add auth tokens
- * Priority: User access token > Environment token
+ * Priority: Static Env Token > User access token > Internal Environment token
  */
 apiClient.interceptors.request.use(
   async config => {
     // Get tokens from Zustand store
     const { envTokenData } = useAuthStore.getState();
 
-    // Use user access token if available, otherwise use environment token from envTokenData
-    const token = envTokenData?.access_token || (await getAccessToken());
+    // Priority order for tokens:
+    // 1. Internal environment token (fetched dynamically)
+    // 2. User access token (from storage)
+    const token =
+      envTokenData?.access_token || (await getAccessToken());
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;

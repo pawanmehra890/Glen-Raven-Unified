@@ -797,12 +797,145 @@ export interface CarrierServiceListResponse {
   CarrierService: CarrierServiceItem[];
 }
 
-// Freight Terms List Types
-export interface FreightTermsListPayload {}
+// Freight Terms List Types (GRBFFGetFreightTermsList)
+/** Request body (flat JSON) */
+export interface FreightTermsListPayload {
+  EnterpriseCode?: string;
+  MaximumRecords?: string;
+}
 
-export interface FreightTermsListResponse {}
+/** Single freight terms item in the list response */
+export interface FreightTermsItem {
+  FreightTermsKey: string;
+  FreightTerms: string;
+  Description: string;
+  ShortDescription?: string;
+  ChargesPaidBy?: string;
+  TransportationPreference?: string;
+  EnterpriseCode?: string;
+}
 
-// Order List Types
-export interface OrderListPayload {}
+/** Response (FreightTerms array at top level) */
+export interface FreightTermsListResponse {
+  FreightTerms: FreightTermsItem[];
+}
 
-export interface OrderListResponse {}
+// Order List Types (GRBFFGetOrderList)
+/** Request - fetch order(s) by header key(s) or other filters */
+export interface OrderListPayload {
+  OrderHeaderKey?: string;
+  FirstOrderHeaderKey?: string;
+  LastOrderHeaderKey?: string;
+  DocumentType?: string;
+  EnterpriseCode?: string;
+}
+
+/** Line charge in order line */
+export interface OrderListLineCharge {
+  ChargeAmount: string;
+  ChargeCategory: string;
+  ChargeName: string;
+  IsDiscount?: string;
+  ChargeNameDetails?: { Description?: string };
+}
+
+/** Line tax in order line */
+export interface OrderListLineTax {
+  Tax: string;
+  TaxName: string;
+}
+
+/** Order line in OrderList response */
+export interface OrderListOrderLine {
+  OrderHeaderKey: string;
+  OrderLineKey: string;
+  PrimeLineNo: string;
+  SubLineNo: string;
+  Status?: string;
+  OrderedQty: string;
+  OriginalOrderedQty?: string;
+  StatusQuantity?: string;
+  Item?: {
+    ItemID: string;
+    ItemDesc?: string;
+    ItemShortDesc?: string;
+    UnitOfMeasure?: string;
+  };
+  LinePriceInfo?: {
+    UnitPrice?: string;
+    ListPrice?: string;
+    LineTotal?: string;
+    InvoicedLineTotal?: string;
+    ActualPricingQty?: string;
+    TaxableFlag?: string;
+  };
+  LineOverallTotals?: {
+    ExtendedPrice?: string;
+    LineTotal?: string;
+    Tax?: string;
+    Discount?: string;
+    PercentProfitMargin?: string;
+  };
+  LineCharges?: { LineCharge: OrderListLineCharge[] };
+  LineTaxes?: { LineTax: OrderListLineTax[] };
+}
+
+/** Header charge in OrderList response */
+export interface OrderListHeaderCharge {
+  ChargeAmount: string;
+  ChargeCategory: string;
+  ChargeName: string;
+  ChargeNameDetails?: { Description?: string };
+}
+
+/** Overall charge total */
+export interface OrderListOverallChargeTotal {
+  ChargeCategory: string;
+  GrandCharges?: string;
+  GrandDiscount?: string;
+}
+
+/** Order item in OrderList response */
+export interface OrderListOrder {
+  OrderHeaderKey: string;
+  OrderNo?: string;
+  DocumentType?: string;
+  EnterpriseCode?: string;
+  OrderDate?: string;
+  OrderType?: string;
+  Status?: string;
+  OriginalTotalAmount?: string;
+  OtherCharges?: string;
+  PriceInfo?: {
+    Currency?: string;
+    EnterpriseCurrency?: string;
+    TotalAmount?: string;
+    ReportingConversionDate?: string;
+    ReportingConversionRate?: string;
+  };
+  OrderLines?: {
+    OrderLine: OrderListOrderLine[];
+  };
+  OverallTotals?: {
+    GrandTotal?: string;
+    GrandTax?: string;
+    GrandDiscount?: string;
+    LineSubTotal?: string;
+    OverallChargeTotals?: {
+      OverallChargeTotal?: OrderListOverallChargeTotal[];
+    };
+  };
+  HeaderCharges?: {
+    HeaderCharge: OrderListHeaderCharge[];
+  };
+}
+
+/** Response (Order array at top level) */
+export interface OrderListResponse {
+  Order?: OrderListOrder[];
+  FirstOrderHeaderKey?: string;
+  LastOrderHeaderKey?: string;
+  LastRecordSet?: string;
+  TotalNumberOfRecords?: string;
+  TotalOrderList?: string;
+}

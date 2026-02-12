@@ -3,39 +3,19 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { mobileLoginSchema, type MobileLoginFormData } from '../../schemas';
 import { mob_login } from '../../api/auth';
-import type { LoginResponse, MobileLoginResponse } from '../../types';
+import type { MobileLoginResponse } from '../../types';
 import { useAuthStore } from '../../stores';
 import { useFetchEnvTokens } from '../environment';
 
-/** Map MobileLoginResponse to LoginResponse for auth store */
-function toLoginResponse(data: MobileLoginResponse): LoginResponse {
-  return {
-    user: {
-      id: data.userId,
-      email: '',
-      firstName: '',
-      lastName: '',
-      role: 'call-center',
-      avatar: undefined,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-    accessToken: data.WCToken,
-    refreshToken: data.WCTrustedToken ?? '',
-    expiresAt: Date.now() + 3600000,
-  };
-}
-
 interface UseMobileLoginOptions {
   onSuccess?: (
-    response: LoginResponse,
+    response: MobileLoginResponse,
     variables: MobileLoginFormData
   ) => void | Promise<void>;
   onError?: (error: Error) => void;
 }
 
 export function useMobileLogin(options?: UseMobileLoginOptions) {
-  const setAuth = useAuthStore(state => state.setAuth);
   const setEnvToken = useAuthStore(state => state.setEnvToken);
 
   const {
@@ -71,9 +51,7 @@ export function useMobileLogin(options?: UseMobileLoginOptions) {
       mob_login({ logonId: data.logonId, logonPassword: data.logonPassword }),
 
     onSuccess: async (response, variables) => {
-      const loginResponse = toLoginResponse(response);
-      setAuth(loginResponse);
-      await options?.onSuccess?.(loginResponse, variables);
+      await options?.onSuccess?.(response, variables);
     },
     onError: error => options?.onError?.(error as Error),
   });

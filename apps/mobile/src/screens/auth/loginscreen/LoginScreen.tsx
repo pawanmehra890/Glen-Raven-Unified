@@ -3,7 +3,9 @@ import { Button } from '@/src/components/ui/Button';
 import { CheckBox } from '@/src/components/ui/CheckBox';
 import { TextInput } from '@/src/components/ui/TextInput';
 import { useTheme } from '@glen-raven/ui/themes';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useMobileLogin, useAuthStore } from '@glen-raven/shared';
+import type { MobileLoginResponse } from '@glen-raven/shared';
 import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
 import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -33,10 +35,9 @@ export const LoginScreen: React.FC = () => {
     setValue,
     rememberMeValue,
   } = useMobileLogin({
-    onSuccess: async response => {
+    onSuccess: async (response: MobileLoginResponse) => {
       console.log('Login Success:', response);
-      console.log(`Welcome back, ${response.user.firstName}!`);
-      // await AsyncStorage.setItem('token', response.accessToken);
+      await AsyncStorage.setItem('MOBILE_AUTH_RESPONSE', JSON.stringify(response));
       useAuthStore.getState().setGuest(false);
       router.replace({ pathname: '/(tabs)/home' as any });
     },

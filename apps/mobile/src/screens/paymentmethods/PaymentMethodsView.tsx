@@ -161,7 +161,7 @@ export default function PaymentMethodsView({
             />
           )}
         </Pressable>
-        <Pressable
+        {/* <Pressable
           onPress={() => setActiveTab('bank')}
           style={dynamicStyles.tab}
         >
@@ -181,7 +181,7 @@ export default function PaymentMethodsView({
               ]}
             />
           )}
-        </Pressable>
+        </Pressable> */}
       </View>
 
       <ScrollView

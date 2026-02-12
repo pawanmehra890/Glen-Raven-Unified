@@ -50,29 +50,65 @@ export interface GetCompleteCustomerListPayload {
   };
 }
 
+// Address structure used in customer response
+export interface CustomerAddress {
+  CustomerAdditionalAddressID?: string;
+  PersonInfoKey: string;
+  AddressLine1: string;
+  AddressLine2?: string;
+  City: string;
+  State: string;
+  ZipCode: string;
+  Company?: string;
+  Country: string;
+  CountryDesc?: string;
+  DayPhone?: string;
+  EMailID?: string;
+  FirstName?: string;
+  LastName?: string;
+  IsCommercialAddress?: string;
+  IsAddressVerified?: string;
+  IsBillTo?: string;
+  IsDefaultBillTo?: string;
+  IsShipTo?: string;
+  IsDefaultShipTo?: string;
+  IsSoldTo?: string;
+  IsDefaultSoldTo?: string;
+  isHistory?: string;
+}
+
+// Customer contact structure
+export interface CustomerContact {
+  CustomerContactID: string;
+  FirstName?: string;
+  LastName?: string;
+  EmailID?: string;
+  DayPhone?: string;
+  Status?: string;
+  // Can have their own addresses (DefaultBillToAddress, DefaultShipToAddress, DefaultSoldToAddress)
+  DefaultBillToAddress?: CustomerAddress;
+  DefaultShipToAddress?: CustomerAddress;
+  DefaultSoldToAddress?: CustomerAddress;
+}
+
 export interface GetCompleteCustomerListResponse {
   CustomerList: {
     Customer: Array<{
+      CustomerKey: string;
+      CustomerID: string;
       OrganizationCode: string;
       OrganizationName: string;
       BuyerOrganizationCode: string;
-      ContactName: string;
-      EmailAddress: string;
-      PhoneNumber: string;
-      AddressLine1: string;
-      AddressLine2?: string;
-      City: string;
-      State: string;
-      ZipCode: string;
-      Country: string;
-      Contacts: {
-        ContactID: string;
-        ContactName: string;
-        EmailAddress: string;
-        PhoneNumber: string;
-        Title: string;
-        IsPrimary: string;
-      }[];
+      CustomerLevel?: string;
+      Status?: string;
+      // Customer Level Default Addresses
+      DefaultBillToAddress?: CustomerAddress;
+      DefaultShipToAddress?: CustomerAddress;
+      DefaultSoldToAddress?: CustomerAddress;
+      // Customer Contact List
+      CustomerContactList?: {
+        CustomerContact: CustomerContact[];
+      };
     }>;
     TotalNumberOfRecords: string;
   };
@@ -80,33 +116,44 @@ export interface GetCompleteCustomerListResponse {
 
 // Fulfillment Options Types
 export interface ModifyFulfillmentOptionsPayload {
-  BillToID: string;
-  BuyerOrganizationCode: string;
-  CustomerContactID: string;
-  CustomerEMailID: string;
-  CustomerFirstName: string;
-  CustomerLastName: string;
-  CustomerPONo: string;
-  CustomerPhoneNo: string;
-  DisplayLocalizedFieldInLocale: string;
-  DocumentType: string;
-  DraftOrderFlag: string;
-  EnterpriseCode: string;
-  IgnoreOrdering: string;
+  // Required fields
   OrderHeaderKey: string;
-  OrderNo: string;
-  OrderType: string;
-  ShipToID: string;
-  TaxExemptFlag: string;
-  TaxExemptionCertificate: string;
-  Extn: {
-    ExtnExportToCountry: string;
-    ExtnPreferredDC: string;
+  IgnoreOrdering?: string;
+  DisplayLocalizedFieldInLocale?: string;
+  
+  // For Step 3: Customer Attachment
+  BillToID?: string;
+  BuyerOrganizationCode?: string;
+  CustomerContactID?: string;
+  CustomerEMailID?: string;
+  CustomerFirstName?: string;
+  CustomerLastName?: string;
+  CustomerPONo?: string;
+  CustomerPhoneNo?: string;
+  DocumentType?: string;
+  DraftOrderFlag?: string;
+  EnterpriseCode?: string;
+  OrderNo?: string;
+  OrderType?: string;
+  ShipToID?: string;
+  TaxExemptFlag?: string;
+  TaxExemptionCertificate?: string;
+  
+  // For Step 4.4: Add Line Item
+  DeliveryMethod?: string;
+  EntryType?: string;
+  IsShipComplete?: string;
+  ReqShipDate?: string;
+  ShipNode?: string;
+  ValidateItems?: string;
+  Extn?: {
+    ExtnExportToCountry?: string;
+    ExtnPreferredDC?: string;
   };
-  PriceInfo: {
-    Currency: string;
+  PriceInfo?: {
+    Currency?: string;
   };
-  PersonInfoBillTo: {
+  PersonInfoBillTo?: {
     AddressLine1: string;
     AddressLine2: string;
     City: string;
@@ -118,6 +165,7 @@ export interface ModifyFulfillmentOptionsPayload {
     FirstName: string;
     IsCommercialAddress: string;
     LastName: string;
+    PersonID: string;
     PersonInfoKey: string;
     State: string;
     ZipCode: string;
@@ -128,7 +176,7 @@ export interface ModifyFulfillmentOptionsPayload {
       ExtnTaxExemptionCode: string;
     };
   };
-  PersonInfoSoldTo: {
+  PersonInfoSoldTo?: {
     AddressLine1: string;
     City: string;
     Company: string;
@@ -149,14 +197,17 @@ export interface ModifyFulfillmentOptionsPayload {
       ExtnTaxExemptionCode: string;
     };
   };
-  PersonInfoShipTo: {
+  PersonInfoShipTo?: {
     AddressLine1: string;
+    AddressLine2: string;
     City: string;
+    Company: string;
     Country: string;
     DayPhone: string;
     FirstName: string;
     IsAddressVerified: string;
     IsCommercialAddress: string;
+    LastName: string;
     PersonInfoKey: string;
     State: string;
     ZipCode: string;
@@ -167,9 +218,54 @@ export interface ModifyFulfillmentOptionsPayload {
       ExtnTaxExemptionCode: string;
     };
   };
+  
+  // For Step 4.4: Add Line Item to Order
+  OrderLines?: {
+    OrderLine: Array<{
+      DeliveryMethod?: string;
+      OrderedQty?: string;
+      ReqShipDate?: string;
+      ShipNode?: string;
+      TransactionalLineId?: string;
+      ValidateItem?: string;
+      OrderLineReservations?: {
+        Reset?: string;
+        OrderLineReservation?: Array<{
+          BatchNo?: string;
+          ItemID?: string;
+          LotAttribute1?: string;
+          LotNumber?: string;
+          Node?: string;
+          ProductClass?: string;
+          Quantity?: string;
+          RequestedReservationDate?: string;
+          ReservationID?: string;
+          RevisionNo?: string;
+          TagNumber?: string;
+          UnitOfMeasure?: string;
+        }>;
+      };
+      OrderLineTranQuantity?: {
+        OrderedQty?: string;
+      };
+      Extn?: {
+        ExtnReqDropShip?: string;
+      };
+      Item?: {
+        ItemID?: string;
+        ProductClass?: string;
+        UnitOfMeasure?: string;
+      };
+      LinePriceInfo?: {
+        ListPrice?: string;
+      };
+    }>;
+  };
 }
 
-export interface ModifyFulfillmentOptionsResponse {}
+export interface ModifyFulfillmentOptionsResponse {
+  OrderHeaderKey?: string;
+}
 
 // Item List Types
 export interface GetCompleteItemListPayload {
@@ -192,7 +288,34 @@ export interface GetCompleteItemListPayload {
   };
 }
 
-export interface GetCompleteItemListResponse {}
+export interface GetCompleteItemListResponse {
+  items: Array<{
+    id: string;
+    itemId: string;
+    sku: string;
+    name: string;
+    description: string;
+    color?: string;
+    size?: string;
+    packSize?: string;
+    unitLabel: string;
+    uom: string;
+    currentPrice: number;
+    originalPrice: number;
+    listPrice: number;
+    salePrice: number;
+    imageUrl?: string;
+    images?: string[];
+    inStock: boolean;
+    availableQuantity: number;
+    priceTiers?: Array<{
+      range: string;
+      price: string;
+    }>;
+    sidemarks?: string[];
+  }>;
+  totalCount: number;
+}
 
 // Fulfillment Options Wrapper Service Types
 export interface GetFulfillmentOptionsWrapperServicePayload {

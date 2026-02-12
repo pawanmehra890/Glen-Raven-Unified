@@ -77,126 +77,204 @@ export const getCompleteCustomerList = async (
   // );
   // return data;
 
+
   // Ignore payload for static response
   void payload;
 
   // Simulate API delay for testing (2 seconds)
   await new Promise(resolve => setTimeout(resolve, 2000));
 
-  // Static response for testing
+  // MOCK DATA - As per documentation structure with proper addresses
   return {
     CustomerList: {
       Customer: [
         {
-          OrganizationCode: 'DAVID001',
-          OrganizationName: "David's Manufacturing Co.",
-          BuyerOrganizationCode: 'TV',
-          ContactName: 'David Johnson',
-          EmailAddress: 'david.johnson@davidmfg.com',
-          PhoneNumber: '+1-555-123-4567',
-          AddressLine1: '123 Manufacturing Drive',
-          AddressLine2: 'Suite 200',
-          City: 'Charlotte',
-          State: 'NC',
-          ZipCode: '28202',
-          Country: 'USA',
-          Contacts: [
-            {
-              ContactID: 'C001',
-              ContactName: 'David Johnson',
-              EmailAddress: 'david.johnson@davidmfg.com',
-              PhoneNumber: '+1-555-123-4567',
-              Title: 'CEO',
-              IsPrimary: 'Y',
-            },
-            {
-              ContactID: 'C002',
-              ContactName: 'Emily Chen',
-              EmailAddress: 'emily.chen@davidmfg.com',
-              PhoneNumber: '+1-555-123-4568',
-              Title: 'Sales Manager',
-              IsPrimary: 'N',
-            },
-            {
-              ContactID: 'C003',
-              ContactName: 'Robert Martinez',
-              EmailAddress: 'robert.martinez@davidmfg.com',
-              PhoneNumber: '+1-555-123-4569',
-              Title: 'Operations Director',
-              IsPrimary: 'N',
-            },
-          ],
+          CustomerKey: '2013022009310677322001',
+          CustomerID: '491301',
+          OrganizationCode: 'T100000000_TV',
+          OrganizationName: 'DAVID STOLTZFOOS',
+          BuyerOrganizationCode: 'T100000000_TV',
+          CustomerLevel: 'TV0000',
+          Status: '10',
+          // Customer Level Default Addresses
+          DefaultBillToAddress: {
+            CustomerAdditionalAddressID: '491301',
+            PersonInfoKey: '20130322170423141974717',
+            AddressLine1: '2611 HILLTOP RD',
+            AddressLine2: '',
+            City: 'OAKDALE',
+            State: 'PA',
+            ZipCode: '15071-2101',
+            Company: 'DAVID HALL',
+            Country: 'US',
+            CountryDesc: 'US',
+            DayPhone: '',
+            EMailID: '',
+            FirstName: '',
+            LastName: '',
+            IsCommercialAddress: 'N',
+            IsBillTo: 'Y',
+            IsDefaultBillTo: 'Y',
+            isHistory: 'N',
+          },
+          DefaultShipToAddress: {
+            CustomerAdditionalAddressID: '4913010001',
+            PersonInfoKey: '202512170108096544181815',
+            AddressLine1: '21292 FLIPPIN RD',
+            AddressLine2: '',
+            City: 'WARSAW',
+            State: 'MO',
+            ZipCode: '65355-5470',
+            Company: '',
+            Country: 'US',
+            CountryDesc: 'US',
+            DayPhone: '8797786767',
+            EMailID: '',
+            FirstName: 'Geetha132',
+            LastName: '',
+            IsCommercialAddress: 'Y',
+            IsAddressVerified: 'N',
+            IsShipTo: 'Y',
+            IsDefaultShipTo: 'Y',
+            isHistory: 'N',
+          },
+          DefaultSoldToAddress: {
+            CustomerAdditionalAddressID: '491301',
+            PersonInfoKey: '202510100754206525071584',
+            AddressLine1: '2829 E MCDOWELL RD',
+            AddressLine2: '',
+            City: 'PHOENIX',
+            State: 'AZ',
+            ZipCode: '85008-3640',
+            Company: '',
+            Country: 'US',
+            CountryDesc: 'US',
+            DayPhone: '3333333333',
+            EMailID: 'geetha@acuverconsulting.com',
+            FirstName: 'A',
+            LastName: 'B',
+            IsCommercialAddress: 'Y',
+            IsAddressVerified: 'N',
+            IsSoldTo: 'Y',
+            IsDefaultSoldTo: 'Y',
+            isHistory: 'N',
+          },
+          // Customer Contact List
+          CustomerContactList: {
+            CustomerContact: [
+              {
+                CustomerContactID: '100231059',
+                FirstName: 'Bharat',
+                LastName: 'Sadeja',
+                EmailID: 'bharat.sadeja.test@gmail.com',
+                DayPhone: '270-439-9475',
+                Status: '10',
+              },
+              {
+                CustomerContactID: '100231060',
+                FirstName: 'David',
+                LastName: 'Stoltzfoos',
+                EmailID: 'david@stoltzfoos.com',
+                DayPhone: '270-439-9476',
+                Status: '10',
+              },
+            ],
+          },
         },
         {
-          OrganizationCode: 'DAVID002',
-          OrganizationName: 'Davidson Industries',
-          BuyerOrganizationCode: 'TV',
-          ContactName: 'Sarah Davidson',
-          EmailAddress: 'sarah@davidsonindustries.com',
-          PhoneNumber: '+1-555-987-6543',
-          AddressLine1: '456 Industrial Parkway',
-          City: 'Greensboro',
-          State: 'NC',
-          ZipCode: '27401',
-          Country: 'USA',
-          Contacts: [
-            {
-              ContactID: 'C004',
-              ContactName: 'Sarah Davidson',
-              EmailAddress: 'sarah@davidsonindustries.com',
-              PhoneNumber: '+1-555-987-6543',
-              Title: 'President',
-              IsPrimary: 'Y',
-            },
-            {
-              ContactID: 'C005',
-              ContactName: 'James Wilson',
-              EmailAddress: 'james.wilson@davidsonindustries.com',
-              PhoneNumber: '+1-555-987-6544',
-              Title: 'Purchasing Manager',
-              IsPrimary: 'N',
-            },
-          ],
+          CustomerKey: '2013022009310677322002',
+          CustomerID: '2400401',
+          OrganizationCode: 'TV',
+          OrganizationName: 'DAVID HALL',
+          BuyerOrganizationCode: '2400401',
+          CustomerLevel: 'TV0000',
+          Status: '10',
+          DefaultBillToAddress: {
+            PersonInfoKey: '20130224190451110476055',
+            AddressLine1: '2611 HILLTOP RD',
+            City: 'OAKDALE',
+            State: 'PA',
+            ZipCode: '15071-2101',
+            Company: 'DAVID HALL',
+            Country: 'US',
+            IsCommercialAddress: 'N',
+            IsBillTo: 'Y',
+            IsDefaultBillTo: 'Y',
+          },
+          DefaultShipToAddress: {
+            PersonInfoKey: '20130224190451110476056',
+            AddressLine1: '2715 B CARNEAL LANE',
+            City: 'OAK GROVE',
+            State: 'KY',
+            ZipCode: '42262',
+            Country: 'US',
+            IsShipTo: 'Y',
+            IsDefaultShipTo: 'Y',
+          },
+          CustomerContactList: {
+            CustomerContact: [
+              {
+                CustomerContactID: '1',
+                FirstName: '',
+                LastName: 'DAVID HALL',
+                EmailID: '',
+                DayPhone: '270-439-9475',
+                Status: '10',
+              },
+            ],
+          },
         },
         {
-          OrganizationCode: 'DAVID003',
-          OrganizationName: 'David & Sons Textiles',
+          CustomerKey: '2013022009310677322003',
+          CustomerID: '3500501',
+          OrganizationCode: 'TV',
+          OrganizationName: 'DAVIDSON TEXTILES',
           BuyerOrganizationCode: 'TV',
-          ContactName: 'Michael David',
-          EmailAddress: 'michael@davidsonstextiles.com',
-          PhoneNumber: '+1-555-456-7890',
-          AddressLine1: '789 Textile Way',
-          AddressLine2: 'Building C',
-          City: 'Burlington',
-          State: 'NC',
-          ZipCode: '27215',
-          Country: 'USA',
-          Contacts: [
-            {
-              ContactID: 'C006',
-              ContactName: 'Michael David',
-              EmailAddress: 'michael@davidsonstextiles.com',
-              PhoneNumber: '+1-555-456-7890',
-              Title: 'Owner',
-              IsPrimary: 'Y',
-            },
-            {
-              ContactID: 'C007',
-              ContactName: 'Lisa Thompson',
-              EmailAddress: 'lisa.thompson@davidsonstextiles.com',
-              PhoneNumber: '+1-555-456-7891',
-              Title: 'Account Manager',
-              IsPrimary: 'N',
-            },
-            {
-              ContactID: 'C008',
-              ContactName: 'Kevin Brown',
-              EmailAddress: 'kevin.brown@davidsonstextiles.com',
-              PhoneNumber: '+1-555-456-7892',
-              Title: 'Logistics Coordinator',
-              IsPrimary: 'N',
-            },
-          ],
+          CustomerLevel: 'TV0000',
+          Status: '10',
+          DefaultBillToAddress: {
+            PersonInfoKey: '20140115093422145876543',
+            AddressLine1: '789 TEXTILE WAY',
+            AddressLine2: 'BUILDING C',
+            City: 'BURLINGTON',
+            State: 'NC',
+            ZipCode: '27215',
+            Company: 'DAVIDSON TEXTILES',
+            Country: 'US',
+            IsCommercialAddress: 'Y',
+            IsBillTo: 'Y',
+            IsDefaultBillTo: 'Y',
+          },
+          DefaultShipToAddress: {
+            PersonInfoKey: '20140115093422145876544',
+            AddressLine1: '789 TEXTILE WAY',
+            City: 'BURLINGTON',
+            State: 'NC',
+            ZipCode: '27215',
+            Country: 'US',
+            IsShipTo: 'Y',
+            IsDefaultShipTo: 'Y',
+          },
+          CustomerContactList: {
+            CustomerContact: [
+              {
+                CustomerContactID: '5001',
+                FirstName: 'Michael',
+                LastName: 'Davidson',
+                EmailID: 'michael@davidsontextiles.com',
+                DayPhone: '555-456-7890',
+                Status: '10',
+              },
+              {
+                CustomerContactID: '5002',
+                FirstName: 'Lisa',
+                LastName: 'Thompson',
+                EmailID: 'lisa.thompson@davidsontextiles.com',
+                DayPhone: '555-456-7891',
+                Status: '10',
+              },
+            ],
+          },
         },
       ],
       TotalNumberOfRecords: '3',
@@ -220,14 +298,16 @@ export const modifyFulfillmentOptions = async (
   //   );
   // return data;
 
-  // Ignore payload for static response
-  void payload;
-
   // Simulate API delay for testing (1 second)
   await new Promise(resolve => setTimeout(resolve, 1000));
 
-  // Static response for testing
-  return {};
+  console.log('🔄 GRBFFModifyFulfillmentOptions called with payload:', payload);
+
+  // MOCK DATA - Simple response with OrderHeaderKey
+  // Step 3: Attach Customer to Draft Order
+  return {
+    OrderHeaderKey: payload.OrderHeaderKey || '202602110855176964768854',
+  };
 };
 
 /**
@@ -238,11 +318,183 @@ export const modifyFulfillmentOptions = async (
 export const getCompleteItemList = async (
   payload: OrderTypes.GetCompleteItemListPayload
 ): Promise<OrderTypes.GetCompleteItemListResponse> => {
-  const { data } = await apiClient.post<OrderTypes.GetCompleteItemListResponse>(
-    API_ENDPOINTS.ORDERS.GET_COMPLETE_ITEM_LIST,
-    payload
-  );
-  return data;
+  // TODO: Replace with actual API call when backend is ready
+  // const { data } = await apiClient.post<OrderTypes.GetCompleteItemListResponse>(
+  //   API_ENDPOINTS.ORDERS.GET_COMPLETE_ITEM_LIST,
+  //   payload
+  // );
+  // return data;
+
+  // Ignore payload for mock data
+  void payload;
+
+  // MOCK DATA - Return dummy product data for development
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      const mockData: OrderTypes.GetCompleteItemListResponse = {
+        totalCount: 15,
+        items: [
+          {
+            id: 'item-1',
+            itemId: 'SKU877355',
+            sku: 'SKU877355',
+            name: 'Sunbrella® Fusion Upholstery',
+            description: 'Sunbrella® Fusion Upholstery fabric offers lasting comfort and style for indoor and outdoor spaces.',
+            color: 'Black',
+            size: 'Standard pack of 43.745 yd',
+            packSize: '43.745 yd',
+            unitLabel: 'Yard',
+            uom: 'YD',
+            currentPrice: 110.56,
+            originalPrice: 229.99,
+            listPrice: 229.99,
+            salePrice: 110.56,
+            imageUrl: 'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=800&h=600&fit=crop',
+            images: ['https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=800&h=600&fit=crop'],
+            inStock: true,
+            availableQuantity: 150,
+            priceTiers: [
+              { range: '1 - 4', price: '$110.56 /Yard' },
+              { range: '5 - 9', price: '$105.03 /Yard' },
+              { range: '10+', price: '$99.50 /Yard' },
+            ],
+            sidemarks: [],
+          },
+          {
+            id: 'item-2',
+            itemId: 'SKU877356',
+            sku: 'SKU877356',
+            name: 'Premium Canvas Fabric',
+            description: 'Heavy-duty canvas fabric perfect for awnings and outdoor furniture.',
+            color: 'Navy',
+            size: 'Standard pack of 50.0 yd',
+            packSize: '50.0 yd',
+            unitLabel: 'Yard',
+            uom: 'YD',
+            currentPrice: 85.99,
+            originalPrice: 120.00,
+            listPrice: 120.00,
+            salePrice: 85.99,
+            imageUrl: 'https://images.unsplash.com/photo-1586953208270-e8ff7154a621?w=800&h=600&fit=crop',
+            images: ['https://images.unsplash.com/photo-1586953208270-e8ff7154a621?w=800&h=600&fit=crop'],
+            inStock: true,
+            availableQuantity: 200,
+            priceTiers: [
+              { range: '1 - 4', price: '$85.99 /Yard' },
+              { range: '5 - 9', price: '$81.69 /Yard' },
+              { range: '10+', price: '$77.39 /Yard' },
+            ],
+            sidemarks: [],
+          },
+          {
+            id: 'item-3',
+            itemId: 'SKU877357',
+            sku: 'SKU877357',
+            name: 'Outdoor Performance Material',
+            description: 'Weather-resistant performance fabric with UV protection.',
+            color: 'Gray',
+            size: 'Standard pack of 45.5 yd',
+            packSize: '45.5 yd',
+            unitLabel: 'Yard',
+            uom: 'YD',
+            currentPrice: 95.50,
+            originalPrice: 140.00,
+            listPrice: 140.00,
+            salePrice: 95.50,
+            imageUrl: 'https://images.unsplash.com/photo-1586953208555-6f8e50c8e6be?w=800&h=600&fit=crop',
+            images: ['https://images.unsplash.com/photo-1586953208555-6f8e50c8e6be?w=800&h=600&fit=crop'],
+            inStock: true,
+            availableQuantity: 120,
+            priceTiers: [
+              { range: '1 - 4', price: '$95.50 /Yard' },
+              { range: '5 - 9', price: '$90.72 /Yard' },
+              { range: '10+', price: '$85.95 /Yard' },
+            ],
+            sidemarks: [],
+          },
+          {
+            id: 'item-4',
+            itemId: 'SKU877358',
+            sku: 'SKU877358',
+            name: 'Textilene® Screen Fabric',
+            description: 'High-quality screen fabric for superior sun protection.',
+            color: 'Beige',
+            size: 'Standard pack of 40.0 yd',
+            packSize: '40.0 yd',
+            unitLabel: 'Yard',
+            uom: 'YD',
+            currentPrice: 125.00,
+            originalPrice: 165.00,
+            listPrice: 165.00,
+            salePrice: 125.00,
+            imageUrl: 'https://images.unsplash.com/photo-1586953208398-d044c193ce8d?w=800&h=600&fit=crop',
+            images: ['https://images.unsplash.com/photo-1586953208398-d044c193ce8d?w=800&h=600&fit=crop'],
+            inStock: true,
+            availableQuantity: 80,
+            priceTiers: [
+              { range: '1 - 4', price: '$125.00 /Yard' },
+              { range: '5 - 9', price: '$118.75 /Yard' },
+              { range: '10+', price: '$112.50 /Yard' },
+            ],
+            sidemarks: [],
+          },
+          {
+            id: 'item-5',
+            itemId: 'SKU877359',
+            sku: 'SKU877359',
+            name: 'Acrylic Awning Fabric',
+            description: 'Solution-dyed acrylic fabric for awnings and canopies.',
+            color: 'Green',
+            size: 'Standard pack of 48.0 yd',
+            packSize: '48.0 yd',
+            unitLabel: 'Yard',
+            uom: 'YD',
+            currentPrice: 78.99,
+            originalPrice: 110.00,
+            listPrice: 110.00,
+            salePrice: 78.99,
+            imageUrl: 'https://images.unsplash.com/photo-1586953208497-fc2f315fe867?w=800&h=600&fit=crop',
+            images: ['https://images.unsplash.com/photo-1586953208497-fc2f315fe867?w=800&h=600&fit=crop'],
+            inStock: true,
+            availableQuantity: 180,
+            priceTiers: [
+              { range: '1 - 4', price: '$78.99 /Yard' },
+              { range: '5 - 9', price: '$75.04 /Yard' },
+              { range: '10+', price: '$71.09 /Yard' },
+            ],
+            sidemarks: [],
+          },
+          {
+            id: 'item-6',
+            itemId: 'SKU877360',
+            sku: 'SKU877360',
+            name: 'Marine Grade Vinyl',
+            description: 'Durable marine-grade vinyl for boats and outdoor applications.',
+            color: 'White',
+            size: 'Standard pack of 35.0 yd',
+            packSize: '35.0 yd',
+            unitLabel: 'Yard',
+            uom: 'YD',
+            currentPrice: 145.00,
+            originalPrice: 195.00,
+            listPrice: 195.00,
+            salePrice: 145.00,
+            imageUrl: 'https://images.unsplash.com/photo-1586953208439-b0cdd4fae1c3?w=800&h=600&fit=crop',
+            images: ['https://images.unsplash.com/photo-1586953208439-b0cdd4fae1c3?w=800&h=600&fit=crop'],
+            inStock: true,
+            availableQuantity: 95,
+            priceTiers: [
+              { range: '1 - 4', price: '$145.00 /Yard' },
+              { range: '5 - 9', price: '$137.75 /Yard' },
+              { range: '10+', price: '$130.50 /Yard' },
+            ],
+            sidemarks: [],
+          },
+        ],
+      };
+      resolve(mockData);
+    }, 800); // Simulate API delay
+  });
 };
 
 /**
@@ -253,12 +505,189 @@ export const getCompleteItemList = async (
 export const getFulfillmentOptionsWrapperService = async (
   payload: OrderTypes.GetFulfillmentOptionsWrapperServicePayload
 ): Promise<OrderTypes.GetFulfillmentOptionsWrapperServiceResponse> => {
-  const { data } =
-    await apiClient.post<OrderTypes.GetFulfillmentOptionsWrapperServiceResponse>(
-      API_ENDPOINTS.ORDERS.GET_FULFILLMENT_OPTIONS_WRAPPER_SERVICE,
-      payload
-    );
-  return data;
+  // TODO: Replace with actual API call when backend is ready
+  // const { data } =
+  //   await apiClient.post<OrderTypes.GetFulfillmentOptionsWrapperServiceResponse>(
+  //     API_ENDPOINTS.ORDERS.GET_FULFILLMENT_OPTIONS_WRAPPER_SERVICE,
+  //     payload
+  //   );
+  // return data;
+
+  console.log('🔄 STEP 4.2: GetFulfillmentOptionsWrapperService called');
+  console.log('📤 Payload:', payload);
+
+  // MOCK DATA - Return dummy fulfillment options for development
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      // Get data from payload for dynamic response
+      const promiseLine = payload.PromiseLines.PromiseLine[0];
+      const requiredQty = promiseLine?.RequiredQty || '2';
+      
+      // Log for debugging
+      console.log('📋 ItemID:', promiseLine?.ItemID);
+      console.log('📊 RequiredQty:', requiredQty);
+      console.log('📏 UOM:', promiseLine?.UnitOfMeasure);
+      
+      const mockResponse: OrderTypes.GetFulfillmentOptionsWrapperServiceResponse = {
+        EvaluateOptions: {
+          EvaluateOption: [
+            {
+              ShipToAddress: {
+                PersonInfoKey: '202512170108096544181815',
+                ZipCode: '65355',
+                Country: 'US',
+              },
+              OptionNo: '1',
+              DeliveryMethod: 'DEL',
+              Node: '',
+            },
+            {
+              ShipToAddress: {
+                PersonInfoKey: '202512170108096544181815',
+                ZipCode: '65355',
+                Country: 'US',
+              },
+              OptionNo: '2',
+              DeliveryMethod: 'SHP',
+              Node: '',
+            },
+            {
+              OptionNo: '3',
+              DeliveryMethod: 'PICK',
+              Node: '',
+            },
+          ],
+        },
+        OrganizationCode: 'TV',
+        PromiseLines: {
+          PromiseLine: [
+            {
+              Options: {
+                Option: [
+                  {
+                    OptionNo: '3',
+                    ProductAvailableDate: '2026-02-11T00:00:00-05:00',
+                    Assignments: {
+                      Assignment: [
+                        {
+                          Procurements: {},
+                          Quantity: requiredQty,
+                          Supplies: {
+                            Supply: {
+                              TagNumber: '00000000001151233743',
+                              LastShipDate: '2028-02-11',
+                              CapacityReservationEndTimeStamp:
+                                '2026-02-11T23:59:59-05:00',
+                              OrderLineReservationKey: '',
+                              Quantity: '2.60',
+                              RequestedReservationDate: '',
+                              AvailableQuantity: '2.60',
+                              ItemID: '',
+                              OrderLineReference: '',
+                              CapacityReservationDate: '2026-02-11',
+                              ConsumedQuantity: '2.00',
+                              UOM: '',
+                              ConsolidationGroupKey: '',
+                              FirstShipDate: '2026-02-11',
+                              ReservationID: '',
+                              AcrossAllTag: 'N',
+                              DemandType: '',
+                              OrganizationCode: '',
+                              Tag: {
+                                RevisionNo: 'Y',
+                                TagNumber: '00000000001149754922',
+                                BatchNo: '00000000001149754922',
+                                LotAttribute1: 'Y',
+                                LotNumber: '',
+                              },
+                              ShipNode: 'TE',
+                              ProductClass: '',
+                              Track: 'Y',
+                            },
+                          },
+                          ShipDate: '2026-02-11T01:47:39-05:00',
+                          ProductAvailDate: '2026-02-11',
+                          SubstituteItems: {},
+                        },
+                      ],
+                    },
+                    DeliveryDate: '2026-02-11T01:47:39-05:00',
+                    HasAnyUnavailableQty: 'N',
+                    IsUnavailable: 'N',
+                  },
+                  {
+                    OptionNo: '2',
+                    ProductAvailableDate: '2026-02-11T00:00:00-05:00',
+                    Assignments: {
+                      Assignment: [
+                        {
+                          Procurements: {},
+                          Quantity: '2.00',
+                          Supplies: {
+                            Supply: {
+                              TagNumber: '00000000001149754922',
+                              LastShipDate: '2028-02-11',
+                              CapacityReservationEndTimeStamp:
+                                '2026-02-11T23:59:59-05:00',
+                              OrderLineReservationKey: '',
+                              Quantity: '2.60',
+                              RequestedReservationDate: '',
+                              AvailableQuantity: '2.60',
+                              ItemID: '',
+                              OrderLineReference: '',
+                              CapacityReservationDate: '2026-02-11',
+                              ConsumedQuantity: '2.00',
+                              UOM: '',
+                              ConsolidationGroupKey: '',
+                              FirstShipDate: '2026-02-11',
+                              ReservationID: '',
+                              AcrossAllTag: 'N',
+                              DemandType: '',
+                              OrganizationCode: '',
+                              Tag: {
+                                RevisionNo: 'Y',
+                                TagNumber: '00000000001149754922',
+                                BatchNo: '00000000001149754922',
+                                LotAttribute1: 'Y',
+                                LotNumber: '',
+                              },
+                              ShipNode: 'TE',
+                              ProductClass: '',
+                              Track: 'Y',
+                            },
+                          },
+                          ShipDate: '2026-02-11T01:47:39-05:00',
+                          ProductAvailDate: '2026-02-11',
+                          SubstituteItems: {},
+                        },
+                      ],
+                    },
+                    DeliveryDate: '2026-02-11T01:47:39-05:00',
+                    HasAnyUnavailableQty: 'N',
+                    IsUnavailable: 'N',
+                  },
+                ],
+              },
+              LineId: '1',
+              ReqEndDate: '',
+              UnitOfMeasure: 'YD',
+              OrderLine: {
+                OrderLineKey: '',
+              },
+              RequiredQty: '2',
+              BundleFulfillmentMode: '01',
+              IsBundleParent: 'N',
+              ProductClass: 'A',
+              ItemID: '721755',
+              ReqStartDate: '',
+            },
+          ],
+        },
+        SourcingClassification: 'TE',
+      };
+      resolve(mockResponse);
+    }, 500); // Simulate API delay
+  });
 };
 
 /**
@@ -269,12 +698,71 @@ export const getFulfillmentOptionsWrapperService = async (
 export const reserveAvailableInventoryEx = async (
   payload: OrderTypes.ReserveAvailableInventoryExPayload
 ): Promise<OrderTypes.ReserveAvailableInventoryExResponse> => {
-  const { data } =
-    await apiClient.post<OrderTypes.ReserveAvailableInventoryExResponse>(
-      API_ENDPOINTS.ORDERS.RESERVE_AVAILABLE_INVENTORY_EX,
-      payload
-    );
-  return data;
+  // TODO: Replace with actual API call when backend is ready
+  // const { data } =
+  //   await apiClient.post<OrderTypes.ReserveAvailableInventoryExResponse>(
+  //     API_ENDPOINTS.ORDERS.RESERVE_AVAILABLE_INVENTORY_EX,
+  //     payload
+  //   );
+  // return data;
+
+  // MOCK DATA - Return dummy reservation response based on payload
+  console.log('ReserveAvailableInventoryEx called with payload:', payload);
+  
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      const mockResponse: OrderTypes.ReserveAvailableInventoryExResponse = {
+        AggregateSupplyOfNonRequestedTag: payload.AggregateSupplyOfNonRequestedTag,
+        IgnoreOrdering: payload.IgnoreOrdering,
+        OptimizationType: '01',
+        CheckInventory: payload.CheckInventory,
+        DisplayLocalizedFieldInLocale: payload.DisplayLocalizedFieldInLocale,
+        IsIntendToUpdate: payload.IsIntendToUpdate,
+        OrganizationCode: payload.OrganizationCode,
+        PromiseLines: {
+          PromiseLine: payload.PromiseLines.PromiseLine.map((line) => ({
+            ReqEndDate: line.ReqEndDate,
+            TagNumber: line.Tag.TagNumber,
+            BundleFulfillmentMode: '01',
+            Segment: '',
+            NewItemID: '',
+            SCAC: '',
+            Reservations: {
+              QtyToBeReserved: line.RequiredQty,
+              TotalReservedQty: line.RequiredQty, // Mock: Successfully reserved all
+              AvailableQty: line.RequiredQty, // Mock: Available quantity
+            },
+            KitQty: '1.00',
+            AutoReplacedByPreferredSubstitute: 'N',
+            DistributionRuleId: '',
+            ProductClass: line.ProductClass,
+            ReqStartDate: line.ReqStartDate,
+            FulfillmentType: '',
+            CarrierServiceCode: '',
+            DeliveryMethod: 'SHP',
+            LineId: line.LineId,
+            UnitOfMeasure: line.UnitOfMeasure,
+            ReceivingNode: '',
+            IsBundleParent: 'N',
+            ItemID: line.ItemID,
+            LevelOfService: '',
+            SegmentType: '',
+            IsSubOnOrderAllowed: 'N',
+            BundleParentLineId: '',
+            ItemGroupCode: 'PROD',
+            RequiredQty: line.RequiredQty,
+            ShipNode: line.ShipNode,
+          })),
+          TotalNumberOfRecords: payload.PromiseLines.PromiseLine.length.toString(),
+        },
+        AvailabilityBatchFailureSize: '0',
+        ReservationBatchFailureSize: '0',
+      };
+      
+      console.log('ReserveAvailableInventoryEx response:', mockResponse);
+      resolve(mockResponse);
+    }, 700); // Simulate API delay
+  });
 };
 
 /**

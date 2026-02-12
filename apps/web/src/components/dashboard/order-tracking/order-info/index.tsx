@@ -77,10 +77,10 @@ const OrderInfo: React.FC<IOrderInfoProps> = ({
       <div className="flex flex-col items-end gap-2">
         <div className="flex items-start gap-2">
           <div className="mt-1">
-            <Badge title={status.label} variant={status.variant} />
+            <Badge title={status?.label} variant={status?.variant} />
             <div className="flex items-center gap-4 mt-1">
-              {data.orderStatus !== 'inactive' &&
-                data.orderNotes &&
+              {data?.orderStatus !== 'inactive' &&
+                data?.orderNotes &&
                 data.orderNotes.length > 0 && (
                   <DropdownMenu
                     trigger={

@@ -6,3 +6,4 @@ export * from './ui';
 export * from './filters';
 export * from './tables';
 export * from './environment';
+export * from './orders';

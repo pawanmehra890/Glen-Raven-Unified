@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import Divider from '@/components/divider';
 import { PlusIcon } from '@/assets/icons';
 import { cn } from '@/lib/utils';
+import { AddToCartButton } from '@/components/dashboard/buttons/add-to-cart-button';
 
 type PriceTier = {
   range: string;
@@ -31,6 +31,8 @@ export type OrderProductDetailProps = {
   actionChips?: string[];
   /** Optional handler for primary "Add to Cart" action */
   onAddToCart?: () => void;
+  /** Loading state for Add to Cart button */
+  isAddingToCart?: boolean;
 };
 
 const ImageGallery: React.FC<{
@@ -127,19 +129,29 @@ const QuantityAndActions: React.FC<{
   unitLabel?: string;
   showButton?: boolean;
   onAddToCart?: () => void;
-}> = ({ unitLabel = 'Yard', showButton = true, onAddToCart }) => {
+  isLoading?: boolean;
+}> = ({ unitLabel = 'Yard', showButton = true, onAddToCart, isLoading = false }) => {
   const [qty, setQty] = useState('1.2');
 
   return (
     <div className="flex items-center gap-3">
       <span className="text-[13px] text-muted-text">Qty</span>
-      <div className="flex rounded-md border border-[#A1A1A13B]/23 overflow-hidden bg-background">
+      <div 
+        className="flex rounded-md border border-[#A1A1A13B]/23 overflow-hidden bg-background"
+        onClick={e => e.stopPropagation()}
+      >
         <Input
           type="number"
           min={0}
           step={0.1}
           value={qty}
-          onChange={e => setQty(e.target.value)}
+          onChange={e => {
+            e.stopPropagation();
+            setQty(e.target.value);
+          }}
+          onClick={e => e.stopPropagation()}
+          onFocus={e => e.stopPropagation()}
+          onMouseDown={e => e.stopPropagation()}
           className={cn('w-[80px] h-9 rounded-none border-0  rounded-l-md')}
         />
         <div
@@ -150,18 +162,18 @@ const QuantityAndActions: React.FC<{
         </div>
       </div>
       {showButton && (
-        <Button
-          variant="tertiary"
-          size="sm"
-          className="rounded-md h-[36px]"
+        <AddToCartButton
           onClick={e => {
-            e.stopPropagation();
+            e?.stopPropagation();
             onAddToCart?.();
           }}
+          isLoading={isLoading}
+          className="rounded-md h-[36px] bg-tertiary hover:bg-tertiary/90 text-white"
+          loadingText="Adding..."
         >
           Add to Cart
-          <PlusIcon className="w-4 h-4" />
-        </Button>
+          <PlusIcon className="w-4 h-4 ml-1" />
+        </AddToCartButton>
       )}
     </div>
   );
@@ -208,6 +220,7 @@ const OrderProductDetail: React.FC<OrderProductDetailProps> = ({
   currentPriceRange,
   unitLabel = 'Yard',
   onAddToCart,
+  isAddingToCart = false,
 }) => {
   return (
     <div className="flex flex-col lg:flex-row gap-6 py-2 ">
@@ -252,6 +265,7 @@ const OrderProductDetail: React.FC<OrderProductDetailProps> = ({
               <QuantityAndActions
                 unitLabel={unitLabel}
                 onAddToCart={onAddToCart}
+                isLoading={isAddingToCart}
               />
             </div>
           </div>

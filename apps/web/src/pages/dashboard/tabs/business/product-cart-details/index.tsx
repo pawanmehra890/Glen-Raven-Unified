@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { OrderHeader } from '@/components/dashboard/order-tracking';
 import DeliverToDetails, {
   type DeliverToDetailsData,
@@ -25,7 +26,16 @@ import {
   type ProductSearchItem,
 } from '@/components/dashboard/product-cards/product-search-card';
 import { DocumentAddIcon } from '@/assets/icons';
-import { useTabsStore } from '@glen-raven/shared';
+import { 
+  useTabsStore, 
+  useOrderStore,
+  useGetFulfillmentOptionsWrapperService,
+  useReserveAvailableInventoryEx,
+  useModifyFulfillmentOptions,
+  type GetFulfillmentOptionsWrapperServiceResponse,
+  type ReserveAvailableInventoryExResponse,
+  type ModifyFulfillmentOptionsResponse,
+} from '@glen-raven/shared';
 import { getTabContent } from '@/utils/tabContentMap';
 
 type ContactDetailsSection = {
@@ -384,14 +394,288 @@ const productAccordionData: AccordionItemType[] = [
 
 const SearchProduct = () => {
   const { activeTabId, updateTabContent } = useTabsStore();
+  const { currentOrder, customerData, addressData, addCartItem } = useOrderStore();
+
+  // State to store intermediate API data for the current product being added
+  const [currentProductData, setCurrentProductData] = useState<{
+    itemId: string;
+    quantity: string;
+    tagNumber?: string;
+    shipNode?: string;
+    batchNo?: string;
+  } | null>(null);
+
+  // API Hooks
+  const { mutate: getFulfillmentOptions, isSubmitting: isGettingFulfillment } = 
+    useGetFulfillmentOptionsWrapperService({
+      onSuccess: (fulfillmentResponse: GetFulfillmentOptionsWrapperServiceResponse) => {
+        console.log('✅ STEP 4.2 SUCCESS: Got fulfillment options');
+        console.log('📥 Fulfillment Response:', fulfillmentResponse);
+        
+        // Extract TagNumber and ShipNode from response
+        const promiseLine = fulfillmentResponse.PromiseLines?.PromiseLine?.[0];
+        const option = promiseLine?.Options?.Option?.[0]; // First option (PICK)
+        const assignment = option?.Assignments?.Assignment?.[0];
+        const supply = assignment?.Supplies?.Supply;
+        
+        const tagNumber = supply?.TagNumber;
+        const shipNode = supply?.ShipNode;
+        const batchNo = supply?.Tag?.BatchNo;
+        
+        console.log('🏷️ TagNumber:', tagNumber);
+        console.log('🏢 ShipNode:', shipNode);
+        console.log('📦 BatchNo:', batchNo);
+        
+        // Store this data for later use
+        setCurrentProductData({
+          itemId: '721755',
+          quantity: '2',
+          tagNumber,
+          shipNode,
+          batchNo,
+        });
+        
+        // Now call Reserve API with TagNumber
+        if (tagNumber && shipNode) {
+          reserveInventory({
+            AggregateSupplyOfNonRequestedTag: 'N',
+            CheckInventory: 'Y',
+            DisplayLocalizedFieldInLocale: 'en_US_EST',
+            IgnoreOrdering: 'Y',
+            IsIntendToUpdate: 'N',
+            OrganizationCode: 'TV',
+            ReservationParameters: {
+              AllowPartialReservation: 'N',
+              ReservationID: `${currentOrder?.orderHeaderKey}_1`,
+            },
+            ShipToAddress: {
+              State: addressData?.shipToAddress?.state || 'MO',
+            },
+            PromiseLines: {
+              PromiseLine: [{
+                ItemID: '721755', // From selected product
+                LineId: '1',
+                ProductClass: 'A',
+                ReqEndDate: '',
+                ReqStartDate: '',
+                RequiredQty: '2', // From quantity input
+                ShipNode: shipNode,
+                UnitOfMeasure: 'YD',
+                Tag: {
+                  BatchNo: tagNumber,
+                  LotAttribute1: 'N',
+                  LotNumber: '',
+                  RevisionNo: 'Y',
+                  TagNumber: tagNumber,
+                },
+              }],
+            },
+          });
+        }
+      },
+      onError: (error: Error) => {
+        console.error('❌ STEP 4.2 FAILED:', error);
+      },
+    });
+
+  const { mutate: reserveInventory, isSubmitting: isReserving } = 
+    useReserveAvailableInventoryEx({
+      onSuccess: (reserveResponse: ReserveAvailableInventoryExResponse) => {
+        console.log('✅ STEP 4.3 SUCCESS: Inventory reserved');
+        console.log('📥 Reserve Response:', reserveResponse);
+        
+        // Now add line item to order using modifyFulfillmentOptions
+        addLineItem({
+          BillToID: customerData?.customerId || '',
+          DeliveryMethod: 'SHP',
+          DisplayLocalizedFieldInLocale: 'en_US_EST',
+          DocumentType: '0001',
+          EnterpriseCode: 'TV',
+          EntryType: 'Call Center',
+          IgnoreOrdering: 'Y',
+          IsShipComplete: 'N',
+          OrderHeaderKey: currentOrder?.orderHeaderKey || '',
+          ReqShipDate: '',
+          ShipNode: '',
+          ValidateItems: 'Y',
+          OrderLines: {
+            OrderLine: [{
+              DeliveryMethod: 'SHP',
+              OrderedQty: '',
+              ReqShipDate: '',
+              ShipNode: 'TE',
+              TransactionalLineId: '1',
+              ValidateItem: 'N',
+              OrderLineReservations: {
+                Reset: 'Y',
+                OrderLineReservation: [{
+                  BatchNo: reserveResponse.PromiseLines?.PromiseLine?.[0]?.TagNumber || '',
+                  ItemID: '721755',
+                  LotAttribute1: 'N',
+                  LotNumber: '',
+                  Node: 'TE',
+                  ProductClass: 'A',
+                  Quantity: '2',
+                  RequestedReservationDate: '',
+                  ReservationID: `${currentOrder?.orderHeaderKey}_1`,
+                  RevisionNo: 'Y',
+                  TagNumber: reserveResponse.PromiseLines?.PromiseLine?.[0]?.TagNumber || '',
+                  UnitOfMeasure: 'YD',
+                }],
+              },
+              OrderLineTranQuantity: {
+                OrderedQty: '2',
+              },
+              Extn: {
+                ExtnReqDropShip: 'N',
+              },
+              Item: {
+                ItemID: '721755',
+                ProductClass: 'A',
+                UnitOfMeasure: 'YD',
+              },
+              LinePriceInfo: {
+                ListPrice: '22.46',
+              },
+            }],
+          },
+        } as any);
+      },
+      onError: (error: Error) => {
+        console.error('❌ STEP 4.3 FAILED:', error);
+      },
+    });
+
+  const { mutate: addLineItem, isSubmitting: isAddingLineItem } = 
+    useModifyFulfillmentOptions({
+      onSuccess: (response: ModifyFulfillmentOptionsResponse) => {
+        console.log('✅ STEP 4.4 SUCCESS: Line item added to order');
+        console.log('📥 Add Line Item Response:', response);
+        
+        // Add item to cart store
+        if (currentProductData) {
+          addCartItem({
+            lineId: '1', // Will be dynamic later
+            itemId: currentProductData.itemId,
+            itemName: 'Sunbrella® Transcend Upholstery 54" Overdraw Neon', // From productDetail
+            sku: '87002-0006',
+            description: 'The Sunbrella collection of Awning & Marine Fabric...',
+            quantity: currentProductData.quantity,
+            unitOfMeasure: 'YD',
+            listPrice: '22.46',
+            currentPrice: '22.46',
+            lineTotal: (parseFloat(currentProductData.quantity) * 22.46).toFixed(2),
+            deliveryMethod: 'SHP',
+            shipNode: currentProductData.shipNode || 'TE',
+            tagNumber: currentProductData.tagNumber,
+            batchNo: currentProductData.batchNo,
+            reservationId: `${currentOrder?.orderHeaderKey}_1`,
+            imageUrl: 'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=800&h=600&fit=crop',
+            color: 'Neon',
+            size: 'Standard pack of 43.745 yd',
+          });
+          
+          console.log('🛒 Item added to cart store');
+        }
+        
+        // Now navigate to cart page
+        const tabId = activeTabId;
+        const content = getTabContent('cart-in-products');
+
+        if (tabId && content) {
+          updateTabContent(tabId, content);
+        }
+      },
+      onError: (error: Error) => {
+        console.error('❌ STEP 4.4 FAILED:', error);
+      },
+    });
+
+  // Combined loading state for all three API calls
+  const isAddingToCart = isGettingFulfillment || isReserving || isAddingLineItem;
 
   const handleAddToCart = () => {
-    const tabId = activeTabId;
-    const content = getTabContent('cart-in-products');
+    console.log('🛒 ADD TO CART CLICKED - Starting API chain...');
+    console.log('📋 Current Order:', currentOrder);
+    console.log('👤 Customer Data:', customerData);
+    console.log('📍 Address Data:', addressData);
 
-    if (tabId && content) {
-      updateTabContent(tabId, content);
-    }
+    // STEP 1: Call GetFulfillmentOptionsWrapperService
+    getFulfillmentOptions({
+      AggregateSupplyOfNonRequestedTag: 'N',
+      DemandType: 'OPEN_ORDER',
+      IgnoreOrdering: '',
+      IgnoreUnpromised: 'N',
+      IsSubstitutionAllowed: 'Y',
+      OrganizationCode: 'TV',
+      SourcingClassification: 'TE',
+      EvaluateOptions: {
+        EvaluateOption: [
+          {
+            DeliveryMethod: 'DEL',
+            OptionNo: '1',
+            ShipToAddress: {
+              AddressLine1: addressData?.shipToAddress?.addressLine1 || '',
+              AddressLine2: addressData?.shipToAddress?.addressLine2 || '',
+              City: addressData?.shipToAddress?.city || '',
+              Company: '',
+              Country: addressData?.shipToAddress?.country || 'US',
+              CountryDesc: addressData?.shipToAddress?.country || 'US',
+              DayPhone: '',
+              FirstName: '',
+              IsAddressVerified: 'N',
+              IsCommercialAddress: 'Y',
+              LastName: '',
+              PersonInfoKey: addressData?.shipToAddress?.personInfoKey || '',
+              State: addressData?.shipToAddress?.state || '',
+              ZipCode: addressData?.shipToAddress?.zipCode || '',
+              isHistory: 'N',
+            },
+          },
+          {
+            DeliveryMethod: 'SHP',
+            OptionNo: '2',
+            ShipToAddress: {
+              AddressLine1: addressData?.shipToAddress?.addressLine1 || '',
+              AddressLine2: addressData?.shipToAddress?.addressLine2 || '',
+              City: addressData?.shipToAddress?.city || '',
+              Company: '',
+              Country: addressData?.shipToAddress?.country || 'US',
+              CountryDesc: addressData?.shipToAddress?.country || 'US',
+              DayPhone: '',
+              FirstName: '',
+              IsAddressVerified: 'N',
+              IsCommercialAddress: 'Y',
+              LastName: '',
+              PersonInfoKey: addressData?.shipToAddress?.personInfoKey || '',
+              State: addressData?.shipToAddress?.state || '',
+              ZipCode: addressData?.shipToAddress?.zipCode || '',
+              isHistory: 'N',
+            },
+          },
+          {
+            DeliveryMethod: 'PICK',
+            Node: '',
+            OptionNo: '3',
+          },
+        ],
+      },
+      PromiseLines: {
+        PromiseLine: [{
+          ItemID: '721755', // Hardcoded for now - should come from selected product
+          LineId: '1',
+          ProductClass: 'A',
+          ReqEndDate: '',
+          ReqStartDate: '',
+          RequiredQty: '2', // Hardcoded for now - should come from quantity input
+          ShipNode: '',
+          UnitOfMeasure: 'YD',
+        }],
+      },
+      EvaluateOrder: {
+        OrderHeaderKey: currentOrder?.orderHeaderKey || '202601271233086557266055',
+      },
+    });
   };
 
   return (
@@ -457,6 +741,7 @@ const SearchProduct = () => {
             <OrderProductDetail
               {...productDetail}
               onAddToCart={handleAddToCart}
+              isAddingToCart={isAddingToCart}
             />
             {/* Product Accordion */}
             <div className="">

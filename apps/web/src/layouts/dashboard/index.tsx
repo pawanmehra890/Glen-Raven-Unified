@@ -5,6 +5,7 @@ import {
   useBreadcrumbStore,
   type ITab,
 } from '@glen-raven/shared';
+import { BASE_BREADCRUMBS } from '@glen-raven/shared/utils';
 import Header from '@/components/layouts/dashboard/header';
 import LeftSidebar from '@/components/layouts/dashboard/leftsidebar';
 import TabBar from '@/components/layouts/dashboard/top-bar';
@@ -28,14 +29,14 @@ const DashboardLayout = () => {
   // Sync breadcrumb when active tab changes
   useEffect(() => {
     if (activeTabId === null) {
-      setBreadcrumb([{ label: 'Home', tabId: null }]);
+      setBreadcrumb([BASE_BREADCRUMBS.HOME]);
     } else {
       const activeTab = tabs.find(t => t.id === activeTabId);
       if (activeTab?.breadcrumb && activeTab.breadcrumb.length > 0) {
         setBreadcrumb(activeTab.breadcrumb);
       } else {
         setBreadcrumb([
-          { label: 'Home', tabId: null },
+          BASE_BREADCRUMBS.HOME,
           { label: activeTab?.title ?? 'Tab', tabId: activeTabId },
         ]);
       }

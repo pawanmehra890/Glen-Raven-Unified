@@ -49,8 +49,8 @@ export const ROUTES = {
  */
 export const API_ENDPOINTS = {
   AUTH: {
-    LOGIN: '/BFF/auth/login',
-    LOGOUT: '/BFF/auth/logout',
+    LOGIN: '/BFF/LoginPage',
+    LOGOUT: '/BFF/Logout',
     REFRESH_TOKEN: '/BFF/auth/refresh-token',
     FORGOT_PASSWORD: '/BFF/auth/forgot-password',
     RESET_PASSWORD: '/BFF/auth/reset-password',
@@ -59,16 +59,15 @@ export const API_ENDPOINTS = {
     CREATE_DRAFT_ORDER: '/BFF/GRBFFCreateDraftOrder/DraftOrder',
     GET_COMPLETE_CUSTOMER_LIST:
       '/BFF/GRBFFGetCompleteCustomerList/ContactScreen',
-    MODIFY_FULFILLMENT_OPTIONS: '/BFF/orders/modify-fulfillment-options',
-    GET_COMPLETE_ITEM_LIST: '/BFF/orders/get-complete-item-list',
+    MODIFY_FULFILLMENT_OPTIONS: '/BFF/GRBFFModifyFulfillmentOptions',
+    GET_COMPLETE_ITEM_LIST: '/BFF/GRBFFGetCompleteItemList',
     GET_FULFILLMENT_OPTIONS_WRAPPER_SERVICE:
-      '/BFF/orders/get-fulfillment-options-wrapper-service',
-    RESERVE_AVAILABLE_INVENTORY_EX:
-      '/BFF/orders/reserve-available-inventory-ex',
+      '/BFF/GetFulfillmentOptionsWrapperService',
+    RESERVE_AVAILABLE_INVENTORY_EX: '/BFF/ReserveAvailableInventoryEx',
     GET_ORDER_LINE_DETAILS_FOR_RESERVED_QUANTITY:
-      '/BFF/orders/get-order-line-details-for-reserved-quantity',
-    FIND_INVENTORY_EX: '/BFF/orders/find-inventory-ex',
-    ADD_RESERVATIONS: '/BFF/orders/add-reservations',
+      '/BFF/GetOrderLineDetailsforReservedQuantity',
+    FIND_INVENTORY_EX: '/BFF/FindInventoryEx',
+    ADD_RESERVATIONS: '/BFF/ReserveAvailableInventoryEx',
     GET_COMMON_CODE_LIST_LINE: '/BFF/orders/get-common-code-list',
     GET_COMMON_CODE_LIST_HEADER: '/BFF/orders/get-common-code-list-header',
     GET_CHARGE_CATEGORY_LIST_LINE: '/BFF/orders/get-charge-category-list',

@@ -16,8 +16,11 @@ export const apiClient = axios.create({
   timeout: 30000, // 30 seconds
 });
 
+// Token endpoint: full URL from env, or /token-dev for web dev proxy
+const tokenBaseUrl = process.env.VITE_ENV_TOKEN_URL;
+
 export const apiTokenClient = axios.create({
-  baseURL: '/token',
+  baseURL: tokenBaseUrl,
   headers: {
     'Content-Type': 'application/json',
   },

@@ -6,6 +6,8 @@ export * from './useChargeNameList';
 export * from './useChangeOrder';
 export * from './useSpecialServicesList';
 export * from './useCarrierServiceList';
+export * from './useFreightTermsList';
+export * from './useOrderList';
 export * from './useCreateDraftOrder';
 export * from './useGetCompleteCustomerList';
 export * from './useModifyFulfillmentOptions';

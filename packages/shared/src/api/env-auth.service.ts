@@ -7,12 +7,12 @@ import { useAuthStore } from '../stores/auth.store';
 declare const process: any;
 
 const ENV_CLIENT_ID = process.env.VITE_ENV_CLIENT_ID || '';
-const ENV_USERNAME = process.env.VITE_ENV_USERNAME || '';
-const ENV_PASSWORD = process.env.VITE_ENV_PASSWORD || '';
+const ENV_CLIENT_SECRET = process.env.VITE_ENV_CLIENT_SECRET || '';
 const ENV_STATIC_TOKEN = process.env.VITE_ENV_STATIC_TOKEN || '';
 
 /**
  * Fetches the environment access token for the application.
+ * Uses client_credentials grant type.
  * This token is required for all API calls to the backend.
  */
 export async function fetchEnvironmentToken(): Promise<string> {
@@ -22,9 +22,9 @@ export async function fetchEnvironmentToken(): Promise<string> {
     return ENV_STATIC_TOKEN;
   }
 
-  if (!ENV_CLIENT_ID || !ENV_USERNAME || !ENV_PASSWORD) {
+  if (!ENV_CLIENT_ID || !ENV_CLIENT_SECRET) {
     throw new Error(
-      'Missing required environment variables. Please check your .env file.'
+      'Missing required environment variables (VITE_ENV_CLIENT_ID, VITE_ENV_CLIENT_SECRET). Please check your .env file.'
     );
   }
   try {
@@ -32,9 +32,8 @@ export async function fetchEnvironmentToken(): Promise<string> {
       '/',
       new URLSearchParams({
         client_id: ENV_CLIENT_ID,
-        username: ENV_USERNAME,
-        password: ENV_PASSWORD,
-        grant_type: 'password',
+        client_secret: ENV_CLIENT_SECRET,
+        grant_type: 'client_credentials',
       }),
       {
         headers: {

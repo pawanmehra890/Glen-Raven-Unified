@@ -10,7 +10,16 @@ import { useEffect, useMemo, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useCarrierServiceList } from '@glen-raven/shared/hooks/orders';
+import {
+  useCarrierServiceList,
+  useFreightTermsList,
+  useChangeOrder,
+} from '@glen-raven/shared/hooks/orders';
+import {
+  buildChangeOrderCarrierPayload,
+  type CarrierSelectionInput,
+} from '@glen-raven/shared/utils';
+import { mockOrderHeaderKey } from '@glen-raven/shared/mocks';
 
 interface CarrierFormData {
   carrier: string;
@@ -40,6 +49,8 @@ interface ISelectCarrierModalProps {
   initialCarriers?: AddedCarrier[];
   carrierOptions?: SelectOption[];
   freightTermsOptions?: SelectOption[];
+  /** When provided, Confirm will call GRBFFChangeOrder; otherwise mock key is used for demo */
+  orderHeaderKey?: string;
 }
 
 // Validation schema
@@ -62,13 +73,13 @@ const CARRIER_SERVICE_PAYLOAD = {
   },
 } as const;
 
-const defaultFreightTermsOptions: SelectOption[] = [
-  { value: 'prepaid', label: 'Prepaid' },
-  { value: 'collect', label: 'Collect' },
-  { value: 'third-party', label: 'Third Party' },
-];
+const FREIGHT_TERMS_PAYLOAD = {
+  EnterpriseCode: 'DEFAULT',
+  MaximumRecords: '5000',
+} as const;
 
 const defaultCarrierOptions: SelectOption[] = [];
+const defaultFreightTermsOptions: SelectOption[] = [];
 
 const SelectCarrierModal: React.FC<ISelectCarrierModalProps> = ({
   open,
@@ -76,12 +87,23 @@ const SelectCarrierModal: React.FC<ISelectCarrierModalProps> = ({
   onApply,
   initialCarriers = [],
   carrierOptions: carrierOptionsProp,
-  freightTermsOptions = defaultFreightTermsOptions,
+  freightTermsOptions: freightTermsOptionsProp,
+  orderHeaderKey = mockOrderHeaderKey,
 }) => {
+  const { mutateAsync: changeOrderMutateAsync } = useChangeOrder('header', {
+    onError: error => console.error('Change order failed:', error),
+  });
+
   const { mutate: fetchCarrierServices, data: carrierServiceData } =
     useCarrierServiceList({
       onError: error =>
         console.error('Failed to load carrier services:', error),
+    });
+
+  const { mutate: fetchFreightTerms, data: freightTermsData } =
+    useFreightTermsList({
+      onError: error =>
+        console.error('Failed to load freight terms:', error),
     });
 
   const carrierOptionsFromApi = useMemo(() => {
@@ -95,11 +117,24 @@ const SelectCarrierModal: React.FC<ISelectCarrierModalProps> = ({
 
   const carrierOptions = carrierOptionsProp ?? carrierOptionsFromApi;
 
+  const freightTermsOptionsFromApi = useMemo(() => {
+    const list = freightTermsData?.FreightTerms;
+    if (!list) return defaultFreightTermsOptions;
+    return list.map(item => ({
+      value: item.FreightTermsKey,
+      label: item.Description,
+    }));
+  }, [freightTermsData]);
+
+  const freightTermsOptions =
+    freightTermsOptionsProp ?? freightTermsOptionsFromApi;
+
   useEffect(() => {
     if (open) {
       fetchCarrierServices(CARRIER_SERVICE_PAYLOAD);
+      fetchFreightTerms(FREIGHT_TERMS_PAYLOAD);
     }
-  }, [open, fetchCarrierServices]);
+  }, [open, fetchCarrierServices, fetchFreightTerms]);
 
   const [addedCarriers, setAddedCarriers] =
     useState<AddedCarrier[]>(initialCarriers);
@@ -131,10 +166,37 @@ const SelectCarrierModal: React.FC<ISelectCarrierModalProps> = ({
     // setOpen(false);
   };
 
-  const handleApply = () => {
+  const handleApply = async () => {
     if (onApply) {
       onApply(addedCarriers, deliveryInfo);
     }
+
+    if (orderHeaderKey && addedCarriers.length > 0) {
+      const first = addedCarriers[0];
+      const carrierItem = carrierServiceData?.CarrierService?.find(
+        c => c.CarrierServiceKey === first.carrier
+      );
+      const freightItem = freightTermsData?.FreightTerms?.find(
+        f => f.FreightTermsKey === first.freightTerms
+      );
+
+      if (carrierItem && freightItem) {
+        const carrierInput: CarrierSelectionInput = {
+          scacAndServiceKey: carrierItem.CarrierServiceKey,
+          scacAndService: carrierItem.SCACAndService,
+          scac: carrierItem.SCAC,
+          freightTerms: freightItem.FreightTerms,
+          chargeAmount: first.carrierAmount,
+          saturdayDelivery: first.saturdayDelivery,
+        };
+        const payload = buildChangeOrderCarrierPayload({
+          orderHeaderKey,
+          carrier: carrierInput,
+        });
+        await changeOrderMutateAsync(payload);
+      }
+    }
+
     handleClose();
   };
 

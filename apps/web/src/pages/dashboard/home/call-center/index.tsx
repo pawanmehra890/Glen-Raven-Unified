@@ -12,16 +12,17 @@ import {
 } from '@/assets/icons/index';
 import { getTabContent } from '@/utils/tabContentMap';
 import { useBreadcrumbStore, useTabsStore } from '@glen-raven/shared';
+import { buildFlow } from '@glen-raven/shared/utils';
 import SearchCommand from '@/components/dashboard/search/search-command';
 
 import QuickActions from '@/components/dashboard/quick-action/QuickActions';
 import OrderCard from '@/components/dashboard/search-cards/order-card';
 import CustomerCard from '@/components/dashboard/search-cards/custom-card';
-import PaymentModal from '@/components/dashboard/modals/payment';
+// import PaymentModal from '@/components/dashboard/modals/payment';
 import ChargesModal from '@/components/dashboard/modals/create-order/charges';
 import SelectLevelOfServiceModal from '@/components/dashboard/modals/create-order/select-level-of-service';
 import CallPickUpSuccessModal from '@/components/dashboard/modals/create-order/success/call-pickup';
-import DropshipSuccessModal from '@/components/dashboard/modals/create-order/success/dropship';
+// import DropshipSuccessModal from '@/components/dashboard/modals/create-order/success/dropship';
 import ManageInstructionsModal from '@/components/dashboard/modals/create-order/manage-instructions';
 import ChooseItemsToCancelModal from '@/components/dashboard/modals/create-order/choose-items-to-cancel';
 import { useCreateDraftOrder } from '@glen-raven/shared/hooks/orders';
@@ -301,16 +302,11 @@ const CallCenterPersona = () => {
               items={dummyCustomers}
               CardComponent={CustomerCard}
               onSelect={customer => {
-                console.log('Selected customer:', customer);
                 const tabId = `business-details-${customer.customerId}`;
                 const tabContent = getTabContent('business-details');
                 const companyName = customer.companyName || 'Business Details';
-                const breadcrumb = [
-                  { label: 'Home', tabId: null },
-                  { label: 'Customers', tabId: null },
-                  { label: companyName, tabId, contentKey: 'business-details' },
-                ];
-
+                // Build breadcrumb from flow config
+                const breadcrumb = buildFlow('business-details', { companyName, tabId });
                 setBreadcrumb(breadcrumb);
 
                 addTab({
@@ -350,9 +346,9 @@ const CallCenterPersona = () => {
         </div>
 
         <div className="flex items-center flex-wrap gap-3">
-          <PaymentModal />
+          {/* <PaymentModal   open={true} onClose={() => {}} /> */}
           <CallPickUpSuccessModal />
-          <DropshipSuccessModal />
+          {/* <DropshipSuccessModal /> */}
           <ChargesModal />
           <SelectLevelOfServiceModal onClose={() => {}} />
           <ManageInstructionsModal />

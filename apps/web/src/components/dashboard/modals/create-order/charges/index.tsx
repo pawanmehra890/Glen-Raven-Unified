@@ -117,6 +117,105 @@ const ChargesModal = () => {
               </div>
             </div>
           </div>
+
+          <div className="col-span-12 space-y-2 text-end">
+            <Button type="submit" variant={'outline'}>
+              Add Charge
+            </Button>
+          </div>
+        </form>
+
+        <div className="grid grid-cols-12 gap-4">
+          <div className="col-span-12 md:col-span-6 space-y-2">
+            <Label htmlFor="contact-type" className="block">
+              Contact Type{' '}
+            </Label>
+            <Select
+              options={contactTypeOptions}
+              value={contactInfo.contactType}
+              onChange={v =>
+                setContactInfo(prev => ({ ...prev, contactType: v }))
+              }
+              placeholder={'Select option'}
+              showSearch
+            />
+          </div>
+          <div className="col-span-12 md:col-span-6 space-y-2">
+            <Label htmlFor="contact-details" className="block">
+              Contact Details{' '}
+            </Label>
+            <Input
+              id="contact-details"
+              placeholder="Enter Value"
+              value={contactInfo.contactDetails}
+              onChange={e =>
+                setContactInfo(prev => ({
+                  ...prev,
+                  contactDetails: e.target.value,
+                }))
+              }
+            />
+          </div>
+
+          {/* added items list - show for both line-level and header-level */}
+          <DataTableList<AddedCharge>
+            title="Added"
+            data={addedCharges}
+            columns={[
+              {
+                header: 'Charge Category',
+                key: 'chargeCategory',
+                render: charge =>
+                  chargeCategoryOptions.find(
+                    opt => opt.value === charge.chargeCategory
+                  )?.label || charge.chargeCategory,
+              },
+              {
+                header: 'Charge Name',
+                key: 'chargeName',
+                render: charge =>
+                  chargeNameOptions.find(opt => opt.value === charge.chargeName)
+                    ?.label || charge.chargeName,
+              },
+              {
+                header: 'Charge Amount',
+                key: 'chargeAmount',
+                render: charge => `$${charge.chargeAmount}`,
+              },
+              {
+                header: 'Instruction Notes',
+                key: 'note',
+                render: charge => (
+                  <span className="max-w-xs truncate block">{charge.note}</span>
+                ),
+              },
+              {
+                header: 'Priority',
+                key: 'highPriority',
+                render: charge => (
+                  <div className="flex justify-center gap-2">
+                    {charge.highPriority && (
+                      <span className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded">
+                        High
+                      </span>
+                    )}
+                    {charge.internal && (
+                      <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
+                        Internal
+                      </span>
+                    )}
+                    {!charge.highPriority && !charge.internal && (
+                      <span className="text-gray-400">-</span>
+                    )}
+                  </div>
+                ),
+              },
+            ]}
+            emptyMessage="No charges added yet. Add a charge using the form above."
+            onRemove={handleRemoveCharge}
+            removeButtonText="Remove"
+            showRemoveButton
+          />
         </div>
       </Modal>
     </>

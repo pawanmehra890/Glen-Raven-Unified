@@ -10,16 +10,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import {
-  useCarrierServiceList,
-  useFreightTermsList,
-  useChangeOrder,
-} from '@glen-raven/shared/hooks/orders';
-import {
-  buildChangeOrderCarrierPayload,
-  type CarrierSelectionInput,
-} from '@glen-raven/shared/utils';
-import { mockOrderHeaderKey } from '@glen-raven/shared/mocks';
 
 interface CarrierFormData {
   carrier: string;
@@ -90,52 +80,6 @@ const SelectCarrierModal: React.FC<ISelectCarrierModalProps> = ({
   freightTermsOptions: freightTermsOptionsProp,
   orderHeaderKey = mockOrderHeaderKey,
 }) => {
-  const { mutateAsync: changeOrderMutateAsync } = useChangeOrder('header', {
-    onError: error => console.error('Change order failed:', error),
-  });
-
-  const { mutate: fetchCarrierServices, data: carrierServiceData } =
-    useCarrierServiceList({
-      onError: error =>
-        console.error('Failed to load carrier services:', error),
-    });
-
-  const { mutate: fetchFreightTerms, data: freightTermsData } =
-    useFreightTermsList({
-      onError: error =>
-        console.error('Failed to load freight terms:', error),
-    });
-
-  const carrierOptionsFromApi = useMemo(() => {
-    const list = carrierServiceData?.CarrierService;
-    if (!list) return defaultCarrierOptions;
-    return list.map(item => ({
-      value: item.CarrierServiceKey,
-      label: item.SCACAndServiceDesc,
-    }));
-  }, [carrierServiceData]);
-
-  const carrierOptions = carrierOptionsProp ?? carrierOptionsFromApi;
-
-  const freightTermsOptionsFromApi = useMemo(() => {
-    const list = freightTermsData?.FreightTerms;
-    if (!list) return defaultFreightTermsOptions;
-    return list.map(item => ({
-      value: item.FreightTermsKey,
-      label: item.Description,
-    }));
-  }, [freightTermsData]);
-
-  const freightTermsOptions =
-    freightTermsOptionsProp ?? freightTermsOptionsFromApi;
-
-  useEffect(() => {
-    if (open) {
-      fetchCarrierServices(CARRIER_SERVICE_PAYLOAD);
-      fetchFreightTerms(FREIGHT_TERMS_PAYLOAD);
-    }
-  }, [open, fetchCarrierServices, fetchFreightTerms]);
-
   const [addedCarriers, setAddedCarriers] =
     useState<AddedCarrier[]>(initialCarriers);
   const [deliveryInfo, setDeliveryInfo] = useState<DeliveryInfo>({

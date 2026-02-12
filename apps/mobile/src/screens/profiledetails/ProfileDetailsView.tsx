@@ -112,7 +112,7 @@ export default function ProfileDetailsView({ profile, onEdit }: Props) {
           })}
         </View>
 
-        {onEdit && (
+        {/* {onEdit && (
           <TouchableOpacity
             style={dynamicStyles.editButtonWrap}
             activeOpacity={0.8}
@@ -126,7 +126,7 @@ export default function ProfileDetailsView({ profile, onEdit }: Props) {
               containerStyle={dynamicStyles.editButton}
             />
           </TouchableOpacity>
-        )}
+        )} */}
       </ScrollView>
     </SafeAreaView>
   );

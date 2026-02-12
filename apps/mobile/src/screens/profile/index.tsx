@@ -31,6 +31,7 @@ export default function ProfileController() {
       onGoToShippingAddresses={() => router.push('/shippingaddresses')}
       onGoToMyList={() => router.push('/mylist')}
       onGoToQuickOrder={() => router.push('/quickorder')}
+      onGoToOrders={() => router.push('/orders')}
       onGoToSecurity={() => router.push('/security')}
       onGoToCustomerCare={() => router.push('/customercare')}
       onGoToTermsAndConditions={() => router.push('/termsandconditions')}

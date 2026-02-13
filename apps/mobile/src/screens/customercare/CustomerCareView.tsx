@@ -118,7 +118,9 @@ export default function CustomerCareView({
     if (!supportHours.length) {
       return (
         <View style={dynamicStyles.card}>
-          <Text style={dynamicStyles.cardSubtext}>Support hours not available.</Text>
+          <Text style={dynamicStyles.cardSubtext}>
+            Support hours not available.
+          </Text>
         </View>
       );
     }
@@ -146,7 +148,9 @@ export default function CustomerCareView({
     );
   };
 
-  const renderContactCard = (item: CustomerCareDetailsResponse['contactMethods'][number]) => {
+  const renderContactCard = (
+    item: CustomerCareDetailsResponse['contactMethods'][number]
+  ) => {
     const type = (item?.type ?? '').toUpperCase();
     const isEmail = type === 'EMAIL';
     const isPhone = type === 'PHONE';
@@ -167,7 +171,13 @@ export default function CustomerCareView({
                 pressed && dynamicStyles.pressed,
               ]}
             >
-              <Text style={isEmail ? dynamicStyles.composeBtnText : dynamicStyles.callNowBtnText}>
+              <Text
+                style={
+                  isEmail
+                    ? dynamicStyles.composeBtnText
+                    : dynamicStyles.callNowBtnText
+                }
+              >
                 {item.ctaText}
               </Text>
 

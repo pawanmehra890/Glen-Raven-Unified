@@ -6,11 +6,14 @@ import { useAuthStore } from '@glen-raven/shared';
 import React, { useState } from 'react';
 import {
   Platform,
+  Pressable,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useRouter } from 'expo-router';
+
 import BottomSheet from '../BottomSheet';
 import MyListView from '../MyListView';
 
@@ -27,7 +30,7 @@ interface ProductCardProps {
   flag: boolean;
   offer?: string;
   handleAddToMyList?: (listId: string) => void;
-  onPress?: () => void;
+  onPress?: () => void; // keeping this as ADD TO CART press (as your existing usage)
   mockLists?: any;
 }
 
@@ -44,16 +47,40 @@ const ProductCard: React.FC<ProductCardProps> = ({
   handleAddToMyList,
   onPress,
 }) => {
+  const router = useRouter();
   const { colors } = useTheme();
   const { isGuest } = useAuthStore();
   const dynamicStyles = styles(colors);
+
   // logic section
   const [isAddressSheetOpen, setIsAddressSheetOpen] = useState(false);
 
   const onCloseAddressSheet = () => {
     setIsAddressSheetOpen(false);
   };
+
+  const handleCardPress = () => {
+    // Navigate to product details when user taps anywhere on the card
+    // (adds productId as query param; safe even if your route ignores it)
+    router.push({
+      pathname: '/productdetails',
+      params: { productId: id },
+    } as any);
+  };
+
+  const handleWishlistPress = (e?: any) => {
+    // Prevent card press when tapping wishlist button
+    e?.stopPropagation?.();
+    setIsAddressSheetOpen(true);
+  };
+
+  const handleAddToCartPress = (e?: any) => {
+    // Prevent card press when tapping add to cart
+    e?.stopPropagation?.();
+    onPress?.();
+  };
   // logic section
+
   return (
     <View
       style={[
@@ -63,54 +90,70 @@ const ProductCard: React.FC<ProductCardProps> = ({
           : { width: '100%' },
       ]}
     >
-      <View style={dynamicStyles.imageContainer}>
-        <Image source={image} style={dynamicStyles.image} contentFit="cover" />
+      {/* Card pressable area */}
+      <Pressable
+        onPress={handleCardPress}
+        style={({ pressed }) => [pressed && dynamicStyles.pressed]}
+      >
+        <View style={dynamicStyles.imageContainer}>
+          <Image
+            source={image}
+            style={dynamicStyles.image}
+            contentFit="cover"
+          />
 
-        {hasPlusBadge ? (
-          <View style={dynamicStyles.plusBadge}>
-            <Text style={dynamicStyles.plusBadgeText}>Trivantage Plus</Text>
-          </View>
-        ) : hasNewBadge ? (
-          <View style={dynamicStyles.newArrivalBadge}>
-            <Text style={dynamicStyles.plusBadgeText}>New Arrival</Text>
-          </View>
-        ) : null}
+          {hasPlusBadge ? (
+            <View style={dynamicStyles.plusBadge}>
+              <Text style={dynamicStyles.plusBadgeText}>Trivantage Plus</Text>
+            </View>
+          ) : hasNewBadge ? (
+            <View style={dynamicStyles.newArrivalBadge}>
+              <Text style={dynamicStyles.plusBadgeText}>New Arrival</Text>
+            </View>
+          ) : null}
 
-        <View style={dynamicStyles.overlayButtonsContainer}>
+          <View style={dynamicStyles.overlayButtonsContainer}>
+            <TouchableOpacity
+              onPress={handleWishlistPress}
+              style={dynamicStyles.overlayButton}
+              activeOpacity={0.85}
+            >
+              <AsslistIcon width={20} height={20} />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <View style={dynamicStyles.infoContainer}>
+          <Text style={dynamicStyles.productId}>{id}</Text>
+          <Text style={dynamicStyles.productTitle}>{title}</Text>
+
+          <View style={dynamicStyles.priceContainer}>
+            <Text style={dynamicStyles.productPrice}>
+              {price} <Text style={dynamicStyles.uomText}>/yard</Text>
+            </Text>
+
+            <View style={{ height: 10 }}>
+              {offer ? (
+                <Text style={dynamicStyles.offerText}>
+                  {offer} <Text style={dynamicStyles.pricecut}>$12,340</Text>
+                </Text>
+              ) : null}
+            </View>
+          </View>
+
           <TouchableOpacity
-            onPress={() => setIsAddressSheetOpen(true)}
-            style={dynamicStyles.overlayButton}
+            onPress={handleAddToCartPress}
+            style={dynamicStyles.addToCartButton}
+            activeOpacity={0.85}
           >
-            <AsslistIcon width={20} height={20} />
+            <Text style={dynamicStyles.addToCartText}>
+              {isGuest ? 'Login for Price' : 'ADD TO CART +'}
+            </Text>
           </TouchableOpacity>
         </View>
-      </View>
+      </Pressable>
 
-      <View style={dynamicStyles.infoContainer}>
-        <Text style={dynamicStyles.productId}>{id}</Text>
-        <Text style={dynamicStyles.productTitle}>{title}</Text>
-        <View style={dynamicStyles.priceContainer}>
-          <Text style={dynamicStyles.productPrice}>
-            {price} <Text style={dynamicStyles.uomText}>/yard</Text>
-          </Text>
-          <View style={{ height: 10 }}>
-            {offer ? (
-              <Text style={dynamicStyles.offerText}>
-                {offer} <Text style={dynamicStyles.pricecut}>$12,340</Text>
-              </Text>
-            ) : null}
-          </View>
-        </View>
-
-        <TouchableOpacity
-          onPress={onPress}
-          style={dynamicStyles.addToCartButton}
-        >
-          <Text style={dynamicStyles.addToCartText}>
-            {isGuest ? 'Login for Price' : 'ADD TO CART +'}
-          </Text>
-        </TouchableOpacity>
-      </View>
+      {/* BottomSheet should NOT be inside the Pressable */}
       <BottomSheet
         visible={isAddressSheetOpen}
         onClose={onCloseAddressSheet}
@@ -144,13 +187,16 @@ const styles = (colors: any) =>
       marginBottom: margin.md,
       // minHeight: 320
     },
+    pressed: {
+      opacity: 0.92,
+    },
     imageContainer: {
       height: 150,
       width: '100%',
       position: 'relative',
       backgroundColor: '#F0F2F5',
       borderRadius: borderRadius.xxl,
-      overflow: 'hidden', // Added to clip badges
+      overflow: 'hidden',
     },
     image: {
       height: '100%',

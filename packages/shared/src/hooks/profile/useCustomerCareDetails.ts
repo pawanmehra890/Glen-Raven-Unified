@@ -6,7 +6,9 @@ type UseCustomerCareDetailsOptions = {
   autoFetch?: boolean; // default true
 };
 
-export function useCustomerCareDetails(options?: UseCustomerCareDetailsOptions) {
+export function useCustomerCareDetails(
+  options?: UseCustomerCareDetailsOptions
+) {
   const [data, setData] = useState<CustomerCareDetailsResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<Error | null>(null);

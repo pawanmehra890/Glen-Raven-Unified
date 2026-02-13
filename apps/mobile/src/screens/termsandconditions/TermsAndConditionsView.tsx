@@ -1,5 +1,15 @@
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 
 import { Header } from '@/src/components/ui/Header';
@@ -61,7 +71,12 @@ export default function TermsAndConditionsView({
 
     return bulletItems.map((item, index) => (
       <View key={`${item}-${index}`} style={dynamicStyles.bulletRow}>
-        <View style={[dynamicStyles.checkCircle, { backgroundColor: checkCircleBg }]}>
+        <View
+          style={[
+            dynamicStyles.checkCircle,
+            { backgroundColor: checkCircleBg },
+          ]}
+        >
           <FontAwesome name="check" size={12} color={accentBlue} />
         </View>
         <Text style={dynamicStyles.bulletText}>{item}</Text>
@@ -78,7 +93,12 @@ export default function TermsAndConditionsView({
           style={[dynamicStyles.summaryBox, { backgroundColor: summaryBoxBg }]}
         >
           <View style={dynamicStyles.summaryHeader}>
-            <View style={[dynamicStyles.infoIconWrap, { backgroundColor: '#135BEC' }]}>
+            <View
+              style={[
+                dynamicStyles.infoIconWrap,
+                { backgroundColor: '#135BEC' },
+              ]}
+            >
               <FontAwesome name="info" size={14} color="#FFFFFF" />
             </View>
             <Text style={[dynamicStyles.summaryTitle, { color: '#135BEC' }]}>
@@ -137,7 +157,10 @@ export default function TermsAndConditionsView({
   };
 
   return (
-    <SafeAreaView style={dynamicStyles.safeArea} edges={['top', 'left', 'right']}>
+    <SafeAreaView
+      style={dynamicStyles.safeArea}
+      edges={['top', 'left', 'right']}
+    >
       <Header title={title || 'Terms & Conditions'} onBack={onBack} />
 
       <ScrollView
@@ -149,13 +172,17 @@ export default function TermsAndConditionsView({
         ]}
       >
         {!!lastUpdatedText && (
-          <Text style={dynamicStyles.lastUpdated}>Last updated: {lastUpdatedText}</Text>
+          <Text style={dynamicStyles.lastUpdated}>
+            Last updated: {lastUpdatedText}
+          </Text>
         )}
 
         {sections?.length ? (
           sections.map(renderSection)
         ) : (
-          <Text style={dynamicStyles.body}>No Terms & Conditions available.</Text>
+          <Text style={dynamicStyles.body}>
+            No Terms & Conditions available.
+          </Text>
         )}
 
         {renderLinks()}

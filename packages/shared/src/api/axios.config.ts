@@ -4,7 +4,6 @@ import { API_CONFIG } from '../constants';
 import type { ApiResponse } from '../types';
 import { useAuthStore } from '../stores/auth.store';
 
-
 /**
  * Create axios instance with default config
  */
@@ -28,12 +27,11 @@ export const apiTokenClient = axios.create({
   timeout: 30000, // 30 seconds
 });
 
-
 export const apiTokenforapplicationClient = axios.create({
   baseURL: API_CONFIG.BASE_URL,
   headers: {
     'Content-Type': 'application/json',
-    'Accept': 'application/json',
+    Accept: 'application/json',
   },
   timeout: 30000, // 30 seconds
 });
@@ -61,7 +59,10 @@ apiTokenforapplicationClient.interceptors.request.use(
     if (config.url?.includes('promobanners')) {
       const requestURL = `${config.baseURL ?? ''}${config.url ?? ''}`;
       console.log('[getPromoBanners] Request URL:', requestURL);
-      console.log('[getPromoBanners] Headers:', JSON.stringify(config.headers, null, 2));
+      console.log(
+        '[getPromoBanners] Headers:',
+        JSON.stringify(config.headers, null, 2)
+      );
     }
     return config;
   },

@@ -28,8 +28,9 @@ const OrderPageHeader = ({
 
   const orderHeaderData = {
     customerName: customerData?.customerName ?? 'Guest Customer',
-    customerTags:
-      customerData?.customerTags ?? [{ label: 'Active', variant: 'active' as const }],
+    customerTags: customerData?.customerTags ?? [
+      { label: 'Active', variant: 'active' as const },
+    ],
     paymentTerms: currentOrder?.paymentTerms ?? 'Net 30',
     orderNumber: currentOrder?.orderNo ?? 'Draft',
     poNumber: currentOrder?.poNumber ?? 'N/A',

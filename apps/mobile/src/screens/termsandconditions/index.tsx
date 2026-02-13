@@ -119,11 +119,17 @@ export default function TermsAndConditionsScreen() {
   // ✅ Loading state (controller-level spinner)
   if (isLoading) {
     return (
-      <SafeAreaView style={dynamicStyles.safeArea} edges={['top', 'left', 'right']}>
+      <SafeAreaView
+        style={dynamicStyles.safeArea}
+        edges={['top', 'left', 'right']}
+      >
         <Header title="Terms & Conditions" onBack={onBack} />
 
         <View style={dynamicStyles.loadingWrap}>
-          <ActivityIndicator size="large" color={colors['app-primary'] ?? '#135BEC'} />
+          <ActivityIndicator
+            size="large"
+            color={colors['app-primary'] ?? '#135BEC'}
+          />
           <Text style={dynamicStyles.loadingText}>Loading…</Text>
         </View>
       </SafeAreaView>
@@ -133,7 +139,10 @@ export default function TermsAndConditionsScreen() {
   // ✅ Error state + retry (controller handles it)
   if (error || !data) {
     return (
-      <SafeAreaView style={dynamicStyles.safeArea} edges={['top', 'left', 'right']}>
+      <SafeAreaView
+        style={dynamicStyles.safeArea}
+        edges={['top', 'left', 'right']}
+      >
         <Header title="Terms & Conditions" onBack={onBack} />
 
         <View style={dynamicStyles.errorWrap}>

@@ -11,7 +11,11 @@ import {
   LogoutIcon,
 } from '@/assets/icons/index';
 import { getTabContent } from '@/utils/tabContentMap';
-import { useBreadcrumbStore, useTabsStore, useOrderStore } from '@glen-raven/shared';
+import {
+  useBreadcrumbStore,
+  useTabsStore,
+  useOrderStore,
+} from '@glen-raven/shared';
 import { buildFlow } from '@glen-raven/shared/utils';
 import SearchCommand from '@/components/dashboard/search/search-command';
 

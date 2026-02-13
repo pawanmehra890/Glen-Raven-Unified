@@ -62,7 +62,7 @@ export const API_ENDPOINTS = {
     CUSTOMER_CARE_DETAILS: '/mobile/homescreen/customercaredetails',
     PRIVACY_POLICIES: '/mobile/homescreen/privacypolicies',
   },
-  
+
   ORDERS: {
     CREATE_DRAFT_ORDER: '/BFF/GRBFFCreateDraftOrder/DraftOrder',
     GET_COMPLETE_CUSTOMER_LIST:

@@ -139,8 +139,12 @@ const CartInProducts = () => {
   } = useOrderStore();
 
   const [editingLineId, setEditingLineId] = useState<string | null>(null);
-  const [lineIdForChargesModal, setLineIdForChargesModal] = useState<string | null>(null);
-  const [lineIdForDiscountsModal, setLineIdForDiscountsModal] = useState<string | null>(null);
+  const [lineIdForChargesModal, setLineIdForChargesModal] = useState<
+    string | null
+  >(null);
+  const [lineIdForDiscountsModal, setLineIdForDiscountsModal] = useState<
+    string | null
+  >(null);
   const [showSpecialServices, setShowSpecialServices] = useState(false);
   const [showHeaderCharges, setShowHeaderCharges] = useState(false);
   const [showHeaderDiscounts, setShowHeaderDiscounts] = useState(false);
@@ -150,7 +154,7 @@ const CartInProducts = () => {
   const [showSummary, setShowSummary] = useState(false);
 
   // Transform cart items from store to CartInProductItem format
-  const displayCartItems: CartInProductItem[] = cartItems.map((item) => ({
+  const displayCartItems: CartInProductItem[] = cartItems.map(item => ({
     id: item.lineId,
     title: item.itemName,
     sku: item.sku,
@@ -172,8 +176,11 @@ const CartInProducts = () => {
   }));
 
   // Calculate order summary from cart items
-  const subtotal = cartItems.reduce((sum, item) => sum + parseFloat(item.lineTotal), 0);
-  const freight = 40.00; // Static for now
+  const subtotal = cartItems.reduce(
+    (sum, item) => sum + parseFloat(item.lineTotal),
+    0
+  );
+  const freight = 40.0; // Static for now
   const tax = subtotal * 0.08; // 8% tax
 
   const orderSummaryItems: OrderSummaryItem[] = [
@@ -257,8 +264,8 @@ const CartInProducts = () => {
                     allocationDone={allocatedLineIds.includes(item.id)}
                     chargesDone={chargesDoneLineIds.includes(item.id)}
                     discountsDone={discountsDoneLineIds.includes(item.id)}
-                    onDelete={(i) => removeCartItem(i.id)}
-                    onEdit={(i) => setEditingLineId(i.id)}
+                    onDelete={i => removeCartItem(i.id)}
+                    onEdit={i => setEditingLineId(i.id)}
                     isEditing={editingLineId === item.id}
                     onSaveQuantity={(lineId, newQty) => {
                       updateCartItemQuantity(lineId, newQty);
@@ -267,10 +274,13 @@ const CartInProducts = () => {
                     onCancelEdit={() => setEditingLineId(null)}
                     onChipClick={label => {
                       if (label === 'Allocation') {
-                        const cartLine = cartItems.find(c => c.lineId === item.id);
+                        const cartLine = cartItems.find(
+                          c => c.lineId === item.id
+                        );
                         if (cartLine) {
                           setAllocationLine({
-                            orderLineKey: cartLine.orderLineKey ?? cartLine.lineId,
+                            orderLineKey:
+                              cartLine.orderLineKey ?? cartLine.lineId,
                             lineId: cartLine.lineId,
                             itemId: cartLine.itemId,
                             quantity: cartLine.quantity,
@@ -352,7 +362,8 @@ const CartInProducts = () => {
               setLineIdForChargesModal(null);
             }}
             onSaveSuccess={() => {
-              if (lineIdForChargesModal) markLineChargesDone(lineIdForChargesModal);
+              if (lineIdForChargesModal)
+                markLineChargesDone(lineIdForChargesModal);
               setShowLineCharges(false);
               setLineIdForChargesModal(null);
             }}
@@ -366,7 +377,8 @@ const CartInProducts = () => {
               setLineIdForDiscountsModal(null);
             }}
             onSaveSuccess={() => {
-              if (lineIdForDiscountsModal) markLineDiscountsDone(lineIdForDiscountsModal);
+              if (lineIdForDiscountsModal)
+                markLineDiscountsDone(lineIdForDiscountsModal);
               setShowLineDiscounts(false);
               setLineIdForDiscountsModal(null);
             }}

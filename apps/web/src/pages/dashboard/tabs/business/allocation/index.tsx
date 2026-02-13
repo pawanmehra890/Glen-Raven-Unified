@@ -63,19 +63,30 @@ type RightSideBarContentProps = {
 function mapInventoryToNodes(
   inventoryResponse: {
     InventorySupplies?: {
-      Items?: { Item?: Array<{
-        ItemID: string;
-        UnitOfMeasure?: string;
-        Nodes?: { Node?: Array<{
-          Node: string;
-          Supplies?: { Supply?: Array<{
-            ShipNode: string;
-            AvailableQuantity: string;
-            FirstShipDate?: string;
-            Tag?: { TagNumber: string; BatchNo: string; LotAttribute1?: string; RevisionNo?: string };
-          }> };
-        }> };
-      }> };
+      Items?: {
+        Item?: Array<{
+          ItemID: string;
+          UnitOfMeasure?: string;
+          Nodes?: {
+            Node?: Array<{
+              Node: string;
+              Supplies?: {
+                Supply?: Array<{
+                  ShipNode: string;
+                  AvailableQuantity: string;
+                  FirstShipDate?: string;
+                  Tag?: {
+                    TagNumber: string;
+                    BatchNo: string;
+                    LotAttribute1?: string;
+                    RevisionNo?: string;
+                  };
+                }>;
+              };
+            }>;
+          };
+        }>;
+      };
     };
   } | null,
   uom: string
@@ -88,7 +99,7 @@ function mapInventoryToNodes(
     const nodeList = item.Nodes?.Node ?? [];
     for (const node of nodeList) {
       const supplies = node.Supplies?.Supply ?? [];
-      const rolls: RollData[] = supplies.map((s) => {
+      const rolls: RollData[] = supplies.map(s => {
         const qty = s.AvailableQuantity ?? '0';
         const tag = s.Tag;
         const tagNumber = tag?.TagNumber ?? s.ShipNode;
@@ -243,34 +254,45 @@ const RollAllocationTable = ({
 
 const Allocation = () => {
   const { activeTabId, updateTabContent } = useTabsStore();
-  const { allocationLine, setAllocationLine, markLineAllocated, currentOrder, addressData } = useOrderStore();
+  const {
+    allocationLine,
+    setAllocationLine,
+    markLineAllocated,
+    currentOrder,
+    addressData,
+  } = useOrderStore();
 
   const [nodes, setNodes] = useState<AccordionNode[]>([]);
   const [activeAccordion, setActiveAccordion] = useState<string>('');
   const [selectedRolls, setSelectedRolls] = useState<SelectedRoll[]>([]);
   const [overrideOrderedQuantity, setOverrideOrderedQuantity] = useState(false);
 
-  const { mutate: fetchOrderLineDetails } = useGetOrderLineDetailsforReservedQuantity({
-    onSuccess: () => {},
-    onError: (e) => console.error('GetOrderLineDetailsforReservedQuantity failed', e),
-  });
-  const { mutate: fetchFindInventory, isSubmitting: loadingInventory } = useFindInventoryEx({
-    onSuccess: (response, variables) => {
-      const uom = variables?.PromiseLines?.PromiseLine?.[0]?.UnitOfMeasure ?? 'YD';
-      const nextNodes = mapInventoryToNodes(response as any, uom);
-      setNodes(nextNodes);
-      setActiveAccordion(nextNodes.length > 0 ? nextNodes[0].id : '');
-    },
-    onError: (e) => console.error('FindInventoryEx failed', e),
-  });
-  const { mutate: addReservations, isSubmitting: confirming } = useAddReservations({
-    onSuccess: () => {
-      if (allocationLine) markLineAllocated(allocationLine.lineId);
-      setAllocationLine(null);
-      goBackToCart();
-    },
-    onError: (e) => console.error('AddReservations failed', e),
-  });
+  const { mutate: fetchOrderLineDetails } =
+    useGetOrderLineDetailsforReservedQuantity({
+      onSuccess: () => {},
+      onError: e =>
+        console.error('GetOrderLineDetailsforReservedQuantity failed', e),
+    });
+  const { mutate: fetchFindInventory, isSubmitting: loadingInventory } =
+    useFindInventoryEx({
+      onSuccess: (response, variables) => {
+        const uom =
+          variables?.PromiseLines?.PromiseLine?.[0]?.UnitOfMeasure ?? 'YD';
+        const nextNodes = mapInventoryToNodes(response as any, uom);
+        setNodes(nextNodes);
+        setActiveAccordion(nextNodes.length > 0 ? nextNodes[0].id : '');
+      },
+      onError: e => console.error('FindInventoryEx failed', e),
+    });
+  const { mutate: addReservations, isSubmitting: confirming } =
+    useAddReservations({
+      onSuccess: () => {
+        if (allocationLine) markLineAllocated(allocationLine.lineId);
+        setAllocationLine(null);
+        goBackToCart();
+      },
+      onError: e => console.error('AddReservations failed', e),
+    });
 
   useEffect(() => {
     if (!allocationLine) {
@@ -337,7 +359,7 @@ const Allocation = () => {
       return;
     }
     const qtyToReserve = overrideOrderedQuantity
-      ? (parseFloat(firstSelected.allocateLength) || allocationLine.orderedQty)
+      ? parseFloat(firstSelected.allocateLength) || allocationLine.orderedQty
       : allocationLine.orderedQty;
     addReservations({
       AggregateSupplyOfNonRequestedTag: 'N',
@@ -414,7 +436,9 @@ const Allocation = () => {
       <>
         <OrderPageHeader showDeliverToRow={false} />
         <div className="flex flex-col items-center justify-center flex-1 p-8 gap-4">
-          <p className="text-gray-600 text-sm">No line selected for allocation.</p>
+          <p className="text-gray-600 text-sm">
+            No line selected for allocation.
+          </p>
           <Button variant="outline" onClick={goBackToCart}>
             Back to Cart
           </Button>
@@ -437,7 +461,11 @@ const Allocation = () => {
         }
         bottomBar={
           <>
-            <Button variant="outline" onClick={goBackToCart} disabled={confirming}>
+            <Button
+              variant="outline"
+              onClick={goBackToCart}
+              disabled={confirming}
+            >
               Cancel
             </Button>
             <Button
@@ -461,48 +489,50 @@ const Allocation = () => {
           </div>
 
           {loadingInventory ? (
-            <div className="py-8 text-center text-gray-500 text-sm">Loading inventory…</div>
+            <div className="py-8 text-center text-gray-500 text-sm">
+              Loading inventory…
+            </div>
           ) : (
-          <Accordion
-            type="single"
-            collapsible
-            value={activeAccordion}
-            onValueChange={setActiveAccordion}
-            className="space-y-4"
-          >
-            {nodes.map(node => (
-              <AccordionItem
-                key={node.id}
-                value={node.id}
-                className="border border-zinc-100 rounded-lg"
-              >
-                <AccordionTrigger className="bg-zinc-100 px-4 rounded-lg hover:no-underline">
-                  <div className="flex-1 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      {activeAccordion === node.id ? (
-                        <div className="w-5 h-5 bg-blue-900 border border-blue-900 rounded-full flex items-center justify-center">
-                          <div className="w-2 h-2 bg-white rounded-full" />
-                        </div>
-                      ) : (
-                        <div className="w-5 h-5 bg-white border border-zinc-100 rounded-full flex items-center justify-center" />
-                      )}
-                      {node.name}
+            <Accordion
+              type="single"
+              collapsible
+              value={activeAccordion}
+              onValueChange={setActiveAccordion}
+              className="space-y-4"
+            >
+              {nodes.map(node => (
+                <AccordionItem
+                  key={node.id}
+                  value={node.id}
+                  className="border border-zinc-100 rounded-lg"
+                >
+                  <AccordionTrigger className="bg-zinc-100 px-4 rounded-lg hover:no-underline">
+                    <div className="flex-1 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        {activeAccordion === node.id ? (
+                          <div className="w-5 h-5 bg-blue-900 border border-blue-900 rounded-full flex items-center justify-center">
+                            <div className="w-2 h-2 bg-white rounded-full" />
+                          </div>
+                        ) : (
+                          <div className="w-5 h-5 bg-white border border-zinc-100 rounded-full flex items-center justify-center" />
+                        )}
+                        {node.name}
+                      </div>
+                      <p className="text-gray-700 text-sm font-semibold pr-4">
+                        820 Yard
+                      </p>
                     </div>
-                    <p className="text-gray-700 text-sm font-semibold pr-4">
-                      820 Yard
-                    </p>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent className="p-4">
-                  <RollAllocationTable
-                    data={node.rolls}
-                    nodeName={node.name}
-                    onAllocateChange={handleAllocateChange}
-                  />
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+                  </AccordionTrigger>
+                  <AccordionContent className="p-4">
+                    <RollAllocationTable
+                      data={node.rolls}
+                      nodeName={node.name}
+                      onAllocateChange={handleAllocateChange}
+                    />
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
           )}
         </div>
       </RightSideBarWithBottomBarLayout>
@@ -545,7 +575,9 @@ const RightSideBarContent = ({
           <div className="text-gray-700 text-xs font-semibold">
             Quantity Required
           </div>
-          <div className="text-green-700 text-xs font-bold">{quantityRequired}</div>
+          <div className="text-green-700 text-xs font-bold">
+            {quantityRequired}
+          </div>
         </div>
         <div className="flex flex-col gap-1.5 items-end">
           <div className="text-gray-700 text-xs font-semibold">
@@ -561,7 +593,7 @@ const RightSideBarContent = ({
           id="override-quantity"
           className="mt-0.5"
           checked={overrideOrderedQuantity}
-          onCheckedChange={(c) => onOverrideChange(c === true)}
+          onCheckedChange={c => onOverrideChange(c === true)}
         />
         <Label
           htmlFor="override-quantity"

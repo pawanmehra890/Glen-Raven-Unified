@@ -179,7 +179,7 @@ const CartInProduct = ({
               <Input
                 type="text"
                 value={editQty}
-                onChange={(e) => setEditQty(e.target.value)}
+                onChange={e => setEditQty(e.target.value)}
                 className="w-20 h-8 text-sm text-right"
               />
             </div>

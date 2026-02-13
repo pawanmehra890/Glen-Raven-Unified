@@ -37,7 +37,10 @@ export const LoginScreen: React.FC = () => {
   } = useMobileLogin({
     onSuccess: async (response: MobileLoginResponse) => {
       console.log('Login Success:', response);
-      await AsyncStorage.setItem('MOBILE_AUTH_RESPONSE', JSON.stringify(response));
+      await AsyncStorage.setItem(
+        'MOBILE_AUTH_RESPONSE',
+        JSON.stringify(response)
+      );
       useAuthStore.getState().setGuest(false);
       router.replace({ pathname: '/(tabs)/home' as any });
     },

@@ -16,49 +16,62 @@ const ProductSearchCart = () => {
   const [productList, setProductList] = useState<ProductSearchItem[]>([]);
 
   // API hook for fetching products
-  const { mutate: fetchProducts, isSubmitting: isLoadingProducts } = useGetCompleteItemList({
-    onSuccess: (response) => {
-      console.log('Products fetched:', response);
-      // Transform API format to UI format
-      const products = response.items.map((item) => {
-        const savings = (item.originalPrice || 0) - (item.currentPrice || 0);
-        const savingsPercent = item.originalPrice > 0 
-          ? Math.round((savings / item.originalPrice) * 100) 
-          : 0;
-        
-        return {
-          id: item.id,
-          productId: item.itemId,
-          productName: item.name,
-          size: item.size || item.packSize || 'Standard pack',
-          colour: item.color || 'N/A',
-          currentPriceRange: `$${item.currentPrice.toFixed(2)}`,
-          originalPriceRange: item.originalPrice > 0 ? `$${item.originalPrice.toFixed(2)}` : undefined,
-          saveText: savingsPercent > 0 
-            ? `Save up to $${savings.toFixed(2)} (${savingsPercent}%)` 
-            : undefined,
-          unitLabel: item.unitLabel || item.uom,
-          detail: {
-            title: item.name,
-            sku: item.sku || item.itemId,
-            description: item.description,
-            sidemarks: item.sidemarks || [],
-            mainImage: item.images?.[0] || item.imageUrl || 'https://via.placeholder.com/800x600',
-            thumbnails: item.images || (item.imageUrl ? [item.imageUrl] : []),
-            priceTiers: item.priceTiers || [],
-            discountLabel: savingsPercent > 0 ? `-${savingsPercent}%` : undefined,
-            originalPriceRange: item.originalPrice > 0 ? `$${item.originalPrice.toFixed(2)}` : undefined,
+  const { mutate: fetchProducts, isSubmitting: isLoadingProducts } =
+    useGetCompleteItemList({
+      onSuccess: response => {
+        console.log('Products fetched:', response);
+        // Transform API format to UI format
+        const products = response.items.map(item => {
+          const savings = (item.originalPrice || 0) - (item.currentPrice || 0);
+          const savingsPercent =
+            item.originalPrice > 0
+              ? Math.round((savings / item.originalPrice) * 100)
+              : 0;
+
+          return {
+            id: item.id,
+            productId: item.itemId,
+            productName: item.name,
+            size: item.size || item.packSize || 'Standard pack',
+            colour: item.color || 'N/A',
             currentPriceRange: `$${item.currentPrice.toFixed(2)}`,
+            originalPriceRange:
+              item.originalPrice > 0
+                ? `$${item.originalPrice.toFixed(2)}`
+                : undefined,
+            saveText:
+              savingsPercent > 0
+                ? `Save up to $${savings.toFixed(2)} (${savingsPercent}%)`
+                : undefined,
             unitLabel: item.unitLabel || item.uom,
-          },
-        };
-      });
-      setProductList(products as any);
-    },
-    onError: (error) => {
-      console.error('Error fetching products:', error);
-    },
-  });
+            detail: {
+              title: item.name,
+              sku: item.sku || item.itemId,
+              description: item.description,
+              sidemarks: item.sidemarks || [],
+              mainImage:
+                item.images?.[0] ||
+                item.imageUrl ||
+                'https://via.placeholder.com/800x600',
+              thumbnails: item.images || (item.imageUrl ? [item.imageUrl] : []),
+              priceTiers: item.priceTiers || [],
+              discountLabel:
+                savingsPercent > 0 ? `-${savingsPercent}%` : undefined,
+              originalPriceRange:
+                item.originalPrice > 0
+                  ? `$${item.originalPrice.toFixed(2)}`
+                  : undefined,
+              currentPriceRange: `$${item.currentPrice.toFixed(2)}`,
+              unitLabel: item.unitLabel || item.uom,
+            },
+          };
+        });
+        setProductList(products as any);
+      },
+      onError: error => {
+        console.error('Error fetching products:', error);
+      },
+    });
 
   // Fetch products when component mounts
   useEffect(() => {
@@ -115,9 +128,15 @@ const ProductSearchCart = () => {
                   false
                 );
               }}
-              placeholder={isLoadingProducts ? 'Loading products...' : 'Search Product'}
+              placeholder={
+                isLoadingProducts ? 'Loading products...' : 'Search Product'
+              }
               title=""
-              emptyMessage={isLoadingProducts ? 'Loading...' : 'Start typing to search products...'}
+              emptyMessage={
+                isLoadingProducts
+                  ? 'Loading...'
+                  : 'Start typing to search products...'
+              }
               contentWidth={550}
               buttonInside={true}
             />
@@ -128,7 +147,7 @@ const ProductSearchCart = () => {
         <div className="flex-1 flex flex-col items-center justify-center px-4 text-center min-h-0">
           <ArchiveIcon color="#D1D5DB" width={50} height={50} />
           <p className="mt-3 text-sm text-[#617589]">
-            {isLoadingProducts 
+            {isLoadingProducts
               ? 'Loading products...'
               : 'Start by searching and adding products to cart'}
           </p>

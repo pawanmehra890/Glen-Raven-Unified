@@ -23,60 +23,203 @@ import {
 } from '@glen-raven/ui';
 import { useTheme } from '@glen-raven/ui/themes';
 
-const SUPPORT_EMAIL = 'support@globalapp.com';
-const SUPPORT_PHONE = '+1 (800) 123-4567';
-const LEGAL_CENTER_URL = 'https://example.com/legal';
+// ✅ Preferred (if exported from shared index)
+import type { CustomerCareDetailsResponse } from '@glen-raven/shared';
+
+// ❗ If above import fails, use deep import (uncomment)
+// import type { CustomerCareDetailsResponse } from '@glen-raven/shared/src/types/profile';
 
 interface Props {
   onBack: () => void;
-  onComposeEmail?: () => void;
-  onCall?: () => void;
-  onLegalCenterPress?: () => void;
+  data: CustomerCareDetailsResponse;
+
+  onLegalCenterPress?: () => void; // optional override
+}
+
+function formatUpdatedAt(iso: string) {
+  if (!iso) return '';
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return iso;
+
+  try {
+    return dt.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+  } catch {
+    return iso;
+  }
 }
 
 export default function CustomerCareView({
   onBack,
-  onComposeEmail,
-  onCall,
+  data,
   onLegalCenterPress,
 }: Props) {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
 
-  const handleCompose = () => {
-    if (onComposeEmail) {
-      onComposeEmail();
-      return;
-    }
-    Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => {});
-  };
-
-  const handleCall = () => {
-    if (onCall) {
-      onCall();
-      return;
-    }
-    Linking.openURL(`tel:${SUPPORT_PHONE.replace(/\s/g, '')}`).catch(() => {});
-  };
-
-  const handleLegalCenter = () => {
-    if (onLegalCenterPress) {
-      onLegalCenterPress();
-      return;
-    }
-    Linking.openURL(LEGAL_CENTER_URL).catch(() => {});
-  };
-
-  const primaryDark = colors['app-button-primary-dark'] ?? '#001A4D';
   const iconLight = colors['app-text-muted'] ?? '#8E99A6';
+
+  const openDeeplink = (deeplink?: string) => {
+    if (!deeplink) return;
+    Linking.openURL(deeplink).catch(() => {});
+  };
+
+  const supportHours = data?.supportHours ?? [];
+  const contactMethods = data?.contactMethods ?? [];
+
+  // Footer note: API doesn’t provide a URL for “legal center”.
+  // If you want a deep link here, backend must send it OR you pass onLegalCenterPress.
+  const footerNote = data?.footerNote ?? '';
+  const updatedText = formatUpdatedAt(data?.updatedAt);
+
+  const renderFooterNote = () => {
+    if (!footerNote) return null;
+
+    // If text contains "legal center", make that phrase clickable only when handler exists.
+    const lower = footerNote.toLowerCase();
+    const key = 'legal center';
+    const idx = lower.indexOf(key);
+
+    if (idx === -1 || !onLegalCenterPress) {
+      // plain footer
+      // split into 2 lines if it has multiple sentences for nicer UI
+      const parts = footerNote.split('. ').filter(Boolean);
+      return (
+        <>
+          {parts.map((p, i) => (
+            <Text key={i} style={dynamicStyles.footerText}>
+              {p.trim().endsWith('.') ? p.trim() : `${p.trim()}.`}
+            </Text>
+          ))}
+        </>
+      );
+    }
+
+    const before = footerNote.slice(0, idx);
+    const center = footerNote.slice(idx, idx + key.length);
+    const after = footerNote.slice(idx + key.length);
+
+    return (
+      <Text style={dynamicStyles.footerText}>
+        {before}
+        <Text style={dynamicStyles.footerLink} onPress={onLegalCenterPress}>
+          {center}
+        </Text>
+        {after}
+      </Text>
+    );
+  };
+
+  const renderSupportHours = () => {
+    if (!supportHours.length) {
+      return (
+        <View style={dynamicStyles.card}>
+          <Text style={dynamicStyles.cardSubtext}>
+            Support hours not available.
+          </Text>
+        </View>
+      );
+    }
+
+    return (
+      <View style={dynamicStyles.card}>
+        {supportHours.map((row, idx) => (
+          <View
+            key={`${row.days}-${idx}`}
+            style={[
+              dynamicStyles.supportRow,
+              idx !== supportHours.length - 1 && { marginBottom: margin.md },
+            ]}
+          >
+            <View style={dynamicStyles.iconCircle}>
+              <FontAwesome name="clock-o" size={22} color="#111318" />
+            </View>
+            <View style={dynamicStyles.supportTextCol}>
+              <Text style={dynamicStyles.cardTitle}>{row.days}</Text>
+              <Text style={dynamicStyles.cardSubtext}>{row.time}</Text>
+            </View>
+          </View>
+        ))}
+      </View>
+    );
+  };
+
+  const renderContactCard = (
+    item: CustomerCareDetailsResponse['contactMethods'][number]
+  ) => {
+    const type = (item?.type ?? '').toUpperCase();
+    const isEmail = type === 'EMAIL';
+    const isPhone = type === 'PHONE';
+
+    const handlePress = () => openDeeplink(item?.action?.deeplink);
+
+    return (
+      <View key={`${item.label}-${item.value}`} style={dynamicStyles.card}>
+        <View style={dynamicStyles.contactCardInner}>
+          <View style={dynamicStyles.contactLeft}>
+            <Text style={dynamicStyles.cardTitle}>{item.label}</Text>
+            <Text style={dynamicStyles.cardSubtext}>{item.value}</Text>
+
+            <Pressable
+              onPress={handlePress}
+              style={({ pressed }) => [
+                isEmail ? dynamicStyles.composeBtn : dynamicStyles.callNowBtn,
+                pressed && dynamicStyles.pressed,
+              ]}
+            >
+              <Text
+                style={
+                  isEmail
+                    ? dynamicStyles.composeBtnText
+                    : dynamicStyles.callNowBtnText
+                }
+              >
+                {item.ctaText}
+              </Text>
+
+              {isEmail ? (
+                <FontAwesome name="envelope-o" size={14} color="#FFFFFF" />
+              ) : (
+                <FontAwesome
+                  name="phone"
+                  size={14}
+                  color={colors['app-text-primary'] ?? '#111318'}
+                />
+              )}
+            </Pressable>
+          </View>
+
+          <LinearGradient
+            colors={['#4C669A', '#00012B']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={dynamicStyles.largeIconBox}
+          >
+            {isEmail ? (
+              <Text style={[dynamicStyles.largeIconText, { color: iconLight }]}>
+                @
+              </Text>
+            ) : isPhone ? (
+              <FontAwesome name="phone" size={28} color={iconLight} />
+            ) : (
+              <FontAwesome name="info-circle" size={28} color={iconLight} />
+            )}
+          </LinearGradient>
+        </View>
+      </View>
+    );
+  };
 
   return (
     <SafeAreaView
       style={dynamicStyles.safeArea}
       edges={['top', 'left', 'right']}
     >
-      <Header title="Customer Care" onBack={onBack} />
+      <Header title={data?.title || 'Customer Care'} onBack={onBack} />
 
       <ScrollView
         style={dynamicStyles.scroll}
@@ -86,93 +229,26 @@ export default function CustomerCareView({
           { paddingBottom: insets.bottom + paddingTokens.xl },
         ]}
       >
+        {!!updatedText && (
+          <Text style={dynamicStyles.updatedAt}>Updated: {updatedText}</Text>
+        )}
+
         <Text style={dynamicStyles.sectionTitle}>Support Hours</Text>
-        <View style={dynamicStyles.card}>
-          <View style={dynamicStyles.supportRow}>
-            <View style={dynamicStyles.iconCircle}>
-              <FontAwesome name="clock-o" size={22} color="#111318" />
-            </View>
-            <View style={dynamicStyles.supportTextCol}>
-              <Text style={dynamicStyles.cardTitle}>Monday - Friday</Text>
-              <Text style={dynamicStyles.cardSubtext}>9:00 AM - 6:00 PM</Text>
-            </View>
-          </View>
-        </View>
+        {renderSupportHours()}
 
         <Text style={dynamicStyles.sectionTitle}>Contact Methods</Text>
 
-        <View style={dynamicStyles.card}>
-          <View style={dynamicStyles.contactCardInner}>
-            <View style={dynamicStyles.contactLeft}>
-              <Text style={dynamicStyles.cardTitle}>Email Us</Text>
-              <Text style={dynamicStyles.cardSubtext}>{SUPPORT_EMAIL}</Text>
-              <Pressable
-                onPress={handleCompose}
-                style={({ pressed }) => [
-                  dynamicStyles.composeBtn,
-                  pressed && dynamicStyles.pressed,
-                ]}
-              >
-                <Text style={dynamicStyles.composeBtnText}>Compose</Text>
-                <FontAwesome name="envelope-o" size={14} color="#FFFFFF" />
-              </Pressable>
-            </View>
-            <LinearGradient
-              colors={['#4C669A', '#00012B']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={dynamicStyles.largeIconBox}
-            >
-              <Text style={[dynamicStyles.largeIconText, { color: iconLight }]}>
-                @
-              </Text>
-            </LinearGradient>
-          </View>
-        </View>
-
-        <View style={dynamicStyles.card}>
-          <View style={dynamicStyles.contactCardInner}>
-            <View style={dynamicStyles.contactLeft}>
-              <Text style={dynamicStyles.cardTitle}>Call Us</Text>
-              <Text style={dynamicStyles.cardSubtext}>{SUPPORT_PHONE}</Text>
-              <Pressable
-                onPress={handleCall}
-                style={({ pressed }) => [
-                  dynamicStyles.callNowBtn,
-                  pressed && dynamicStyles.pressed,
-                ]}
-              >
-                <Text style={dynamicStyles.callNowBtnText}>Call Now</Text>
-                <FontAwesome
-                  name="phone"
-                  size={14}
-                  color={colors['app-text-primary'] ?? '#111318'}
-                />
-              </Pressable>
-            </View>
-            <LinearGradient
-              colors={['#4C669A', '#00012B']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={dynamicStyles.largeIconBox}
-            >
-              <FontAwesome name="phone" size={28} color={iconLight} />
-            </LinearGradient>
-          </View>
-        </View>
-
-        <View style={dynamicStyles.footer}>
-          <Text style={dynamicStyles.footerText}>
-            We usually respond within 24 hours.
-          </Text>
-          <Text style={dynamicStyles.footerText}>
-            For legal inquiries, please visit our{' '}
-            <Text style={dynamicStyles.footerLink} onPress={handleLegalCenter}>
-              legal center
+        {contactMethods.length ? (
+          contactMethods.map(renderContactCard)
+        ) : (
+          <View style={dynamicStyles.card}>
+            <Text style={dynamicStyles.cardSubtext}>
+              No contact methods available.
             </Text>
-            .
-          </Text>
-        </View>
+          </View>
+        )}
+
+        <View style={dynamicStyles.footer}>{renderFooterNote()}</View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -191,6 +267,14 @@ const styles = (colors: Record<string, string>) =>
       paddingHorizontal: paddingTokens.xl,
       paddingTop: margin.lg,
     },
+
+    updatedAt: {
+      fontSize: typography.fontSize.sm,
+      fontWeight: typography.fontWeight.normal,
+      color: '#4C669A',
+      marginBottom: margin.lg,
+    },
+
     sectionTitle: {
       fontSize: typography.fontSize.lg,
       fontWeight: typography.fontWeight.bold,
@@ -214,6 +298,7 @@ const styles = (colors: Record<string, string>) =>
         android: { elevation: 3 },
       }),
     },
+
     supportRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -230,6 +315,7 @@ const styles = (colors: Record<string, string>) =>
     supportTextCol: {
       flex: 1,
     },
+
     cardTitle: {
       fontSize: typography.fontSize.base,
       fontWeight: typography.fontWeight.semibold,
@@ -241,6 +327,7 @@ const styles = (colors: Record<string, string>) =>
       color: colors['app-text-muted'] ?? colors['app-login-subtitle'],
       marginTop: 4,
     },
+
     contactCardInner: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -251,6 +338,7 @@ const styles = (colors: Record<string, string>) =>
       minWidth: 0,
       marginRight: margin.lg,
     },
+
     composeBtn: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -268,6 +356,7 @@ const styles = (colors: Record<string, string>) =>
       fontWeight: typography.fontWeight.semibold,
       color: colors['app-button-text-light'] ?? '#FFFFFF',
     },
+
     callNowBtn: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -285,6 +374,7 @@ const styles = (colors: Record<string, string>) =>
       fontWeight: typography.fontWeight.semibold,
       color: colors['app-text-primary'] ?? colors['app-login-title'],
     },
+
     largeIconBox: {
       width: 64,
       height: 64,
@@ -296,7 +386,9 @@ const styles = (colors: Record<string, string>) =>
       fontSize: 28,
       fontWeight: typography.fontWeight.regular,
     },
+
     pressed: { opacity: 0.85 },
+
     footer: {
       marginTop: margin.lg,
       alignItems: 'center',
@@ -308,6 +400,7 @@ const styles = (colors: Record<string, string>) =>
       color: colors['app-text-muted'] ?? colors['app-login-subtitle'],
       textAlign: 'center',
       marginBottom: 4,
+      lineHeight: 18,
     },
     footerLink: {
       fontWeight: typography.fontWeight.semibold,

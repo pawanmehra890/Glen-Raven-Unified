@@ -8,5 +8,6 @@ export * from './tables';
 export * from './saved-search';
 export * from './environment';
 export * from './orders';
+export * from './profile';
 export * from './dashboard';
 export * from './dashboard-cards';

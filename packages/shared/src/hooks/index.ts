@@ -9,6 +9,7 @@ export * from './saved-searches';
 export * from './tables';
 export * from './filters';
 export * from './orders';
+export * from './profile';
 export * from './dashboard';
 export * from './dashboard-cards';
 

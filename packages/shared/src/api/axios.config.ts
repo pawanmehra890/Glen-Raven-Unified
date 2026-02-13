@@ -4,6 +4,8 @@ import { API_CONFIG } from '../constants';
 import type { ApiResponse } from '../types';
 import { useAuthStore } from '../stores/auth.store';
 
+declare const process: { env: Record<string, string | undefined> };
+
 /**
  * Create axios instance with default config
  */
@@ -16,8 +18,11 @@ export const apiClient = axios.create({
   timeout: 30000, // 30 seconds
 });
 
-// Token endpoint: full URL from env, or /token-dev for web dev proxy
-const tokenBaseUrl = process.env.VITE_ENV_TOKEN_URL;
+// Token endpoint: full URL from env (Expo uses EXPO_PUBLIC_*, Vite uses VITE_*)
+const tokenBaseUrl =
+  process.env.EXPO_PUBLIC_ENV_TOKEN_URL ||
+  process.env.VITE_ENV_TOKEN_URL ||
+  '';
 
 export const apiTokenClient = axios.create({
   baseURL: tokenBaseUrl,
@@ -37,9 +42,6 @@ let getAccessToken: () => Promise<string | null> = async () => null;
 export function setTokenGetter(getter: () => Promise<string | null>) {
   getAccessToken = getter;
 }
-
-// Environment variables - platform-specific access
-declare const process: any;
 
 /**
  * Request interceptor to add auth tokens

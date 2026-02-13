@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Badge, { type BadgeVariant } from '@/components/badge/badge';
 import DropdownMenu, {
   type DropdownOption,
@@ -27,6 +27,8 @@ export interface OrderHeaderLeftProps {
   onContactDetailsClick?: (option: DropdownOption) => void;
   onCustomerNotesClick?: (option: DropdownOption) => void;
   onChangeContact?: (option: DropdownOption) => void;
+  /** Called when user clicks the arrow icon on an additional note input – add the note text to the list */
+  onAddCustomerNote?: (label: string) => void;
   className?: string;
   /** Optional custom icon for the avatar; defaults to calendar icon */
   icon?: React.ReactNode;
@@ -45,12 +47,29 @@ const OrderUserInfo: React.FC<OrderHeaderLeftProps> = ({
   onContactDetailsClick,
   onCustomerNotesClick,
   onChangeContact,
+  onAddCustomerNote,
   className,
   icon,
   iconBg,
 }) => {
   const avatarIcon = icon ?? <UserCalendarIcon color="#4F6BED" />;
-  const [additionalInputs, setAdditionalInputs] = useState<string[]>([]);
+  const [additionalInputs, setAdditionalInputs] = useState<
+    { id: string; value: string }[]
+  >([]);
+  const inputValuesRef = useRef<Record<string, string>>({});
+  useEffect(() => {
+    inputValuesRef.current = additionalInputs.reduce(
+      (acc, { id, value }) => {
+        acc[id] = value;
+        return acc;
+      },
+      {} as Record<string, string>
+    );
+  }, [additionalInputs]);
+  {
+    console.log(customerNotes, 'customerNotes');
+  }
+
   return (
     <div className={cn('flex-1 flex items-start gap-4 ', className)}>
       <div
@@ -143,11 +162,11 @@ const OrderUserInfo: React.FC<OrderHeaderLeftProps> = ({
                     .filter(option => option.value)
                     .map((option, index) => (
                       <div
-                        key={option.value || index}
+                        key={`note-${index}-${option.value}-${String(option.label).slice(0, 30)}`}
                         className="space-y-1"
                         onClick={() => onCustomerNotesClick?.(option)}
                       >
-                        {/* Main note text */}
+                        {/* Main note text – label is the note content, value is the date */}
                         <p className="text-[12px] text-[#3F3F46]/700">
                           {option.label}
                         </p>
@@ -162,11 +181,20 @@ const OrderUserInfo: React.FC<OrderHeaderLeftProps> = ({
                 </div>
 
                 {/* Additional input boxes - only show after clicking Add More */}
-                {additionalInputs.map(id => (
+                {additionalInputs.map(({ id, value }) => (
                   <div key={id} className="mt-4">
                     <Input
                       type="text"
-                      placeholder="Lorem ipsum"
+                      placeholder="Type a note, then click the arrow to add"
+                      value={value}
+                      onChange={e => {
+                        const next = e.target.value;
+                        setAdditionalInputs(prev =>
+                          prev.map(item =>
+                            item.id === id ? { ...item, value: next } : item
+                          )
+                        );
+                      }}
                       className="h-9 text-[12px] text-[#111827] placeholder:text-[#9CA3AF]"
                       icon={
                         <ForwardIcon width={20} height={20} color="#2E7CF6" />
@@ -175,7 +203,16 @@ const OrderUserInfo: React.FC<OrderHeaderLeftProps> = ({
                       showIcon
                       onIconClick={e => {
                         e.preventDefault();
-                        // TODO: hook this up to add-note action when backend is ready
+                        e.stopPropagation();
+                        const currentValue = (
+                          inputValuesRef.current[id] ?? value
+                        ).trim();
+                        if (currentValue && onAddCustomerNote) {
+                          onAddCustomerNote(currentValue);
+                          setAdditionalInputs(prev =>
+                            prev.filter(item => item.id !== id)
+                          );
+                        }
                       }}
                     />
                   </div>
@@ -188,10 +225,9 @@ const OrderUserInfo: React.FC<OrderHeaderLeftProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      // Add a new input box
                       setAdditionalInputs(prev => [
                         ...prev,
-                        `input-${Date.now()}`,
+                        { id: `input-${Date.now()}`, value: '' },
                       ]);
 
                       // Also call the original onClick if provided

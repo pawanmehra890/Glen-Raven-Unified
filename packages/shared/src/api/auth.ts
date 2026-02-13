@@ -195,7 +195,7 @@ export const mob_login = async (
 ): Promise<AuthTypes.MobileLoginResponse> => {
   try {
     const { data } = await apiClient.post<AuthTypes.MobileLoginResponse>(
-      API_ENDPOINTS.AUTH.MOB_LOGIN,
+      API_ENDPOINTS.MOBILE_AUTH.MOB_LOGIN,
       payload
     );
     return data;

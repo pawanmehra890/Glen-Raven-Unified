@@ -1,6 +1,9 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import ProfileView from './ProfileView';
+
+const MOBILE_AUTH_RESPONSE_KEY = 'MOBILE_AUTH_RESPONSE';
 
 export type ProfileData = {
   firstName: string;
@@ -39,7 +42,10 @@ export default function ProfileController() {
       onGoToChatWithUs={() => router.push('/chatwithus')}
       onGoToPaymentMethods={() => router.push('/paymentmethods')}
       onGoToProfileDetails={() => router.push('/profiledetails')}
-      onLogout={() => router.replace('/login')}
+      onLogout={async () => {
+        await AsyncStorage.removeItem(MOBILE_AUTH_RESPONSE_KEY);
+        router.replace('/login');
+      }}
     />
   );
 }

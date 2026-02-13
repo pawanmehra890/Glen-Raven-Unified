@@ -16,12 +16,15 @@ export type SpecialServicesModalBaseProps = {
   onClose: () => void;
   /** When provided, Apply will use this order; otherwise mock key is used for demo */
   orderHeaderKey?: string;
+  /** Called after Apply succeeds (before onClose). Use to e.g. show "Added" on the task. */
+  onSaveSuccess?: () => void;
 };
 
 const SpecialServicesModalBase = ({
   open,
   onClose,
   orderHeaderKey = mockOrderHeaderKey,
+  onSaveSuccess,
 }: SpecialServicesModalBaseProps) => {
   const [selectedServiceCode, setSelectedServiceCode] = useState('');
 
@@ -61,6 +64,7 @@ const SpecialServicesModalBase = ({
     });
     await changeOrderMutateAsync(payload);
     setSelectedServiceCode('');
+    onSaveSuccess?.();
     onClose();
   };
 

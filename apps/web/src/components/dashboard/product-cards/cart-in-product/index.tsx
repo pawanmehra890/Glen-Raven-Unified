@@ -1,12 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useRef } from 'react';
 import { PencilIcon, Trash2Icon } from '@/assets/icons';
 import Badge from '@/components/badge/badge';
 import {
   QuantityAndActions,
   SidemarkList,
+  type QuantityAndActionsRef,
 } from '@/components/dashboard/product-cards/product-cart-details';
-import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { formatQuantityUS } from '@glen-raven/shared';
 
 export type CartInProductSidemark = {
   label: string;
@@ -97,16 +98,17 @@ const CartInProduct = ({
   onSaveQuantity,
   onCancelEdit,
 }: Props) => {
-  const [editQty, setEditQty] = useState(item.yardage);
-
-  useEffect(() => {
-    setEditQty(item.yardage);
-  }, [item.yardage, isEditing]);
+  const qtyRef = useRef<QuantityAndActionsRef>(null);
 
   const handleSaveQty = () => {
-    const trimmed = editQty.trim();
-    if (trimmed !== '' && trimmed !== item.yardage) {
-      onSaveQuantity?.(item.id, trimmed);
+    const raw = qtyRef.current?.getValue() ?? '';
+    const trimmed = raw.trim();
+    if (trimmed !== '') {
+      const formatted = formatQuantityUS(trimmed);
+      if (formatted !== formatQuantityUS(item.yardage)) {
+        onSaveQuantity?.(item.id, formatted);
+      }
+      onCancelEdit?.();
     } else {
       onCancelEdit?.();
     }
@@ -171,31 +173,20 @@ const CartInProduct = ({
             </div>
           </div>
 
-          {isEditing ? (
-            <div className="flex flex-col items-end gap-1">
-              <label className="text-[11px] text-muted-foreground">
-                Quantity ({item.unitLabel ?? 'Yard'})
-              </label>
-              <Input
-                type="text"
-                value={editQty}
-                onChange={(e) => setEditQty(e.target.value)}
-                className="w-20 h-8 text-sm text-right"
-              />
-            </div>
-          ) : (
-            <QuantityAndActions
-              unitLabel={item.unitLabel ?? 'Yard'}
-              showButton={false}
-              value={item.yardage}
-            />
-          )}
+          <QuantityAndActions
+            key={isEditing ? `edit-${item.id}` : `view-${item.id}`}
+            ref={qtyRef}
+            unitLabel={item.unitLabel ?? 'Yard'}
+            showButton={false}
+            value={formatQuantityUS(item.yardage)}
+            disabled={!isEditing}
+          />
         </div>
       </div>
 
       {/* Action chips row + Edit/Delete or Save/Cancel */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        {item.actionChips && item.actionChips.length > 0 && !isEditing && (
+        {item.actionChips && item.actionChips.length > 0 && (
           <CartInProductActions
             labels={item.actionChips}
             onClick={label => onChipClick?.(label, item)}
@@ -204,7 +195,6 @@ const CartInProduct = ({
             discountsDone={discountsDone}
           />
         )}
-        {isEditing && <div />}
         <div className="flex items-center gap-4 text-[12px]">
           {isEditing ? (
             <>

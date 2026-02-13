@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { Input } from '@/components/ui/input';
 import Divider from '@/components/divider';
 import { PlusIcon } from '@/assets/icons';
 import { cn } from '@/lib/utils';
 import { AddToCartButton } from '@/components/dashboard/buttons/add-to-cart-button';
+import { formatQuantityUS } from '@glen-raven/shared';
 
 type PriceTier = {
   range: string;
@@ -127,20 +128,32 @@ const PriceDisplay: React.FC<PriceDisplayProps> = ({
 
 const MIN_QTY = 0.1;
 
-const QuantityAndActions: React.FC<{
-  unitLabel?: string;
-  showButton?: boolean;
-  onAddToCart?: (quantity: string) => void;
-  isLoading?: boolean;
-  value?: string; // Initial/default quantity value
-}> = ({ unitLabel = 'Yard', showButton = true, onAddToCart, isLoading = false, value }) => {
-  const [qty, setQty] = useState(value || '1');
+export type QuantityAndActionsRef = { getValue: () => string };
+
+const QuantityAndActions = forwardRef<
+  QuantityAndActionsRef,
+  {
+    unitLabel?: string;
+    showButton?: boolean;
+    onAddToCart?: (quantity: string) => void;
+    isLoading?: boolean;
+    value?: string; // Initial/default quantity value
+    /** When true, quantity input is disabled (e.g. until user clicks Edit) */
+    disabled?: boolean;
+  }
+>(function QuantityAndActions(
+  { unitLabel = 'Yard', showButton = true, onAddToCart, isLoading = false, value, disabled = false },
+  ref
+) {
+  const [qty, setQty] = useState(() => formatQuantityUS(value ?? '1'));
   const [error, setError] = useState<string | null>(null);
-  
-  // Update qty when value prop changes (for cart items)
+
+  useImperativeHandle(ref, () => ({ getValue: () => qty }), [qty]);
+
+  // Update qty when value prop changes (for cart items), in US format
   useEffect(() => {
     if (value !== undefined) {
-      setQty(value);
+      setQty(formatQuantityUS(value));
     }
   }, [value]);
 
@@ -151,7 +164,14 @@ const QuantityAndActions: React.FC<{
       return;
     }
     setError(null);
-    onAddToCart?.(String(num));
+    onAddToCart?.(formatQuantityUS(num));
+  };
+
+  const handleQtyBlur = () => {
+    const num = parseFloat(qty);
+    if (!Number.isNaN(num) && num >= 0) {
+      setQty(formatQuantityUS(num));
+    }
   };
 
   return (
@@ -166,11 +186,13 @@ const QuantityAndActions: React.FC<{
           min={MIN_QTY}
           step={0.1}
           value={qty}
+          disabled={disabled}
           onChange={e => {
             e.stopPropagation();
             setQty(e.target.value);
             setError(null);
           }}
+          onBlur={handleQtyBlur}
           onClick={e => e.stopPropagation()}
           onFocus={e => e.stopPropagation()}
           onMouseDown={e => e.stopPropagation()}
@@ -202,7 +224,7 @@ const QuantityAndActions: React.FC<{
       )}
     </div>
   );
-};
+});
 
 const SidemarkList: React.FC<{ sidemarks: SidemarkItem[] }> = ({
   sidemarks,

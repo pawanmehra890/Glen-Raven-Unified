@@ -165,9 +165,9 @@ export const getCompleteCustomerList = async (
             CustomerContact: [
               {
                 CustomerContactID: '100231059',
-                FirstName: 'Bharat',
-                LastName: 'Sadeja',
-                EmailID: 'bharat.sadeja.test@gmail.com',
+                FirstName: 'Ankit',
+                LastName: 'mehra',
+                EmailID: 'ankit.mm.test@gmail.com',
                 DayPhone: '270-439-9475',
                 Status: '10',
               },
@@ -863,6 +863,7 @@ export const addReservations = async (
     return data;
   } catch {
     // Mock: return success-shaped response when API unavailable
+    const promiseLine = payload.PromiseLines?.PromiseLine?.[0];
     return {
       AggregateSupplyOfNonRequestedTag: payload.AggregateSupplyOfNonRequestedTag,
       IgnoreOrdering: payload.IgnoreOrdering,

@@ -25,6 +25,7 @@ export type OrderHeaderProps = {
   onChangeContact?: (option: DropdownOption) => void;
   onContactDetailsClick?: (option: DropdownOption) => void;
   onCustomerNotesClick?: (option: DropdownOption) => void;
+  onAddCustomerNote?: (label: string) => void;
 
   // Right Side – Order Info (passed to OrderInfo)
   orderNumber: string;
@@ -49,6 +50,7 @@ const OrderHeader: React.FC<OrderHeaderProps> = ({
   onChangeContact,
   onContactDetailsClick,
   onCustomerNotesClick,
+  onAddCustomerNote,
   orderNumber,
   orderStatus,
   orderDate,
@@ -83,6 +85,7 @@ const OrderHeader: React.FC<OrderHeaderProps> = ({
           onChangeContact={onChangeContact}
           onContactDetailsClick={onContactDetailsClick}
           onCustomerNotesClick={onCustomerNotesClick}
+          onAddCustomerNote={onAddCustomerNote}
         />
         <OrderInfo data={orderInfoData} onOrderNotesClick={onOrderNotesClick} />
       </div>

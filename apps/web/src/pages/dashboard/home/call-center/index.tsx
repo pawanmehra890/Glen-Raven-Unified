@@ -156,13 +156,15 @@ const CallCenterPersona = () => {
 
         addTab({
           id: tabId,
-          title: `Draft Order ID #Y105224646`,
+          title: `Draft Order #${response.Order.OrderNo}`,
           content: tabContent || undefined,
           data: {
             DraftOrderFlag: response.Order.DraftOrderFlag,
             OrderDate: response.Order.OrderDate,
             OrderHeaderKey: response.Order.OrderHeaderKey,
             OrderNo: response.Order.OrderNo,
+            DocumentType: response.Order.DocumentType,
+            EnterpriseCode: response.Order.EnterpriseCode,
           },
         });
       },

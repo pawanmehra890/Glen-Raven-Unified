@@ -1,15 +1,26 @@
 import { FaceIcon, LogoIcon, Profile, Password } from '@/assets/icons';
+import {
+  BIOMETRIC_CREDENTIALS_KEY,
+  BIOMETRIC_ENABLED_KEY,
+  type BiometricStoredCredentials,
+} from '@/src/constants/biometric';
 import { Button } from '@/src/components/ui/Button';
 import { CheckBox } from '@/src/components/ui/CheckBox';
 import { TextInput } from '@/src/components/ui/TextInput';
+import {
+  getBiometricButtonLabel,
+  handleBiometricAuthentication,
+} from '@/src/utils/biometric';
 import { useTheme } from '@glen-raven/ui/themes';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useMobileLogin, useAuthStore } from '@glen-raven/shared';
 import type { MobileLoginResponse } from '@glen-raven/shared';
+import type { MobileLoginFormData } from '@glen-raven/shared';
 import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
+  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -26,6 +37,13 @@ export const LoginScreen: React.FC = () => {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const [biometricEnabled, setBiometricEnabled] = useState(false);
+
+  useEffect(() => {
+    AsyncStorage.getItem(BIOMETRIC_ENABLED_KEY).then((value: string | null) => {
+      setBiometricEnabled(value === 'true');
+    });
+  }, []);
 
   const {
     control,
@@ -35,13 +53,24 @@ export const LoginScreen: React.FC = () => {
     setValue,
     rememberMeValue,
   } = useMobileLogin({
-    onSuccess: async (response: MobileLoginResponse) => {
+    onSuccess: async (
+      response: MobileLoginResponse,
+      variables: MobileLoginFormData
+    ) => {
       console.log('Login Success:', response);
       await AsyncStorage.setItem(
         'MOBILE_AUTH_RESPONSE',
         JSON.stringify(response)
       );
       useAuthStore.getState().setGuest(false);
+      await AsyncStorage.setItem(
+        BIOMETRIC_CREDENTIALS_KEY,
+        JSON.stringify({
+          logonId: variables.logonId,
+          logonPassword: variables.logonPassword,
+        } as BiometricStoredCredentials)
+      );
+      await AsyncStorage.setItem(BIOMETRIC_ENABLED_KEY, 'true');
       router.replace({ pathname: '/(tabs)/home' as any });
     },
     onError: error => {
@@ -71,6 +100,57 @@ export const LoginScreen: React.FC = () => {
   const handleForgotPassword = () => {
     router.push('/forgotpassword');
   };
+
+  const handleBiometricPress = useCallback(async () => {
+    console.log('[Login] Biometric button pressed, biometricEnabled:', biometricEnabled);
+    if (!biometricEnabled) {
+      console.log('[Login] Biometric not enabled — showing alert');
+      Alert.alert(
+        'Biometric authentication',
+        'Please login first to enable biometric authentication.'
+      );
+      return;
+    }
+    console.log('[Login] Running biometric authentication...');
+    const authenticated = await handleBiometricAuthentication();
+    if (!authenticated) {
+      console.log('[Login] Biometric authentication failed or cancelled');
+      return;
+    }
+    console.log('[Login] Biometric success — loading saved credentials');
+    const raw = await AsyncStorage.getItem(BIOMETRIC_CREDENTIALS_KEY);
+    if (!raw) {
+      console.log('[Login] No saved credentials found');
+      Alert.alert(
+        'Biometric login',
+        'Saved credentials not found. Please sign in with username and password.'
+      );
+      return;
+    }
+    let credentials: BiometricStoredCredentials;
+    try {
+      credentials = JSON.parse(raw) as BiometricStoredCredentials;
+    } catch {
+      console.log('[Login] Saved credentials invalid JSON');
+      Alert.alert(
+        'Biometric login',
+        'Saved credentials are invalid. Please sign in with username and password.'
+      );
+      return;
+    }
+    if (!credentials.logonId || !credentials.logonPassword) {
+      console.log('[Login] Saved credentials incomplete');
+      Alert.alert(
+        'Biometric login',
+        'Saved credentials are incomplete. Please sign in with username and password.'
+      );
+      return;
+    }
+    console.log('[Login] Filling form and submitting login');
+    setValue('logonId', credentials.logonId);
+    setValue('logonPassword', credentials.logonPassword);
+    handleSubmit();
+  }, [biometricEnabled, setValue, handleSubmit]);
 
   const dynamicStyles = styles(colors);
 
@@ -160,13 +240,12 @@ export const LoginScreen: React.FC = () => {
             />
             <Button
               icon={FaceIcon}
-              onPress={() => {
-                router.push('/productdetails');
-              }}
+              onPress={handleBiometricPress}
               loading={isSubmitting}
               variant="circular"
               size="medium"
               containerStyle={dynamicStyles.circularButton}
+              accessibilityLabel={getBiometricButtonLabel()}
             />
           </View>
         </View>

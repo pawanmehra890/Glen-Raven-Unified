@@ -127,11 +127,13 @@ interface OrderStoreState {
 
   // Update specific fields
   updateOrderStatus: (status: CurrentOrderData['orderStatus']) => void;
-  updateFulfillmentMethod: (method: CurrentOrderData['fulfillmentMethod']) => void;
+  updateFulfillmentMethod: (
+    method: CurrentOrderData['fulfillmentMethod']
+  ) => void;
   updatePONumber: (poNumber: string) => void;
 }
 
-export const useOrderStore = create<OrderStoreState>((set) => ({
+export const useOrderStore = create<OrderStoreState>(set => ({
   currentOrder: null,
   customerData: null,
   addressData: null,
@@ -141,44 +143,47 @@ export const useOrderStore = create<OrderStoreState>((set) => ({
   chargesDoneLineIds: [],
   discountsDoneLineIds: [],
 
-  setCurrentOrder: (order) => set({ currentOrder: order }),
-  setCustomerData: (customer) => set({ customerData: customer }),
-  setAddressData: (address) => set({ addressData: address }),
-  setAllocationLine: (line) => set({ allocationLine: line }),
-  markLineAllocated: (lineId) =>
-    set((state) => ({
+  setCurrentOrder: order => set({ currentOrder: order }),
+  setCustomerData: customer => set({ customerData: customer }),
+  setAddressData: address => set({ addressData: address }),
+  setAllocationLine: line => set({ allocationLine: line }),
+  markLineAllocated: lineId =>
+    set(state => ({
       allocatedLineIds: state.allocatedLineIds.includes(lineId)
         ? state.allocatedLineIds
         : [...state.allocatedLineIds, lineId],
     })),
-  markLineChargesDone: (lineId) =>
-    set((state) => ({
+  markLineChargesDone: lineId =>
+    set(state => ({
       chargesDoneLineIds: state.chargesDoneLineIds.includes(lineId)
         ? state.chargesDoneLineIds
         : [...state.chargesDoneLineIds, lineId],
     })),
-  markLineDiscountsDone: (lineId) =>
-    set((state) => ({
+  markLineDiscountsDone: lineId =>
+    set(state => ({
       discountsDoneLineIds: state.discountsDoneLineIds.includes(lineId)
         ? state.discountsDoneLineIds
         : [...state.discountsDoneLineIds, lineId],
     })),
 
-  addCartItem: (item) => set((state) => ({
-    cartItems: [...state.cartItems, item],
-  })),
-  
-  removeCartItem: (lineId) =>
-    set((state) => ({
-      cartItems: state.cartItems.filter((item) => item.lineId !== lineId),
-      allocatedLineIds: state.allocatedLineIds.filter((id) => id !== lineId),
-      chargesDoneLineIds: state.chargesDoneLineIds.filter((id) => id !== lineId),
-      discountsDoneLineIds: state.discountsDoneLineIds.filter((id) => id !== lineId),
+  addCartItem: item =>
+    set(state => ({
+      cartItems: [...state.cartItems, item],
     })),
-  
+
+  removeCartItem: lineId =>
+    set(state => ({
+      cartItems: state.cartItems.filter(item => item.lineId !== lineId),
+      allocatedLineIds: state.allocatedLineIds.filter(id => id !== lineId),
+      chargesDoneLineIds: state.chargesDoneLineIds.filter(id => id !== lineId),
+      discountsDoneLineIds: state.discountsDoneLineIds.filter(
+        id => id !== lineId
+      ),
+    })),
+
   updateCartItemQuantity: (lineId, quantity) =>
-    set((state) => ({
-      cartItems: state.cartItems.map((item) => {
+    set(state => ({
+      cartItems: state.cartItems.map(item => {
         if (item.lineId !== lineId) return item;
         const q = parseFloat(quantity) || 0;
         const price = parseFloat(item.currentPrice) || 0;
@@ -186,36 +191,37 @@ export const useOrderStore = create<OrderStoreState>((set) => ({
         return { ...item, quantity, lineTotal };
       }),
     })),
-  
-  clearCart: () => set({ cartItems: [] }),
-  
-  clearOrder: () => set({ 
-    currentOrder: null, 
-    customerData: null, 
-    addressData: null,
-    cartItems: [],
-    allocationLine: null,
-    allocatedLineIds: [],
-    chargesDoneLineIds: [],
-    discountsDoneLineIds: [],
-  }),
 
-  updateOrderStatus: (status) =>
-    set((state) => ({
+  clearCart: () => set({ cartItems: [] }),
+
+  clearOrder: () =>
+    set({
+      currentOrder: null,
+      customerData: null,
+      addressData: null,
+      cartItems: [],
+      allocationLine: null,
+      allocatedLineIds: [],
+      chargesDoneLineIds: [],
+      discountsDoneLineIds: [],
+    }),
+
+  updateOrderStatus: status =>
+    set(state => ({
       currentOrder: state.currentOrder
         ? { ...state.currentOrder, orderStatus: status }
         : null,
     })),
 
-  updateFulfillmentMethod: (method) =>
-    set((state) => ({
+  updateFulfillmentMethod: method =>
+    set(state => ({
       currentOrder: state.currentOrder
         ? { ...state.currentOrder, fulfillmentMethod: method }
         : null,
     })),
 
-  updatePONumber: (poNumber) =>
-    set((state) => ({
+  updatePONumber: poNumber =>
+    set(state => ({
       currentOrder: state.currentOrder
         ? { ...state.currentOrder, poNumber }
         : null,

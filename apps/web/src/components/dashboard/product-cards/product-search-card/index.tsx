@@ -6,7 +6,7 @@ import {
 } from '@/components/dashboard/product-cards/product-cart-details';
 import { cn } from '@/lib/utils';
 import { useTabsStore, useOrderStore } from '@glen-raven/shared';
-import { 
+import {
   useGetFulfillmentOptionsWrapperService,
   useReserveAvailableInventoryEx,
   useModifyFulfillmentOptions,
@@ -19,13 +19,17 @@ import type {
 import { getTabContent } from '@/utils/tabContentMap';
 
 // Helper to build ShipToAddress payload for GetFulfillmentOptionsWrapperService
-const buildShipToAddressForFulfillment = (addressData: any, customerData: any) => {
+const buildShipToAddressForFulfillment = (
+  addressData: any,
+  customerData: any
+) => {
   const fullName = customerData?.customerName || '';
   const [firstName, ...rest] = fullName.split(' ');
   const lastName = rest.join(' ');
 
   return {
-    AddressLine1: addressData?.shipToAddress?.addressLine1 || '21292 FLIPPIN RD',
+    AddressLine1:
+      addressData?.shipToAddress?.addressLine1 || '21292 FLIPPIN RD',
     AddressLine2: addressData?.shipToAddress?.addressLine2 || '',
     City: addressData?.shipToAddress?.city || 'WARSAW',
     Company: '',
@@ -71,11 +75,12 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   className,
 }) => {
   const { activeTabId, updateTabContent } = useTabsStore();
-  const { currentOrder, customerData, addressData, addCartItem } = useOrderStore();
-  
+  const { currentOrder, customerData, addressData, addCartItem } =
+    useOrderStore();
+
   // State to store user-entered quantity
   const [userQuantity, setUserQuantity] = useState<string>('2');
-  
+
   // State to store intermediate API data
   const [currentProductData, setCurrentProductData] = useState<{
     itemId: string;
@@ -86,23 +91,27 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   } | null>(null);
 
   // API Hooks - Same chain as product-cart-details
-  const { mutate: getFulfillmentOptions, isSubmitting: isGettingFulfillment } = 
+  const { mutate: getFulfillmentOptions, isSubmitting: isGettingFulfillment } =
     useGetFulfillmentOptionsWrapperService({
-      onSuccess: (fulfillmentResponse: GetFulfillmentOptionsWrapperServiceResponse) => {
-        console.log('✅ [SEARCH CARD] STEP 4.2 SUCCESS: Got fulfillment options');
-        
+      onSuccess: (
+        fulfillmentResponse: GetFulfillmentOptionsWrapperServiceResponse
+      ) => {
+        console.log(
+          '✅ [SEARCH CARD] STEP 4.2 SUCCESS: Got fulfillment options'
+        );
+
         const promiseLine = fulfillmentResponse.PromiseLines?.PromiseLine?.[0];
         const option = promiseLine?.Options?.Option?.[0];
         const assignment = option?.Assignments?.Assignment?.[0];
         const supply = assignment?.Supplies?.Supply;
-        
+
         const tagNumber = supply?.TagNumber;
         const shipNode = supply?.ShipNode;
         const batchNo = supply?.Tag?.BatchNo;
-        
+
         console.log('🏷️ [SEARCH CARD] TagNumber:', tagNumber);
         console.log('🏢 [SEARCH CARD] ShipNode:', shipNode);
-        
+
         setCurrentProductData({
           itemId: productId,
           quantity: userQuantity, // Use user-entered quantity
@@ -110,7 +119,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
           shipNode,
           batchNo,
         });
-        
+
         if (tagNumber && shipNode) {
           reserveInventory({
             AggregateSupplyOfNonRequestedTag: 'N',
@@ -127,23 +136,25 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
               State: addressData?.shipToAddress?.state || 'MO',
             },
             PromiseLines: {
-              PromiseLine: [{
-                ItemID: productId,
-                LineId: '1',
-                ProductClass: 'A',
-                ReqEndDate: '',
-                ReqStartDate: '',
-                RequiredQty: userQuantity,
-                ShipNode: shipNode,
-                UnitOfMeasure: unitLabel,
-                Tag: {
-                  BatchNo: tagNumber,
-                  LotAttribute1: 'N',
-                  LotNumber: '',
-                  RevisionNo: 'Y',
-                  TagNumber: tagNumber,
+              PromiseLine: [
+                {
+                  ItemID: productId,
+                  LineId: '1',
+                  ProductClass: 'A',
+                  ReqEndDate: '',
+                  ReqStartDate: '',
+                  RequiredQty: userQuantity,
+                  ShipNode: shipNode,
+                  UnitOfMeasure: unitLabel,
+                  Tag: {
+                    BatchNo: tagNumber,
+                    LotAttribute1: 'N',
+                    LotNumber: '',
+                    RevisionNo: 'Y',
+                    TagNumber: tagNumber,
+                  },
                 },
-              }],
+              ],
             },
           });
         }
@@ -153,35 +164,39 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       },
     });
 
-  const { mutate: reserveInventory, isSubmitting: isReserving } = 
+  const { mutate: reserveInventory, isSubmitting: isReserving } =
     useReserveAvailableInventoryEx({
       onSuccess: (_reserveResponse: ReserveAvailableInventoryExResponse) => {
         console.log('✅ [SEARCH CARD] STEP 4.3 SUCCESS: Inventory reserved');
-        
+
         addLineItem({
           OrderHeaderKey: currentOrder?.orderHeaderKey || '',
           EnterpriseCode: 'TV',
           DocumentType: '0001',
           OrderLines: {
-            OrderLine: [{
-              OrderedQty: currentProductData?.quantity || userQuantity,
-              DeliveryMethod: 'SHP',
-              ShipNode: currentProductData?.shipNode || 'TE',
-              Item: {
-                ItemID: productId,
-                UnitOfMeasure: unitLabel,
+            OrderLine: [
+              {
+                OrderedQty: currentProductData?.quantity || userQuantity,
+                DeliveryMethod: 'SHP',
+                ShipNode: currentProductData?.shipNode || 'TE',
+                Item: {
+                  ItemID: productId,
+                  UnitOfMeasure: unitLabel,
+                },
+                LinePriceInfo: {
+                  ListPrice: currentPriceRange.replace('$', ''),
+                },
+                OrderLineReservations: {
+                  OrderLineReservation: [
+                    {
+                      ReservationID: '',
+                      TagNumber: currentProductData?.tagNumber || '',
+                      Quantity: currentProductData?.quantity || userQuantity,
+                    },
+                  ],
+                },
               },
-              LinePriceInfo: {
-                ListPrice: currentPriceRange.replace('$', ''),
-              },
-              OrderLineReservations: {
-                OrderLineReservation: [{
-                  ReservationID: '',
-                  TagNumber: currentProductData?.tagNumber || '',
-                  Quantity: currentProductData?.quantity || userQuantity,
-                }],
-              },
-            }],
+            ],
           },
         });
       },
@@ -190,11 +205,11 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       },
     });
 
-  const { mutate: addLineItem, isSubmitting: isAddingLineItem } = 
+  const { mutate: addLineItem, isSubmitting: isAddingLineItem } =
     useModifyFulfillmentOptions({
       onSuccess: (_response: ModifyFulfillmentOptionsResponse) => {
         console.log('✅ [SEARCH CARD] STEP 4.4 SUCCESS: Line item added');
-        
+
         // Add item to cart store
         if (currentProductData) {
           addCartItem({
@@ -207,7 +222,10 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             unitOfMeasure: unitLabel,
             listPrice: currentPriceRange.replace('$', ''),
             currentPrice: currentPriceRange.replace('$', ''),
-            lineTotal: (parseFloat(currentPriceRange.replace('$', '')) * parseFloat(currentProductData.quantity)).toFixed(2),
+            lineTotal: (
+              parseFloat(currentPriceRange.replace('$', '')) *
+              parseFloat(currentProductData.quantity)
+            ).toFixed(2),
             deliveryMethod: 'SHP',
             shipNode: currentProductData.shipNode || 'TE',
             tagNumber: currentProductData.tagNumber,
@@ -217,10 +235,10 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             color: colour,
             size: size,
           });
-          
+
           console.log('🛒 [SEARCH CARD] Item added to cart store');
         }
-        
+
         // Navigate to cart page
         const tabId = activeTabId;
         const content = getTabContent('cart-in-products');
@@ -233,26 +251,30 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       },
     });
 
-  const isAddingToCart = isGettingFulfillment || isReserving || isAddingLineItem;
+  const isAddingToCart =
+    isGettingFulfillment || isReserving || isAddingLineItem;
 
   const handleAddToCart = (quantity: string) => {
-    console.log('🛒 [SEARCH CARD] ADD TO CART CLICKED with quantity:', quantity);
+    console.log(
+      '🛒 [SEARCH CARD] ADD TO CART CLICKED with quantity:',
+      quantity
+    );
     console.log('📋 Current Order:', currentOrder);
     console.log('👤 Customer Data:', customerData);
-    
+
     // Store the user-entered quantity
     setUserQuantity(quantity);
-    
+
     if (!currentOrder?.orderHeaderKey) {
       console.error('❌ No order found!');
       return;
     }
-    
+
     if (!customerData?.customerId) {
       console.error('❌ No customer selected!');
       return;
     }
-    
+
     // Start API chain
     getFulfillmentOptions({
       AggregateSupplyOfNonRequestedTag: 'N',
@@ -266,23 +288,30 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
         OrderHeaderKey: currentOrder.orderHeaderKey,
       },
       PromiseLines: {
-        PromiseLine: [{
-          ItemID: productId,
-          LineId: '1',
-          ProductClass: 'A',
-          ReqEndDate: '',
-          ReqStartDate: '',
-          RequiredQty: quantity,
-          ShipNode: '',
-          UnitOfMeasure: unitLabel,
-        }],
+        PromiseLine: [
+          {
+            ItemID: productId,
+            LineId: '1',
+            ProductClass: 'A',
+            ReqEndDate: '',
+            ReqStartDate: '',
+            RequiredQty: quantity,
+            ShipNode: '',
+            UnitOfMeasure: unitLabel,
+          },
+        ],
       },
       EvaluateOptions: {
-        EvaluateOption: [{
-          DeliveryMethod: 'SHP',
-          OptionNo: '1',
-          ShipToAddress: buildShipToAddressForFulfillment(addressData, customerData),
-        }],
+        EvaluateOption: [
+          {
+            DeliveryMethod: 'SHP',
+            OptionNo: '1',
+            ShipToAddress: buildShipToAddressForFulfillment(
+              addressData,
+              customerData
+            ),
+          },
+        ],
       },
     });
   };

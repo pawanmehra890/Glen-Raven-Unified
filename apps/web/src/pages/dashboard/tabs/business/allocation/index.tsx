@@ -19,6 +19,7 @@ import {
   useAddReservations,
 } from '@glen-raven/shared';
 import { getTabContent } from '@/utils/tabContentMap';
+import { useAllocationStore } from '@/stores/allocation.store';
 
 type RollData = {
   rollId: string;
@@ -36,12 +37,42 @@ type SelectedRoll = RollData & {
   nodeName: string;
 };
 
+/** Normalize unit for display: show "YD" instead of "Yard"/"YARD", etc. */
+function normalizeUnit(unit: string): string {
+  const u = unit.trim();
+  if (/^yard(s)?$/i.test(u)) return 'YD';
+  if (/^foot|feet|ft$/i.test(u)) return 'FT';
+  if (/^meter(s)?$/i.test(u)) return 'M';
+  return u || 'YD';
+}
+
+/** Parse "100 YD" or "1.00 Yard" into { number: "100", unit: "YD" }. Only the number is editable; unit stays fixed. */
+function parseAllocateLength(s: string): { number: string; unit: string } {
+  const trimmed = s.trim();
+  const lastSpace = trimmed.lastIndexOf(' ');
+  if (lastSpace <= 0) return { number: trimmed || '0', unit: 'YD' };
+  const number = trimmed.slice(0, lastSpace).trim();
+  const rawUnit = trimmed.slice(lastSpace + 1).trim() || 'YD';
+  return { number, unit: normalizeUnit(rawUnit) };
+}
+
+/** Format length for display: always show unit as "YD" (not "Yard"). */
+function formatLengthForDisplay(s: string): string {
+  const { number, unit } = parseAllocateLength(s);
+  return `${number} ${unit}`;
+}
+
 type RollAllocationTableProps = {
   data: RollData[];
   nodeName: string;
   onAllocateChange: (
     rollId: string,
     checked: boolean,
+    nodeName: string
+  ) => void;
+  onAllocateLengthChange?: (
+    rollId: string,
+    newAllocateLength: string,
     nodeName: string
   ) => void;
 };
@@ -130,18 +161,26 @@ const RollAllocationTable = ({
   data,
   nodeName,
   onAllocateChange,
+  onAllocateLengthChange,
 }: RollAllocationTableProps) => {
   const [editingRowId, setEditingRowId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState<string>('');
+  const [editUnit, setEditUnit] = useState<string>('YD');
 
   const handleEditClick = (rollId: string, currentValue: string) => {
+    const { number, unit } = parseAllocateLength(currentValue);
     setEditingRowId(rollId);
-    setEditValue(currentValue);
+    setEditValue(number);
+    setEditUnit(unit);
   };
 
   const handleSave = () => {
-    // Here you can add logic to save the edited value
+    if (editingRowId) {
+      const newAllocateLength = `${editValue.trim() || '0'} ${editUnit}`;
+      onAllocateLengthChange?.(editingRowId, newAllocateLength, nodeName);
+    }
     setEditingRowId(null);
+    setEditValue('');
   };
 
   const handleCancel = () => {
@@ -186,18 +225,20 @@ const RollAllocationTable = ({
           >
             <td className="px-3 py-2.5 text-gray-900 text-sm">{row.rollId}</td>
             <td className="px-3 py-2.5 text-gray-900 text-sm text-center">
-              {row.rollLength}
+              {formatLengthForDisplay(row.rollLength)}
             </td>
             <td className="px-3 py-2.5 text-gray-900 text-sm text-center">
               {editingRowId === row.rollId ? (
                 <div className="flex items-center justify-center gap-2">
                   <input
                     type="text"
+                    inputMode="decimal"
                     value={editValue}
                     onChange={e => setEditValue(e.target.value)}
                     className="w-20 px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
                     autoFocus
                   />
+                  <span className="text-gray-700 text-sm font-medium min-w-[1.5rem]">{editUnit}</span>
                   <button
                     onClick={handleSave}
                     className="text-green-600 hover:text-green-800 text-xs font-medium"
@@ -212,7 +253,7 @@ const RollAllocationTable = ({
                   </button>
                 </div>
               ) : (
-                row.allocateLength
+                formatLengthForDisplay(row.allocateLength)
               )}
             </td>
             <td className="px-3 py-2.5 text-center">
@@ -254,52 +295,67 @@ const RollAllocationTable = ({
 
 const Allocation = () => {
   const { activeTabId, updateTabContent } = useTabsStore();
-  const {
-    allocationLine,
-    setAllocationLine,
-    markLineAllocated,
-    currentOrder,
-    addressData,
-  } = useOrderStore();
+  const { allocationLine, setAllocationLine, markLineAllocated, currentOrder, addressData } = useOrderStore();
+  const { getAllocationState, setAllocationState, clearAllocationState } = useAllocationStore();
 
   const [nodes, setNodes] = useState<AccordionNode[]>([]);
   const [activeAccordion, setActiveAccordion] = useState<string>('');
   const [selectedRolls, setSelectedRolls] = useState<SelectedRoll[]>([]);
   const [overrideOrderedQuantity, setOverrideOrderedQuantity] = useState(false);
 
-  const { mutate: fetchOrderLineDetails } =
-    useGetOrderLineDetailsforReservedQuantity({
-      onSuccess: () => {},
-      onError: e =>
-        console.error('GetOrderLineDetailsforReservedQuantity failed', e),
-    });
-  const { mutate: fetchFindInventory, isSubmitting: loadingInventory } =
-    useFindInventoryEx({
-      onSuccess: (response, variables) => {
-        const uom =
-          variables?.PromiseLines?.PromiseLine?.[0]?.UnitOfMeasure ?? 'YD';
-        const nextNodes = mapInventoryToNodes(response as any, uom);
-        setNodes(nextNodes);
-        setActiveAccordion(nextNodes.length > 0 ? nextNodes[0].id : '');
-      },
-      onError: e => console.error('FindInventoryEx failed', e),
-    });
-  const { mutate: addReservations, isSubmitting: confirming } =
-    useAddReservations({
-      onSuccess: () => {
-        if (allocationLine) markLineAllocated(allocationLine.lineId);
-        setAllocationLine(null);
-        goBackToCart();
-      },
-      onError: e => console.error('AddReservations failed', e),
-    });
+  const lineCacheKey = allocationLine?.lineId ?? '';
+
+  const { mutate: fetchOrderLineDetails } = useGetOrderLineDetailsforReservedQuantity({
+    onSuccess: () => {},
+    onError: (e) => console.error('GetOrderLineDetailsforReservedQuantity failed', e),
+  });
+  const { mutate: fetchFindInventory, isSubmitting: loadingInventory } = useFindInventoryEx({
+    onSuccess: (response, variables) => {
+      const uom = variables?.PromiseLines?.PromiseLine?.[0]?.UnitOfMeasure ?? 'YD';
+      const nextNodes = mapInventoryToNodes(response as any, uom);
+      setNodes(nextNodes);
+      setActiveAccordion(nextNodes.length > 0 ? nextNodes[0].id : '');
+      if (lineCacheKey) {
+        setAllocationState(lineCacheKey, {
+          nodes: nextNodes,
+          selectedRolls: [],
+          activeAccordion: nextNodes[0]?.id ?? '',
+          overrideOrderedQuantity: false,
+        });
+      }
+    },
+    onError: (e) => console.error('FindInventoryEx failed', e),
+  });
+  const { mutate: addReservations, isSubmitting: confirming } = useAddReservations({
+    onSuccess: () => {
+      if (allocationLine) {
+        markLineAllocated(allocationLine.lineId);
+        clearAllocationState(allocationLine.lineId);
+      }
+      setAllocationLine(null);
+      goBackToCart();
+    },
+    onError: (e) => console.error('AddReservations failed', e),
+  });
 
   useEffect(() => {
     if (!allocationLine) {
       setNodes([]);
       setSelectedRolls([]);
+      setActiveAccordion('');
+      setOverrideOrderedQuantity(false);
       return;
     }
+    const key = allocationLine.lineId;
+    const existing = getAllocationState(key);
+    if (existing?.nodes?.length) {
+      setNodes(existing.nodes as AccordionNode[]);
+      setSelectedRolls((existing.selectedRolls || []) as SelectedRoll[]);
+      setActiveAccordion(existing.activeAccordion || ((existing.nodes[0] as AccordionNode)?.id ?? ''));
+      setOverrideOrderedQuantity(existing.overrideOrderedQuantity ?? false);
+      return;
+    }
+
     fetchOrderLineDetails({
       AggregateSupplyOfNonRequestedTag: 'N',
       DemandType: '',
@@ -342,6 +398,16 @@ const Allocation = () => {
       },
     });
   }, [allocationLine?.orderLineKey, allocationLine?.lineId]);
+
+  useEffect(() => {
+    if (!lineCacheKey || nodes.length === 0) return;
+    setAllocationState(lineCacheKey, {
+      nodes,
+      selectedRolls,
+      activeAccordion,
+      overrideOrderedQuantity,
+    });
+  }, [lineCacheKey, nodes, selectedRolls, activeAccordion, overrideOrderedQuantity, setAllocationState]);
 
   const goBackToCart = () => {
     setAllocationLine(null);
@@ -429,6 +495,34 @@ const Allocation = () => {
       }
       return prev;
     });
+  };
+
+  const handleAllocateLengthChange = (
+    rollId: string,
+    newAllocateLength: string,
+    nodeName: string
+  ) => {
+    setNodes(prevNodes =>
+      prevNodes.map(node =>
+        node.name === nodeName
+          ? {
+              ...node,
+              rolls: node.rolls.map(roll =>
+                roll.rollId === rollId
+                  ? { ...roll, allocateLength: newAllocateLength }
+                  : roll
+              ),
+            }
+          : node
+      )
+    );
+    setSelectedRolls(prev =>
+      prev.map(r =>
+        r.rollId === rollId && r.nodeName === nodeName
+          ? { ...r, allocateLength: newAllocateLength }
+          : r
+      )
+    );
   };
 
   if (!allocationLine) {
@@ -522,17 +616,22 @@ const Allocation = () => {
                         820 Yard
                       </p>
                     </div>
-                  </AccordionTrigger>
-                  <AccordionContent className="p-4">
-                    <RollAllocationTable
-                      data={node.rolls}
-                      nodeName={node.name}
-                      onAllocateChange={handleAllocateChange}
-                    />
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
+                    <p className="text-gray-700 text-sm font-semibold pr-4">
+                      820 Yard
+                    </p>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent className="p-4">
+                  <RollAllocationTable
+                    data={node.rolls}
+                    nodeName={node.name}
+                    onAllocateChange={handleAllocateChange}
+                    onAllocateLengthChange={handleAllocateLengthChange}
+                  />
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
           )}
         </div>
       </RightSideBarWithBottomBarLayout>
@@ -671,7 +770,7 @@ const RightSideBarContent = ({
                                 Length
                               </span>
                               <span className="text-gray-700 text-xs font-semibold">
-                                {roll.rollLength}
+                                {formatLengthForDisplay(roll.rollLength)}
                               </span>
                             </div>
                             <div className="flex justify-between items-center py-1">

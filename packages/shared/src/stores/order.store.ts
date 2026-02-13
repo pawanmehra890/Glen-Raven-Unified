@@ -100,16 +100,24 @@ export interface AllocationLineContext {
   orderedQty: string;
 }
 
+/** Cart and line-status state keyed by orderHeaderKey so each draft order has its own cart */
+type OrderKey = string;
+
 interface OrderStoreState {
-  // Current order data
   currentOrder: CurrentOrderData | null;
   customerData: OrderCustomerData | null;
   addressData: OrderAddressData | null;
-  cartItems: CartLineItem[];
+  /** Cart items per order (key = orderHeaderKey) */
+  cartByOrderKey: Record<OrderKey, CartLineItem[]>;
   allocationLine: AllocationLineContext | null;
-  allocatedLineIds: string[];
-  chargesDoneLineIds: string[];
-  discountsDoneLineIds: string[];
+  /** Line IDs with allocation done, per order */
+  allocatedLineIdsByOrderKey: Record<OrderKey, string[]>;
+  /** Line IDs with charges done, per order */
+  chargesDoneLineIdsByOrderKey: Record<OrderKey, string[]>;
+  /** Line IDs with discounts done, per order */
+  discountsDoneLineIdsByOrderKey: Record<OrderKey, string[]>;
+  /** Header-level task IDs done per order (e.g. 'special-services', 'charges', 'discounts', 'carrier-selection') */
+  headerTasksDoneByOrderKey: Record<OrderKey, string[]>;
 
   // Actions
   setCurrentOrder: (order: CurrentOrderData) => void;
@@ -121,9 +129,11 @@ interface OrderStoreState {
   clearCart: () => void;
   clearOrder: () => void;
   setAllocationLine: (line: AllocationLineContext | null) => void;
-  markLineAllocated: (lineId: string) => void;
-  markLineChargesDone: (lineId: string) => void;
-  markLineDiscountsDone: (lineId: string) => void;
+  markLineAllocated: (lineId: string, orderKey?: string) => void;
+  markLineChargesDone: (lineId: string, orderKey?: string) => void;
+  markLineDiscountsDone: (lineId: string, orderKey?: string) => void;
+  /** Mark a header-level task as done (e.g. 'special-services', 'charges', 'discounts', 'carrier-selection') */
+  markHeaderTaskDone: (taskId: string, orderKey?: string) => void;
 
   // Update specific fields
   updateOrderStatus: (status: CurrentOrderData['orderStatus']) => void;
@@ -137,77 +147,127 @@ export const useOrderStore = create<OrderStoreState>(set => ({
   currentOrder: null,
   customerData: null,
   addressData: null,
-  cartItems: [],
+  cartByOrderKey: {},
   allocationLine: null,
-  allocatedLineIds: [],
-  chargesDoneLineIds: [],
-  discountsDoneLineIds: [],
+  allocatedLineIdsByOrderKey: {},
+  chargesDoneLineIdsByOrderKey: {},
+  discountsDoneLineIdsByOrderKey: {},
+  headerTasksDoneByOrderKey: {},
 
-  setCurrentOrder: order => set({ currentOrder: order }),
-  setCustomerData: customer => set({ customerData: customer }),
-  setAddressData: address => set({ addressData: address }),
-  setAllocationLine: line => set({ allocationLine: line }),
-  markLineAllocated: lineId =>
-    set(state => ({
-      allocatedLineIds: state.allocatedLineIds.includes(lineId)
-        ? state.allocatedLineIds
-        : [...state.allocatedLineIds, lineId],
-    })),
-  markLineChargesDone: lineId =>
-    set(state => ({
-      chargesDoneLineIds: state.chargesDoneLineIds.includes(lineId)
-        ? state.chargesDoneLineIds
-        : [...state.chargesDoneLineIds, lineId],
-    })),
-  markLineDiscountsDone: lineId =>
-    set(state => ({
-      discountsDoneLineIds: state.discountsDoneLineIds.includes(lineId)
-        ? state.discountsDoneLineIds
-        : [...state.discountsDoneLineIds, lineId],
-    })),
+  setCurrentOrder: (order) => set({ currentOrder: order }),
+  setCustomerData: (customer) => set({ customerData: customer }),
+  setAddressData: (address) => set({ addressData: address }),
+  setAllocationLine: (line) => set({ allocationLine: line }),
 
-  addCartItem: item =>
-    set(state => ({
-      cartItems: [...state.cartItems, item],
-    })),
+  markLineAllocated: (lineId, orderKey) =>
+    set((state) => {
+      const key = orderKey ?? state.currentOrder?.orderHeaderKey ?? '';
+      if (!key) return state;
+      const list = state.allocatedLineIdsByOrderKey[key] ?? [];
+      const next = list.includes(lineId) ? list : [...list, lineId];
+      return {
+        allocatedLineIdsByOrderKey: { ...state.allocatedLineIdsByOrderKey, [key]: next },
+      };
+    }),
+  markLineChargesDone: (lineId, orderKey) =>
+    set((state) => {
+      const key = orderKey ?? state.currentOrder?.orderHeaderKey ?? '';
+      if (!key) return state;
+      const list = state.chargesDoneLineIdsByOrderKey[key] ?? [];
+      const next = list.includes(lineId) ? list : [...list, lineId];
+      return {
+        chargesDoneLineIdsByOrderKey: { ...state.chargesDoneLineIdsByOrderKey, [key]: next },
+      };
+    }),
+  markLineDiscountsDone: (lineId, orderKey) =>
+    set((state) => {
+      const key = orderKey ?? state.currentOrder?.orderHeaderKey ?? '';
+      if (!key) return state;
+      const list = state.discountsDoneLineIdsByOrderKey[key] ?? [];
+      const next = list.includes(lineId) ? list : [...list, lineId];
+      return {
+        discountsDoneLineIdsByOrderKey: { ...state.discountsDoneLineIdsByOrderKey, [key]: next },
+      };
+    }),
+  markHeaderTaskDone: (taskId, orderKey) =>
+    set((state) => {
+      const key = orderKey ?? state.currentOrder?.orderHeaderKey ?? '';
+      if (!key) return state;
+      const list = state.headerTasksDoneByOrderKey[key] ?? [];
+      const next = list.includes(taskId) ? list : [...list, taskId];
+      return {
+        headerTasksDoneByOrderKey: { ...state.headerTasksDoneByOrderKey, [key]: next },
+      };
+    }),
 
-  removeCartItem: lineId =>
-    set(state => ({
-      cartItems: state.cartItems.filter(item => item.lineId !== lineId),
-      allocatedLineIds: state.allocatedLineIds.filter(id => id !== lineId),
-      chargesDoneLineIds: state.chargesDoneLineIds.filter(id => id !== lineId),
-      discountsDoneLineIds: state.discountsDoneLineIds.filter(
-        id => id !== lineId
-      ),
-    })),
+  addCartItem: (item) =>
+    set((state) => {
+      const key = state.currentOrder?.orderHeaderKey ?? '';
+      if (!key) return state;
+      const cart = state.cartByOrderKey[key] ?? [];
+      return {
+        cartByOrderKey: { ...state.cartByOrderKey, [key]: [...cart, item] },
+      };
+    }),
+
+  removeCartItem: (lineId) =>
+    set((state) => {
+      const key = state.currentOrder?.orderHeaderKey ?? '';
+      if (!key) return state;
+      const cart = (state.cartByOrderKey[key] ?? []).filter((item) => item.lineId !== lineId);
+      const allocated = (state.allocatedLineIdsByOrderKey[key] ?? []).filter((id) => id !== lineId);
+      const charges = (state.chargesDoneLineIdsByOrderKey[key] ?? []).filter((id) => id !== lineId);
+      const discounts = (state.discountsDoneLineIdsByOrderKey[key] ?? []).filter((id) => id !== lineId);
+      return {
+        cartByOrderKey: { ...state.cartByOrderKey, [key]: cart },
+        allocatedLineIdsByOrderKey: { ...state.allocatedLineIdsByOrderKey, [key]: allocated },
+        chargesDoneLineIdsByOrderKey: { ...state.chargesDoneLineIdsByOrderKey, [key]: charges },
+        discountsDoneLineIdsByOrderKey: { ...state.discountsDoneLineIdsByOrderKey, [key]: discounts },
+      };
+    }),
 
   updateCartItemQuantity: (lineId, quantity) =>
-    set(state => ({
-      cartItems: state.cartItems.map(item => {
+    set((state) => {
+      const key = state.currentOrder?.orderHeaderKey ?? '';
+      if (!key) return state;
+      const cart = state.cartByOrderKey[key] ?? [];
+      const nextCart = cart.map((item) => {
         if (item.lineId !== lineId) return item;
         const q = parseFloat(quantity) || 0;
         const price = parseFloat(item.currentPrice) || 0;
-        const lineTotal = (q * price).toFixed(2);
-        return { ...item, quantity, lineTotal };
-      }),
-    })),
+        return { ...item, quantity, lineTotal: (q * price).toFixed(2) };
+      });
+      return {
+        cartByOrderKey: { ...state.cartByOrderKey, [key]: nextCart },
+      };
+    }),
 
-  clearCart: () => set({ cartItems: [] }),
+  clearCart: () =>
+    set((state) => {
+      const key = state.currentOrder?.orderHeaderKey ?? '';
+      if (!key) return state;
+      return {
+        cartByOrderKey: { ...state.cartByOrderKey, [key]: [] },
+        allocatedLineIdsByOrderKey: { ...state.allocatedLineIdsByOrderKey, [key]: [] },
+        chargesDoneLineIdsByOrderKey: { ...state.chargesDoneLineIdsByOrderKey, [key]: [] },
+        discountsDoneLineIdsByOrderKey: { ...state.discountsDoneLineIdsByOrderKey, [key]: [] },
+      };
+    }),
 
   clearOrder: () =>
     set({
       currentOrder: null,
       customerData: null,
       addressData: null,
-      cartItems: [],
+      cartByOrderKey: {},
       allocationLine: null,
-      allocatedLineIds: [],
-      chargesDoneLineIds: [],
-      discountsDoneLineIds: [],
+      allocatedLineIdsByOrderKey: {},
+      chargesDoneLineIdsByOrderKey: {},
+      discountsDoneLineIdsByOrderKey: {},
     }),
 
-  updateOrderStatus: status =>
-    set(state => ({
+  updateOrderStatus: (status) =>
+    set((state) => ({
       currentOrder: state.currentOrder
         ? { ...state.currentOrder, orderStatus: status }
         : null,

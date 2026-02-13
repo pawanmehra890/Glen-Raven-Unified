@@ -50,13 +50,15 @@ export const ROUTES = {
 export const API_ENDPOINTS = {
   AUTH: {
     LOGIN: '/BFF/LoginPage',
-    MOB_LOGIN: '/mobile/LoginPage',
+
     LOGOUT: '/BFF/Logout',
     MOB_LOGOUT: '/mobile/Logout',
     REFRESH_TOKEN: '/BFF/auth/refresh-token',
     FORGOT_PASSWORD: '/BFF/auth/forgot-password',
     RESET_PASSWORD: '/BFF/auth/reset-password',
   },
+
+
   ORDERS: {
     CREATE_DRAFT_ORDER: '/BFF/GRBFFCreateDraftOrder/DraftOrder',
     GET_COMPLETE_CUSTOMER_LIST:
@@ -85,6 +87,21 @@ export const API_ENDPOINTS = {
     GET_ORDER_LIST: '/BFF/orders/get-order-list',
     ADD_LINE_ITEM: '/BFF/orders/add-line-item',
   },
+
+
+// MOBILE AUTH END POINTS
+  
+MOBILE_AUTH:{
+  MOB_LOGIN: '/mobile/LoginPage',
+},
+
+
+DASHBOARD:{ 
+  GET_PROMO_BANNERS: '/mobile/homescreen/promobanners',
+},
+
+
+
   SAVED_SEARCHES: {
     CREATE: '/BFF/landingpage/savedsearches/create',
     GET_LIST: '/BFF/landingpage/savedsearches/getlist',
@@ -108,6 +125,7 @@ export const QUERY_KEYS = {
   TABLES: 'tables',
   FILTER_FIELDS: 'filter-fields',
   FILTER_OPTIONS: 'filter-options',
+  PROMO_BANNERS: 'promo-banners',
   ALERTS_AND_EXCEPTIONS: 'alerts-and-exceptions',
 } as const;
 

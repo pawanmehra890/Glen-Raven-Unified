@@ -1,20 +1,20 @@
 import HomeHeader from '@/src/components/ui/dashboardscreencomponent/HomeHeader';
-import PromoCarousel from '@/src/components/ui/dashboardscreencomponent/PromoCarousel';
+import PromoBanners from '@/src/components/ui/dashboardscreencomponent/PromoBanners';
 import WideBanner from '@/src/components/ui/dashboardscreencomponent/WideBanner';
+import type { GridItem } from '@glen-raven/shared';
 import ProductCard from '@/src/components/ui/dashboardscreencomponent/ProductCard';
 import MembershipCard from '@/src/components/ui/dashboardscreencomponent/MembershipCard';
 import CategoryCard from '@/src/components/ui/dashboardscreencomponent/CategoryCard';
 import AddQuantityPopup from '@/src/components/ui/AddQuantityPopup';
 import { typography, padding, margin } from '@glen-raven/ui';
 import BottomSheet from '@/src/components/ui/BottomSheet';
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   ScrollView,
   StyleSheet,
   View,
   Text,
   TouchableOpacity,
-  Modal,
 } from 'react-native';
 import { useTheme } from '@glen-raven/ui/themes';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -32,35 +32,18 @@ const HomeView: React.FC<HomeViewProps> = () => {
 
   const [isAddressSheetOpen, setIsAddressSheetOpen] = useState(false);
   const [showSuccessPopup, setShowSuccessPopup] = useState(false);
-  const carouselList = [
-    {
-      label: 'Shipping is |50%| Cheaper',
-      description:
-        'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut et',
-      imageUrl: 'https://example.com/images/winter-sale.jpg',
-      date: '2026-01-10',
+  const [wideBannerData, setWideBannerData] = useState<GridItem | null>(null);
+  const [selectHardwareData, setSelectHardwareData] = useState<GridItem | null>(null);
+  const [marineVinylsData, setMarineVinylsData] = useState<GridItem | null>(null);
+
+  const handlePromoGridData = useCallback(
+    (wb: GridItem | null, sh: GridItem | null, mv: GridItem | null) => {
+      setWideBannerData(wb);
+      setSelectHardwareData(sh);
+      setMarineVinylsData(mv);
     },
-    {
-      label: 'New Arrivals |Free| Gift',
-      description: 'Check out the latest trends added to our store this week.',
-      imageUrl: 'https://example.com/images/new-arrivals.jpg',
-      date: '2026-01-15',
-    },
-    {
-      label: 'Exclusive |Member| Offer',
-      description:
-        'Members get early access to exclusive deals and premium products.',
-      imageUrl: 'https://example.com/images/member-offer.jpg',
-      date: '2026-01-20',
-    },
-    {
-      label: 'Exclusive |Member| Offer',
-      description:
-        'Members get early access to exclusive deals and premium products.',
-      imageUrl: 'https://example.com/images/member-offer.jpg',
-      date: '2026-01-20',
-    },
-  ];
+    []
+  );
 
   const continueShoppingData = [
     {
@@ -202,7 +185,7 @@ const HomeView: React.FC<HomeViewProps> = () => {
         showsVerticalScrollIndicator={false}
       >
         <HomeHeader searchbtn={() => searchbtn()} />
-        <PromoCarousel carouselList={carouselList} />
+        <PromoBanners onGridData={handlePromoGridData} />
         <View style={dynamicStyles.sectionHeader}>
           <Text style={dynamicStyles.sectionTitle}>Continue shopping</Text>
         </View>
@@ -223,45 +206,47 @@ const HomeView: React.FC<HomeViewProps> = () => {
           ))}
         </ScrollView>
         <MembershipCard />
-        <WideBanner
-          title="New Fabric Available"
-          subtitle="Explore the vibrant colors and durable material"
-          buttonText="Explore Now"
-          onPress={() =>
-            router.push({
-              pathname: '/fabricView',
-              params: { title: 'New Fabric' },
-            })
-          }
-          image={require('@/assets/images/frame_first.jpg')}
-        />
+        {wideBannerData && <WideBanner
+            title={wideBannerData.title}
+            subtitle={wideBannerData.subtitle ?? ''}
+            buttonText={wideBannerData.cta?.text ?? 'Explore Now'}
+            onPress={() =>
+              router.push({
+                pathname: '/fabricView',
+                params: { title: 'New Fabric' },
+              })
+            }
+            image={{ uri: wideBannerData.imageUrl }}
+          /> }
         <View style={dynamicStyles.categoryRow}>
-          <CategoryCard
-            title="Select Hardware"
-            subtitle="Great Deals"
-            badgeText="Upto 30% OFF"
-            subscriptionFlag={false}
-            onPress={() =>
-              router.push({
-                pathname: '/fabricView',
-                params: { title: 'Selected Hardware' },
-              })
-            }
-            image={require('@/assets/images/frame_sec.jpg')}
-          />
-          <CategoryCard
-            title="Marine Vinyls"
-            subtitle="Find the best here"
-            badgeText="Trivantage Plus"
-            subscriptionFlag={true}
-            onPress={() =>
-              router.push({
-                pathname: '/fabricView',
-                params: { title: "Marine Vinyl's" },
-              })
-            }
-            image={require('@/assets/images/frame_thired.jpg')}
-          />
+          {selectHardwareData &&
+            <CategoryCard
+              title="Select Hardware"
+              subtitle={selectHardwareData.subtitle ?? ''}
+              badgeText={selectHardwareData.badge?.text ?? selectHardwareData.cta?.text ?? 'Upto 30% OFF'}
+              subscriptionFlag={selectHardwareData.cta?.style === 'filledAccent'}
+              onPress={() =>
+                router.push({
+                  pathname: '/fabricView',
+                  params: { title: 'Selected Hardware' },
+                })
+              }
+              image={{ uri: selectHardwareData.imageUrl }}
+            />}
+          {marineVinylsData &&
+            <CategoryCard
+              title="Marine Vinyls"
+              subtitle={marineVinylsData.subtitle ?? ''}
+              badgeText={marineVinylsData.badge?.text ?? marineVinylsData.cta?.text ?? 'Trivantage Plus'}
+              subscriptionFlag={marineVinylsData.cta?.style === 'filledAccent'}
+              onPress={() =>
+                router.push({
+                  pathname: '/fabricView',
+                  params: { title: "Marine Vinyl's" },
+                })
+              }
+              image={{ uri: marineVinylsData.imageUrl }}
+            />}
         </View>
 
         <View style={[dynamicStyles.sectionHeader]}>

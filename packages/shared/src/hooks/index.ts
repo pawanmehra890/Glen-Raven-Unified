@@ -9,6 +9,8 @@ export * from './saved-searches';
 export * from './tables';
 export * from './filters';
 export * from './orders';
+export * from './profile';
+
 
 /**
  * Hook for managing boolean state with toggle

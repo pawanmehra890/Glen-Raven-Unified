@@ -1,16 +1,5 @@
-import {
-  Linking,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 
 import { Header } from '@/src/components/ui/Header';
@@ -22,25 +11,31 @@ import {
 } from '@glen-raven/ui';
 import { useTheme } from '@glen-raven/ui/themes';
 
-const LAST_UPDATED = 'October 24, 2023';
-const LEGAL_EMAIL = 'legal@appcompany.com';
+import type { TermsAndConditionsResponse } from '@glen-raven/shared';
+// If needed (if barrel export not ready):
+// import type { TermsAndConditionsResponse } from '@glen-raven/shared/src/types/profile';
+
+type Section = TermsAndConditionsResponse['sections'][number];
+type LinkItem = NonNullable<TermsAndConditionsResponse['links']>[number];
 
 interface Props {
   onBack: () => void;
-  onPrivacyPolicy?: () => void;
-  onCookieSettings?: () => void;
-}
 
-const USAGE_ITEMS = [
-  'Use the service for any fraudulent or unlawful activities.',
-  'Attempt to reverse engineer or decompile the application.',
-  'Upload viruses or other malicious code.',
-];
+  title: string;
+  lastUpdatedText: string;
+
+  sections: Section[];
+  links?: LinkItem[];
+  supportEmail?: string;
+}
 
 export default function TermsAndConditionsView({
   onBack,
-  onPrivacyPolicy,
-  onCookieSettings,
+  title,
+  lastUpdatedText,
+  sections,
+  links,
+  supportEmail,
 }: Props) {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
@@ -50,16 +45,100 @@ export default function TermsAndConditionsView({
   const summaryBoxBg = '#135BEC0D';
   const checkCircleBg = '#E8EEF7';
 
-  const handleLegalEmail = () => {
-    Linking.openURL(`mailto:${LEGAL_EMAIL}`).catch(() => {});
+  const email = supportEmail || 'legal@appcompany.com';
+
+  const openMail = () => {
+    Linking.openURL(`mailto:${email}`).catch(() => {});
+  };
+
+  const openDeeplink = (deeplink?: string) => {
+    if (!deeplink) return;
+    Linking.openURL(deeplink).catch(() => {});
+  };
+
+  const renderBullets = (bulletItems?: string[]) => {
+    if (!bulletItems?.length) return null;
+
+    return bulletItems.map((item, index) => (
+      <View key={`${item}-${index}`} style={dynamicStyles.bulletRow}>
+        <View style={[dynamicStyles.checkCircle, { backgroundColor: checkCircleBg }]}>
+          <FontAwesome name="check" size={12} color={accentBlue} />
+        </View>
+        <Text style={dynamicStyles.bulletText}>{item}</Text>
+      </View>
+    ));
+  };
+
+  const renderSection = (section: Section) => {
+    // Callout section (Quick Summary)
+    if (section.type === 'callout') {
+      return (
+        <View
+          key={section.id}
+          style={[dynamicStyles.summaryBox, { backgroundColor: summaryBoxBg }]}
+        >
+          <View style={dynamicStyles.summaryHeader}>
+            <View style={[dynamicStyles.infoIconWrap, { backgroundColor: '#135BEC' }]}>
+              <FontAwesome name="info" size={14} color="#FFFFFF" />
+            </View>
+            <Text style={[dynamicStyles.summaryTitle, { color: '#135BEC' }]}>
+              {section.heading}
+            </Text>
+          </View>
+
+          <Text style={dynamicStyles.summaryBody}>{section.content}</Text>
+        </View>
+      );
+    }
+
+    // Normal section
+    return (
+      <View key={section.id}>
+        <Text style={dynamicStyles.sectionHeading}>{section.heading}</Text>
+        <Text style={dynamicStyles.body}>{section.content}</Text>
+        {renderBullets(section.bullets)}
+      </View>
+    );
+  };
+
+  const renderLinks = () => {
+    if (!links?.length) return null;
+
+    return (
+      <View style={dynamicStyles.footerCards}>
+        {links.map((item, idx) => {
+          const label = item.label ?? `Link ${idx + 1}`;
+          const deeplink = item.action?.deeplink;
+
+          const isPrivacy = label.toLowerCase().includes('privacy');
+          const iconName = isPrivacy ? 'external-link' : 'chevron-right';
+          const iconSize = isPrivacy ? 16 : 14;
+
+          return (
+            <Pressable
+              key={`${label}-${idx}`}
+              onPress={() => openDeeplink(deeplink)}
+              style={({ pressed }) => [
+                dynamicStyles.footerRow,
+                pressed && dynamicStyles.pressed,
+              ]}
+            >
+              <Text style={dynamicStyles.footerRowTitle}>{label}</Text>
+              <FontAwesome
+                name={iconName as any}
+                size={iconSize}
+                color={colors['app-text-muted'] ?? '#616F89'}
+              />
+            </Pressable>
+          );
+        })}
+      </View>
+    );
   };
 
   return (
-    <SafeAreaView
-      style={dynamicStyles.safeArea}
-      edges={['top', 'left', 'right']}
-    >
-      <Header title="Terms & Conditions" onBack={onBack} />
+    <SafeAreaView style={dynamicStyles.safeArea} edges={['top', 'left', 'right']}>
+      <Header title={title || 'Terms & Conditions'} onBack={onBack} />
 
       <ScrollView
         style={dynamicStyles.scroll}
@@ -69,114 +148,22 @@ export default function TermsAndConditionsView({
           { paddingBottom: insets.bottom + paddingTokens.xl },
         ]}
       >
-        <Text style={dynamicStyles.lastUpdated}>
-          Last updated: {LAST_UPDATED}
-        </Text>
+        {!!lastUpdatedText && (
+          <Text style={dynamicStyles.lastUpdated}>Last updated: {lastUpdatedText}</Text>
+        )}
 
-        <Text style={dynamicStyles.sectionHeading}>1. Introduction</Text>
-        <Text style={dynamicStyles.body}>
-          Welcome to our application. By accessing or using our service, you
-          agree to be bound by these terms. Please read them carefully as they
-          contain important information regarding your legal rights, remedies,
-          and obligations.
-        </Text>
-        <View
-          style={[dynamicStyles.summaryBox, { backgroundColor: summaryBoxBg }]}
-        >
-          <View style={dynamicStyles.summaryHeader}>
-            <View
-              style={[
-                dynamicStyles.infoIconWrap,
-                { backgroundColor: '#135BEC' },
-              ]}
-            >
-              <FontAwesome name="info" size={14} color="#FFFFFF" />
-            </View>
-            <Text style={[dynamicStyles.summaryTitle, { color: '#135BEC' }]}>
-              Quick Summary
-            </Text>
-          </View>
-          <Text style={dynamicStyles.summaryBody}>
-            We value your privacy and aim to provide a safe platform. You must
-            be 18+ to use our services and agree not to misuse our tools for
-            illegal purposes.
-          </Text>
-        </View>
+        {sections?.length ? (
+          sections.map(renderSection)
+        ) : (
+          <Text style={dynamicStyles.body}>No Terms & Conditions available.</Text>
+        )}
 
-        <Text style={dynamicStyles.sectionHeading}>2. Usage Policy</Text>
-        <Text style={dynamicStyles.body}>
-          You are responsible for your use of the service. You agree to use the
-          service only for lawful purposes and in accordance with these terms.
-          You must not:
-        </Text>
-        {USAGE_ITEMS.map((item, index) => (
-          <View key={index} style={dynamicStyles.bulletRow}>
-            <View
-              style={[
-                dynamicStyles.checkCircle,
-                { backgroundColor: checkCircleBg },
-              ]}
-            >
-              <FontAwesome name="check" size={12} color={accentBlue} />
-            </View>
-            <Text style={dynamicStyles.bulletText}>{item}</Text>
-          </View>
-        ))}
-
-        <Text style={dynamicStyles.sectionHeading}>
-          3. Limitation of Liability
-        </Text>
-        <Text style={dynamicStyles.body}>
-          To the maximum extent permitted by law, we shall not be liable for any
-          indirect, incidental, special, consequential, or punitive damages, or
-          any loss of profits or revenues, whether incurred directly or
-          indirectly, or any loss of data, use, goodwill, or other intangible
-          losses.
-        </Text>
-
-        <Text style={dynamicStyles.sectionHeading}>4. Termination</Text>
-        <Text style={dynamicStyles.body}>
-          We may terminate or suspend your access to the service immediately,
-          without prior notice or liability, for any reason, including if you
-          breach these Terms. Upon termination, your right to use the service
-          will cease immediately.
-        </Text>
-
-        <View style={dynamicStyles.footerCards}>
-          <Pressable
-            onPress={onPrivacyPolicy}
-            style={({ pressed }) => [
-              dynamicStyles.footerRow,
-              pressed && dynamicStyles.pressed,
-            ]}
-          >
-            <Text style={dynamicStyles.footerRowTitle}>Privacy Policy</Text>
-            <FontAwesome
-              name="external-link"
-              size={16}
-              color={colors['app-text-muted'] ?? '#616F89'}
-            />
-          </Pressable>
-          <Pressable
-            onPress={onCookieSettings}
-            style={({ pressed }) => [
-              dynamicStyles.footerRow,
-              pressed && dynamicStyles.pressed,
-            ]}
-          >
-            <Text style={dynamicStyles.footerRowTitle}>Cookie Settings</Text>
-            <FontAwesome
-              name="chevron-right"
-              size={14}
-              color={colors['app-text-muted'] ?? '#616F89'}
-            />
-          </Pressable>
-        </View>
+        {renderLinks()}
 
         <Text style={dynamicStyles.contactText}>
           If you have any questions about these Terms, please contact us at{' '}
-          <Text style={dynamicStyles.contactLink} onPress={handleLegalEmail}>
-            {LEGAL_EMAIL}
+          <Text style={dynamicStyles.contactLink} onPress={openMail}>
+            {email}
           </Text>
         </Text>
       </ScrollView>
@@ -195,12 +182,14 @@ const styles = (colors: Record<string, string>) =>
       paddingHorizontal: paddingTokens.xl,
       paddingTop: margin.sm,
     },
+
     lastUpdated: {
       fontSize: typography.fontSize.sm,
       fontWeight: typography.fontWeight.normal,
       color: '#4C669A',
       marginBottom: margin.lg,
     },
+
     sectionHeading: {
       fontSize: typography.fontSize.xl,
       fontWeight: typography.fontWeight.bold,
@@ -215,6 +204,7 @@ const styles = (colors: Record<string, string>) =>
       lineHeight: 22,
       marginBottom: margin.md,
     },
+
     summaryBox: {
       borderRadius: borderRadius.lg,
       padding: paddingTokens.lg,
@@ -245,6 +235,7 @@ const styles = (colors: Record<string, string>) =>
       color: '#0D121B',
       lineHeight: 22,
     },
+
     bulletRow: {
       flexDirection: 'row',
       alignItems: 'flex-start',
@@ -266,6 +257,7 @@ const styles = (colors: Record<string, string>) =>
       color: colors['app-text-primary'] ?? colors['app-login-title'],
       lineHeight: 22,
     },
+
     footerCards: {
       marginTop: margin.xl,
       gap: margin.sm,
@@ -284,7 +276,9 @@ const styles = (colors: Record<string, string>) =>
       fontWeight: typography.fontWeight.medium,
       color: '#0D121B',
     },
+
     pressed: { opacity: 0.85 },
+
     contactText: {
       marginTop: margin.xl,
       fontSize: typography.fontSize.xs,

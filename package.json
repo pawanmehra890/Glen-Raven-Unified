@@ -12,6 +12,7 @@
     "preview:web": "pnpm --filter @glen-raven/web preview",
     "build:mobile": "pnpm --filter @glen-raven/shared run build && turbo run build --filter=@glen-raven/mobile",
     "build:mobile:android": "pnpm --filter @glen-raven/shared run build && cd apps/mobile && npx expo prebuild --platform android --no-install && cd android && gradlew.bat assembleRelease",
+    "build:mobile:ios": "pnpm --filter @glen-raven/shared run build && cd apps/mobile && npx expo prebuild --platform ios",
     "preview:mobile:android": "cd apps/mobile && npx expo run:android --configuration Release",
     "generate:theme": "pnpm --filter @glen-raven/ui generate:theme",
     "lint": "turbo run lint",

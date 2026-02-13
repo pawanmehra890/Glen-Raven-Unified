@@ -6,9 +6,28 @@ import {
 import TableSearchHeader from '@/components/dashboard/search/table-search-header';
 import { Button } from '@/components/ui/button';
 import { PlusIcon } from '@/assets/icons';
-import { useTabsStore, useBreadcrumbStore } from '@glen-raven/shared';
+import { useTabsStore, useBreadcrumbStore, useOrderStore } from '@glen-raven/shared';
 import { buildFlow } from '@glen-raven/shared/utils';
 import { getTabContent } from '@/utils/tabContentMap';
+
+/** Generate a unique draft order so each "Create Order" has its own cart and data */
+function createNewDraftOrder() {
+  const ts = Date.now();
+  const orderHeaderKey = `DRAFT-${ts}`;
+  const orderNo = `Y${ts.toString().slice(-9)}`;
+  const orderDate = new Date();
+  return {
+    orderHeaderKey,
+    orderNo,
+    orderDate,
+    orderStatus: 'draft' as const,
+    poNumber: '',
+    paymentTerms: 'Net 30',
+    fulfillmentMethod: 'shipping' as const,
+    documentType: '0001',
+    enterpriseCode: 'TV',
+  };
+}
 import ContactDetailsTable from '@/components/dashboard/table/contact-details-table';
 type ContactDetailsSection = {
   title: string;
@@ -43,8 +62,9 @@ const initialCustomerNotes: { label: string; value: string }[] = [
 const BusinessContact = () => {
   const [searchValue, setSearchValue] = useState('');
   const [customerNotes, setCustomerNotes] = useState(initialCustomerNotes);
-  const { tabs, activeTabId, updateTabContent } = useTabsStore();
+  const { tabs, activeTabId, updateTabContent, updateTabData } = useTabsStore();
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
+  const setCurrentOrder = useOrderStore(s => s.setCurrentOrder);
 
   const addMoreNote = {
     label: '+ Add More',
@@ -148,20 +168,25 @@ const BusinessContact = () => {
             size="default"
             onClick={() => {
               const content = getTabContent('product-search-cart');
-              const draftOrderId = orderData.orderNumber;
               const tabId = activeTabId;
-              const tabTitle = `Draft Order ID #${draftOrderId}`;
               if (content && tabId) {
+                const newOrder = createNewDraftOrder();
+                setCurrentOrder(newOrder);
+                updateTabData(tabId, {
+                  OrderHeaderKey: newOrder.orderHeaderKey,
+                  OrderNo: newOrder.orderNo,
+                  OrderDate: newOrder.orderDate.toISOString(),
+                  DocumentType: newOrder.documentType,
+                  EnterpriseCode: newOrder.enterpriseCode,
+                });
+                const tabTitle = `Draft Order #${newOrder.orderNo}`;
                 const activeTab = tabs.find(t => t.id === tabId);
-
-                // Build breadcrumb from flow config
                 const baseBreadcrumb = activeTab?.breadcrumb || [];
                 const breadcrumb = buildFlow(
                   'product-search-cart',
                   { tabId },
                   baseBreadcrumb
                 );
-
                 setBreadcrumb(breadcrumb);
                 updateTabContent(tabId, content, tabTitle, breadcrumb);
               }

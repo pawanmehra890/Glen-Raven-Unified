@@ -1,8 +1,6 @@
-import { API_CONFIG, API_ENDPOINTS } from '../constants';
-import { apiClient, apiTokenClient, apiTokenforapplicationClient } from './axios.config';
-import type { ApiResponse } from '../types';
+import {API_ENDPOINTS } from '../constants';
+import {apiTokenforapplicationClient } from './axios.config';
 import type { PromoBanner } from '../types/dashboard';
-import { useAuthStore } from '../stores/auth.store';
 const PROMO_BANNERS_ENDPOINT = API_ENDPOINTS.DASHBOARD.GET_PROMO_BANNERS;
 
 /**
@@ -16,15 +14,9 @@ const PROMO_BANNERS_ENDPOINT = API_ENDPOINTS.DASHBOARD.GET_PROMO_BANNERS;
 export const getPromoBanners = async (payload:{}): Promise<PromoBanner> => {
   try {
     const requestURL = `${apiTokenforapplicationClient.defaults.baseURL}${PROMO_BANNERS_ENDPOINT}`;
-    console.log('[getPromoBanners] API URL:', requestURL);
-    console.log('[getPromoBanners] Payload:', payload);
-
     const {data} = await apiTokenforapplicationClient.post<PromoBanner>(PROMO_BANNERS_ENDPOINT,payload);
-
-    console.log('[getPromoBanners] Data:', data);
     return data;
   } catch (err) {
-    console.warn('[getPromoBanners] Error:', err);
     throw err;
   }
 }

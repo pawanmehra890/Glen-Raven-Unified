@@ -49,7 +49,8 @@ export const createDraftOrder = async (
       OrderDate: new Date().toISOString(),
       OrderHeaderKey: '202601271233086557266055',
       OrderName: 'Test Order',
-      OrderNo: Date.now().toString().slice(-7),
+      // Mocked OrderNo format similar to real system (e.g. Y105224646)
+      OrderNo: `Y${Date.now().toString().slice(-9)}`,
       SellerOrganizationCode: 'TV',
       TaxExemptFlag: 'N',
       TaxExemptionCertificate: 'Text Tax Exemption Certificate',
@@ -224,58 +225,7 @@ export const getCompleteCustomerList = async (
             ],
           },
         },
-        {
-          CustomerKey: '2013022009310677322003',
-          CustomerID: '3500501',
-          OrganizationCode: 'TV',
-          OrganizationName: 'DAVIDSON TEXTILES',
-          BuyerOrganizationCode: 'TV',
-          CustomerLevel: 'TV0000',
-          Status: '10',
-          DefaultBillToAddress: {
-            PersonInfoKey: '20140115093422145876543',
-            AddressLine1: '789 TEXTILE WAY',
-            AddressLine2: 'BUILDING C',
-            City: 'BURLINGTON',
-            State: 'NC',
-            ZipCode: '27215',
-            Company: 'DAVIDSON TEXTILES',
-            Country: 'US',
-            IsCommercialAddress: 'Y',
-            IsBillTo: 'Y',
-            IsDefaultBillTo: 'Y',
-          },
-          DefaultShipToAddress: {
-            PersonInfoKey: '20140115093422145876544',
-            AddressLine1: '789 TEXTILE WAY',
-            City: 'BURLINGTON',
-            State: 'NC',
-            ZipCode: '27215',
-            Country: 'US',
-            IsShipTo: 'Y',
-            IsDefaultShipTo: 'Y',
-          },
-          CustomerContactList: {
-            CustomerContact: [
-              {
-                CustomerContactID: '5001',
-                FirstName: 'Michael',
-                LastName: 'Davidson',
-                EmailID: 'michael@davidsontextiles.com',
-                DayPhone: '555-456-7890',
-                Status: '10',
-              },
-              {
-                CustomerContactID: '5002',
-                FirstName: 'Lisa',
-                LastName: 'Thompson',
-                EmailID: 'lisa.thompson@davidsontextiles.com',
-                DayPhone: '555-456-7891',
-                Status: '10',
-              },
-            ],
-          },
-        },
+      
       ],
       TotalNumberOfRecords: '3',
     },
@@ -766,49 +716,201 @@ export const reserveAvailableInventoryEx = async (
 };
 
 /**
- * Gets order line details for reserved quantity
- * @param payload - The order line details request payload
- * @returns The order line details response
+ * Gets order line details for reserved quantity (existing reservations for the line).
+ * Uses mock when API is unavailable.
  */
 export const getOrderLineDetailsForReservedQuantity = async (
   payload: OrderTypes.GetOrderLineDetailsForReservedQuantityPayload
 ): Promise<OrderTypes.GetOrderLineDetailsForReservedQuantityResponse> => {
-  const { data } =
-    await apiClient.post<OrderTypes.GetOrderLineDetailsForReservedQuantityResponse>(
-      API_ENDPOINTS.ORDERS.GET_ORDER_LINE_DETAILS_FOR_RESERVED_QUANTITY,
-      payload
-    );
-  return data;
+  try {
+    const { data } =
+      await apiClient.post<OrderTypes.GetOrderLineDetailsForReservedQuantityResponse>(
+        API_ENDPOINTS.ORDERS.GET_ORDER_LINE_DETAILS_FOR_RESERVED_QUANTITY,
+        payload
+      );
+    return data;
+  } catch {
+    // Mock: return dummy order line details when API unavailable
+    const promiseLine = payload.PromiseLines?.PromiseLine?.[0];
+    return {
+      OrderLineKey: payload.OrderLineKey,
+      OrderedQty: promiseLine?.RequiredQty ?? '0',
+      ShipNode: payload.ShipNode || 'TE',
+      OrderLineReservations: {},
+    };
+  }
 };
 
 /**
- * Finds inventory
- * @param payload - The find inventory payload
- * @returns The inventory response
+ * Finds available inventory (RCN/Tag supplies) for allocation.
+ * Uses mock when API is unavailable.
  */
 export const findInventoryEx = async (
   payload: OrderTypes.FindInventoryExPayload
 ): Promise<OrderTypes.FindInventoryExResponse> => {
-  const { data } = await apiClient.post<OrderTypes.FindInventoryExResponse>(
-    API_ENDPOINTS.ORDERS.FIND_INVENTORY_EX,
-    payload
-  );
-  return data;
+  try {
+    const { data } = await apiClient.post<OrderTypes.FindInventoryExResponse>(
+      API_ENDPOINTS.ORDERS.FIND_INVENTORY_EX,
+      payload
+    );
+    return data;
+  } catch {
+    // Mock: return dummy inventory supplies (nodes + supplies) when API unavailable
+    const promiseLine = payload.PromiseLines?.PromiseLine?.[0];
+    const itemId = promiseLine?.ItemID ?? '721755';
+    const reqQty = promiseLine?.RequiredQty ?? '0.5';
+    const shipNode = promiseLine?.ShipNode ?? 'TE';
+    return {
+      InventorySupplies: {
+        Items: {
+          Item: [
+            {
+              ItemID: itemId,
+              UnitOfMeasure: promiseLine?.UnitOfMeasure ?? 'YD',
+              OrganizationCode: payload.OrganizationCode ?? 'TV',
+              ProductClass: promiseLine?.ProductClass ?? 'A',
+              Nodes: {
+                Node: [
+                  {
+                    Node: shipNode,
+                    Description: '',
+                    IdentifiedByParentAs: '',
+                    OwnerKey: '',
+                    Supplies: {
+                      Supply: [
+                        {
+                          ShipNode: shipNode,
+                          AvailableQuantity: reqQty,
+                          FirstShipDate: '2026-02-11',
+                          LastShipDate: '2028-02-11',
+                          Track: 'Y',
+                          Tag: {
+                            TagNumber: '00000000001149596973',
+                            BatchNo: '00000000001149596973',
+                            LotAttribute1: 'Y',
+                            LotAttribute2: 'N',
+                            LotAttribute3: 'A',
+                            RevisionNo: 'Y',
+                            LotKeyReference: '017067339',
+                            LotNumber: '',
+                          },
+                        },
+                        {
+                          ShipNode: shipNode,
+                          Quantity: '500.00',
+                          AvailableQuantity: '500.0',
+                          FirstShipDate: '2026-02-11',
+                          LastShipDate: '2028-02-11',
+                          IsUnplannedSupply: 'N',
+                          SoftAssignedQty: '0.00',
+                          Track: 'Y',
+                          Tag: {
+                            TagNumber: '0000000001234567890',
+                            BatchNo: '0000000001234567890',
+                            RevisionNo: '',
+                            LotAttribute1: '',
+                            LotAttribute2: '',
+                            LotAttribute3: '',
+                            LotKeyReference: '',
+                            LotNumber: '',
+                          },
+                        },
+                        {
+                          ShipNode: shipNode,
+                          Quantity: '400.00',
+                          AvailableQuantity: '400.0',
+                          FirstShipDate: '2026-02-11',
+                          LastShipDate: '2028-02-11',
+                          IsUnplannedSupply: 'N',
+                          SoftAssignedQty: '0.00',
+                          Track: 'Y',
+                          Tag: {
+                            TagNumber: '00000000001234567890',
+                            BatchNo: '00000000001234567890',
+                            RevisionNo: '',
+                            LotAttribute1: '',
+                            LotAttribute2: '',
+                            LotAttribute3: '',
+                            LotKeyReference: '',
+                            LotNumber: '',
+                          },
+                        },
+                      ],
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    };
+  }
 };
 
 /**
- * Adds reservations
- * @param payload - The add reservations payload
- * @returns The add reservations response
+ * Adds reservations (Confirm Allocation).
+ * Uses mock when API is unavailable.
  */
 export const addReservations = async (
   payload: OrderTypes.AddReservationsPayload
 ): Promise<OrderTypes.AddReservationsResponse> => {
-  const { data } = await apiClient.post<OrderTypes.AddReservationsResponse>(
-    API_ENDPOINTS.ORDERS.ADD_RESERVATIONS,
-    payload
-  );
-  return data;
+  try {
+    const { data } = await apiClient.post<OrderTypes.AddReservationsResponse>(
+      API_ENDPOINTS.ORDERS.ADD_RESERVATIONS,
+      payload
+    );
+    return data;
+  } catch {
+    // Mock: return success-shaped response when API unavailable
+    return {
+      AggregateSupplyOfNonRequestedTag: payload.AggregateSupplyOfNonRequestedTag,
+      IgnoreOrdering: payload.IgnoreOrdering,
+      OptimizationType: '01',
+      CheckInventory: payload.CheckInventory,
+      DisplayLocalizedFieldInLocale: payload.DisplayLocalizedFieldInLocale,
+      IsIntendToUpdate: payload.IsIntendToUpdate,
+      OrganizationCode: payload.OrganizationCode,
+      PromiseLines: {
+        PromiseLine: (payload.PromiseLines?.PromiseLine ?? []).map(line => ({
+          ReqEndDate: line.ReqEndDate,
+          TagNumber: line.Tag?.TagNumber ?? '',
+          BundleFulfillmentMode: '01',
+          Segment: '',
+          NewItemID: '',
+          SCAC: '',
+          Reservations: {
+            QtyToBeReserved: line.RequiredQty,
+            TotalReservedQty: line.RequiredQty,
+            AvailableQty: line.RequiredQty,
+          },
+          KitQty: '1.00',
+          AutoReplacedByPreferredSubstitute: 'N',
+          DistributionRuleId: '',
+          ProductClass: line.ProductClass,
+          ReqStartDate: line.ReqStartDate,
+          FulfillmentType: '',
+          CarrierServiceCode: '',
+          DeliveryMethod: 'SHP',
+          LineId: line.LineId,
+          UnitOfMeasure: line.UnitOfMeasure,
+          ReceivingNode: '',
+          IsBundleParent: 'N',
+          ItemID: line.ItemID,
+          LevelOfService: '',
+          SegmentType: '',
+          IsSubOnOrderAllowed: 'N',
+          BundleParentLineId: '',
+          ItemGroupCode: 'PROD',
+          RequiredQty: line.RequiredQty,
+          ShipNode: line.ShipNode,
+        })),
+        TotalNumberOfRecords: String(payload.PromiseLines?.PromiseLine?.length ?? 0),
+      },
+      AvailabilityBatchFailureSize: '0',
+      ReservationBatchFailureSize: '0',
+    };
+  }
 };
 
 /**

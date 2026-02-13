@@ -26,6 +26,7 @@ import {
 } from '@/assets/icons';
 import { DoubleTickIcon } from '@/assets/icons/DoubleTick';
 import { useCreateDraftOrder } from '@glen-raven/shared/hooks/orders';
+import { useOrderStore } from '@glen-raven/shared';
 import { getTabContent } from '@/utils/tabContentMap';
 
 // Lazy load tab components
@@ -54,6 +55,7 @@ const SearchProduct = lazy(
 export const useCreateOrderItem = (asChild = false): INavigationItem => {
   const { mutateAsync: createDraftOrder, isSubmitting: isCreatingOrder } =
     useCreateDraftOrder();
+  const { setCurrentOrder } = useOrderStore();
 
   return {
     id: 'create-order',
@@ -66,6 +68,21 @@ export const useCreateOrderItem = (asChild = false): INavigationItem => {
         const response = await createDraftOrder({});
         const tabId = `draft-order-${response.Order.OrderNo}`;
         const tabContent = getTabContent(tabId);
+
+        // Sync current order in global store so business tabs see same Order ID
+        setCurrentOrder({
+          orderHeaderKey: response.Order.OrderHeaderKey,
+          orderNo: response.Order.OrderNo,
+          orderDate: response.Order.OrderDate
+            ? new Date(response.Order.OrderDate)
+            : new Date(),
+          orderStatus: 'draft',
+          poNumber: response.Order.CustomerPONo || '',
+          paymentTerms: 'Net 30',
+          fulfillmentMethod: 'shipping',
+          documentType: response.Order.DocumentType,
+          enterpriseCode: response.Order.EnterpriseCode,
+        });
 
         addTab({
           id: tabId,

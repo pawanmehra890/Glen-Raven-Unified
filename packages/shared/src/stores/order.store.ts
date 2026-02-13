@@ -123,6 +123,8 @@ interface OrderStoreState {
   setCurrentOrder: (order: CurrentOrderData) => void;
   setCustomerData: (customer: OrderCustomerData) => void;
   setAddressData: (address: OrderAddressData) => void;
+  /** Append a note to customerData.customerNotes (used when user adds a note via header). */
+  addCustomerNote: (note: { label: string; value: string }) => void;
   addCartItem: (item: CartLineItem) => void;
   removeCartItem: (lineId: string) => void;
   updateCartItemQuantity: (lineId: string, quantity: string) => void;
@@ -157,6 +159,17 @@ export const useOrderStore = create<OrderStoreState>(set => ({
   setCurrentOrder: order => set({ currentOrder: order }),
   setCustomerData: customer => set({ customerData: customer }),
   setAddressData: address => set({ addressData: address }),
+  addCustomerNote: note =>
+    set(state => {
+      if (!state.customerData) return state;
+      const notes = state.customerData.customerNotes ?? [];
+      return {
+        customerData: {
+          ...state.customerData,
+          customerNotes: [...notes, note],
+        },
+      };
+    }),
   setAllocationLine: line => set({ allocationLine: line }),
 
   markLineAllocated: (lineId, orderKey) =>

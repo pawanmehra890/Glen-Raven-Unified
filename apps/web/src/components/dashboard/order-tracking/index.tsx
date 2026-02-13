@@ -17,6 +17,10 @@ export {
   type OrderStatus as OrderHeaderStatus,
 } from './order-header';
 export {
+  default as OrderPageHeader,
+  type OrderPageHeaderProps,
+} from './order-page-header';
+export {
   default as OrderInfo,
   type OrderStatus as OrderInfoStatus,
   getDefaultOrderInfo,

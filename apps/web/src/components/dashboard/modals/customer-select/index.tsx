@@ -41,6 +41,7 @@ const CustomerSelectModal = ({
   const { activeTabId, updateTabContent, addTab } = useTabsStore();
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
   const { 
+    currentOrder,
     setCurrentOrder: storeCurrentOrder, 
     setCustomerData: storeCustomerData, 
     setAddressData: storeAddressData 
@@ -80,9 +81,7 @@ const CustomerSelectModal = ({
   const { mutate: modifyFulfillmentOptions, isSubmitting: isModifying } =
     useModifyFulfillmentOptions({
       onSuccess: response => {
-        console.log('✅ STEP 3 SUCCESS: Customer attached to order');
-        console.log('📥 ModifyFulfillmentOptions Response:', response);
-        console.log('📋 OrderHeaderKey:', response.OrderHeaderKey);
+  
 
         // Now update tab content after successful API call
         if (!selectedCustomer || !selectedContact) return;
@@ -103,16 +102,26 @@ const CustomerSelectModal = ({
         const soldToAddress = contact.DefaultSoldToAddress || customer.DefaultSoldToAddress;
 
         // Store order data in order store
+        // Preserve existing order info (OrderNo, dates, etc.) from draft order
+        // and only update OrderHeaderKey + any missing defaults.
+        const orderNo = currentOrder?.orderNo || `Y${Date.now().toString().slice(-9)}`;
         storeCurrentOrder({
-          orderHeaderKey: response.OrderHeaderKey || '202601271233086557266055', // From API response
-          orderNo: 'Y105224646', // Will come from createDraftOrder API
-          orderDate: new Date(),
-          orderStatus: 'draft',
-          poNumber: '#315156465',
-          paymentTerms: 'Net 30',
-          fulfillmentMethod: 'shipping',
-          documentType: '0001',
-          enterpriseCode: 'TV',
+          ...(currentOrder ?? {
+            orderHeaderKey: response.OrderHeaderKey || '202601271233086557266055',
+            orderNo: orderNo,
+            orderDate: new Date(),
+            orderStatus: 'draft',
+            poNumber: '',
+            paymentTerms: 'Net 30',
+            fulfillmentMethod: 'shipping',
+            documentType: '0001',
+            enterpriseCode: 'TV',
+          }),
+          orderHeaderKey:
+            response.OrderHeaderKey ||
+            currentOrder?.orderHeaderKey ||
+            '202601271233086557266055',
+          orderNo: orderNo, // Preserve orderNo from current order
         });
 
         // Store customer data
@@ -184,24 +193,28 @@ const CustomerSelectModal = ({
           });
         }
 
-        const tabTitle = `Order Draft`;
+        // Use the orderNo we already defined above
+        const tabTitle = `Draft Order ID #${orderNo}`;
         const content = getTabContent('product-search-cart');
 
-        const tabId = activeTabId!;
-        const finalTabId = activeTabId;
+        // Create a new tab ID based on order number if no active tab exists
+        const tabId = activeTabId || `draft-order-${orderNo}`;
+        const finalTabId = tabId;
 
         // Build breadcrumb from flow config
         const breadcrumb = buildFlow('order-from-customer', {
           companyName: selectedCustomer.name,
           contactName: selectedContact.name,
-          tabId: finalTabId!,
+          tabId: finalTabId,
         });
 
         if (content) {
           setBreadcrumb(breadcrumb);
           if (activeTabId) {
+            // Update existing tab with new title showing order ID
             updateTabContent(activeTabId, content, tabTitle, breadcrumb);
           } else {
+            // Create new tab with order ID in title
             addTab({
               id: tabId,
               title: tabTitle,

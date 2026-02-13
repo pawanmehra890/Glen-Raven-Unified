@@ -85,6 +85,19 @@ export interface CartLineItem {
   imageUrl?: string;
   color?: string;
   size?: string;
+  /** From API when line is created; used for allocation (GetOrderLineDetails, AddReservations) */
+  orderLineKey?: string;
+}
+
+/** Line context when user opens Allocation for a cart line */
+export interface AllocationLineContext {
+  orderLineKey: string;
+  lineId: string;
+  itemId: string;
+  quantity: string;
+  shipNode: string;
+  unitOfMeasure: string;
+  orderedQty: string;
 }
 
 interface OrderStoreState {
@@ -93,6 +106,10 @@ interface OrderStoreState {
   customerData: OrderCustomerData | null;
   addressData: OrderAddressData | null;
   cartItems: CartLineItem[];
+  allocationLine: AllocationLineContext | null;
+  allocatedLineIds: string[];
+  chargesDoneLineIds: string[];
+  discountsDoneLineIds: string[];
 
   // Actions
   setCurrentOrder: (order: CurrentOrderData) => void;
@@ -103,7 +120,11 @@ interface OrderStoreState {
   updateCartItemQuantity: (lineId: string, quantity: string) => void;
   clearCart: () => void;
   clearOrder: () => void;
-  
+  setAllocationLine: (line: AllocationLineContext | null) => void;
+  markLineAllocated: (lineId: string) => void;
+  markLineChargesDone: (lineId: string) => void;
+  markLineDiscountsDone: (lineId: string) => void;
+
   // Update specific fields
   updateOrderStatus: (status: CurrentOrderData['orderStatus']) => void;
   updateFulfillmentMethod: (method: CurrentOrderData['fulfillmentMethod']) => void;
@@ -115,24 +136,56 @@ export const useOrderStore = create<OrderStoreState>((set) => ({
   customerData: null,
   addressData: null,
   cartItems: [],
+  allocationLine: null,
+  allocatedLineIds: [],
+  chargesDoneLineIds: [],
+  discountsDoneLineIds: [],
 
   setCurrentOrder: (order) => set({ currentOrder: order }),
   setCustomerData: (customer) => set({ customerData: customer }),
   setAddressData: (address) => set({ addressData: address }),
-  
+  setAllocationLine: (line) => set({ allocationLine: line }),
+  markLineAllocated: (lineId) =>
+    set((state) => ({
+      allocatedLineIds: state.allocatedLineIds.includes(lineId)
+        ? state.allocatedLineIds
+        : [...state.allocatedLineIds, lineId],
+    })),
+  markLineChargesDone: (lineId) =>
+    set((state) => ({
+      chargesDoneLineIds: state.chargesDoneLineIds.includes(lineId)
+        ? state.chargesDoneLineIds
+        : [...state.chargesDoneLineIds, lineId],
+    })),
+  markLineDiscountsDone: (lineId) =>
+    set((state) => ({
+      discountsDoneLineIds: state.discountsDoneLineIds.includes(lineId)
+        ? state.discountsDoneLineIds
+        : [...state.discountsDoneLineIds, lineId],
+    })),
+
   addCartItem: (item) => set((state) => ({
     cartItems: [...state.cartItems, item],
   })),
   
-  removeCartItem: (lineId) => set((state) => ({
-    cartItems: state.cartItems.filter((item) => item.lineId !== lineId),
-  })),
+  removeCartItem: (lineId) =>
+    set((state) => ({
+      cartItems: state.cartItems.filter((item) => item.lineId !== lineId),
+      allocatedLineIds: state.allocatedLineIds.filter((id) => id !== lineId),
+      chargesDoneLineIds: state.chargesDoneLineIds.filter((id) => id !== lineId),
+      discountsDoneLineIds: state.discountsDoneLineIds.filter((id) => id !== lineId),
+    })),
   
-  updateCartItemQuantity: (lineId, quantity) => set((state) => ({
-    cartItems: state.cartItems.map((item) =>
-      item.lineId === lineId ? { ...item, quantity } : item
-    ),
-  })),
+  updateCartItemQuantity: (lineId, quantity) =>
+    set((state) => ({
+      cartItems: state.cartItems.map((item) => {
+        if (item.lineId !== lineId) return item;
+        const q = parseFloat(quantity) || 0;
+        const price = parseFloat(item.currentPrice) || 0;
+        const lineTotal = (q * price).toFixed(2);
+        return { ...item, quantity, lineTotal };
+      }),
+    })),
   
   clearCart: () => set({ cartItems: [] }),
   
@@ -141,6 +194,10 @@ export const useOrderStore = create<OrderStoreState>((set) => ({
     customerData: null, 
     addressData: null,
     cartItems: [],
+    allocationLine: null,
+    allocatedLineIds: [],
+    chargesDoneLineIds: [],
+    discountsDoneLineIds: [],
   }),
 
   updateOrderStatus: (status) =>

@@ -4,67 +4,21 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { OrderHeader } from '@/components/dashboard/order-tracking';
-
+import { OrderPageHeader } from '@/components/dashboard/order-tracking';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import RightSideBarWithBottomBarLayout from '@/layouts/right-sidebar-with-bottom-bar';
 import { Pencil } from 'lucide-react';
-import { useState } from 'react';
-import { useTabsStore } from '@glen-raven/shared';
+import { useState, useEffect } from 'react';
+import {
+  useTabsStore,
+  useOrderStore,
+  useGetOrderLineDetailsforReservedQuantity,
+  useFindInventoryEx,
+  useAddReservations,
+} from '@glen-raven/shared';
 import { getTabContent } from '@/utils/tabContentMap';
-
-type ContactDetailsSection = {
-  title: string;
-  details: { label: string; value: string }[];
-};
-
-// Same details data for Contact Details and Order Notes – change per order later
-const contactDetailsData: ContactDetailsSection = {
-  title: 'Details',
-  details: [
-    { label: 'Email ID', value: 'Ashisharma@gmail.com' },
-    { label: 'Contact No', value: '+266-236-214' },
-    { label: 'Billing Address', value: '123 high street road, New York' },
-    { label: 'Customer Since', value: '10-10-2022' },
-  ],
-};
-
-// Customer notes: note content as value, date as label; "+ Add More" action
-const customerNotesData = [
-  {
-    label:
-      'Customer prefers email communication for all order updates. Avoid calling during working hours (9 AM–6 PM).',
-    value: '12-10-2024',
-  },
-  {
-    label:
-      'Customer prefers email communication for all order updates. Avoid calling during working hours (9 AM–6 PM).',
-    value: '12-10-2024',
-  },
-  {
-    label: '+ Add More',
-    value: '',
-    onClick: () => console.log('Add note'),
-  },
-];
-
-const orderData = {
-  customerName: 'Anya Sharma',
-  customerTags: [
-    { label: 'Trivantage +', variant: 'trivant' as const },
-    { label: 'Active', variant: 'active' as const },
-  ],
-  paymentTerms: 'Net 30',
-  orderNumber: '4445636',
-  poNumber: '#315156465',
-  orderStatus: 'confirmed',
-  orderDate: new Date('2024-05-28T10:30:00'),
-  contactDetails: contactDetailsData.details,
-  customerNotes: customerNotesData,
-  orderNotes: contactDetailsData.details,
-};
 
 type RollData = {
   rollId: string;
@@ -73,6 +27,9 @@ type RollData = {
   status: string;
   eta: string;
   allocate: boolean;
+  /** For AddReservations payload */
+  tagNumber?: string;
+  batchNo?: string;
 };
 
 type SelectedRoll = RollData & {
@@ -95,99 +52,68 @@ type AccordionNode = {
   rolls: RollData[];
 };
 
-type AllocationProps = {
-  nodes: AccordionNode[];
-};
-
 type RightSideBarContentProps = {
   selectedRolls: SelectedRoll[];
+  quantityRequired: string;
+  overrideOrderedQuantity: boolean;
+  onOverrideChange: (checked: boolean) => void;
 };
 
-const mockRollData: RollData[] = [
-  {
-    rollId: 'RCN-74512',
-    rollLength: '50 Yd',
-    allocateLength: '50 Yd',
-    status: 'In Stock',
-    eta: '4 Days',
-    allocate: true,
-  },
-  {
-    rollId: 'RCN-74513',
-    rollLength: '50 Yd',
-    allocateLength: '50 Yd',
-    status: 'In Stock',
-    eta: '4 Days',
-    allocate: false,
-  },
-  {
-    rollId: 'RCN-74514',
-    rollLength: '50 Yd',
-    allocateLength: '50 Yd',
-    status: 'In Stock',
-    eta: '4 Days',
-    allocate: false,
-  },
-  {
-    rollId: 'RCN-74515',
-    rollLength: '50 Yd',
-    allocateLength: '50 Yd',
-    status: 'In Stock',
-    eta: '4 Days',
-    allocate: false,
-  },
-  {
-    rollId: 'RCN-74516',
-    rollLength: '50 Yd',
-    allocateLength: '50 Yd',
-    status: 'In Stock',
-    eta: '4 Days',
-    allocate: false,
-  },
-];
-
-const mockRollData2: RollData[] = [
-  {
-    rollId: 'RCN-84201',
-    rollLength: '75 Yd',
-    allocateLength: '75 Yd',
-    status: 'In Stock',
-    eta: '2 Days',
-    allocate: false,
-  },
-  {
-    rollId: 'RCN-84202',
-    rollLength: '60 Yd',
-    allocateLength: '60 Yd',
-    status: 'In Stock',
-    eta: '3 Days',
-    allocate: false,
-  },
-  {
-    rollId: 'RCN-84203',
-    rollLength: '45 Yd',
-    allocateLength: '45 Yd',
-    status: 'In Stock',
-    eta: '2 Days',
-    allocate: false,
-  },
-  {
-    rollId: 'RCN-84204',
-    rollLength: '80 Yd',
-    allocateLength: '80 Yd',
-    status: 'In Stock',
-    eta: '5 Days',
-    allocate: false,
-  },
-  {
-    rollId: 'RCN-84205',
-    rollLength: '55 Yd',
-    allocateLength: '55 Yd',
-    status: 'In Stock',
-    eta: '3 Days',
-    allocate: false,
-  },
-];
+/** Map FindInventoryEx response to nodes/rolls for the allocation UI */
+function mapInventoryToNodes(
+  inventoryResponse: {
+    InventorySupplies?: {
+      Items?: { Item?: Array<{
+        ItemID: string;
+        UnitOfMeasure?: string;
+        Nodes?: { Node?: Array<{
+          Node: string;
+          Supplies?: { Supply?: Array<{
+            ShipNode: string;
+            AvailableQuantity: string;
+            FirstShipDate?: string;
+            Tag?: { TagNumber: string; BatchNo: string; LotAttribute1?: string; RevisionNo?: string };
+          }> };
+        }> };
+      }> };
+    };
+  } | null,
+  uom: string
+): AccordionNode[] {
+  if (!inventoryResponse?.InventorySupplies?.Items?.Item) return [];
+  const uomLabel = uom || 'YD';
+  const nodes: AccordionNode[] = [];
+  for (const item of inventoryResponse.InventorySupplies.Items.Item) {
+    const itemUom = item.UnitOfMeasure || uomLabel;
+    const nodeList = item.Nodes?.Node ?? [];
+    for (const node of nodeList) {
+      const supplies = node.Supplies?.Supply ?? [];
+      const rolls: RollData[] = supplies.map((s) => {
+        const qty = s.AvailableQuantity ?? '0';
+        const tag = s.Tag;
+        const tagNumber = tag?.TagNumber ?? s.ShipNode;
+        return {
+          rollId: tagNumber,
+          rollLength: `${qty} ${itemUom}`,
+          allocateLength: `${qty} ${itemUom}`,
+          status: 'In Stock',
+          eta: s.FirstShipDate ? '4 Days' : 'N/A',
+          allocate: false,
+          tagNumber: tag?.TagNumber,
+          batchNo: tag?.BatchNo,
+        };
+      });
+      if (rolls.length > 0) {
+        nodes.push({
+          id: node.Node,
+          name: node.Node,
+          rolls,
+        });
+      }
+    }
+  }
+  return nodes;
+}
 
 const RollAllocationTable = ({
   data,
@@ -315,27 +241,139 @@ const RollAllocationTable = ({
   );
 };
 
-const Allocation = ({ nodes: initialNodes }: AllocationProps) => {
+const Allocation = () => {
   const { activeTabId, updateTabContent } = useTabsStore();
+  const { allocationLine, setAllocationLine, markLineAllocated, currentOrder, addressData } = useOrderStore();
+
+  const [nodes, setNodes] = useState<AccordionNode[]>([]);
+  const [activeAccordion, setActiveAccordion] = useState<string>('');
+  const [selectedRolls, setSelectedRolls] = useState<SelectedRoll[]>([]);
+  const [overrideOrderedQuantity, setOverrideOrderedQuantity] = useState(false);
+
+  const { mutate: fetchOrderLineDetails } = useGetOrderLineDetailsforReservedQuantity({
+    onSuccess: () => {},
+    onError: (e) => console.error('GetOrderLineDetailsforReservedQuantity failed', e),
+  });
+  const { mutate: fetchFindInventory, isSubmitting: loadingInventory } = useFindInventoryEx({
+    onSuccess: (response, variables) => {
+      const uom = variables?.PromiseLines?.PromiseLine?.[0]?.UnitOfMeasure ?? 'YD';
+      const nextNodes = mapInventoryToNodes(response as any, uom);
+      setNodes(nextNodes);
+      setActiveAccordion(nextNodes.length > 0 ? nextNodes[0].id : '');
+    },
+    onError: (e) => console.error('FindInventoryEx failed', e),
+  });
+  const { mutate: addReservations, isSubmitting: confirming } = useAddReservations({
+    onSuccess: () => {
+      if (allocationLine) markLineAllocated(allocationLine.lineId);
+      setAllocationLine(null);
+      goBackToCart();
+    },
+    onError: (e) => console.error('AddReservations failed', e),
+  });
+
+  useEffect(() => {
+    if (!allocationLine) {
+      setNodes([]);
+      setSelectedRolls([]);
+      return;
+    }
+    fetchOrderLineDetails({
+      AggregateSupplyOfNonRequestedTag: 'N',
+      DemandType: '',
+      IgnoreOrdering: 'Y',
+      IgnoreUnpromised: 'Y',
+      MaximumRecords: '900',
+      NAFTAChecked: 'N',
+      NonPFASInventory: 'N',
+      OrderLineKey: allocationLine.orderLineKey,
+      OrganizationCode: 'TV',
+      OverrideReservationQuantity: 'N',
+      ShipNode: allocationLine.shipNode,
+      PromiseLines: {
+        PromiseLine: [
+          {
+            ItemID: allocationLine.itemId,
+            ProductClass: 'A',
+            RequiredQty: allocationLine.quantity,
+            UnitOfMeasure: allocationLine.unitOfMeasure,
+          },
+        ],
+      },
+    });
+    fetchFindInventory({
+      AggregateSupplyOfNonRequestedTag: 'N',
+      IgnoreOrdering: 'Y',
+      NonPFASInventory: 'N',
+      OrganizationCode: 'TV',
+      PromiseLines: {
+        PromiseLine: [
+          {
+            ItemID: allocationLine.itemId,
+            ProductClass: 'A',
+            RequiredQty: allocationLine.quantity,
+            ShipNode: allocationLine.shipNode,
+            UnitOfMeasure: allocationLine.unitOfMeasure,
+            Tag: { LotAttribute1: '' },
+          },
+        ],
+      },
+    });
+  }, [allocationLine?.orderLineKey, allocationLine?.lineId]);
 
   const goBackToCart = () => {
+    setAllocationLine(null);
     if (activeTabId) {
       const previousContent = getTabContent('cart-in-products');
       if (previousContent) updateTabContent(activeTabId, previousContent);
     }
   };
 
-  const [activeAccordion, setActiveAccordion] = useState<string>(
-    initialNodes.length > 0 ? initialNodes[0].id : ''
-  );
-  const [nodes, setNodes] = useState<AccordionNode[]>(initialNodes);
-  const [selectedRolls, setSelectedRolls] = useState<SelectedRoll[]>(
-    initialNodes.flatMap(node =>
-      node.rolls
-        .filter(roll => roll.allocate)
-        .map(roll => ({ ...roll, nodeName: node.name }))
-    )
-  );
+  const handleConfirmAllocation = () => {
+    if (!allocationLine || !currentOrder) return;
+    const firstSelected = selectedRolls[0];
+    if (!firstSelected?.tagNumber) {
+      console.warn('Select at least one roll with a tag to allocate');
+      return;
+    }
+    const qtyToReserve = overrideOrderedQuantity
+      ? (parseFloat(firstSelected.allocateLength) || allocationLine.orderedQty)
+      : allocationLine.orderedQty;
+    addReservations({
+      AggregateSupplyOfNonRequestedTag: 'N',
+      CheckInventory: 'Y',
+      DisplayLocalizedFieldInLocale: 'en_US_EST',
+      IgnoreOrdering: 'Y',
+      IsIntendToUpdate: 'N',
+      OrganizationCode: 'TV',
+      ReservationParameters: {
+        AllowPartialReservation: 'N',
+        ReservationID: `${currentOrder.orderHeaderKey}_${allocationLine.lineId}`,
+      },
+      ShipToAddress: { State: addressData?.shipToAddress?.state ?? 'MO' },
+      PromiseLines: {
+        PromiseLine: [
+          {
+            ItemID: allocationLine.itemId,
+            LineId: allocationLine.lineId,
+            ProductClass: 'A',
+            ReqEndDate: '',
+            ReqStartDate: '',
+            RequiredQty: String(qtyToReserve),
+            ShipNode: firstSelected.nodeName || allocationLine.shipNode,
+            UnitOfMeasure: allocationLine.unitOfMeasure,
+            Tag: {
+              BatchNo: firstSelected.batchNo ?? firstSelected.tagNumber,
+              LotAttribute1: 'N',
+              LotNumber: '',
+              RevisionNo: 'Y',
+              TagNumber: firstSelected.tagNumber,
+            },
+          },
+        ],
+      },
+    });
+  };
 
   const handleAllocateChange = (
     rollId: string,
@@ -371,29 +409,43 @@ const Allocation = ({ nodes: initialNodes }: AllocationProps) => {
     });
   };
 
+  if (!allocationLine) {
+    return (
+      <>
+        <OrderPageHeader showDeliverToRow={false} />
+        <div className="flex flex-col items-center justify-center flex-1 p-8 gap-4">
+          <p className="text-gray-600 text-sm">No line selected for allocation.</p>
+          <Button variant="outline" onClick={goBackToCart}>
+            Back to Cart
+          </Button>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
-      <OrderHeader
-        customerName={orderData.customerName}
-        customerTags={orderData.customerTags}
-        poNumber={orderData.poNumber}
-        paymentTerms={orderData.paymentTerms}
-        contactDetails={orderData.contactDetails}
-        customerNotes={orderData.customerNotes}
-        orderNumber={orderData.orderNumber}
-        orderStatus={orderData.orderStatus as any}
-        orderDate={orderData.orderDate}
-        orderNotes={orderData.orderNotes}
-      />
+      <OrderPageHeader showDeliverToRow={false} />
       <RightSideBarWithBottomBarLayout
-        rightSidebar={<RightSideBarContent selectedRolls={selectedRolls} />}
+        rightSidebar={
+          <RightSideBarContent
+            selectedRolls={selectedRolls}
+            quantityRequired={allocationLine.orderedQty}
+            overrideOrderedQuantity={overrideOrderedQuantity}
+            onOverrideChange={setOverrideOrderedQuantity}
+          />
+        }
         bottomBar={
           <>
-            <Button variant={'outline'} onClick={goBackToCart}>
+            <Button variant="outline" onClick={goBackToCart} disabled={confirming}>
               Cancel
             </Button>
-            <Button variant={'tertiary'} onClick={goBackToCart}>
-              Confirm Allocation
+            <Button
+              variant="tertiary"
+              onClick={handleConfirmAllocation}
+              disabled={confirming || selectedRolls.length === 0}
+            >
+              {confirming ? 'Confirming…' : 'Confirm Allocation'}
             </Button>
           </>
         }
@@ -408,6 +460,9 @@ const Allocation = ({ nodes: initialNodes }: AllocationProps) => {
             </p>
           </div>
 
+          {loadingInventory ? (
+            <div className="py-8 text-center text-gray-500 text-sm">Loading inventory…</div>
+          ) : (
           <Accordion
             type="single"
             collapsible
@@ -448,13 +503,19 @@ const Allocation = ({ nodes: initialNodes }: AllocationProps) => {
               </AccordionItem>
             ))}
           </Accordion>
+          )}
         </div>
       </RightSideBarWithBottomBarLayout>
     </>
   );
 };
 
-const RightSideBarContent = ({ selectedRolls }: RightSideBarContentProps) => {
+const RightSideBarContent = ({
+  selectedRolls,
+  quantityRequired,
+  overrideOrderedQuantity,
+  onOverrideChange,
+}: RightSideBarContentProps) => {
   // Group selected rolls by node name
   const groupedRolls = selectedRolls.reduce(
     (acc, roll) => {
@@ -484,19 +545,24 @@ const RightSideBarContent = ({ selectedRolls }: RightSideBarContentProps) => {
           <div className="text-gray-700 text-xs font-semibold">
             Quantity Required
           </div>
-          <div className="text-green-700 text-xs font-bold">120</div>
+          <div className="text-green-700 text-xs font-bold">{quantityRequired}</div>
         </div>
         <div className="flex flex-col gap-1.5 items-end">
           <div className="text-gray-700 text-xs font-semibold">
             Quantity Remaining
           </div>
-          <div className="text-red-600 text-xs font-bold">20</div>
+          <div className="text-red-600 text-xs font-bold">—</div>
         </div>
       </div>
 
       {/* Override Checkbox */}
       <div className="flex items-start gap-3">
-        <Checkbox id="override-quantity" className="mt-0.5" />
+        <Checkbox
+          id="override-quantity"
+          className="mt-0.5"
+          checked={overrideOrderedQuantity}
+          onCheckedChange={(c) => onOverrideChange(c === true)}
+        />
         <Label
           htmlFor="override-quantity"
           className="flex-1 text-gray-500 text-xs font-normal cursor-pointer"
@@ -613,21 +679,4 @@ const RightSideBarContent = ({ selectedRolls }: RightSideBarContentProps) => {
   );
 };
 
-const AllocationPage = () => {
-  const mockNodes: AccordionNode[] = [
-    {
-      id: 'node-1',
-      name: 'Dallas DC',
-      rolls: mockRollData,
-    },
-    {
-      id: 'node-2',
-      name: 'New York DC',
-      rolls: mockRollData2,
-    },
-  ];
-
-  return <Allocation nodes={mockNodes} />;
-};
-
-export default AllocationPage;
+export default Allocation;

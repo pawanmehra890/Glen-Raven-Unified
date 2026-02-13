@@ -557,7 +557,14 @@ export interface GetOrderLineDetailsForReservedQuantityPayload {
   };
 }
 
-export interface GetOrderLineDetailsForReservedQuantityResponse {}
+/** Order line details (existing reservation info); API may return full line object */
+export interface GetOrderLineDetailsForReservedQuantityResponse {
+  OrderLineKey?: string;
+  OrderedQty?: string;
+  ShipNode?: string;
+  OrderLineReservations?: Record<string, unknown>;
+  [key: string]: unknown;
+}
 
 // Find Inventory Types
 export interface FindInventoryExPayload {

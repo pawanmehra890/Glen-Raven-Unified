@@ -38,10 +38,12 @@ interface AllocationStoreState {
 export const useAllocationStore = create<AllocationStoreState>((set, get) => ({
   stateByLineKey: {},
   setAllocationState: (lineId, state) =>
-    set((prev) => ({ stateByLineKey: { ...prev.stateByLineKey, [lineId]: state } })),
-  getAllocationState: (lineId) => get().stateByLineKey[lineId],
-  clearAllocationState: (lineId) =>
-    set((prev) => {
+    set(prev => ({
+      stateByLineKey: { ...prev.stateByLineKey, [lineId]: state },
+    })),
+  getAllocationState: lineId => get().stateByLineKey[lineId],
+  clearAllocationState: lineId =>
+    set(prev => {
       const next = { ...prev.stateByLineKey };
       delete next[lineId];
       return { stateByLineKey: next };

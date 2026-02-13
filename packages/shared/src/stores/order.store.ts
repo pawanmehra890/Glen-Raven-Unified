@@ -154,54 +154,66 @@ export const useOrderStore = create<OrderStoreState>(set => ({
   discountsDoneLineIdsByOrderKey: {},
   headerTasksDoneByOrderKey: {},
 
-  setCurrentOrder: (order) => set({ currentOrder: order }),
-  setCustomerData: (customer) => set({ customerData: customer }),
-  setAddressData: (address) => set({ addressData: address }),
-  setAllocationLine: (line) => set({ allocationLine: line }),
+  setCurrentOrder: order => set({ currentOrder: order }),
+  setCustomerData: customer => set({ customerData: customer }),
+  setAddressData: address => set({ addressData: address }),
+  setAllocationLine: line => set({ allocationLine: line }),
 
   markLineAllocated: (lineId, orderKey) =>
-    set((state) => {
+    set(state => {
       const key = orderKey ?? state.currentOrder?.orderHeaderKey ?? '';
       if (!key) return state;
       const list = state.allocatedLineIdsByOrderKey[key] ?? [];
       const next = list.includes(lineId) ? list : [...list, lineId];
       return {
-        allocatedLineIdsByOrderKey: { ...state.allocatedLineIdsByOrderKey, [key]: next },
+        allocatedLineIdsByOrderKey: {
+          ...state.allocatedLineIdsByOrderKey,
+          [key]: next,
+        },
       };
     }),
   markLineChargesDone: (lineId, orderKey) =>
-    set((state) => {
+    set(state => {
       const key = orderKey ?? state.currentOrder?.orderHeaderKey ?? '';
       if (!key) return state;
       const list = state.chargesDoneLineIdsByOrderKey[key] ?? [];
       const next = list.includes(lineId) ? list : [...list, lineId];
       return {
-        chargesDoneLineIdsByOrderKey: { ...state.chargesDoneLineIdsByOrderKey, [key]: next },
+        chargesDoneLineIdsByOrderKey: {
+          ...state.chargesDoneLineIdsByOrderKey,
+          [key]: next,
+        },
       };
     }),
   markLineDiscountsDone: (lineId, orderKey) =>
-    set((state) => {
+    set(state => {
       const key = orderKey ?? state.currentOrder?.orderHeaderKey ?? '';
       if (!key) return state;
       const list = state.discountsDoneLineIdsByOrderKey[key] ?? [];
       const next = list.includes(lineId) ? list : [...list, lineId];
       return {
-        discountsDoneLineIdsByOrderKey: { ...state.discountsDoneLineIdsByOrderKey, [key]: next },
+        discountsDoneLineIdsByOrderKey: {
+          ...state.discountsDoneLineIdsByOrderKey,
+          [key]: next,
+        },
       };
     }),
   markHeaderTaskDone: (taskId, orderKey) =>
-    set((state) => {
+    set(state => {
       const key = orderKey ?? state.currentOrder?.orderHeaderKey ?? '';
       if (!key) return state;
       const list = state.headerTasksDoneByOrderKey[key] ?? [];
       const next = list.includes(taskId) ? list : [...list, taskId];
       return {
-        headerTasksDoneByOrderKey: { ...state.headerTasksDoneByOrderKey, [key]: next },
+        headerTasksDoneByOrderKey: {
+          ...state.headerTasksDoneByOrderKey,
+          [key]: next,
+        },
       };
     }),
 
-  addCartItem: (item) =>
-    set((state) => {
+  addCartItem: item =>
+    set(state => {
       const key = state.currentOrder?.orderHeaderKey ?? '';
       if (!key) return state;
       const cart = state.cartByOrderKey[key] ?? [];
@@ -210,28 +222,45 @@ export const useOrderStore = create<OrderStoreState>(set => ({
       };
     }),
 
-  removeCartItem: (lineId) =>
-    set((state) => {
+  removeCartItem: lineId =>
+    set(state => {
       const key = state.currentOrder?.orderHeaderKey ?? '';
       if (!key) return state;
-      const cart = (state.cartByOrderKey[key] ?? []).filter((item) => item.lineId !== lineId);
-      const allocated = (state.allocatedLineIdsByOrderKey[key] ?? []).filter((id) => id !== lineId);
-      const charges = (state.chargesDoneLineIdsByOrderKey[key] ?? []).filter((id) => id !== lineId);
-      const discounts = (state.discountsDoneLineIdsByOrderKey[key] ?? []).filter((id) => id !== lineId);
+      const cart = (state.cartByOrderKey[key] ?? []).filter(
+        item => item.lineId !== lineId
+      );
+      const allocated = (state.allocatedLineIdsByOrderKey[key] ?? []).filter(
+        id => id !== lineId
+      );
+      const charges = (state.chargesDoneLineIdsByOrderKey[key] ?? []).filter(
+        id => id !== lineId
+      );
+      const discounts = (
+        state.discountsDoneLineIdsByOrderKey[key] ?? []
+      ).filter(id => id !== lineId);
       return {
         cartByOrderKey: { ...state.cartByOrderKey, [key]: cart },
-        allocatedLineIdsByOrderKey: { ...state.allocatedLineIdsByOrderKey, [key]: allocated },
-        chargesDoneLineIdsByOrderKey: { ...state.chargesDoneLineIdsByOrderKey, [key]: charges },
-        discountsDoneLineIdsByOrderKey: { ...state.discountsDoneLineIdsByOrderKey, [key]: discounts },
+        allocatedLineIdsByOrderKey: {
+          ...state.allocatedLineIdsByOrderKey,
+          [key]: allocated,
+        },
+        chargesDoneLineIdsByOrderKey: {
+          ...state.chargesDoneLineIdsByOrderKey,
+          [key]: charges,
+        },
+        discountsDoneLineIdsByOrderKey: {
+          ...state.discountsDoneLineIdsByOrderKey,
+          [key]: discounts,
+        },
       };
     }),
 
   updateCartItemQuantity: (lineId, quantity) =>
-    set((state) => {
+    set(state => {
       const key = state.currentOrder?.orderHeaderKey ?? '';
       if (!key) return state;
       const cart = state.cartByOrderKey[key] ?? [];
-      const nextCart = cart.map((item) => {
+      const nextCart = cart.map(item => {
         if (item.lineId !== lineId) return item;
         const q = parseFloat(quantity) || 0;
         const price = parseFloat(item.currentPrice) || 0;
@@ -243,14 +272,23 @@ export const useOrderStore = create<OrderStoreState>(set => ({
     }),
 
   clearCart: () =>
-    set((state) => {
+    set(state => {
       const key = state.currentOrder?.orderHeaderKey ?? '';
       if (!key) return state;
       return {
         cartByOrderKey: { ...state.cartByOrderKey, [key]: [] },
-        allocatedLineIdsByOrderKey: { ...state.allocatedLineIdsByOrderKey, [key]: [] },
-        chargesDoneLineIdsByOrderKey: { ...state.chargesDoneLineIdsByOrderKey, [key]: [] },
-        discountsDoneLineIdsByOrderKey: { ...state.discountsDoneLineIdsByOrderKey, [key]: [] },
+        allocatedLineIdsByOrderKey: {
+          ...state.allocatedLineIdsByOrderKey,
+          [key]: [],
+        },
+        chargesDoneLineIdsByOrderKey: {
+          ...state.chargesDoneLineIdsByOrderKey,
+          [key]: [],
+        },
+        discountsDoneLineIdsByOrderKey: {
+          ...state.discountsDoneLineIdsByOrderKey,
+          [key]: [],
+        },
       };
     }),
 
@@ -266,8 +304,8 @@ export const useOrderStore = create<OrderStoreState>(set => ({
       discountsDoneLineIdsByOrderKey: {},
     }),
 
-  updateOrderStatus: (status) =>
-    set((state) => ({
+  updateOrderStatus: status =>
+    set(state => ({
       currentOrder: state.currentOrder
         ? { ...state.currentOrder, orderStatus: status }
         : null,

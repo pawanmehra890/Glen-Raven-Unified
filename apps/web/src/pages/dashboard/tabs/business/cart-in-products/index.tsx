@@ -13,7 +13,11 @@ import CreateOrderRightBar, {
   type CreateOrderTaskItem,
 } from '@/components/dashboard/product-cards/create-order-right-bar';
 import type { OrderSummaryItem } from '@/components/dashboard/order-tracking/order-summary';
-import { useTabsStore, useOrderStore, formatQuantityUS } from '@glen-raven/shared';
+import {
+  useTabsStore,
+  useOrderStore,
+  formatQuantityUS,
+} from '@glen-raven/shared';
 import { getTabContent } from '@/utils/tabContentMap';
 import {
   DocumentAddIcon,
@@ -150,8 +154,15 @@ const CartInProducts = () => {
   const discountsDoneLineIds = discountsDoneLineIdsByOrderKey[orderKey] ?? [];
   const headerTasksDone = headerTasksDoneByOrderKey[orderKey] ?? [];
 
-  const HEADER_TASK_IDS = ['special-services', 'charges', 'discounts', 'carrier-selection'] as const;
-  const allHeaderTasksDone = HEADER_TASK_IDS.every(id => headerTasksDone.includes(id));
+  const HEADER_TASK_IDS = [
+    'special-services',
+    'charges',
+    'discounts',
+    'carrier-selection',
+  ] as const;
+  const allHeaderTasksDone = HEADER_TASK_IDS.every(id =>
+    headerTasksDone.includes(id)
+  );
 
   const [editingLineId, setEditingLineId] = useState<string | null>(null);
   const [lineIdForChargesModal, setLineIdForChargesModal] = useState<
@@ -169,7 +180,7 @@ const CartInProducts = () => {
   const [showSummary, setShowSummary] = useState(false);
 
   // Transform cart items from store to CartInProductItem format (quantity in US format e.g. 1.00)
-  const displayCartItems: CartInProductItem[] = cartItems.map((item) => ({
+  const displayCartItems: CartInProductItem[] = cartItems.map(item => ({
     id: item.lineId,
     title: item.itemName,
     sku: item.sku,
@@ -368,7 +379,9 @@ const CartInProducts = () => {
             open={showSpecialServices}
             onClose={() => setShowSpecialServices(false)}
             orderHeaderKey={orderKey || undefined}
-            onSaveSuccess={() => markHeaderTaskDone('special-services', orderKey)}
+            onSaveSuccess={() =>
+              markHeaderTaskDone('special-services', orderKey)
+            }
           />
         )}
         {showHeaderCharges && (
@@ -395,7 +408,8 @@ const CartInProducts = () => {
               setLineIdForChargesModal(null);
             }}
             onSaveSuccess={() => {
-              if (lineIdForChargesModal) markLineChargesDone(lineIdForChargesModal, orderKey);
+              if (lineIdForChargesModal)
+                markLineChargesDone(lineIdForChargesModal, orderKey);
               setShowLineCharges(false);
               setLineIdForChargesModal(null);
             }}
@@ -409,7 +423,8 @@ const CartInProducts = () => {
               setLineIdForDiscountsModal(null);
             }}
             onSaveSuccess={() => {
-              if (lineIdForDiscountsModal) markLineDiscountsDone(lineIdForDiscountsModal, orderKey);
+              if (lineIdForDiscountsModal)
+                markLineDiscountsDone(lineIdForDiscountsModal, orderKey);
               setShowLineDiscounts(false);
               setLineIdForDiscountsModal(null);
             }}
@@ -420,7 +435,9 @@ const CartInProducts = () => {
             open={showCarrierSelection}
             onClose={() => setShowCarrierSelection(false)}
             orderHeaderKey={orderKey || undefined}
-            onSaveSuccess={() => markHeaderTaskDone('carrier-selection', orderKey)}
+            onSaveSuccess={() =>
+              markHeaderTaskDone('carrier-selection', orderKey)
+            }
           />
         )}
         {showSummary && (

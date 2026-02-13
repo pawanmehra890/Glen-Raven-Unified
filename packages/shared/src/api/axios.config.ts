@@ -20,9 +20,7 @@ export const apiClient = axios.create({
 
 // Token endpoint: full URL from env (Expo uses EXPO_PUBLIC_*, Vite uses VITE_*)
 const tokenBaseUrl =
-  process.env.EXPO_PUBLIC_ENV_TOKEN_URL ||
-  process.env.VITE_ENV_TOKEN_URL ||
-  '';
+  process.env.EXPO_PUBLIC_ENV_TOKEN_URL || process.env.VITE_ENV_TOKEN_URL || '';
 
 export const apiTokenClient = axios.create({
   baseURL: tokenBaseUrl,

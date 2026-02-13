@@ -1,7 +1,13 @@
 import OrderSummary, {
   type OrderSummaryItem,
 } from '@/components/dashboard/order-tracking/order-summary';
-import { CircleIcon, ListViewIcon, PlusBoxIcon, CircleCheckIcon, PencilIcon } from '@/assets/icons';
+import {
+  CircleIcon,
+  ListViewIcon,
+  PlusBoxIcon,
+  CircleCheckIcon,
+  PencilIcon,
+} from '@/assets/icons';
 import { cn } from '@/lib/utils';
 
 export type CreateOrderTaskItem = {
@@ -81,9 +87,19 @@ const CreateOrderTaskRow = ({ task }: { task: CreateOrderTaskItem }) => {
             )}
           >
             {isDone ? (
-              <CircleCheckIcon className="shrink-0 mt-0.5" width={18} height={18} color="#15803D" />
+              <CircleCheckIcon
+                className="shrink-0 mt-0.5"
+                width={18}
+                height={18}
+                color="#15803D"
+              />
             ) : (
-              <CircleIcon className="shrink-0 mt-0.5" width={20} height={20} color="#B91C1C" />
+              <CircleIcon
+                className="shrink-0 mt-0.5"
+                width={20}
+                height={20}
+                color="#B91C1C"
+              />
             )}
             {task.status}
           </p>

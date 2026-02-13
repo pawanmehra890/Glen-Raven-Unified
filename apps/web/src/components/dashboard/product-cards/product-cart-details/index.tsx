@@ -1,4 +1,9 @@
-import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
+import React, {
+  useState,
+  useEffect,
+  forwardRef,
+  useImperativeHandle,
+} from 'react';
 import { Input } from '@/components/ui/input';
 import Divider from '@/components/divider';
 import { PlusIcon } from '@/assets/icons';
@@ -142,7 +147,14 @@ const QuantityAndActions = forwardRef<
     disabled?: boolean;
   }
 >(function QuantityAndActions(
-  { unitLabel = 'Yard', showButton = true, onAddToCart, isLoading = false, value, disabled = false },
+  {
+    unitLabel = 'Yard',
+    showButton = true,
+    onAddToCart,
+    isLoading = false,
+    value,
+    disabled = false,
+  },
   ref
 ) {
   const [qty, setQty] = useState(() => formatQuantityUS(value ?? '1'));

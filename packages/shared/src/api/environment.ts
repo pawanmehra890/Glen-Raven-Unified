@@ -47,7 +47,8 @@ export async function fetchEnvTokens(): Promise<EnvTokenResponse> {
     return data;
   } catch (error: any) {
     const message =
-      error?.message || (error?.code === 'ERR_NETWORK' ? 'Network Error' : 'Unknown error');
+      error?.message ||
+      (error?.code === 'ERR_NETWORK' ? 'Network Error' : 'Unknown error');
     console.error('[EnvAuth] Failed to fetch environment token:', error);
     throw new Error(
       `Failed to authenticate with environment. ${message}. Check .env (EXPO_PUBLIC_ENV_* or VITE_ENV_*), token URL, and network.`,

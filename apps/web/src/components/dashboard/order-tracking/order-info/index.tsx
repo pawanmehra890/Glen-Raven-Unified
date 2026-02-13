@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import Badge, { type BadgeVariant } from '@/components/badge/badge';
 
 export type OrderStatus =
+  | 'draft'
   | 'confirmed'
   | 'pending'
   | 'shipped'
@@ -26,6 +27,7 @@ const statusConfig: Record<
   OrderStatus,
   { label: string; variant: BadgeVariant }
 > = {
+  draft: { label: 'Inactive', variant: 'inactive' },
   confirmed: { label: 'Confirmed', variant: 'confirmed' },
   pending: { label: 'Pending', variant: 'pending' },
   shipped: { label: 'Shipped', variant: 'shipped' },
@@ -39,7 +41,7 @@ const statusConfig: Record<
  */
 export const getDefaultOrderInfo = (): OrderInfoData => ({
   orderNumber: '4445636',
-  orderStatus: 'confirmed',
+  orderStatus: 'inactive',
   orderDate: new Date('2024-05-28T10:30:00'),
   orderNotes: [
     {
@@ -66,7 +68,7 @@ const OrderInfo: React.FC<IOrderInfoProps> = ({
   onOrderNotesClick,
   className,
 }) => {
-  const status = statusConfig[data.orderStatus];
+  const status = statusConfig[data.orderStatus] || statusConfig.draft;
   const formattedDate =
     typeof data.orderDate === 'string'
       ? data.orderDate
@@ -77,7 +79,7 @@ const OrderInfo: React.FC<IOrderInfoProps> = ({
       <div className="flex flex-col items-end gap-2">
         <div className="flex items-start gap-2">
           <div className="mt-1">
-            <Badge title={status?.label} variant={status?.variant} />
+            <Badge title={status.label} variant={status.variant} />
             <div className="flex items-center gap-4 mt-1">
               {data?.orderStatus !== 'inactive' &&
                 data?.orderNotes &&

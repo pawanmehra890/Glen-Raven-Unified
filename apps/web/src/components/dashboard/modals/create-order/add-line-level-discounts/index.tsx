@@ -23,6 +23,8 @@ const CHARGE_CATEGORY_PAYLOAD_DISCOUNT = {
 type AddLineLevelDiscountsModalProps = {
   open: boolean;
   onClose: () => void;
+  /** Called after Apply succeeds (before onClose). Use to e.g. show green dot on Discounts chip. */
+  onSaveSuccess?: () => void;
   orderHeaderKey?: string;
   orderLineKey?: string;
 };
@@ -30,6 +32,7 @@ type AddLineLevelDiscountsModalProps = {
 const AddLineLevelDiscountsModal = ({
   open,
   onClose,
+  onSaveSuccess,
   orderHeaderKey = mockOrderHeaderKey,
   orderLineKey = mockOrderLineKey,
 }: AddLineLevelDiscountsModalProps) => {
@@ -77,6 +80,7 @@ const AddLineLevelDiscountsModal = ({
       },
     });
     await changeOrderMutateAsync(payload);
+    onSaveSuccess?.();
     onClose();
   };
 

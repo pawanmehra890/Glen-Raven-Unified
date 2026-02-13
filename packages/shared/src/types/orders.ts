@@ -120,7 +120,7 @@ export interface ModifyFulfillmentOptionsPayload {
   OrderHeaderKey: string;
   IgnoreOrdering?: string;
   DisplayLocalizedFieldInLocale?: string;
-  
+
   // For Step 3: Customer Attachment
   BillToID?: string;
   BuyerOrganizationCode?: string;
@@ -138,7 +138,7 @@ export interface ModifyFulfillmentOptionsPayload {
   ShipToID?: string;
   TaxExemptFlag?: string;
   TaxExemptionCertificate?: string;
-  
+
   // For Step 4.4: Add Line Item
   DeliveryMethod?: string;
   EntryType?: string;
@@ -218,7 +218,7 @@ export interface ModifyFulfillmentOptionsPayload {
       ExtnTaxExemptionCode: string;
     };
   };
-  
+
   // For Step 4.4: Add Line Item to Order
   OrderLines?: {
     OrderLine: Array<{
@@ -557,7 +557,14 @@ export interface GetOrderLineDetailsForReservedQuantityPayload {
   };
 }
 
-export interface GetOrderLineDetailsForReservedQuantityResponse {}
+/** Order line details (existing reservation info); API may return full line object */
+export interface GetOrderLineDetailsForReservedQuantityResponse {
+  OrderLineKey?: string;
+  OrderedQty?: string;
+  ShipNode?: string;
+  OrderLineReservations?: Record<string, unknown>;
+  [key: string]: unknown;
+}
 
 // Find Inventory Types
 export interface FindInventoryExPayload {

@@ -1,7 +1,6 @@
 import { API_ENDPOINTS } from '../constants';
 import { apiTokenforapplicationClient } from './axios.config';
 import type { PromoBanner } from '../types/dashboard';
-
 const PROMO_BANNERS_ENDPOINT = API_ENDPOINTS.DASHBOARD.GET_PROMO_BANNERS;
 
 /**

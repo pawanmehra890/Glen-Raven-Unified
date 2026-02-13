@@ -50,8 +50,9 @@ export const useBreadcrumbStore = create<BreadcrumbState>()(
 
           const tabsStore = useTabsStore.getState();
           if (item.tabId === null) {
-            // Home breadcrumb clicked: close all tabs and go to Home
-            tabsStore.clearTabs();
+            // Home breadcrumb clicked: just go to Home view,
+            // but KEEP existing tabs so user doesn't lose work.
+            tabsStore.goToHome();
           } else if (item.tabId) {
             tabsStore.setActiveTabId(item.tabId);
           }

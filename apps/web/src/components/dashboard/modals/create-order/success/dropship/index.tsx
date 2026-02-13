@@ -1,6 +1,7 @@
 import CreateOrderSuccessModal, {
   OrderTotal,
 } from '@/components/dashboard/modals/create-order/success';
+import { useTabsStore } from '@glen-raven/shared';
 
 interface DropshipSuccessModalProps {
   open: boolean;
@@ -8,6 +9,8 @@ interface DropshipSuccessModalProps {
 }
 
 const DropshipSuccessModal = ({ open, onClose }: DropshipSuccessModalProps) => {
+  const goToHome = useTabsStore(s => s.goToHome);
+
   // Mock order total data for dropship
   const orderTotalData: OrderTotal[] = [
     {
@@ -30,7 +33,7 @@ const DropshipSuccessModal = ({ open, onClose }: DropshipSuccessModalProps) => {
 
   const handleConfirm = () => {
     onClose();
-    console.log('Confirming create order success');
+    goToHome();
   };
 
   return (

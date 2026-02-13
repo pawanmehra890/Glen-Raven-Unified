@@ -203,8 +203,15 @@ export const mob_login = async (
     const responseData = error.response?.data;
     const serverMessage =
       typeof responseData === 'object'
-        ? responseData?.message ?? responseData?.error ?? JSON.stringify(responseData)
+        ? (responseData?.message ??
+          responseData?.error ??
+          JSON.stringify(responseData))
         : String(responseData ?? '');
+    console.error(
+      'Mobile login failed:',
+      error.response?.status,
+      serverMessage
+    );
     throw new Error(
       serverMessage || error.message || 'Login failed. Please try again.'
     );

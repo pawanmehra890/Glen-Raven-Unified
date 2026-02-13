@@ -58,7 +58,10 @@ export const LoginScreen: React.FC = () => {
       variables: MobileLoginFormData
     ) => {
       console.log('Login Success:', response);
-      await AsyncStorage.setItem('MOBILE_AUTH_RESPONSE', JSON.stringify(response));
+      await AsyncStorage.setItem(
+        'MOBILE_AUTH_RESPONSE',
+        JSON.stringify(response)
+      );
       useAuthStore.getState().setGuest(false);
       await AsyncStorage.setItem(
         BIOMETRIC_CREDENTIALS_KEY,

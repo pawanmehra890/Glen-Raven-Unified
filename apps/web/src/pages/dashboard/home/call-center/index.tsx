@@ -156,13 +156,15 @@ const CallCenterPersona = () => {
 
         addTab({
           id: tabId,
-          title: `Draft Order ID #Y105224646`,
+          title: `Draft Order #${response.Order.OrderNo}`,
           content: tabContent || undefined,
           data: {
             DraftOrderFlag: response.Order.DraftOrderFlag,
             OrderDate: response.Order.OrderDate,
             OrderHeaderKey: response.Order.OrderHeaderKey,
             OrderNo: response.Order.OrderNo,
+            DocumentType: response.Order.DocumentType,
+            EnterpriseCode: response.Order.EnterpriseCode,
           },
         });
       },
@@ -356,7 +358,6 @@ const CallCenterPersona = () => {
               placeholder="Enter name, email, phone..."
               title="Customer Search"
               emptyMessage="Start typing to search..."
-              groupHeading="Suggested"
             />
           </div>
         </div>
@@ -368,15 +369,15 @@ const CallCenterPersona = () => {
           <SavedSearches />
         </div>
 
-        <div className="flex items-center flex-wrap gap-3">
-          {/* <PaymentModal   open={true} onClose={() => {}} /> */}
+        {/* <div className="flex items-center flex-wrap gap-3">
+          <PaymentModal   open={true} onClose={() => {}} />
           <CallPickUpSuccessModal />
-          {/* <DropshipSuccessModal /> */}
+          <DropshipSuccessModal />
           <ChargesModal />
           <SelectLevelOfServiceModal onClose={() => {}} />
           <ManageInstructionsModal />
           <ChooseItemsToCancelModal />
-        </div>
+        </div> */}
       </div>
     </>
   );

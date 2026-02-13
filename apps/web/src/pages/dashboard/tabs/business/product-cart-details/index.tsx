@@ -33,6 +33,8 @@ import {
   useGetCompleteItemList,
 } from '@glen-raven/shared';
 import { getTabContent } from '@/utils/tabContentMap';
+import { Button } from '@/components/ui/button';
+import { ChevronLeft } from 'lucide-react';
 
 // REMOVED: Unused type
 
@@ -596,6 +598,14 @@ const SearchProduct = () => {
       },
     });
 
+  const handleBack = () => {
+    const tabId = activeTabId;
+    const content = getTabContent('product-search-cart');
+    if (tabId && content) {
+      updateTabContent(tabId, content);
+    }
+  };
+
   // Fetch products when component mounts
   useEffect(() => {
     fetchProducts({
@@ -720,46 +730,12 @@ const SearchProduct = () => {
         <OrderPageHeader />
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px]   bg-white">
           {/* Left Side - Stepper and Main Content */}
-          <div className=" p-[24px] ">
-            <div className=" py-4 flex ">
-              <div className="w-full max-w-[550px]">
-                <SearchCommand<ProductSearchItem>
-                  items={productList}
-                  CardComponent={ProductSearchCommandCard}
-                  onSelect={item => {
-                    console.log('Selected product', item);
-                    // When a product is selected, open product-cart-details
-                    // in the SAME tab (draft order), keeping the tab title.
-                    const tabId = activeTabId;
-                    const content = getTabContent('product-cart-details');
-
-                    if (content && tabId) {
-                      updateTabContent(tabId, content);
-                    }
-                  }}
-                  filterFn={(item, query) => {
-                    const q = query.toLowerCase();
-                    return (
-                      item.productName?.toLowerCase().includes(q) ||
-                      item.productId?.toLowerCase().includes(q) ||
-                      item.size?.toLowerCase().includes(q) ||
-                      item.colour?.toLowerCase().includes(q) ||
-                      false
-                    );
-                  }}
-                  placeholder={
-                    isLoadingProducts ? 'Loading products...' : 'Search Product'
-                  }
-                  title=""
-                  emptyMessage={
-                    isLoadingProducts
-                      ? 'Loading...'
-                      : 'Start typing to search products...'
-                  }
-                  contentWidth={550}
-                  buttonInside={true}
-                />
-              </div>
+          <div className="p-[24px] ">
+            <div className="pb-4 flex">
+              <Button variant="outline" className="gap-2" onClick={handleBack}>
+                <ChevronLeft width={16} height={16} />
+                <span className="text-sm font-medium">Back</span>
+              </Button>
             </div>
             <OrderProductDetail
               {...productDetail}

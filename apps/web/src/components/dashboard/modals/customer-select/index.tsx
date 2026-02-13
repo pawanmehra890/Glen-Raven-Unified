@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Modal from '@/components/dashboard/Modal';
 import Select from '@/components/input/select';
 import type { SelectOption } from '@/components/input/select';
@@ -38,7 +38,7 @@ const CustomerSelectModal = ({
   title = 'Select Contact',
   onAttach,
 }: Props) => {
-  const { activeTabId, updateTabContent, addTab } = useTabsStore();
+  const { activeTabId, updateTabContent, updateTabData, addTab } = useTabsStore();
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
   const {
     currentOrder,
@@ -46,6 +46,9 @@ const CustomerSelectModal = ({
     setCustomerData: storeCustomerData,
     setAddressData: storeAddressData,
   } = useOrderStore();
+
+  /** Order keys used for this attach so onSuccess can use them if API doesn't return */
+  const attachedOrderRef = useRef<{ orderHeaderKey: string; orderNo: string } | null>(null);
 
   const [customerData, setCustomerData] = useState<any[]>([]);
   const [customersList, setCustomersList] = useState<SelectOption[]>([]);
@@ -100,17 +103,18 @@ const CustomerSelectModal = ({
         const soldToAddress =
           contact.DefaultSoldToAddress || customer.DefaultSoldToAddress;
 
-        // Store order data in order store
-        // Preserve existing order info (OrderNo, dates, etc.) from draft order
-        // and only update OrderHeaderKey + any missing defaults.
+        // Use order key from API or the one we sent (attach uses same draft – bifurcated data per order)
+        const orderHeaderKey =
+          response.OrderHeaderKey ?? attachedOrderRef.current?.orderHeaderKey ?? `DRAFT-${Date.now()}`;
         const orderNo =
-          currentOrder?.orderNo || `Y${Date.now().toString().slice(-9)}`;
+          (response as { OrderNo?: string }).OrderNo ?? attachedOrderRef.current?.orderNo ?? `Y${Date.now().toString().slice(-9)}`;
+        const orderDate = new Date();
+
         storeCurrentOrder({
           ...(currentOrder ?? {
-            orderHeaderKey:
-              response.OrderHeaderKey || '202601271233086557266055',
-            orderNo: orderNo,
-            orderDate: new Date(),
+            orderHeaderKey,
+            orderNo,
+            orderDate,
             orderStatus: 'draft',
             poNumber: '',
             paymentTerms: 'Net 30',
@@ -118,11 +122,9 @@ const CustomerSelectModal = ({
             documentType: '0001',
             enterpriseCode: 'TV',
           }),
-          orderHeaderKey:
-            response.OrderHeaderKey ||
-            currentOrder?.orderHeaderKey ||
-            '202601271233086557266055',
-          orderNo: orderNo, // Preserve orderNo from current order
+          orderHeaderKey,
+          orderNo,
+          orderDate,
         });
 
         // Store customer data
@@ -197,15 +199,20 @@ const CustomerSelectModal = ({
           });
         }
 
-        // Use the orderNo we already defined above
-        const tabTitle = `Draft Order ID #${orderNo}`;
+        const tabTitle = `Draft Order #${orderNo}`;
         const content = getTabContent('product-search-cart');
-
-        // Create a new tab ID based on order number if no active tab exists
         const tabId = activeTabId || `draft-order-${orderNo}`;
         const finalTabId = tabId;
 
-        // Build breadcrumb from flow config
+        // Store order key on tab so layout can restore this draft when switching tabs (cart per draft)
+        updateTabData(finalTabId, {
+          OrderHeaderKey: orderHeaderKey,
+          OrderNo: orderNo,
+          OrderDate: orderDate.toISOString(),
+          DocumentType: '0001',
+          EnterpriseCode: 'TV',
+        });
+
         const breadcrumb = buildFlow('order-from-customer', {
           companyName: selectedCustomer.name,
           contactName: selectedContact.name,
@@ -215,10 +222,8 @@ const CustomerSelectModal = ({
         if (content) {
           setBreadcrumb(breadcrumb);
           if (activeTabId) {
-            // Update existing tab with new title showing order ID
             updateTabContent(activeTabId, content, tabTitle, breadcrumb);
           } else {
-            // Create new tab with order ID in title
             addTab({
               id: tabId,
               title: tabTitle,
@@ -265,7 +270,11 @@ const CustomerSelectModal = ({
     const soldToAddress =
       contact.DefaultSoldToAddress || customer.DefaultSoldToAddress;
 
-    // Build the payload for modifyFulfillmentOptions (AS PER DOCUMENTATION)
+    // Use existing draft from Create Order so cart/data stay with that order (bifurcated per order)
+    const orderHeaderKey = currentOrder?.orderHeaderKey ?? `DRAFT-${Date.now()}`;
+    const orderNo = currentOrder?.orderNo ?? `Y${Date.now().toString().slice(-9)}`;
+    attachedOrderRef.current = { orderHeaderKey, orderNo };
+
     const payload = {
       BillToID:
         billToAddress?.CustomerAdditionalAddressID || customer.CustomerID || '',
@@ -281,8 +290,8 @@ const CustomerSelectModal = ({
       DraftOrderFlag: 'Y',
       EnterpriseCode: 'TV',
       IgnoreOrdering: 'Y',
-      OrderHeaderKey: '202601271233086557266055', // This will come from createDraftOrder response
-      OrderNo: 'Y105224646', // This will come from createDraftOrder response
+      OrderHeaderKey: orderHeaderKey,
+      OrderNo: orderNo,
       OrderType: ' ',
       ShipToID:
         shipToAddress?.CustomerAdditionalAddressID || customer.CustomerID || '',

@@ -3,12 +3,13 @@ import { useEffect } from 'react';
 import {
   getSavedSearches,
   getSavedSearchById,
-  createSavedSearch,
+  createSavedSearchFromFilters,
   updateSavedSearch,
   deleteSavedSearch,
   type CreateSavedSearchDto,
   type UpdateSavedSearchDto,
 } from '../../api/saved-searches';
+import { useAuthStore } from '../../stores/auth.store';
 import { QUERY_KEYS } from '../../constants';
 import { useSavedSearchesStore } from '../../stores/saved-searches.store';
 import { syncToLocalStorage } from '../../utils/saved-searches-cache';
@@ -31,10 +32,13 @@ export const savedSearchesKeys = {
  */
 export function useSavedSearchesQuery(tableType?: string) {
   const { setSearches } = useSavedSearchesStore();
+  const loginId =
+    (useAuthStore(state => state.user?.email ?? state.user?.id) as string) ??
+    '';
 
   const query = useQuery({
-    queryKey: savedSearchesKeys.list(tableType),
-    queryFn: () => getSavedSearches(tableType),
+    queryKey: [...savedSearchesKeys.list(tableType), loginId],
+    queryFn: () => getSavedSearches(tableType, loginId),
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
@@ -70,20 +74,23 @@ export function useCreateSavedSearchMutation() {
   const queryClient = useQueryClient();
   const { addSearch, setSearches } = useSavedSearchesStore();
 
+  const loginId =
+    useAuthStore(state => state.user?.email ?? state.user?.id ?? '') as string;
+
+  const listKeyWithLogin = (tableType?: string) =>
+    [...savedSearchesKeys.list(tableType), loginId] as const;
+
   return useMutation({
-    mutationFn: (dto: CreateSavedSearchDto) => createSavedSearch(dto),
+    mutationFn: (dto: CreateSavedSearchDto) =>
+      createSavedSearchFromFilters(dto, loginId),
     onMutate: async newSearch => {
-      // Cancel outgoing refetches
-      await queryClient.cancelQueries({
-        queryKey: savedSearchesKeys.list(newSearch.tableType),
-      });
+      const listKey = listKeyWithLogin(newSearch.tableType);
 
-      // Snapshot previous value
-      const previousSearches = queryClient.getQueryData<SavedSearch[]>(
-        savedSearchesKeys.list(newSearch.tableType)
-      );
+      await queryClient.cancelQueries({ queryKey: listKey });
 
-      // Optimistically update
+      const previousSearches =
+        queryClient.getQueryData<SavedSearch[]>(listKey);
+
       const optimisticSearch: SavedSearch = {
         id: `temp-${Date.now()}`,
         name: newSearch.name,
@@ -94,43 +101,48 @@ export function useCreateSavedSearchMutation() {
         updatedAt: Date.now(),
       };
 
-      queryClient.setQueryData<SavedSearch[]>(
-        savedSearchesKeys.list(newSearch.tableType),
-        (old = []) => [...old, optimisticSearch]
-      );
+      queryClient.setQueryData<SavedSearch[]>(listKey, (old = []) => [
+        ...old,
+        optimisticSearch,
+      ]);
 
-      // Update Zustand store
       addSearch(optimisticSearch);
 
       return { previousSearches };
     },
-    onSuccess: (_data, variables) => {
-      // Invalidate and refetch the table-specific query
-      queryClient.invalidateQueries({
-        queryKey: savedSearchesKeys.list(variables.tableType),
-      });
-
-      // Update Zustand store and sync to localStorage with real data
-      queryClient
-        .fetchQuery({
-          queryKey: savedSearchesKeys.list(variables.tableType),
-          queryFn: () => getSavedSearches(variables.tableType),
-        })
-        .then(searches => {
-          setSearches(searches);
-          syncToLocalStorage(searches, variables.tableType);
-        });
+    onSuccess: (data, variables) => {
+      const listKey = listKeyWithLogin(variables.tableType);
+      const old =
+        queryClient.getQueryData<SavedSearch[]>(listKey) ?? [];
+      // Replace optimistic (temp) entry with real data
+      const updatedList = [
+        ...old.filter(s => !s.id.startsWith('temp-') && s.id !== data.id),
+        data,
+      ];
+      queryClient.setQueryData(listKey, updatedList);
+      addSearch(data);
+      setSearches(updatedList);
+      syncToLocalStorage(updatedList, variables.tableType);
     },
     onError: (_error, variables, context) => {
-      // Rollback on error
       if (context?.previousSearches) {
         queryClient.setQueryData(
-          savedSearchesKeys.list(variables.tableType),
+          listKeyWithLogin(variables.tableType),
           context.previousSearches
         );
       }
     },
   });
+}
+
+/** Variables for update saved search mutation */
+export interface UpdateSavedSearchVariables {
+  id: string;
+  dto: UpdateSavedSearchDto;
+  tableType?: string;
+  currentName?: string;
+  existingFilters?: import('../../types').FilterValues;
+  existingSearch?: string;
 }
 
 /**
@@ -140,62 +152,73 @@ export function useUpdateSavedSearchMutation() {
   const queryClient = useQueryClient();
   const { updateSearchInStore, setSearches } = useSavedSearchesStore();
 
-  return useMutation({
-    mutationFn: ({ id, dto }: { id: string; dto: UpdateSavedSearchDto }) =>
-      updateSavedSearch(id, dto),
-    onMutate: async ({ id, dto }) => {
-      // Cancel outgoing refetches
-      await queryClient.cancelQueries({
-        queryKey: savedSearchesKeys.detail(id),
-      });
+  const loginId =
+    (useAuthStore(state => state.user?.email ?? state.user?.id) as string) ??
+    '';
 
-      // Snapshot previous values
+  const listKeyWithLogin = (tableType?: string) =>
+    [...savedSearchesKeys.list(tableType), loginId] as const;
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      dto,
+      tableType,
+      currentName,
+      existingFilters,
+      existingSearch,
+    }: UpdateSavedSearchVariables) =>
+      updateSavedSearch(id, dto, {
+        loginId,
+        tableType,
+        currentName,
+        existingFilters,
+        existingSearch,
+      }),
+    onMutate: async ({ id, dto, tableType }) => {
+      const listKey = tableType ? listKeyWithLogin(tableType) : undefined;
+
+      await queryClient.cancelQueries({ queryKey: savedSearchesKeys.detail(id) });
+      if (listKey) {
+        await queryClient.cancelQueries({ queryKey: listKey });
+      }
+
       const previousSearch = queryClient.getQueryData<SavedSearch>(
         savedSearchesKeys.detail(id)
       );
-      const previousSearches = queryClient.getQueryData<SavedSearch[]>(
-        savedSearchesKeys.list()
-      );
+      const previousSearches =
+        listKey ? queryClient.getQueryData<SavedSearch[]>(listKey) : undefined;
 
-      // Optimistically update
-      if (previousSearch) {
-        const optimisticSearch: SavedSearch = {
-          ...previousSearch,
-          ...dto,
-          updatedAt: Date.now(),
-        };
+      if (previousSearch || (tableType && previousSearches)) {
+        const base = previousSearch ?? previousSearches?.find(s => s.id === id);
+        const optimisticSearch: SavedSearch = base
+          ? { ...base, ...dto, updatedAt: Date.now() }
+          : { id, name: '', tableType: tableType!, filters: {}, createdAt: 0, updatedAt: Date.now(), ...dto };
 
-        queryClient.setQueryData(
-          savedSearchesKeys.detail(id),
-          optimisticSearch
-        );
-
-        // Update in lists
-        queryClient.setQueryData<SavedSearch[]>(
-          savedSearchesKeys.list(),
-          (old = []) => old.map(s => (s.id === id ? optimisticSearch : s))
-        );
-
-        // Update Zustand store
+        queryClient.setQueryData(savedSearchesKeys.detail(id), optimisticSearch);
+        if (listKey && previousSearches) {
+          queryClient.setQueryData<SavedSearch[]>(
+            listKey,
+            (old = []) => old.map(s => (s.id === id ? optimisticSearch : s))
+          );
+        }
         updateSearchInStore(id, optimisticSearch);
       }
 
       return { previousSearch, previousSearches };
     },
     onSuccess: data => {
-      // Invalidate and refetch
       queryClient.invalidateQueries({
         queryKey: savedSearchesKeys.detail(data.id),
       });
       queryClient.invalidateQueries({
-        queryKey: savedSearchesKeys.list(data.tableType),
+        queryKey: listKeyWithLogin(data.tableType),
       });
 
-      // Update store and sync to localStorage
       queryClient
         .fetchQuery({
-          queryKey: savedSearchesKeys.list(data.tableType),
-          queryFn: () => getSavedSearches(data.tableType),
+          queryKey: listKeyWithLogin(data.tableType),
+          queryFn: () => getSavedSearches(data.tableType, loginId),
         })
         .then(searches => {
           setSearches(searches);
@@ -203,16 +226,18 @@ export function useUpdateSavedSearchMutation() {
         });
     },
     onError: (_error, variables, context) => {
-      // Rollback on error
       if (context?.previousSearch) {
         queryClient.setQueryData(
           savedSearchesKeys.detail(variables.id),
           context.previousSearch
         );
       }
-      if (context?.previousSearches) {
+      if (
+        context?.previousSearches &&
+        variables.tableType !== undefined
+      ) {
         queryClient.setQueryData(
-          savedSearchesKeys.list(),
+          listKeyWithLogin(variables.tableType),
           context.previousSearches
         );
       }
@@ -226,6 +251,13 @@ export function useUpdateSavedSearchMutation() {
 export function useDeleteSavedSearchMutation() {
   const queryClient = useQueryClient();
   const { removeSearchFromStore, setSearches } = useSavedSearchesStore();
+
+  const loginId =
+    (useAuthStore(state => state.user?.email ?? state.user?.id) as string) ??
+    '';
+
+  const listKeyWithLogin = (tableType?: string) =>
+    [...savedSearchesKeys.list(tableType), loginId] as const;
 
   return useMutation({
     mutationFn: (id: string) => deleteSavedSearch(id),
@@ -248,16 +280,15 @@ export function useDeleteSavedSearchMutation() {
       let previousSearches: SavedSearch[] | undefined;
 
       // Get previous searches from the table-specific query if tableType is known
-      if (tableType) {
-        previousSearches = queryClient.getQueryData<SavedSearch[]>(
-          savedSearchesKeys.list(tableType)
-        );
+      const listKey = tableType ? listKeyWithLogin(tableType) : undefined;
+      if (listKey) {
+        previousSearches = queryClient.getQueryData<SavedSearch[]>(listKey);
       }
 
       // Optimistically remove from the correct table-specific query
-      if (tableType) {
+      if (listKey) {
         queryClient.setQueryData<SavedSearch[]>(
-          savedSearchesKeys.list(tableType),
+          listKey,
           (old = []) => old.filter(s => s.id !== id)
         );
       }
@@ -274,24 +305,20 @@ export function useDeleteSavedSearchMutation() {
     onSuccess: (_data, _id, context) => {
       const tableType = context?.tableType;
 
-      // Invalidate and refetch queries
       if (tableType) {
-        queryClient.invalidateQueries({
-          queryKey: savedSearchesKeys.list(tableType),
-        });
+        const listKey = listKeyWithLogin(tableType);
+        queryClient.invalidateQueries({ queryKey: listKey });
 
-        // Update store and sync to localStorage
         queryClient
           .fetchQuery({
-            queryKey: savedSearchesKeys.list(tableType),
-            queryFn: () => getSavedSearches(tableType),
+            queryKey: listKey,
+            queryFn: () => getSavedSearches(tableType, loginId),
           })
           .then(searches => {
             setSearches(searches);
             syncToLocalStorage(searches, tableType);
           });
       } else {
-        // Fallback: invalidate all
         queryClient.invalidateQueries({
           queryKey: savedSearchesKeys.list(),
         });
@@ -307,7 +334,7 @@ export function useDeleteSavedSearchMutation() {
       }
       if (context?.previousSearches && context?.tableType) {
         queryClient.setQueryData(
-          savedSearchesKeys.list(context.tableType),
+          listKeyWithLogin(context.tableType),
           context.previousSearches
         );
       }

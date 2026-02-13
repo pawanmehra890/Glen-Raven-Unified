@@ -24,7 +24,14 @@ const OrderPageHeader = ({
   className,
   deliverToRowClassName,
 }: OrderPageHeaderProps) => {
-  const { currentOrder, customerData, addressData } = useOrderStore();
+  const { currentOrder, customerData, addressData, addCustomerNote } =
+    useOrderStore();
+
+  const baseNotes = customerData?.customerNotes ?? [];
+  const customerNotesWithAddMore = [
+    ...baseNotes,
+    { label: '+ Add More', value: '', onClick: () => {} },
+  ];
 
   const orderHeaderData = {
     customerName: customerData?.customerName ?? 'Guest Customer',
@@ -37,23 +44,43 @@ const OrderPageHeader = ({
     orderStatus: currentOrder?.orderStatus ?? 'draft',
     orderDate: currentOrder?.orderDate ?? new Date(),
     contactDetails: customerData?.contactDetails ?? [],
-    customerNotes: customerData?.customerNotes ?? [],
+    customerNotes: customerNotesWithAddMore,
     orderNotes: customerData?.contactDetails ?? [],
   };
 
+  const handleAddCustomerNote = (label: string) => {
+    const dateStr = new Date().toLocaleDateString('en-US', {
+      month: '2-digit',
+      day: '2-digit',
+      year: 'numeric',
+    });
+    addCustomerNote({ label, value: dateStr });
+  };
+
+  const fullAddress = addressData?.shipToAddress
+    ? [
+        addressData.shipToAddress.addressLine1,
+        addressData.shipToAddress.addressLine2,
+        addressData.shipToAddress.city,
+        addressData.shipToAddress.state,
+        addressData.shipToAddress.country,
+        addressData.shipToAddress.zipCode,
+      ]
+        .filter(Boolean)
+        .join(', ')
+    : '';
+
   const deliverToDetailsData = {
-    address: addressData?.shipToAddress
+    label: 'Deliver To',
+    options: fullAddress
       ? [
-          addressData.shipToAddress.addressLine1,
-          addressData.shipToAddress.addressLine2,
-          addressData.shipToAddress.city,
-          addressData.shipToAddress.state,
-          addressData.shipToAddress.country,
-          addressData.shipToAddress.zipCode,
+          {
+            value: 'ship-to',
+            title: 'Ship to address',
+            description: fullAddress,
+          },
         ]
-          .filter(Boolean)
-          .join(', ')
-      : '',
+      : [],
   };
 
   return (
@@ -66,6 +93,7 @@ const OrderPageHeader = ({
           paymentTerms={orderHeaderData.paymentTerms}
           contactDetails={orderHeaderData.contactDetails as any}
           customerNotes={orderHeaderData.customerNotes as any}
+          onAddCustomerNote={handleAddCustomerNote}
           orderNumber={orderHeaderData.orderNumber}
           orderStatus={orderHeaderData.orderStatus as any}
           orderDate={orderHeaderData.orderDate}
@@ -79,7 +107,10 @@ const OrderPageHeader = ({
             'py-[9px] px-[24px] flex items-center justify-between border-b border-border bg-[#FFFFFF]'
           }
         >
-          <DeliverToDetails data={deliverToDetailsData} />
+          <DeliverToDetails
+            data={deliverToDetailsData}
+            defaultValue={fullAddress ? 'ship-to' : undefined}
+          />
           <FulfillMethod data={defaultFulfillmentMethodData} />
         </div>
       )}

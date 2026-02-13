@@ -6,9 +6,28 @@ import {
 import TableSearchHeader from '@/components/dashboard/search/table-search-header';
 import { Button } from '@/components/ui/button';
 import { PlusIcon } from '@/assets/icons';
-import { useTabsStore, useBreadcrumbStore } from '@glen-raven/shared';
+import { useTabsStore, useBreadcrumbStore, useOrderStore } from '@glen-raven/shared';
 import { buildFlow } from '@glen-raven/shared/utils';
 import { getTabContent } from '@/utils/tabContentMap';
+
+/** Generate a unique draft order so each "Create Order" has its own cart and data */
+function createNewDraftOrder() {
+  const ts = Date.now();
+  const orderHeaderKey = `DRAFT-${ts}`;
+  const orderNo = `Y${ts.toString().slice(-9)}`;
+  const orderDate = new Date();
+  return {
+    orderHeaderKey,
+    orderNo,
+    orderDate,
+    orderStatus: 'draft' as const,
+    poNumber: '',
+    paymentTerms: 'Net 30',
+    fulfillmentMethod: 'shipping' as const,
+    documentType: '0001',
+    enterpriseCode: 'TV',
+  };
+}
 import ContactDetailsTable from '@/components/dashboard/table/contact-details-table';
 type ContactDetailsSection = {
   title: string;
@@ -26,8 +45,8 @@ const contactDetailsData: ContactDetailsSection = {
   ],
 };
 
-// Customer notes: note content as value, date as label; "+ Add More" action
-const customerNotesData = [
+// Customer notes: note content as label, date as value; "+ Add More" adds an input; arrow icon adds that text to the list
+const initialCustomerNotes: { label: string; value: string }[] = [
   {
     label:
       'Customer prefers email communication for all order updates. Avoid calling during working hours (9 AM–6 PM).',
@@ -37,67 +56,83 @@ const customerNotesData = [
     label:
       'Customer prefers email communication for all order updates. Avoid calling during working hours (9 AM–6 PM).',
     value: '12-10-2024',
-  },
-  {
-    label: '+ Add More',
-    value: '',
-    onClick: () => console.log('Add note'),
-  },
-];
-
-const orderData = {
-  customerName: 'Anya Sharma',
-  customerTags: [
-    { label: 'Trivantage +', variant: 'trivant' as const },
-    { label: 'Active', variant: 'active' as const },
-  ],
-  paymentTerms: 'Net 30',
-  orderNumber: '4445636',
-  poNumber: '#315156465',
-  orderStatus: 'confirmed',
-  orderDate: new Date('2024-05-28T10:30:00'),
-  contactDetails: contactDetailsData.details,
-  customerNotes: customerNotesData,
-  orderNotes: contactDetailsData.details,
-};
-
-const rowData = [
-  {
-    'Order ID': '#295782',
-    'Customer ID': '123457',
-    'Customer Name': 'Initech',
-    'Postal Code': '40041',
-    Address: '456 Silicon Valley',
-    'Order Total': '$350.75',
-    Status: 'Pending',
-    'Order Date': 'Nov 12, 2025 09:15 AM',
-  },
-  {
-    'Order ID': '#295783',
-    'Customer ID': '123458',
-    'Customer Name': 'Acme Corporation',
-    'Postal Code': '10001',
-    Address: '123 Business St, NYC',
-    'Order Total': '$850.00',
-    Status: 'In Transit',
-    'Order Date': 'Jan 18, 2024 02:30 PM',
-  },
-  {
-    'Order ID': '#295784',
-    'Customer ID': '123459',
-    'Customer Name': 'ABC Textiles',
-    'Postal Code': '02101',
-    Address: '789 Innovation Dr, Boston',
-    'Order Total': '$2,300.00',
-    Status: 'Delivered',
-    'Order Date': 'Jan 20, 2024 10:00 AM',
   },
 ];
 
 const BusinessContact = () => {
   const [searchValue, setSearchValue] = useState('');
-  const { tabs, activeTabId, updateTabContent } = useTabsStore();
+  const [customerNotes, setCustomerNotes] = useState(initialCustomerNotes);
+  const { tabs, activeTabId, updateTabContent, updateTabData } = useTabsStore();
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
+  const setCurrentOrder = useOrderStore(s => s.setCurrentOrder);
+
+  const addMoreNote = {
+    label: '+ Add More',
+    value: '',
+    onClick: () => {
+      // New input is added by OrderUserInfo; user types and clicks arrow to add to list
+    },
+  };
+
+  const customerNotesWithAddMore = [...customerNotes, addMoreNote];
+
+  const orderData = {
+    customerName: 'Anya Sharma',
+    customerTags: [
+      { label: 'Trivantage +', variant: 'trivant' as const },
+      { label: 'Active', variant: 'active' as const },
+    ],
+    paymentTerms: 'Net 30',
+    orderNumber: '4445636',
+    poNumber: '#315156465',
+    orderStatus: 'confirmed',
+    orderDate: new Date('2024-05-28T10:30:00'),
+    contactDetails: contactDetailsData.details,
+    customerNotes: customerNotesWithAddMore,
+    orderNotes: contactDetailsData.details,
+  };
+
+  const handleAddCustomerNote = (label: string) => {
+    const dateStr = new Date().toLocaleDateString('en-US', {
+      month: '2-digit',
+      day: '2-digit',
+      year: 'numeric',
+    });
+    setCustomerNotes(prev => [...prev, { label, value: dateStr }]);
+  };
+
+  const rowData = [
+    {
+      'Order ID': '#295782',
+      'Customer ID': '123457',
+      'Customer Name': 'Initech',
+      'Postal Code': '40041',
+      Address: '456 Silicon Valley',
+      'Order Total': '$350.75',
+      Status: 'Pending',
+      'Order Date': 'Nov 12, 2025 09:15 AM',
+    },
+    {
+      'Order ID': '#295783',
+      'Customer ID': '123458',
+      'Customer Name': 'Acme Corporation',
+      'Postal Code': '10001',
+      Address: '123 Business St, NYC',
+      'Order Total': '$850.00',
+      Status: 'In Transit',
+      'Order Date': 'Jan 18, 2024 02:30 PM',
+    },
+    {
+      'Order ID': '#295784',
+      'Customer ID': '123459',
+      'Customer Name': 'ABC Textiles',
+      'Postal Code': '02101',
+      Address: '789 Innovation Dr, Boston',
+      'Order Total': '$2,300.00',
+      Status: 'Delivered',
+      'Order Date': 'Jan 20, 2024 10:00 AM',
+    },
+  ];
 
   const discounts = [
     {
@@ -125,6 +160,7 @@ const BusinessContact = () => {
           paymentTerms={orderData.paymentTerms}
           contactDetails={orderData.contactDetails}
           customerNotes={orderData.customerNotes}
+          onAddCustomerNote={handleAddCustomerNote}
         />
         <div className="">
           <Button
@@ -132,20 +168,25 @@ const BusinessContact = () => {
             size="default"
             onClick={() => {
               const content = getTabContent('product-search-cart');
-              const draftOrderId = orderData.orderNumber;
               const tabId = activeTabId;
-              const tabTitle = `Draft Order ID #${draftOrderId}`;
               if (content && tabId) {
+                const newOrder = createNewDraftOrder();
+                setCurrentOrder(newOrder);
+                updateTabData(tabId, {
+                  OrderHeaderKey: newOrder.orderHeaderKey,
+                  OrderNo: newOrder.orderNo,
+                  OrderDate: newOrder.orderDate.toISOString(),
+                  DocumentType: newOrder.documentType,
+                  EnterpriseCode: newOrder.enterpriseCode,
+                });
+                const tabTitle = `Draft Order #${newOrder.orderNo}`;
                 const activeTab = tabs.find(t => t.id === tabId);
-
-                // Build breadcrumb from flow config
                 const baseBreadcrumb = activeTab?.breadcrumb || [];
                 const breadcrumb = buildFlow(
                   'product-search-cart',
                   { tabId },
                   baseBreadcrumb
                 );
-
                 setBreadcrumb(breadcrumb);
                 updateTabContent(tabId, content, tabTitle, breadcrumb);
               }

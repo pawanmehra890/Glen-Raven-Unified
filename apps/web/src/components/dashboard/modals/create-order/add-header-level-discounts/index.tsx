@@ -23,12 +23,15 @@ type AddHeaderLevelDiscountsModalProps = {
   open: boolean;
   onClose: () => void;
   orderHeaderKey?: string;
+  /** Called after Apply succeeds (before onClose). Use to e.g. show "Added" on the task. */
+  onSaveSuccess?: () => void;
 };
 
 const AddHeaderLevelDiscountsModal = ({
   open,
   onClose,
   orderHeaderKey = mockOrderHeaderKey,
+  onSaveSuccess,
 }: AddHeaderLevelDiscountsModalProps) => {
   const { mutateAsync: changeOrderMutateAsync } = useChangeOrder('header', {
     onError: error => console.error('Change order failed:', error),
@@ -72,6 +75,7 @@ const AddHeaderLevelDiscountsModal = ({
       },
     });
     await changeOrderMutateAsync(payload);
+    onSaveSuccess?.();
     onClose();
   };
 

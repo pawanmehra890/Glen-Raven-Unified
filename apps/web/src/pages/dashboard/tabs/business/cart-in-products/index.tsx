@@ -13,7 +13,11 @@ import CreateOrderRightBar, {
   type CreateOrderTaskItem,
 } from '@/components/dashboard/product-cards/create-order-right-bar';
 import type { OrderSummaryItem } from '@/components/dashboard/order-tracking/order-summary';
-import { useTabsStore, useOrderStore } from '@glen-raven/shared';
+import {
+  useTabsStore,
+  useOrderStore,
+  formatQuantityUS,
+} from '@glen-raven/shared';
 import { getTabContent } from '@/utils/tabContentMap';
 import {
   DocumentAddIcon,
@@ -23,6 +27,7 @@ import {
   Truck2Icon,
 } from '@/assets/icons';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import SpecialServicesModalBase from '@/components/dashboard/modals/create-order/special-services';
 import AddHeaderLevelChargesModal from '@/components/dashboard/modals/create-order/add-header-level-charges';
 import AddHeaderLevelDiscountsModal from '@/components/dashboard/modals/create-order/add-header-level-discounts';
@@ -124,19 +129,40 @@ const baseCreateOrderTasks: Omit<CreateOrderTaskItem, 'onAction'>[] = [
 ];
 
 const CartInProducts = () => {
-  const { activeTabId, updateTabContent } = useTabsStore();
+  const { activeTabId, updateTabContent, getTabData } = useTabsStore();
   const {
     currentOrder,
-    cartItems,
+    cartByOrderKey,
+    allocatedLineIdsByOrderKey,
+    chargesDoneLineIdsByOrderKey,
+    discountsDoneLineIdsByOrderKey,
+    headerTasksDoneByOrderKey,
     setAllocationLine,
-    allocatedLineIds,
-    chargesDoneLineIds,
-    discountsDoneLineIds,
     removeCartItem,
     updateCartItemQuantity,
     markLineChargesDone,
     markLineDiscountsDone,
+    markHeaderTaskDone,
   } = useOrderStore();
+
+  // Tie cart to the active tab's order so each draft shows its own cart (not currentOrder, which can lag)
+  const tabOrderKey = getTabData(activeTabId ?? '')?.OrderHeaderKey;
+  const orderKey = tabOrderKey ?? currentOrder?.orderHeaderKey ?? '';
+  const cartItems = cartByOrderKey[orderKey] ?? [];
+  const allocatedLineIds = allocatedLineIdsByOrderKey[orderKey] ?? [];
+  const chargesDoneLineIds = chargesDoneLineIdsByOrderKey[orderKey] ?? [];
+  const discountsDoneLineIds = discountsDoneLineIdsByOrderKey[orderKey] ?? [];
+  const headerTasksDone = headerTasksDoneByOrderKey[orderKey] ?? [];
+
+  const HEADER_TASK_IDS = [
+    'special-services',
+    'charges',
+    'discounts',
+    'carrier-selection',
+  ] as const;
+  const allHeaderTasksDone = HEADER_TASK_IDS.every(id =>
+    headerTasksDone.includes(id)
+  );
 
   const [editingLineId, setEditingLineId] = useState<string | null>(null);
   const [lineIdForChargesModal, setLineIdForChargesModal] = useState<
@@ -153,13 +179,13 @@ const CartInProducts = () => {
   const [showCarrierSelection, setShowCarrierSelection] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
 
-  // Transform cart items from store to CartInProductItem format
+  // Transform cart items from store to CartInProductItem format (quantity in US format e.g. 1.00)
   const displayCartItems: CartInProductItem[] = cartItems.map(item => ({
     id: item.lineId,
     title: item.itemName,
     sku: item.sku,
     color: item.color || 'N/A',
-    yardage: item.quantity,
+    yardage: formatQuantityUS(item.quantity),
     unitLabel: item.unitOfMeasure,
     imageUrl: item.imageUrl || 'https://via.placeholder.com/400x300',
     discountLabel: undefined,
@@ -189,22 +215,28 @@ const CartInProducts = () => {
     { label: 'Tax', value: `$${tax.toFixed(2)}` },
   ];
 
-  // Map base tasks to tasks with behavior (open modals)
+  // Map base tasks to tasks with behavior; show "Added" + Edit when saved, enable Next only when all done
   const createOrderTasks: CreateOrderTaskItem[] = baseCreateOrderTasks.map(
     task => {
+      const isDone = headerTasksDone.includes(task.id);
+      const base = {
+        ...task,
+        status: isDone ? 'Added' : 'Not started',
+        actionLabel: isDone ? 'Edit' : 'Add',
+      };
       if (task.id === 'special-services') {
-        return { ...task, onAction: () => setShowSpecialServices(true) };
+        return { ...base, onAction: () => setShowSpecialServices(true) };
       }
       if (task.id === 'charges') {
-        return { ...task, onAction: () => setShowHeaderCharges(true) };
+        return { ...base, onAction: () => setShowHeaderCharges(true) };
       }
       if (task.id === 'discounts') {
-        return { ...task, onAction: () => setShowHeaderDiscounts(true) };
+        return { ...base, onAction: () => setShowHeaderDiscounts(true) };
       }
       if (task.id === 'carrier-selection') {
-        return { ...task, onAction: () => setShowCarrierSelection(true) };
+        return { ...base, onAction: () => setShowCarrierSelection(true) };
       }
-      return task;
+      return base;
     }
   );
   return (
@@ -315,8 +347,14 @@ const CartInProducts = () => {
                 Cancel
               </Button>
               <Button
-                className="h-9 px-5 text-sm bg-[#4B5563] hover:bg-[#374151] text-white"
+                className={cn(
+                  'h-9 px-5 text-sm text-white disabled:opacity-50 disabled:pointer-events-none',
+                  allHeaderTasksDone
+                    ? 'bg-tertiary hover:bg-tertiary/90'
+                    : 'bg-[#4B5563] hover:bg-[#374151]'
+                )}
                 onClick={() => setShowSummary(true)}
+                disabled={!allHeaderTasksDone}
               >
                 Next
               </Button>
@@ -340,18 +378,26 @@ const CartInProducts = () => {
           <SpecialServicesModalBase
             open={showSpecialServices}
             onClose={() => setShowSpecialServices(false)}
+            orderHeaderKey={orderKey || undefined}
+            onSaveSuccess={() =>
+              markHeaderTaskDone('special-services', orderKey)
+            }
           />
         )}
         {showHeaderCharges && (
           <AddHeaderLevelChargesModal
             open={showHeaderCharges}
             onClose={() => setShowHeaderCharges(false)}
+            orderHeaderKey={orderKey || undefined}
+            onSaveSuccess={() => markHeaderTaskDone('charges', orderKey)}
           />
         )}
         {showHeaderDiscounts && (
           <AddHeaderLevelDiscountsModal
             open={showHeaderDiscounts}
             onClose={() => setShowHeaderDiscounts(false)}
+            orderHeaderKey={orderKey || undefined}
+            onSaveSuccess={() => markHeaderTaskDone('discounts', orderKey)}
           />
         )}
         {showLineCharges && (
@@ -363,7 +409,7 @@ const CartInProducts = () => {
             }}
             onSaveSuccess={() => {
               if (lineIdForChargesModal)
-                markLineChargesDone(lineIdForChargesModal);
+                markLineChargesDone(lineIdForChargesModal, orderKey);
               setShowLineCharges(false);
               setLineIdForChargesModal(null);
             }}
@@ -378,7 +424,7 @@ const CartInProducts = () => {
             }}
             onSaveSuccess={() => {
               if (lineIdForDiscountsModal)
-                markLineDiscountsDone(lineIdForDiscountsModal);
+                markLineDiscountsDone(lineIdForDiscountsModal, orderKey);
               setShowLineDiscounts(false);
               setLineIdForDiscountsModal(null);
             }}
@@ -388,6 +434,10 @@ const CartInProducts = () => {
           <SelectCarrierModal
             open={showCarrierSelection}
             onClose={() => setShowCarrierSelection(false)}
+            orderHeaderKey={orderKey || undefined}
+            onSaveSuccess={() =>
+              markHeaderTaskDone('carrier-selection', orderKey)
+            }
           />
         )}
         {showSummary && (

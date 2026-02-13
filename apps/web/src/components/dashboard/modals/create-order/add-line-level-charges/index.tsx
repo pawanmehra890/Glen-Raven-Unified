@@ -33,7 +33,8 @@ const CHARGE_CATEGORY_PAYLOAD = {
 type AddLineLevelChargesModalProps = {
   open: boolean;
   onClose: () => void;
-  /** When provided, Apply will call ChangeOrder API; otherwise mock keys are used for demo */
+  /** Called after Apply succeeds (before onClose). Use to e.g. show green dot on Charge chip. */
+  onSaveSuccess?: () => void;
   orderHeaderKey?: string;
   orderLineKey?: string;
 };
@@ -41,6 +42,7 @@ type AddLineLevelChargesModalProps = {
 const AddLineLevelChargesModal = ({
   open,
   onClose,
+  onSaveSuccess,
   orderHeaderKey = mockOrderHeaderKey,
   orderLineKey = mockOrderLineKey,
 }: AddLineLevelChargesModalProps) => {
@@ -104,6 +106,7 @@ const AddLineLevelChargesModal = ({
       },
     });
     await changeOrderMutateAsync(payload);
+    onSaveSuccess?.();
     onClose();
   };
 

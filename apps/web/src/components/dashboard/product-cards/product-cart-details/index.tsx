@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import Divider from '@/components/divider';
 import { PlusIcon } from '@/assets/icons';
@@ -30,7 +30,7 @@ export type OrderProductDetailProps = {
   unitLabel?: string;
   actionChips?: string[];
   /** Optional handler for primary "Add to Cart" action */
-  onAddToCart?: () => void;
+  onAddToCart?: (quantity: string) => void;
   /** Loading state for Add to Cart button */
   isAddingToCart?: boolean;
 };
@@ -125,13 +125,34 @@ const PriceDisplay: React.FC<PriceDisplayProps> = ({
   </div>
 );
 
+const MIN_QTY = 0.1;
+
 const QuantityAndActions: React.FC<{
   unitLabel?: string;
   showButton?: boolean;
-  onAddToCart?: () => void;
+  onAddToCart?: (quantity: string) => void;
   isLoading?: boolean;
-}> = ({ unitLabel = 'Yard', showButton = true, onAddToCart, isLoading = false }) => {
-  const [qty, setQty] = useState('1.2');
+  value?: string; // Initial/default quantity value
+}> = ({ unitLabel = 'Yard', showButton = true, onAddToCart, isLoading = false, value }) => {
+  const [qty, setQty] = useState(value || '1');
+  const [error, setError] = useState<string | null>(null);
+  
+  // Update qty when value prop changes (for cart items)
+  useEffect(() => {
+    if (value !== undefined) {
+      setQty(value);
+    }
+  }, [value]);
+
+  const handleAddToCartClick = () => {
+    const num = parseFloat(qty);
+    if (Number.isNaN(num) || num < MIN_QTY) {
+      setError(`Quantity must be at least ${MIN_QTY}`);
+      return;
+    }
+    setError(null);
+    onAddToCart?.(String(num));
+  };
 
   return (
     <div className="flex items-center gap-3">
@@ -142,17 +163,18 @@ const QuantityAndActions: React.FC<{
       >
         <Input
           type="number"
-          min={0}
+          min={MIN_QTY}
           step={0.1}
           value={qty}
           onChange={e => {
             e.stopPropagation();
             setQty(e.target.value);
+            setError(null);
           }}
           onClick={e => e.stopPropagation()}
           onFocus={e => e.stopPropagation()}
           onMouseDown={e => e.stopPropagation()}
-          className={cn('w-[80px] h-9 rounded-none border-0  rounded-l-md')}
+          className={cn('w-[80px] h-9 rounded-none border-0  rounded-l-md', error && 'border-red-500')}
         />
         <div
           className="h-9 min-w-[44px] font-regular text-center  flex justify-center items-center bg-[#E4E4E7] text-[13px] text-foreground-default rounded-r-md border-l border-input-border"
@@ -161,11 +183,14 @@ const QuantityAndActions: React.FC<{
           {unitLabel}
         </div>
       </div>
+      {error && (
+        <span className="text-[11px] text-red-600">{error}</span>
+      )}
       {showButton && (
         <AddToCartButton
           onClick={e => {
             e?.stopPropagation();
-            onAddToCart?.();
+            handleAddToCartClick();
           }}
           isLoading={isLoading}
           className="rounded-md h-[36px] bg-tertiary hover:bg-tertiary/90 text-white"
@@ -207,6 +232,8 @@ const SidemarkList: React.FC<{ sidemarks: SidemarkItem[] }> = ({
   );
 };
 
+const DESCRIPTION_TRUNCATE_LENGTH = 100;
+
 const OrderProductDetail: React.FC<OrderProductDetailProps> = ({
   title,
   sku,
@@ -222,6 +249,12 @@ const OrderProductDetail: React.FC<OrderProductDetailProps> = ({
   onAddToCart,
   isAddingToCart = false,
 }) => {
+  const [showFullDescription, setShowFullDescription] = useState(false);
+  const isLong = description.length > DESCRIPTION_TRUNCATE_LENGTH;
+  const displayDescription = isLong && !showFullDescription
+    ? `${description.slice(0, DESCRIPTION_TRUNCATE_LENGTH).trim()}…`
+    : description;
+
   return (
     <div className="flex flex-col lg:flex-row gap-6 py-2 ">
       <ImageGallery mainImage={mainImage} thumbnails={thumbnails} />
@@ -237,13 +270,19 @@ const OrderProductDetail: React.FC<OrderProductDetailProps> = ({
             </p>
           )}
           <p className="text-[13px] text-foreground-default leading-relaxed mt-2">
-            {description}{' '}
-            <button
-              type="button"
-              className="text-black text-[13px] font-medium hover:underline"
-            >
-              ...read more
-            </button>
+            {displayDescription}
+            {isLong && (
+              <>
+                {' '}
+                <button
+                  type="button"
+                  className="text-black text-[13px] font-medium hover:underline"
+                  onClick={() => setShowFullDescription((v) => !v)}
+                >
+                  {showFullDescription ? 'read less' : '...read more'}
+                </button>
+              </>
+            )}
           </p>
           {sidemarks && sidemarks.length > 0 && (
             <SidemarkList sidemarks={sidemarks} />

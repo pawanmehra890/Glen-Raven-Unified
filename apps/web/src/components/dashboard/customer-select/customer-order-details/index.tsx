@@ -22,7 +22,7 @@ const CustomerOrderDetails = () => {
 
   const orderInfoData: OrderInfoData = {
     orderNumber: 'Y105224646',
-    orderStatus: tabData.DraftOrderFlag === 'Y' ? 'pending' : 'confirmed',
+    orderStatus: tabData.DraftOrderFlag === 'Y' ? 'inactive' : 'confirmed',
     orderDate: new Date(tabData.OrderDate),
     orderNotes: [
       {

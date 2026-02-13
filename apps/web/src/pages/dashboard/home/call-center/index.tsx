@@ -11,7 +11,7 @@ import {
   LogoutIcon,
 } from '@/assets/icons/index';
 import { getTabContent } from '@/utils/tabContentMap';
-import { useBreadcrumbStore, useTabsStore } from '@glen-raven/shared';
+import { useBreadcrumbStore, useTabsStore, useOrderStore } from '@glen-raven/shared';
 import { buildFlow } from '@glen-raven/shared/utils';
 import SearchCommand from '@/components/dashboard/search/search-command';
 
@@ -125,6 +125,7 @@ const dummyCustomers = [
 const CallCenterPersona = () => {
   const { addTab } = useTabsStore();
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
+  const { setCurrentOrder } = useOrderStore();
 
   const { mutate: createDraftOrder, isSubmitting: isCreatingDraftOrder } =
     useCreateDraftOrder({
@@ -134,9 +135,24 @@ const CallCenterPersona = () => {
         const tabId = `draft-order-${response.Order.OrderNo}`;
         const tabContent = getTabContent(tabId);
 
+        // Sync current order in global store so business tabs see same Order ID
+        setCurrentOrder({
+          orderHeaderKey: response.Order.OrderHeaderKey,
+          orderNo: response.Order.OrderNo,
+          orderDate: response.Order.OrderDate
+            ? new Date(response.Order.OrderDate)
+            : new Date(),
+          orderStatus: 'draft',
+          poNumber: response.Order.CustomerPONo || '',
+          paymentTerms: 'Net 30',
+          fulfillmentMethod: 'shipping',
+          documentType: response.Order.DocumentType,
+          enterpriseCode: response.Order.EnterpriseCode,
+        });
+
         addTab({
           id: tabId,
-          title: `Draft Order ID #${response.Order.OrderNo}`,
+          title: `Draft Order ID #Y105224646`,
           content: tabContent || undefined,
           data: {
             DraftOrderFlag: response.Order.DraftOrderFlag,

@@ -1,11 +1,5 @@
 import { useState } from 'react';
-import { OrderHeader } from '@/components/dashboard/order-tracking';
-import DeliverToDetails, {
-  type DeliverToDetailsData,
-} from '@/components/dashboard/customer-select/deliver-to-details';
-import FulfillMethod, {
-  type FulfillmentMethodData,
-} from '@/components/dashboard/customer-select/fullfill-method';
+import { OrderPageHeader } from '@/components/dashboard/order-tracking';
 import SearchCommand from '@/components/dashboard/search/search-command';
 import {
   ProductSearchCommandCard,
@@ -27,7 +21,6 @@ import {
   DollarIcon,
   DiscountIcon,
   Truck2Icon,
-  PencilIcon,
 } from '@/assets/icons';
 import { Button } from '@/components/ui/button';
 import SpecialServicesModalBase from '@/components/dashboard/modals/create-order/special-services';
@@ -37,27 +30,6 @@ import AddLineLevelChargesModal from '@/components/dashboard/modals/create-order
 import AddLineLevelDiscountsModal from '@/components/dashboard/modals/create-order/add-line-level-discounts';
 import SelectCarrierModal from '@/components/dashboard/modals/create-order/select-carrier';
 import SummaryModal from '@/components/dashboard/modals/create-order/summary';
-const defaultFulfillmentMethodData: FulfillmentMethodData = {
-  label: 'Update Fulfillment Method',
-  options: [
-    {
-      value: 'shipping',
-      title: 'Shipping',
-      description: 'Ship directly to the customer’s saved address',
-    },
-    {
-      value: 'pickup',
-      title: 'Pickup',
-      description: 'Customer will pickup from a local store',
-    },
-    {
-      value: 'dropship',
-      title: 'Request Dropship from Vendor',
-      description: 'Ship directly from vendor to customer',
-    },
-  ],
-};
-const fulfillMethodData: FulfillmentMethodData = defaultFulfillmentMethodData;
 
 const productDetail: OrderProductDetailProps = {
   title: 'Sunbrella® Fusion Upholstery',
@@ -153,8 +125,22 @@ const baseCreateOrderTasks: Omit<CreateOrderTaskItem, 'onAction'>[] = [
 
 const CartInProducts = () => {
   const { activeTabId, updateTabContent } = useTabsStore();
-  const { currentOrder, customerData, addressData, cartItems } = useOrderStore();
-  
+  const {
+    currentOrder,
+    cartItems,
+    setAllocationLine,
+    allocatedLineIds,
+    chargesDoneLineIds,
+    discountsDoneLineIds,
+    removeCartItem,
+    updateCartItemQuantity,
+    markLineChargesDone,
+    markLineDiscountsDone,
+  } = useOrderStore();
+
+  const [editingLineId, setEditingLineId] = useState<string | null>(null);
+  const [lineIdForChargesModal, setLineIdForChargesModal] = useState<string | null>(null);
+  const [lineIdForDiscountsModal, setLineIdForDiscountsModal] = useState<string | null>(null);
   const [showSpecialServices, setShowSpecialServices] = useState(false);
   const [showHeaderCharges, setShowHeaderCharges] = useState(false);
   const [showHeaderDiscounts, setShowHeaderDiscounts] = useState(false);
@@ -162,27 +148,6 @@ const CartInProducts = () => {
   const [showLineDiscounts, setShowLineDiscounts] = useState(false);
   const [showCarrierSelection, setShowCarrierSelection] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
-
-  // Prepare dynamic order header data from store
-  const orderHeaderData = {
-    customerName: customerData?.customerName || 'Guest Customer',
-    customerTags: customerData?.customerTags || [{ label: 'Active', variant: 'active' as const }],
-    paymentTerms: currentOrder?.paymentTerms || 'Net 30',
-    orderNumber: currentOrder?.orderNo || 'Draft',
-    poNumber: currentOrder?.poNumber || 'N/A',
-    orderStatus: currentOrder?.orderStatus || 'draft',
-    orderDate: currentOrder?.orderDate || new Date(),
-    contactDetails: customerData?.contactDetails || [],
-    customerNotes: customerData?.customerNotes || [],
-    orderNotes: customerData?.contactDetails || [],
-  };
-
-  // Prepare deliver to data from store
-  const deliverToDetailsData: DeliverToDetailsData = {
-    address: addressData?.shipToAddress
-      ? `${addressData.shipToAddress.addressLine1}${addressData.shipToAddress.addressLine2 ? ', ' + addressData.shipToAddress.addressLine2 : ''}, ${addressData.shipToAddress.city}, ${addressData.shipToAddress.state}, ${addressData.shipToAddress.country}, ${addressData.shipToAddress.zipCode}`
-      : '123, Street Wall, Bay Wood, New York, DC, USA, 10001',
-  };
 
   // Transform cart items from store to CartInProductItem format
   const displayCartItems: CartInProductItem[] = cartItems.map((item) => ({
@@ -210,7 +175,6 @@ const CartInProducts = () => {
   const subtotal = cartItems.reduce((sum, item) => sum + parseFloat(item.lineTotal), 0);
   const freight = 40.00; // Static for now
   const tax = subtotal * 0.08; // 8% tax
-  const grandTotal = subtotal + freight + tax;
 
   const orderSummaryItems: OrderSummaryItem[] = [
     { label: 'Subtotal', value: `$${subtotal.toFixed(2)}` },
@@ -239,29 +203,11 @@ const CartInProducts = () => {
   return (
     <>
       <div className="w-full min-h-screen bg-splashbg flex flex-col">
-        {/* Header Section */}
-
-        <OrderHeader
-          customerName={orderHeaderData.customerName}
-          customerTags={orderHeaderData.customerTags}
-          poNumber={orderHeaderData.poNumber}
-          paymentTerms={orderHeaderData.paymentTerms}
-          contactDetails={orderHeaderData.contactDetails}
-          customerNotes={orderHeaderData.customerNotes}
-          orderNumber={orderHeaderData.orderNumber}
-          orderStatus={orderHeaderData.orderStatus as any}
-          orderDate={orderHeaderData.orderDate}
-          orderNotes={orderHeaderData.orderNotes}
-        />
+        <OrderPageHeader />
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] h-[calc(100vh-120px)]">
-          {/* Left column: Deliver to + content + sticky footer */}
+          {/* Left column: content + sticky footer */}
           <div className="flex flex-col overflow-hidden">
             <div className="flex-1 overflow-y-auto">
-              <div className="py-[9px] px-[24px] flex items-center justify-between border-b border-border bg-white">
-                <DeliverToDetails data={deliverToDetailsData} />
-                <FulfillMethod data={fulfillMethodData} />
-              </div>
-
               {/* Search command + popover results */}
               <div className="px-[24px] py-4 flex bg-white">
                 <div className="w-full max-w-[550px]">
@@ -308,18 +254,43 @@ const CartInProducts = () => {
                   <CartInProduct
                     key={item.id}
                     item={item}
+                    allocationDone={allocatedLineIds.includes(item.id)}
+                    chargesDone={chargesDoneLineIds.includes(item.id)}
+                    discountsDone={discountsDoneLineIds.includes(item.id)}
+                    onDelete={(i) => removeCartItem(i.id)}
+                    onEdit={(i) => setEditingLineId(i.id)}
+                    isEditing={editingLineId === item.id}
+                    onSaveQuantity={(lineId, newQty) => {
+                      updateCartItemQuantity(lineId, newQty);
+                      setEditingLineId(null);
+                    }}
+                    onCancelEdit={() => setEditingLineId(null)}
                     onChipClick={label => {
                       if (label === 'Allocation') {
-                        const tabId = activeTabId;
-                        const content = getTabContent('allocation');
-                        if (tabId && content) {
-                          updateTabContent(tabId, content);
+                        const cartLine = cartItems.find(c => c.lineId === item.id);
+                        if (cartLine) {
+                          setAllocationLine({
+                            orderLineKey: cartLine.orderLineKey ?? cartLine.lineId,
+                            lineId: cartLine.lineId,
+                            itemId: cartLine.itemId,
+                            quantity: cartLine.quantity,
+                            shipNode: cartLine.shipNode || 'TE',
+                            unitOfMeasure: cartLine.unitOfMeasure || 'YD',
+                            orderedQty: cartLine.quantity,
+                          });
+                          const tabId = activeTabId;
+                          const content = getTabContent('allocation');
+                          if (tabId && content) {
+                            updateTabContent(tabId, content);
+                          }
                         }
                       }
                       if (label === 'Charge') {
+                        setLineIdForChargesModal(item.id);
                         setShowLineCharges(true);
                       }
                       if (label === 'Discounts') {
+                        setLineIdForDiscountsModal(item.id);
                         setShowLineDiscounts(true);
                       }
                     }}
@@ -348,7 +319,7 @@ const CartInProducts = () => {
             summaryTotal="$300.56"
             tasks={createOrderTasks}
             orderDetails={{
-              payment: orderHeaderData.paymentTerms,
+              payment: currentOrder?.paymentTerms ?? 'Net 30',
               paymentAccount: 'Corporate Gear',
             }}
           />
@@ -376,13 +347,29 @@ const CartInProducts = () => {
         {showLineCharges && (
           <AddLineLevelChargesModal
             open={showLineCharges}
-            onClose={() => setShowLineCharges(false)}
+            onClose={() => {
+              setShowLineCharges(false);
+              setLineIdForChargesModal(null);
+            }}
+            onSaveSuccess={() => {
+              if (lineIdForChargesModal) markLineChargesDone(lineIdForChargesModal);
+              setShowLineCharges(false);
+              setLineIdForChargesModal(null);
+            }}
           />
         )}
         {showLineDiscounts && (
           <AddLineLevelDiscountsModal
             open={showLineDiscounts}
-            onClose={() => setShowLineDiscounts(false)}
+            onClose={() => {
+              setShowLineDiscounts(false);
+              setLineIdForDiscountsModal(null);
+            }}
+            onSaveSuccess={() => {
+              if (lineIdForDiscountsModal) markLineDiscountsDone(lineIdForDiscountsModal);
+              setShowLineDiscounts(false);
+              setLineIdForDiscountsModal(null);
+            }}
           />
         )}
         {showCarrierSelection && (

@@ -31,7 +31,7 @@ const DeliverToDetails = ({
         className="shrink-0 p-0.5 rounded hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-tertiary"
         aria-label="Select delivery address"
       >
-        <ChevronDownIcon width={8} height={8} color="#6B7280" />
+        {/* <ChevronDownIcon width={8} height={8} color="#6B7280" /> */}
       </button>
     </div>
   );

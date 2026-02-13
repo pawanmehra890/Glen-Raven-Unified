@@ -73,6 +73,9 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   const { activeTabId, updateTabContent } = useTabsStore();
   const { currentOrder, customerData, addressData, addCartItem } = useOrderStore();
   
+  // State to store user-entered quantity
+  const [userQuantity, setUserQuantity] = useState<string>('2');
+  
   // State to store intermediate API data
   const [currentProductData, setCurrentProductData] = useState<{
     itemId: string;
@@ -102,7 +105,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
         
         setCurrentProductData({
           itemId: productId,
-          quantity: '2', // Default quantity from search
+          quantity: userQuantity, // Use user-entered quantity
           tagNumber,
           shipNode,
           batchNo,
@@ -130,7 +133,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                 ProductClass: 'A',
                 ReqEndDate: '',
                 ReqStartDate: '',
-                RequiredQty: '2',
+                RequiredQty: userQuantity,
                 ShipNode: shipNode,
                 UnitOfMeasure: unitLabel,
                 Tag: {
@@ -161,7 +164,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
           DocumentType: '0001',
           OrderLines: {
             OrderLine: [{
-              OrderedQty: currentProductData?.quantity || '2',
+              OrderedQty: currentProductData?.quantity || userQuantity,
               DeliveryMethod: 'SHP',
               ShipNode: currentProductData?.shipNode || 'TE',
               Item: {
@@ -175,7 +178,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                 OrderLineReservation: [{
                   ReservationID: '',
                   TagNumber: currentProductData?.tagNumber || '',
-                  Quantity: currentProductData?.quantity || '2',
+                  Quantity: currentProductData?.quantity || userQuantity,
                 }],
               },
             }],
@@ -232,8 +235,13 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
 
   const isAddingToCart = isGettingFulfillment || isReserving || isAddingLineItem;
 
-  const handleAddToCart = () => {
-
+  const handleAddToCart = (quantity: string) => {
+    console.log('🛒 [SEARCH CARD] ADD TO CART CLICKED with quantity:', quantity);
+    console.log('📋 Current Order:', currentOrder);
+    console.log('👤 Customer Data:', customerData);
+    
+    // Store the user-entered quantity
+    setUserQuantity(quantity);
     
     if (!currentOrder?.orderHeaderKey) {
       console.error('❌ No order found!');
@@ -264,7 +272,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
           ProductClass: 'A',
           ReqEndDate: '',
           ReqStartDate: '',
-          RequiredQty: '2',
+          RequiredQty: quantity,
           ShipNode: '',
           UnitOfMeasure: unitLabel,
         }],

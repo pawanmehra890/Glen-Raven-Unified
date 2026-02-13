@@ -1,11 +1,5 @@
 import { useState, useEffect } from 'react';
-import { OrderHeader } from '@/components/dashboard/order-tracking';
-import DeliverToDetails, {
-  type DeliverToDetailsData,
-} from '@/components/dashboard/customer-select/deliver-to-details';
-import FulfillMethod, {
-  type FulfillmentMethodData,
-} from '@/components/dashboard/customer-select/fullfill-method';
+import { OrderPageHeader } from '@/components/dashboard/order-tracking';
 import SearchCommand from '@/components/dashboard/search/search-command';
 import {
   ProductSearchCommandCard,
@@ -16,31 +10,9 @@ import { useTabsStore, useOrderStore } from '@glen-raven/shared';
 import { useGetCompleteItemList } from '@glen-raven/shared/hooks/orders';
 import { getTabContent } from '@/utils/tabContentMap';
 
-const defaultFulfillmentMethodData: FulfillmentMethodData = {
-  label: 'Update Fulfillment Method',
-  options: [
-    {
-      value: 'shipping',
-      title: 'Shipping',
-      description: 'Ship directly to the customer’s saved address',
-    },
-    {
-      value: 'pickup',
-      title: 'Pickup',
-      description: 'Customer will pickup from a local store',
-    },
-    {
-      value: 'dropship',
-      title: 'Request Dropship from Vendor',
-      description: 'Ship directly from vendor to customer',
-    },
-  ],
-};
-const fulfillMethodData: FulfillmentMethodData = defaultFulfillmentMethodData;
-
 const ProductSearchCart = () => {
   const { activeTabId, updateTabContent } = useTabsStore();
-  const { currentOrder, customerData, addressData } = useOrderStore();
+  const { customerData } = useOrderStore();
   const [productList, setProductList] = useState<ProductSearchItem[]>([]);
 
   // API hook for fetching products
@@ -111,52 +83,10 @@ const ProductSearchCart = () => {
     });
   }, [customerData?.customerId]); // Fetch when customer changes
 
-  // Prepare data for OrderHeader from store (or fallback to defaults)
-  const orderHeaderData = {
-    customerName: customerData?.customerName || 'Guest Customer',
-    customerTags: customerData?.customerTags || [
-      { label: 'Active', variant: 'active' as const },
-    ],
-    paymentTerms: currentOrder?.paymentTerms || 'Net 30',
-    orderNumber: currentOrder?.orderNo || 'Draft',
-    poNumber: currentOrder?.poNumber || 'N/A',
-    orderStatus: currentOrder?.orderStatus || 'draft',
-    orderDate: currentOrder?.orderDate || new Date(),
-    contactDetails: customerData?.contactDetails || [],
-    customerNotes: customerData?.customerNotes || [],
-    orderNotes: customerData?.contactDetails || [],
-  };
-
-  // Prepare deliver to data from store
-  const deliverToDetailsData: DeliverToDetailsData = {
-    address: addressData?.shipToAddress
-      ? `${addressData.shipToAddress.addressLine1}${addressData.shipToAddress.addressLine2 ? ', ' + addressData.shipToAddress.addressLine2 : ''}, ${addressData.shipToAddress.city}, ${addressData.shipToAddress.state}, ${addressData.shipToAddress.country}, ${addressData.shipToAddress.zipCode}`
-      : '123, Street Wall, Bay Wood, New York, DC, USA, 10001', // Default fallback
-  };
-
   return (
     <>
       <div className="w-full min-h-screen bg-splashbg flex flex-col">
-        {/* Header Section */}
-
-        <OrderHeader
-          customerName={orderHeaderData.customerName}
-          customerTags={orderHeaderData.customerTags}
-          poNumber={orderHeaderData.poNumber}
-          paymentTerms={orderHeaderData.paymentTerms}
-          contactDetails={orderHeaderData.contactDetails}
-          customerNotes={orderHeaderData.customerNotes}
-          orderNumber={orderHeaderData.orderNumber}
-          orderStatus={orderHeaderData.orderStatus as any}
-          orderDate={orderHeaderData.orderDate}
-          orderNotes={orderHeaderData.orderNotes}
-        />
-
-        {/* Deliver to + fulfillment */}
-        <div className="py-[9px] px-[24px] flex items-center justify-between border-b border-border">
-          <DeliverToDetails data={deliverToDetailsData} />
-          <FulfillMethod data={fulfillMethodData} />
-        </div>
+        <OrderPageHeader />
 
         {/* Search command + popover results */}
         <div className="px-[24px] py-4 flex ">

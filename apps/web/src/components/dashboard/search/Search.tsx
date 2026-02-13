@@ -56,6 +56,7 @@ const Search = ({
           onChange={handleInputChange}
           placeholder={placeholder}
           className={buttonInside ? 'h-12 pl-20' : 'flex-1 h-12'}
+          autoComplete="off"
         />
         {!buttonInside && (
           <Button

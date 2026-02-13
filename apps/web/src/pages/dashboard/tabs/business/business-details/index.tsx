@@ -192,7 +192,7 @@ const BusinessDetails = () => {
           iconBg={orderData.iconBg}
         />
         <div className="">
-          <Button
+          {/* <Button
             variant="tertiary"
             size="default"
             onClick={() => console.log('Create Order')}
@@ -200,7 +200,7 @@ const BusinessDetails = () => {
           >
             Create Order
             <PlusIcon className="w-4 h-4" />
-          </Button>
+          </Button> */}
         </div>
       </div>
 

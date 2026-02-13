@@ -356,7 +356,6 @@ const CallCenterPersona = () => {
               placeholder="Enter name, email, phone..."
               title="Customer Search"
               emptyMessage="Start typing to search..."
-              groupHeading="Suggested"
             />
           </div>
         </div>
@@ -368,15 +367,15 @@ const CallCenterPersona = () => {
           <SavedSearches />
         </div>
 
-        <div className="flex items-center flex-wrap gap-3">
-          {/* <PaymentModal   open={true} onClose={() => {}} /> */}
+        {/* <div className="flex items-center flex-wrap gap-3">
+          <PaymentModal   open={true} onClose={() => {}} />
           <CallPickUpSuccessModal />
-          {/* <DropshipSuccessModal /> */}
+          <DropshipSuccessModal />
           <ChargesModal />
           <SelectLevelOfServiceModal onClose={() => {}} />
           <ManageInstructionsModal />
           <ChooseItemsToCancelModal />
-        </div>
+        </div> */}
       </div>
     </>
   );

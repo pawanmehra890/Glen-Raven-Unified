@@ -8,8 +8,25 @@ import FulfillMethod, {
   type FulfillmentMethodData,
 } from '@/components/dashboard/customer-select/fullfill-method';
 
-const emptyDeliverTo: DeliverToDetailsData = {
-  address: '',
+const defaultDeliverToData: DeliverToDetailsData = {
+  label: 'Deliver To',
+  options: [
+    {
+      value: 'main',
+      title: 'Main address',
+      description: '123 Commerce St, Kansas City, MO 64105, US',
+    },
+    {
+      value: 'warehouse',
+      title: 'Warehouse',
+      description: '456 Industrial Blvd, St. Louis, MO 63101, US',
+    },
+    {
+      value: 'alternate',
+      title: 'Alternate / Bill-to',
+      description: '789 Office Park Dr, Springfield, MO 65802, US',
+    },
+  ],
 };
 
 const defaultFulfillmentMethodData: FulfillmentMethodData = {
@@ -46,7 +63,7 @@ const CreateOrder = () => {
 
         {/* Second row: deliver to + fulfillment method */}
         <div className="py-[9px] px-[24px] flex items-center justify-between border-b border-border">
-          <DeliverToDetails data={emptyDeliverTo} />
+          <DeliverToDetails data={defaultDeliverToData} defaultValue="main" />
           <FulfillMethod data={fulfillMethodData} />
         </div>
 

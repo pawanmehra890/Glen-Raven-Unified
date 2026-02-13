@@ -137,11 +137,13 @@ interface OrderStoreState {
 
   // Update specific fields
   updateOrderStatus: (status: CurrentOrderData['orderStatus']) => void;
-  updateFulfillmentMethod: (method: CurrentOrderData['fulfillmentMethod']) => void;
+  updateFulfillmentMethod: (
+    method: CurrentOrderData['fulfillmentMethod']
+  ) => void;
   updatePONumber: (poNumber: string) => void;
 }
 
-export const useOrderStore = create<OrderStoreState>((set) => ({
+export const useOrderStore = create<OrderStoreState>(set => ({
   currentOrder: null,
   customerData: null,
   addressData: null,
@@ -271,15 +273,15 @@ export const useOrderStore = create<OrderStoreState>((set) => ({
         : null,
     })),
 
-  updateFulfillmentMethod: (method) =>
-    set((state) => ({
+  updateFulfillmentMethod: method =>
+    set(state => ({
       currentOrder: state.currentOrder
         ? { ...state.currentOrder, fulfillmentMethod: method }
         : null,
     })),
 
-  updatePONumber: (poNumber) =>
-    set((state) => ({
+  updatePONumber: poNumber =>
+    set(state => ({
       currentOrder: state.currentOrder
         ? { ...state.currentOrder, poNumber }
         : null,

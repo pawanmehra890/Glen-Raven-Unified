@@ -20,8 +20,8 @@ import {
   type ProductSearchItem,
 } from '@/components/dashboard/product-cards/product-search-card';
 import { DocumentAddIcon } from '@/assets/icons';
-import { 
-  useTabsStore, 
+import {
+  useTabsStore,
   useOrderStore,
   useGetFulfillmentOptionsWrapperService,
   useReserveAvailableInventoryEx,
@@ -33,6 +33,8 @@ import {
   useGetCompleteItemList,
 } from '@glen-raven/shared';
 import { getTabContent } from '@/utils/tabContentMap';
+import { Button } from '@/components/ui/button';
+import { ChevronLeft } from 'lucide-react';
 
 // REMOVED: Unused type
 
@@ -65,7 +67,6 @@ const productDetail = {
   currentPriceRange: '$110.56 – $129.99',
   unitLabel: 'Yard',
 };
-
 
 const discountedRemnantsData: DiscountedRemnantItem[] = [
   {
@@ -319,7 +320,8 @@ const productAccordionData: AccordionItemType[] = [
 
 const SearchProduct = () => {
   const { activeTabId, updateTabContent } = useTabsStore();
-  const { currentOrder, customerData, addressData, addCartItem } = useOrderStore();
+  const { currentOrder, customerData, addressData, addCartItem } =
+    useOrderStore();
   const [productList, setProductList] = useState<ProductSearchItem[]>([]);
   // const [isLoadingProducts, setIsLoadingProducts] = useState(false);
 
@@ -336,26 +338,30 @@ const SearchProduct = () => {
   } | null>(null);
 
   // API Hooks
-  const { mutate: getFulfillmentOptions, isSubmitting: isGettingFulfillment } = 
+  const { mutate: getFulfillmentOptions, isSubmitting: isGettingFulfillment } =
     useGetFulfillmentOptionsWrapperService({
-      onSuccess: (fulfillmentResponse: GetFulfillmentOptionsWrapperServiceResponse, variables: GetFulfillmentOptionsWrapperServicePayload) => {
+      onSuccess: (
+        fulfillmentResponse: GetFulfillmentOptionsWrapperServiceResponse,
+        variables: GetFulfillmentOptionsWrapperServicePayload
+      ) => {
         console.log('✅ STEP 4.2 SUCCESS: Got fulfillment options');
         console.log('📥 Fulfillment Response:', fulfillmentResponse);
-        
+
         // Get quantity from the payload we sent (avoids stale state)
-        const requestedQty = variables?.PromiseLines?.PromiseLine?.[0]?.RequiredQty || userQuantity;
-        
+        const requestedQty =
+          variables?.PromiseLines?.PromiseLine?.[0]?.RequiredQty ||
+          userQuantity;
+
         // Extract TagNumber and ShipNode from response
         const promiseLine = fulfillmentResponse.PromiseLines?.PromiseLine?.[0];
         const option = promiseLine?.Options?.Option?.[0]; // First option (PICK)
         const assignment = option?.Assignments?.Assignment?.[0];
         const supply = assignment?.Supplies?.Supply;
-        
+
         const tagNumber = supply?.TagNumber;
         const shipNode = supply?.ShipNode;
         const batchNo = supply?.Tag?.BatchNo;
-        
-  
+
         // Store this data for later use (use requestedQty from payload, not stale state)
         setCurrentProductData({
           itemId: '721755',
@@ -364,7 +370,7 @@ const SearchProduct = () => {
           shipNode,
           batchNo,
         });
-        
+
         // Now call Reserve API with TagNumber
         if (tagNumber && shipNode) {
           reserveInventory({
@@ -382,23 +388,25 @@ const SearchProduct = () => {
               State: addressData?.shipToAddress?.state || 'MO',
             },
             PromiseLines: {
-              PromiseLine: [{
-                ItemID: '721755', // From selected product
-                LineId: '1',
-                ProductClass: 'A',
-                ReqEndDate: '',
-                ReqStartDate: '',
-                RequiredQty: requestedQty,
-                ShipNode: shipNode,
-                UnitOfMeasure: 'YD',
-                Tag: {
-                  BatchNo: tagNumber,
-                  LotAttribute1: 'N',
-                  LotNumber: '',
-                  RevisionNo: 'Y',
-                  TagNumber: tagNumber,
+              PromiseLine: [
+                {
+                  ItemID: '721755', // From selected product
+                  LineId: '1',
+                  ProductClass: 'A',
+                  ReqEndDate: '',
+                  ReqStartDate: '',
+                  RequiredQty: requestedQty,
+                  ShipNode: shipNode,
+                  UnitOfMeasure: 'YD',
+                  Tag: {
+                    BatchNo: tagNumber,
+                    LotAttribute1: 'N',
+                    LotNumber: '',
+                    RevisionNo: 'Y',
+                    TagNumber: tagNumber,
+                  },
                 },
-              }],
+              ],
             },
           });
         }
@@ -408,12 +416,12 @@ const SearchProduct = () => {
       },
     });
 
-  const { mutate: reserveInventory, isSubmitting: isReserving } = 
+  const { mutate: reserveInventory, isSubmitting: isReserving } =
     useReserveAvailableInventoryEx({
       onSuccess: (reserveResponse: ReserveAvailableInventoryExResponse) => {
         console.log('✅ STEP 4.3 SUCCESS: Inventory reserved');
         console.log('📥 Reserve Response:', reserveResponse);
-        
+
         // Now add line item to order using modifyFulfillmentOptions
         addLineItem({
           BillToID: customerData?.customerId || '',
@@ -429,45 +437,53 @@ const SearchProduct = () => {
           ShipNode: '',
           ValidateItems: 'Y',
           OrderLines: {
-            OrderLine: [{
-              DeliveryMethod: 'SHP',
-              OrderedQty: currentProductData?.quantity || userQuantity,
-              ReqShipDate: '',
-              ShipNode: currentProductData?.shipNode || 'TE',
-              TransactionalLineId: '1',
-              ValidateItem: 'N',
-              OrderLineReservations: {
-                Reset: 'Y',
-                OrderLineReservation: [{
-                  BatchNo: reserveResponse.PromiseLines?.PromiseLine?.[0]?.TagNumber || '',
-                  ItemID: '721755',
-                  LotAttribute1: 'N',
-                  LotNumber: '',
-                  Node: currentProductData?.shipNode || 'TE',
-                  ProductClass: 'A',
-                  Quantity: currentProductData?.quantity || userQuantity,
-                  RequestedReservationDate: '',
-                  ReservationID: `${currentOrder?.orderHeaderKey}_1`,
-                  RevisionNo: 'Y',
-                  TagNumber: reserveResponse.PromiseLines?.PromiseLine?.[0]?.TagNumber || '',
-                  UnitOfMeasure: 'YD',
-                }],
-              },
-              OrderLineTranQuantity: {
+            OrderLine: [
+              {
+                DeliveryMethod: 'SHP',
                 OrderedQty: currentProductData?.quantity || userQuantity,
+                ReqShipDate: '',
+                ShipNode: currentProductData?.shipNode || 'TE',
+                TransactionalLineId: '1',
+                ValidateItem: 'N',
+                OrderLineReservations: {
+                  Reset: 'Y',
+                  OrderLineReservation: [
+                    {
+                      BatchNo:
+                        reserveResponse.PromiseLines?.PromiseLine?.[0]
+                          ?.TagNumber || '',
+                      ItemID: '721755',
+                      LotAttribute1: 'N',
+                      LotNumber: '',
+                      Node: currentProductData?.shipNode || 'TE',
+                      ProductClass: 'A',
+                      Quantity: currentProductData?.quantity || userQuantity,
+                      RequestedReservationDate: '',
+                      ReservationID: `${currentOrder?.orderHeaderKey}_1`,
+                      RevisionNo: 'Y',
+                      TagNumber:
+                        reserveResponse.PromiseLines?.PromiseLine?.[0]
+                          ?.TagNumber || '',
+                      UnitOfMeasure: 'YD',
+                    },
+                  ],
+                },
+                OrderLineTranQuantity: {
+                  OrderedQty: currentProductData?.quantity || userQuantity,
+                },
+                Extn: {
+                  ExtnReqDropShip: 'N',
+                },
+                Item: {
+                  ItemID: '721755',
+                  ProductClass: 'A',
+                  UnitOfMeasure: 'YD',
+                },
+                LinePriceInfo: {
+                  ListPrice: '22.46',
+                },
               },
-              Extn: {
-                ExtnReqDropShip: 'N',
-              },
-              Item: {
-                ItemID: '721755',
-                ProductClass: 'A',
-                UnitOfMeasure: 'YD',
-              },
-              LinePriceInfo: {
-                ListPrice: '22.46',
-              },
-            }],
+            ],
           },
         } as any);
       },
@@ -476,12 +492,12 @@ const SearchProduct = () => {
       },
     });
 
-  const { mutate: addLineItem, isSubmitting: isAddingLineItem } = 
+  const { mutate: addLineItem, isSubmitting: isAddingLineItem } =
     useModifyFulfillmentOptions({
       onSuccess: (response: ModifyFulfillmentOptionsResponse) => {
         console.log('✅ STEP 4.4 SUCCESS: Line item added to order');
         console.log('📥 Add Line Item Response:', response);
-        
+
         // Add item to cart store
         if (currentProductData) {
           addCartItem({
@@ -489,25 +505,29 @@ const SearchProduct = () => {
             itemId: currentProductData.itemId,
             itemName: 'Sunbrella® Transcend Upholstery 54" Overdraw Neon', // From productDetail
             sku: '87002-0006',
-            description: 'The Sunbrella collection of Awning & Marine Fabric...',
+            description:
+              'The Sunbrella collection of Awning & Marine Fabric...',
             quantity: currentProductData.quantity,
             unitOfMeasure: 'YD',
             listPrice: '22.46',
             currentPrice: '22.46',
-            lineTotal: (parseFloat(currentProductData.quantity) * 22.46).toFixed(2),
+            lineTotal: (
+              parseFloat(currentProductData.quantity) * 22.46
+            ).toFixed(2),
             deliveryMethod: 'SHP',
             shipNode: currentProductData.shipNode || 'TE',
             tagNumber: currentProductData.tagNumber,
             batchNo: currentProductData.batchNo,
             reservationId: `${currentOrder?.orderHeaderKey}_1`,
-            imageUrl: 'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=800&h=600&fit=crop',
+            imageUrl:
+              'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=800&h=600&fit=crop',
             color: 'Neon',
             size: 'Standard pack of 43.745 yd',
           });
-          
+
           console.log('🛒 Item added to cart store');
         }
-        
+
         // Now navigate to cart page
         const tabId = activeTabId;
         const content = getTabContent('cart-in-products');
@@ -521,16 +541,18 @@ const SearchProduct = () => {
       },
     });
 
-    const { mutate: fetchProducts, isSubmitting: isLoadingProducts } = useGetCompleteItemList({
-      onSuccess: (response) => {
+  const { mutate: fetchProducts, isSubmitting: isLoadingProducts } =
+    useGetCompleteItemList({
+      onSuccess: response => {
         console.log('Products fetched:', response);
         // Transform API format to UI format
-        const products = response.items.map((item) => {
+        const products = response.items.map(item => {
           const savings = (item.originalPrice || 0) - (item.currentPrice || 0);
-          const savingsPercent = item.originalPrice > 0 
-            ? Math.round((savings / item.originalPrice) * 100) 
-            : 0;
-          
+          const savingsPercent =
+            item.originalPrice > 0
+              ? Math.round((savings / item.originalPrice) * 100)
+              : 0;
+
           return {
             id: item.id,
             productId: item.itemId,
@@ -538,21 +560,32 @@ const SearchProduct = () => {
             size: item.size || item.packSize || 'Standard pack',
             colour: item.color || 'N/A',
             currentPriceRange: `$${item.currentPrice.toFixed(2)}`,
-            originalPriceRange: item.originalPrice > 0 ? `$${item.originalPrice.toFixed(2)}` : undefined,
-            saveText: savingsPercent > 0 
-              ? `Save up to $${savings.toFixed(2)} (${savingsPercent}%)` 
-              : undefined,
+            originalPriceRange:
+              item.originalPrice > 0
+                ? `$${item.originalPrice.toFixed(2)}`
+                : undefined,
+            saveText:
+              savingsPercent > 0
+                ? `Save up to $${savings.toFixed(2)} (${savingsPercent}%)`
+                : undefined,
             unitLabel: item.unitLabel || item.uom,
             detail: {
               title: item.name,
               sku: item.sku || item.itemId,
               description: item.description,
               sidemarks: item.sidemarks || [],
-              mainImage: item.images?.[0] || item.imageUrl || 'https://via.placeholder.com/800x600',
+              mainImage:
+                item.images?.[0] ||
+                item.imageUrl ||
+                'https://via.placeholder.com/800x600',
               thumbnails: item.images || (item.imageUrl ? [item.imageUrl] : []),
               priceTiers: item.priceTiers || [],
-              discountLabel: savingsPercent > 0 ? `-${savingsPercent}%` : undefined,
-              originalPriceRange: item.originalPrice > 0 ? `$${item.originalPrice.toFixed(2)}` : undefined,
+              discountLabel:
+                savingsPercent > 0 ? `-${savingsPercent}%` : undefined,
+              originalPriceRange:
+                item.originalPrice > 0
+                  ? `$${item.originalPrice.toFixed(2)}`
+                  : undefined,
               currentPriceRange: `$${item.currentPrice.toFixed(2)}`,
               unitLabel: item.unitLabel || item.uom,
             },
@@ -560,37 +593,45 @@ const SearchProduct = () => {
         });
         setProductList(products as any);
       },
-      onError: (error) => {
+      onError: error => {
         console.error('Error fetching products:', error);
       },
     });
-  
-    // Fetch products when component mounts
-    useEffect(() => {
-      fetchProducts({
-        GRBFFGetCompleteItem: {
-          CallingOrganizationCode: 'GlenRaven',
-          Currency: 'USD',
-          ItemIDQryType: 'CONTAINS',
-          CustomerInformation: {
-            CustomerID: customerData?.customerId || '',
-          },
-          BarCode: {
-            BarCodeData: '', // Empty = fetch all products
-            BarCodeDataQryType: 'CONTAINS',
-            BarCodeType: '',
-            ContextualInfo: {
-              EnterpriseCode: 'GlenRaven',
-              OrganizationCode: 'GlenRaven',
-            },
+
+  const handleBack = () => {
+    const tabId = activeTabId;
+    const content = getTabContent('product-search-cart');
+    if (tabId && content) {
+      updateTabContent(tabId, content);
+    }
+  };
+
+  // Fetch products when component mounts
+  useEffect(() => {
+    fetchProducts({
+      GRBFFGetCompleteItem: {
+        CallingOrganizationCode: 'GlenRaven',
+        Currency: 'USD',
+        ItemIDQryType: 'CONTAINS',
+        CustomerInformation: {
+          CustomerID: customerData?.customerId || '',
+        },
+        BarCode: {
+          BarCodeData: '', // Empty = fetch all products
+          BarCodeDataQryType: 'CONTAINS',
+          BarCodeType: '',
+          ContextualInfo: {
+            EnterpriseCode: 'GlenRaven',
+            OrganizationCode: 'GlenRaven',
           },
         },
-      });
-    }, [customerData?.customerId]); // Fetch when customer changes
-  
+      },
+    });
+  }, [customerData?.customerId]); // Fetch when customer changes
 
   // Combined loading state for all three API calls
-  const isAddingToCart = isGettingFulfillment || isReserving || isAddingLineItem;
+  const isAddingToCart =
+    isGettingFulfillment || isReserving || isAddingLineItem;
 
   const handleAddToCart = (quantity: string) => {
     console.log('🛒 ADD TO CART CLICKED - Starting API chain...');
@@ -663,19 +704,22 @@ const SearchProduct = () => {
         ],
       },
       PromiseLines: {
-        PromiseLine: [{
-          ItemID: '721755', // Hardcoded for now - should come from selected product
-          LineId: '1',
-          ProductClass: 'A',
-          ReqEndDate: '',
-          ReqStartDate: '',
-          RequiredQty: quantity, // Use quantity parameter directly
-          ShipNode: '',
-          UnitOfMeasure: 'YD',
-        }],
+        PromiseLine: [
+          {
+            ItemID: '721755', // Hardcoded for now - should come from selected product
+            LineId: '1',
+            ProductClass: 'A',
+            ReqEndDate: '',
+            ReqStartDate: '',
+            RequiredQty: quantity, // Use quantity parameter directly
+            ShipNode: '',
+            UnitOfMeasure: 'YD',
+          },
+        ],
       },
       EvaluateOrder: {
-        OrderHeaderKey: currentOrder?.orderHeaderKey || '202601271233086557266055',
+        OrderHeaderKey:
+          currentOrder?.orderHeaderKey || '202601271233086557266055',
       },
     });
   };
@@ -686,40 +730,12 @@ const SearchProduct = () => {
         <OrderPageHeader />
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px]   bg-white">
           {/* Left Side - Stepper and Main Content */}
-          <div className=" p-[24px] ">
-            <div className=" py-4 flex ">
-              <div className="w-full max-w-[550px]">
-              <SearchCommand<ProductSearchItem>
-              items={productList}
-              CardComponent={ProductSearchCommandCard}
-              onSelect={item => {
-                console.log('Selected product', item);
-                // When a product is selected, open product-cart-details
-                // in the SAME tab (draft order), keeping the tab title.
-                const tabId = activeTabId;
-                const content = getTabContent('product-cart-details');
-
-                if (content && tabId) {
-                  updateTabContent(tabId, content);
-                }
-              }}
-              filterFn={(item, query) => {
-                const q = query.toLowerCase();
-                return (
-                  item.productName?.toLowerCase().includes(q) ||
-                  item.productId?.toLowerCase().includes(q) ||
-                  item.size?.toLowerCase().includes(q) ||
-                  item.colour?.toLowerCase().includes(q) ||
-                  false
-                );
-              }}
-              placeholder={isLoadingProducts ? 'Loading products...' : 'Search Product'}
-              title=""
-              emptyMessage={isLoadingProducts ? 'Loading...' : 'Start typing to search products...'}
-              contentWidth={550}
-              buttonInside={true}
-            />
-              </div>
+          <div className="p-[24px] ">
+            <div className="pb-4 flex">
+              <Button variant="outline" className="gap-2" onClick={handleBack}>
+                <ChevronLeft width={16} height={16} />
+                <span className="text-sm font-medium">Back</span>
+              </Button>
             </div>
             <OrderProductDetail
               {...productDetail}

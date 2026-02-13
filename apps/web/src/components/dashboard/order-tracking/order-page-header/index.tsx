@@ -28,8 +28,9 @@ const OrderPageHeader = ({
 
   const orderHeaderData = {
     customerName: customerData?.customerName ?? 'Guest Customer',
-    customerTags:
-      customerData?.customerTags ?? [{ label: 'Active', variant: 'active' as const }],
+    customerTags: customerData?.customerTags ?? [
+      { label: 'Active', variant: 'active' as const },
+    ],
     paymentTerms: currentOrder?.paymentTerms ?? 'Net 30',
     orderNumber: currentOrder?.orderNo ?? 'Draft',
     poNumber: currentOrder?.poNumber ?? 'N/A',
@@ -40,19 +41,30 @@ const OrderPageHeader = ({
     orderNotes: customerData?.contactDetails ?? [],
   };
 
+  const fullAddress = addressData?.shipToAddress
+    ? [
+        addressData.shipToAddress.addressLine1,
+        addressData.shipToAddress.addressLine2,
+        addressData.shipToAddress.city,
+        addressData.shipToAddress.state,
+        addressData.shipToAddress.country,
+        addressData.shipToAddress.zipCode,
+      ]
+        .filter(Boolean)
+        .join(', ')
+    : '';
+
   const deliverToDetailsData = {
-    address: addressData?.shipToAddress
+    label: 'Deliver To',
+    options: fullAddress
       ? [
-          addressData.shipToAddress.addressLine1,
-          addressData.shipToAddress.addressLine2,
-          addressData.shipToAddress.city,
-          addressData.shipToAddress.state,
-          addressData.shipToAddress.country,
-          addressData.shipToAddress.zipCode,
+          {
+            value: 'ship-to',
+            title: 'Ship to address',
+            description: fullAddress,
+          },
         ]
-          .filter(Boolean)
-          .join(', ')
-      : '',
+      : [],
   };
 
   return (
@@ -78,7 +90,10 @@ const OrderPageHeader = ({
             'py-[9px] px-[24px] flex items-center justify-between border-b border-border bg-[#FFFFFF]'
           }
         >
-          <DeliverToDetails data={deliverToDetailsData} />
+          <DeliverToDetails
+            data={deliverToDetailsData}
+            defaultValue={fullAddress ? 'ship-to' : undefined}
+          />
           <FulfillMethod data={defaultFulfillmentMethodData} />
         </div>
       )}

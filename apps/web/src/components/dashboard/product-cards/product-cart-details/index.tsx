@@ -177,7 +177,7 @@ const QuantityAndActions = forwardRef<
   return (
     <div className="flex items-center gap-3">
       <span className="text-[13px] text-muted-text">Qty</span>
-      <div 
+      <div
         className="flex rounded-md border border-[#A1A1A13B]/23 overflow-hidden bg-background"
         onClick={e => e.stopPropagation()}
       >
@@ -196,7 +196,10 @@ const QuantityAndActions = forwardRef<
           onClick={e => e.stopPropagation()}
           onFocus={e => e.stopPropagation()}
           onMouseDown={e => e.stopPropagation()}
-          className={cn('w-[80px] h-9 rounded-none border-0  rounded-l-md', error && 'border-red-500')}
+          className={cn(
+            'w-[80px] h-9 rounded-none border-0  rounded-l-md',
+            error && 'border-red-500'
+          )}
         />
         <div
           className="h-9 min-w-[44px] font-regular text-center  flex justify-center items-center bg-[#E4E4E7] text-[13px] text-foreground-default rounded-r-md border-l border-input-border"
@@ -205,9 +208,7 @@ const QuantityAndActions = forwardRef<
           {unitLabel}
         </div>
       </div>
-      {error && (
-        <span className="text-[11px] text-red-600">{error}</span>
-      )}
+      {error && <span className="text-[11px] text-red-600">{error}</span>}
       {showButton && (
         <AddToCartButton
           onClick={e => {
@@ -273,9 +274,10 @@ const OrderProductDetail: React.FC<OrderProductDetailProps> = ({
 }) => {
   const [showFullDescription, setShowFullDescription] = useState(false);
   const isLong = description.length > DESCRIPTION_TRUNCATE_LENGTH;
-  const displayDescription = isLong && !showFullDescription
-    ? `${description.slice(0, DESCRIPTION_TRUNCATE_LENGTH).trim()}…`
-    : description;
+  const displayDescription =
+    isLong && !showFullDescription
+      ? `${description.slice(0, DESCRIPTION_TRUNCATE_LENGTH).trim()}…`
+      : description;
 
   return (
     <div className="flex flex-col lg:flex-row gap-6 py-2 ">
@@ -299,7 +301,7 @@ const OrderProductDetail: React.FC<OrderProductDetailProps> = ({
                 <button
                   type="button"
                   className="text-black text-[13px] font-medium hover:underline"
-                  onClick={() => setShowFullDescription((v) => !v)}
+                  onClick={() => setShowFullDescription(v => !v)}
                 >
                   {showFullDescription ? 'read less' : '...read more'}
                 </button>

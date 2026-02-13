@@ -158,6 +158,10 @@ export function useSavedSearches({
               ? updates.search?.trim() || undefined
               : undefined,
         },
+        tableType,
+        currentName: search.name,
+        existingFilters: search.filters,
+        existingSearch: search.search,
       });
     },
     [tableType, filterFields, searches, updateMutation]

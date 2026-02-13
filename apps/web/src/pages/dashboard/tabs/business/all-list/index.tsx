@@ -330,6 +330,7 @@ const AllBusiness = () => {
         showSettings
         showExport
         filtersApplied={tableFilters.hasActiveFilters}
+        filterFieldsApplied={tableFilters.hasFilterFieldsApplied}
         onClearSearch={handleClearSearch}
         onSaveSearch={handleSaveSearch}
         onUpdateSearch={handleUpdateSearch}

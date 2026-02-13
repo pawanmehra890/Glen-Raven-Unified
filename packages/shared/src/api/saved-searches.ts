@@ -1,19 +1,185 @@
-// TODO: Uncomment when API is ready
-// import { apiClient } from './axios.config';
-// import type { ApiResponse } from '../types';
-import type { SavedSearch, FilterValues } from '../types';
+import { apiClient } from './axios.config';
+import type {
+  SavedSearch,
+  FilterValues,
+  CreateSavedSearchPayload,
+  CreateSavedSearchResponse,
+  BffCreateSavedSearchOutput,
+  BffSavedSearchListItem,
+  SearchData,
+} from '../types';
+import { API_ENDPOINTS } from '../constants';
+import {
+  buildOrderSearchDataFromFilters,
+  searchDataToFilters,
+} from '../utils/search-data-builder';
 
-// Mock storage key - Remove when API is ready
-function getMockStorageKey(tableType?: string): string {
-  if (tableType) {
-    return `glen_raven_saved_searches_mock_${tableType}`;
-  }
-  return 'glen_raven_saved_searches_mock';
+// ---------------------------------------------------------------------------
+// BFF Create Saved Search (GRBFFCreateSavedSearch)
+// ---------------------------------------------------------------------------
+
+/** BFF API flow item for create (SearchData is JSON) */
+interface BffCreateSavedSearchFlow {
+  FlowName: 'GRBFFCreateSavedSearch';
+  Input: {
+    SavedSearch: {
+      IgnoreOrdering?: string;
+      Loginid: string;
+      SearchContext: string;
+      SearchData: SearchData;
+      SearchName: string;
+      SearchViewId?: string;
+    };
+  };
+}
+
+/** Request payload for /BFF/landingpage/savedsearches/create */
+interface BffCreateSavedSearchRequest {
+  API: BffCreateSavedSearchFlow[];
+}
+
+/** Response from /BFF/landingpage/savedsearches/create */
+interface BffCreateSavedSearchResponse {
+  API: {
+    Output: { SavedSearch: BffCreateSavedSearchOutput };
+    Name: string;
+  };
 }
 
 /**
- * DTOs for API requests
+ * Create saved search via BFF API.
+ * Accepts CreateSavedSearchPayload (JSON SearchData) and returns CreateSavedSearchResponse.
  */
+export async function createSavedSearch(
+  payload: CreateSavedSearchPayload
+): Promise<CreateSavedSearchResponse> {
+  const bffPayload: BffCreateSavedSearchRequest = {
+    API: [
+      {
+        FlowName: 'GRBFFCreateSavedSearch',
+        Input: {
+          SavedSearch: {
+            IgnoreOrdering: payload.ignoreOrdering ?? 'Y',
+            Loginid: payload.loginId,
+            SearchContext: payload.searchContext,
+            SearchData: payload.searchData,
+            SearchName: payload.searchName,
+            SearchViewId: payload.searchViewId ?? '',
+          },
+        },
+      },
+    ],
+  };
+
+  const { data } = await apiClient.post<BffCreateSavedSearchResponse>(
+    API_ENDPOINTS.SAVED_SEARCHES.CREATE,
+    bffPayload
+  );
+
+  const output = data.API.Output.SavedSearch;
+
+  return {
+    savedSearchKey: output.SavedSearchKey,
+    searchName: output.SearchName,
+    searchContext: output.SearchContext,
+    searchData: output.SearchData,
+    loginId: output.Loginid,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// BFF Get Saved Search List (GRBFFGetSavedSearchList)
+// ---------------------------------------------------------------------------
+
+interface BffGetSavedSearchListRequest {
+  API: Array<{
+    FlowName: 'GRBFFGetSavedSearchList';
+    Input: { SavedSearch: { Loginid: string } };
+  }>;
+}
+
+interface BffGetSavedSearchListResponse {
+  API: {
+    Output: {
+      SavedSearchList: { SavedSearch: BffSavedSearchListItem[] };
+    };
+    Name: string;
+  };
+}
+
+/**
+ * Get saved search list from BFF API.
+ */
+export async function getSavedSearchList(
+  loginId: string
+): Promise<BffSavedSearchListItem[]> {
+  const payload: BffGetSavedSearchListRequest = {
+    API: [
+      {
+        FlowName: 'GRBFFGetSavedSearchList',
+        Input: { SavedSearch: { Loginid: loginId } },
+      },
+    ],
+  };
+
+  const { data } = await apiClient.post<BffGetSavedSearchListResponse>(
+    API_ENDPOINTS.SAVED_SEARCHES.GET_LIST,
+    payload
+  );
+
+  const list = data.API.Output.SavedSearchList?.SavedSearch ?? [];
+  return list;
+}
+
+// ---------------------------------------------------------------------------
+// BFF Modify Saved Search (GRBFFModifySavedSearch)
+// ---------------------------------------------------------------------------
+
+interface BffModifySavedSearchResponse {
+  API: { Output: Record<string, never>; Name: string };
+}
+
+/**
+ * Modify saved search via BFF API.
+ */
+export async function modifySavedSearch(
+  payload: import('../types/saved-search').ModifySavedSearchPayload
+): Promise<void> {
+  await apiClient.post<BffModifySavedSearchResponse>(
+    API_ENDPOINTS.SAVED_SEARCHES.MODIFY,
+    {
+      API: [
+        {
+          FlowName: 'GRBFFModifySavedSearch',
+          Input: {
+            SavedSearch: {
+              ApplicationCode: payload.applicationCode ?? '',
+              Loginid: payload.loginId,
+              NewSearchName: payload.newSearchName ?? '',
+              SavedSearchKey: payload.savedSearchKey,
+              SearchContext: payload.searchContext,
+              SearchData: payload.searchData,
+              SearchName: payload.searchName,
+              SearchViewId: payload.searchViewId ?? '',
+            },
+          },
+        },
+      ],
+    }
+  );
+}
+
+/**
+ * Build SearchData from filters (for order context).
+ * Use with createSavedSearch when saving from filter form.
+ */
+export { buildOrderSearchDataFromFilters } from '../utils/search-data-builder';
+
+// ---------------------------------------------------------------------------
+// App-level DTOs and mock (legacy)
+// ---------------------------------------------------------------------------
+
+/** Legacy DTO - used by useSavedSearches when building BFF payload */
 export interface CreateSavedSearchDto {
   name: string;
   tableType: string;
@@ -27,30 +193,94 @@ export interface UpdateSavedSearchDto {
   search?: string;
 }
 
+/** Use BFF API for create when true; mock when false */
+const USE_BFF_CREATE = false;
+
+/** Use BFF API for get list when true; mock when false */
+const USE_BFF_GET_LIST = false;
+
+/** Use BFF API for modify when true; mock when false */
+const USE_BFF_MODIFY = false;
+
 /**
- * Get all saved searches, optionally filtered by table type
+ * Create saved search from filter form (CreateSavedSearchDto).
+ * Uses BFF when loginId provided and USE_BFF_CREATE; otherwise mock.
+ */
+export async function createSavedSearchFromFilters(
+  dto: CreateSavedSearchDto,
+  loginId: string
+): Promise<SavedSearch> {
+  if (USE_BFF_CREATE && loginId) {
+    const searchData = buildOrderSearchDataFromFilters(dto.filters);
+    const res = await createSavedSearch({
+      loginId,
+      searchName: dto.name,
+      searchContext: dto.tableType,
+      searchData,
+    });
+    const now = Date.now();
+    return {
+      id: res.savedSearchKey,
+      name: res.searchName,
+      tableType: res.searchContext,
+      filters: dto.filters,
+      search: dto.search,
+      createdAt: now,
+      updatedAt: now,
+    };
+  }
+
+  return createSavedSearchMock(dto);
+}
+
+// Mock storage key - Remove when API is ready
+function getMockStorageKey(tableType?: string): string {
+  if (tableType) {
+    return `glen_raven_saved_searches_mock_${tableType}`;
+  }
+  return 'glen_raven_saved_searches_mock';
+}
+
+/**
+ * Map BFF list item to app SavedSearch
+ */
+function bffItemToSavedSearch(item: BffSavedSearchListItem): SavedSearch {
+  const now = Date.now();
+  return {
+    id: item.SavedSearchKey,
+    name: item.SearchName,
+    tableType: item.SearchContext,
+    filters: searchDataToFilters(item.SearchData),
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+/**
+ * Get all saved searches, optionally filtered by table type.
+ * Uses BFF when loginId provided and USE_BFF_GET_LIST; otherwise mock.
  */
 export async function getSavedSearches(
-  tableType?: string
+  tableType?: string,
+  loginId?: string
 ): Promise<SavedSearch[]> {
-  // TODO: Uncomment when API is ready
-  // const params = tableType ? { tableType } : {};
-  // const { data } = await apiClient.get<ApiResponse<SavedSearch[]>>(
-  //   '/saved-searches',
-  //   { params }
-  // );
-  // return data.data;
+  if (USE_BFF_GET_LIST && loginId) {
+    const list = await getSavedSearchList(loginId);
+    const searches = list.map(bffItemToSavedSearch);
+    if (tableType) {
+      return searches.filter(s => s.tableType === tableType);
+    }
+    return searches;
+  }
 
-  // Mock implementation - Remove when API is ready
+  // Mock implementation
   await new Promise(resolve => setTimeout(resolve, 300));
 
   if (tableType) {
-    // Read from table-specific key
     const stored = localStorage.getItem(getMockStorageKey(tableType));
     return stored ? JSON.parse(stored) : [];
   }
 
-  // If no tableType, read from all table-specific keys and combine
   const allSearches: SavedSearch[] = [];
   const keys = Object.keys(localStorage);
   keys.forEach(key => {
@@ -58,15 +288,13 @@ export async function getSavedSearches(
       const stored = localStorage.getItem(key);
       if (stored) {
         try {
-          const searches = JSON.parse(stored);
-          allSearches.push(...searches);
-        } catch (e) {
-          // Ignore invalid JSON
+          allSearches.push(...JSON.parse(stored));
+        } catch {
+          // ignore
         }
       }
     }
   });
-
   return allSearches;
 }
 
@@ -106,19 +334,12 @@ export async function getSavedSearchById(id: string): Promise<SavedSearch> {
 }
 
 /**
- * Create a new saved search
+ * Create a new saved search (mock - localStorage only).
+ * Use createSavedSearchFromFilters for BFF API.
  */
-export async function createSavedSearch(
+async function createSavedSearchMock(
   dto: CreateSavedSearchDto
 ): Promise<SavedSearch> {
-  // TODO: Uncomment when API is ready
-  // const { data } = await apiClient.post<ApiResponse<SavedSearch>>(
-  //   '/saved-searches',
-  //   dto
-  // );
-  // return data.data;
-
-  // Mock implementation - Remove when API is ready
   await new Promise(resolve => setTimeout(resolve, 400));
 
   const storageKey = getMockStorageKey(dto.tableType);
@@ -151,20 +372,48 @@ export async function createSavedSearch(
 }
 
 /**
- * Update an existing saved search
+ * Update an existing saved search.
+ * Uses BFF when loginId and tableType provided and USE_BFF_MODIFY; otherwise mock.
  */
 export async function updateSavedSearch(
   id: string,
-  dto: UpdateSavedSearchDto
+  dto: UpdateSavedSearchDto,
+  options?: {
+    loginId?: string;
+    tableType?: string;
+    currentName?: string;
+    existingFilters?: FilterValues;
+    existingSearch?: string;
+  }
 ): Promise<SavedSearch> {
-  // TODO: Uncomment when API is ready
-  // const { data } = await apiClient.put<ApiResponse<SavedSearch>>(
-  //   `/saved-searches/${id}`,
-  //   dto
-  // );
-  // return data.data;
+  if (USE_BFF_MODIFY && options?.loginId && options?.tableType) {
+    const filters = dto.filters ?? options.existingFilters ?? {};
+    const searchData = buildOrderSearchDataFromFilters(filters);
+    const currentName = options.currentName ?? '';
+    const newName = dto.name ?? currentName;
 
-  // Mock implementation - Remove when API is ready
+    await modifySavedSearch({
+      savedSearchKey: id,
+      loginId: options.loginId,
+      searchName: currentName,
+      newSearchName: dto.name !== undefined ? dto.name : '',
+      searchContext: options.tableType,
+      searchData,
+    });
+
+    const now = Date.now();
+    return {
+      id,
+      name: newName,
+      tableType: options.tableType,
+      filters,
+      search: dto.search ?? options.existingSearch,
+      createdAt: now,
+      updatedAt: now,
+    };
+  }
+
+  // Mock implementation
   await new Promise(resolve => setTimeout(resolve, 350));
 
   // Find the search first to get its tableType

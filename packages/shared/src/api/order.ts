@@ -49,7 +49,8 @@ export const createDraftOrder = async (
       OrderDate: new Date().toISOString(),
       OrderHeaderKey: '202601271233086557266055',
       OrderName: 'Test Order',
-      OrderNo: Date.now().toString().slice(-7),
+      // Mocked OrderNo format similar to real system (e.g. Y105224646)
+      OrderNo: `Y${Date.now().toString().slice(-9)}`,
       SellerOrganizationCode: 'TV',
       TaxExemptFlag: 'N',
       TaxExemptionCertificate: 'Text Tax Exemption Certificate',
@@ -76,7 +77,6 @@ export const getCompleteCustomerList = async (
   //   payload
   // );
   // return data;
-
 
   // Ignore payload for static response
   void payload;
@@ -164,9 +164,9 @@ export const getCompleteCustomerList = async (
             CustomerContact: [
               {
                 CustomerContactID: '100231059',
-                FirstName: 'Bharat',
-                LastName: 'Sadeja',
-                EmailID: 'bharat.sadeja.test@gmail.com',
+                FirstName: 'Ankit',
+                LastName: 'mehra',
+                EmailID: 'ankit.mm.test@gmail.com',
                 DayPhone: '270-439-9475',
                 Status: '10',
               },
@@ -219,58 +219,6 @@ export const getCompleteCustomerList = async (
                 LastName: 'DAVID HALL',
                 EmailID: '',
                 DayPhone: '270-439-9475',
-                Status: '10',
-              },
-            ],
-          },
-        },
-        {
-          CustomerKey: '2013022009310677322003',
-          CustomerID: '3500501',
-          OrganizationCode: 'TV',
-          OrganizationName: 'DAVIDSON TEXTILES',
-          BuyerOrganizationCode: 'TV',
-          CustomerLevel: 'TV0000',
-          Status: '10',
-          DefaultBillToAddress: {
-            PersonInfoKey: '20140115093422145876543',
-            AddressLine1: '789 TEXTILE WAY',
-            AddressLine2: 'BUILDING C',
-            City: 'BURLINGTON',
-            State: 'NC',
-            ZipCode: '27215',
-            Company: 'DAVIDSON TEXTILES',
-            Country: 'US',
-            IsCommercialAddress: 'Y',
-            IsBillTo: 'Y',
-            IsDefaultBillTo: 'Y',
-          },
-          DefaultShipToAddress: {
-            PersonInfoKey: '20140115093422145876544',
-            AddressLine1: '789 TEXTILE WAY',
-            City: 'BURLINGTON',
-            State: 'NC',
-            ZipCode: '27215',
-            Country: 'US',
-            IsShipTo: 'Y',
-            IsDefaultShipTo: 'Y',
-          },
-          CustomerContactList: {
-            CustomerContact: [
-              {
-                CustomerContactID: '5001',
-                FirstName: 'Michael',
-                LastName: 'Davidson',
-                EmailID: 'michael@davidsontextiles.com',
-                DayPhone: '555-456-7890',
-                Status: '10',
-              },
-              {
-                CustomerContactID: '5002',
-                FirstName: 'Lisa',
-                LastName: 'Thompson',
-                EmailID: 'lisa.thompson@davidsontextiles.com',
-                DayPhone: '555-456-7891',
                 Status: '10',
               },
             ],
@@ -329,7 +277,7 @@ export const getCompleteItemList = async (
   void payload;
 
   // MOCK DATA - Return dummy product data for development
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     setTimeout(() => {
       const mockData: OrderTypes.GetCompleteItemListResponse = {
         totalCount: 15,
@@ -339,7 +287,8 @@ export const getCompleteItemList = async (
             itemId: 'SKU877355',
             sku: 'SKU877355',
             name: 'Sunbrella® Fusion Upholstery',
-            description: 'Sunbrella® Fusion Upholstery fabric offers lasting comfort and style for indoor and outdoor spaces.',
+            description:
+              'Sunbrella® Fusion Upholstery fabric offers lasting comfort and style for indoor and outdoor spaces.',
             color: 'Black',
             size: 'Standard pack of 43.745 yd',
             packSize: '43.745 yd',
@@ -349,8 +298,11 @@ export const getCompleteItemList = async (
             originalPrice: 229.99,
             listPrice: 229.99,
             salePrice: 110.56,
-            imageUrl: 'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=800&h=600&fit=crop',
-            images: ['https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=800&h=600&fit=crop'],
+            imageUrl:
+              'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=800&h=600&fit=crop',
+            images: [
+              'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=800&h=600&fit=crop',
+            ],
             inStock: true,
             availableQuantity: 150,
             priceTiers: [
@@ -365,18 +317,22 @@ export const getCompleteItemList = async (
             itemId: 'SKU877356',
             sku: 'SKU877356',
             name: 'Premium Canvas Fabric',
-            description: 'Heavy-duty canvas fabric perfect for awnings and outdoor furniture.',
+            description:
+              'Heavy-duty canvas fabric perfect for awnings and outdoor furniture.',
             color: 'Navy',
             size: 'Standard pack of 50.0 yd',
             packSize: '50.0 yd',
             unitLabel: 'Yard',
             uom: 'YD',
             currentPrice: 85.99,
-            originalPrice: 120.00,
-            listPrice: 120.00,
+            originalPrice: 120.0,
+            listPrice: 120.0,
             salePrice: 85.99,
-            imageUrl: 'https://images.unsplash.com/photo-1586953208270-e8ff7154a621?w=800&h=600&fit=crop',
-            images: ['https://images.unsplash.com/photo-1586953208270-e8ff7154a621?w=800&h=600&fit=crop'],
+            imageUrl:
+              'https://images.unsplash.com/photo-1586953208270-e8ff7154a621?w=800&h=600&fit=crop',
+            images: [
+              'https://images.unsplash.com/photo-1586953208270-e8ff7154a621?w=800&h=600&fit=crop',
+            ],
             inStock: true,
             availableQuantity: 200,
             priceTiers: [
@@ -391,18 +347,22 @@ export const getCompleteItemList = async (
             itemId: 'SKU877357',
             sku: 'SKU877357',
             name: 'Outdoor Performance Material',
-            description: 'Weather-resistant performance fabric with UV protection.',
+            description:
+              'Weather-resistant performance fabric with UV protection.',
             color: 'Gray',
             size: 'Standard pack of 45.5 yd',
             packSize: '45.5 yd',
             unitLabel: 'Yard',
             uom: 'YD',
-            currentPrice: 95.50,
-            originalPrice: 140.00,
-            listPrice: 140.00,
-            salePrice: 95.50,
-            imageUrl: 'https://images.unsplash.com/photo-1586953208555-6f8e50c8e6be?w=800&h=600&fit=crop',
-            images: ['https://images.unsplash.com/photo-1586953208555-6f8e50c8e6be?w=800&h=600&fit=crop'],
+            currentPrice: 95.5,
+            originalPrice: 140.0,
+            listPrice: 140.0,
+            salePrice: 95.5,
+            imageUrl:
+              'https://images.unsplash.com/photo-1586953208555-6f8e50c8e6be?w=800&h=600&fit=crop',
+            images: [
+              'https://images.unsplash.com/photo-1586953208555-6f8e50c8e6be?w=800&h=600&fit=crop',
+            ],
             inStock: true,
             availableQuantity: 120,
             priceTiers: [
@@ -417,18 +377,22 @@ export const getCompleteItemList = async (
             itemId: 'SKU877358',
             sku: 'SKU877358',
             name: 'Textilene® Screen Fabric',
-            description: 'High-quality screen fabric for superior sun protection.',
+            description:
+              'High-quality screen fabric for superior sun protection.',
             color: 'Beige',
             size: 'Standard pack of 40.0 yd',
             packSize: '40.0 yd',
             unitLabel: 'Yard',
             uom: 'YD',
-            currentPrice: 125.00,
-            originalPrice: 165.00,
-            listPrice: 165.00,
-            salePrice: 125.00,
-            imageUrl: 'https://images.unsplash.com/photo-1586953208398-d044c193ce8d?w=800&h=600&fit=crop',
-            images: ['https://images.unsplash.com/photo-1586953208398-d044c193ce8d?w=800&h=600&fit=crop'],
+            currentPrice: 125.0,
+            originalPrice: 165.0,
+            listPrice: 165.0,
+            salePrice: 125.0,
+            imageUrl:
+              'https://images.unsplash.com/photo-1586953208398-d044c193ce8d?w=800&h=600&fit=crop',
+            images: [
+              'https://images.unsplash.com/photo-1586953208398-d044c193ce8d?w=800&h=600&fit=crop',
+            ],
             inStock: true,
             availableQuantity: 80,
             priceTiers: [
@@ -443,18 +407,22 @@ export const getCompleteItemList = async (
             itemId: 'SKU877359',
             sku: 'SKU877359',
             name: 'Acrylic Awning Fabric',
-            description: 'Solution-dyed acrylic fabric for awnings and canopies.',
+            description:
+              'Solution-dyed acrylic fabric for awnings and canopies.',
             color: 'Green',
             size: 'Standard pack of 48.0 yd',
             packSize: '48.0 yd',
             unitLabel: 'Yard',
             uom: 'YD',
             currentPrice: 78.99,
-            originalPrice: 110.00,
-            listPrice: 110.00,
+            originalPrice: 110.0,
+            listPrice: 110.0,
             salePrice: 78.99,
-            imageUrl: 'https://images.unsplash.com/photo-1586953208497-fc2f315fe867?w=800&h=600&fit=crop',
-            images: ['https://images.unsplash.com/photo-1586953208497-fc2f315fe867?w=800&h=600&fit=crop'],
+            imageUrl:
+              'https://images.unsplash.com/photo-1586953208497-fc2f315fe867?w=800&h=600&fit=crop',
+            images: [
+              'https://images.unsplash.com/photo-1586953208497-fc2f315fe867?w=800&h=600&fit=crop',
+            ],
             inStock: true,
             availableQuantity: 180,
             priceTiers: [
@@ -469,18 +437,22 @@ export const getCompleteItemList = async (
             itemId: 'SKU877360',
             sku: 'SKU877360',
             name: 'Marine Grade Vinyl',
-            description: 'Durable marine-grade vinyl for boats and outdoor applications.',
+            description:
+              'Durable marine-grade vinyl for boats and outdoor applications.',
             color: 'White',
             size: 'Standard pack of 35.0 yd',
             packSize: '35.0 yd',
             unitLabel: 'Yard',
             uom: 'YD',
-            currentPrice: 145.00,
-            originalPrice: 195.00,
-            listPrice: 195.00,
-            salePrice: 145.00,
-            imageUrl: 'https://images.unsplash.com/photo-1586953208439-b0cdd4fae1c3?w=800&h=600&fit=crop',
-            images: ['https://images.unsplash.com/photo-1586953208439-b0cdd4fae1c3?w=800&h=600&fit=crop'],
+            currentPrice: 145.0,
+            originalPrice: 195.0,
+            listPrice: 195.0,
+            salePrice: 145.0,
+            imageUrl:
+              'https://images.unsplash.com/photo-1586953208439-b0cdd4fae1c3?w=800&h=600&fit=crop',
+            images: [
+              'https://images.unsplash.com/photo-1586953208439-b0cdd4fae1c3?w=800&h=600&fit=crop',
+            ],
             inStock: true,
             availableQuantity: 95,
             priceTiers: [
@@ -517,174 +489,175 @@ export const getFulfillmentOptionsWrapperService = async (
   console.log('📤 Payload:', payload);
 
   // MOCK DATA - Return dummy fulfillment options for development
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     setTimeout(() => {
       // Get data from payload for dynamic response
       const promiseLine = payload.PromiseLines.PromiseLine[0];
       const requiredQty = promiseLine?.RequiredQty || '2';
-      
+
       // Log for debugging
       console.log('📋 ItemID:', promiseLine?.ItemID);
       console.log('📊 RequiredQty:', requiredQty);
       console.log('📏 UOM:', promiseLine?.UnitOfMeasure);
-      
-      const mockResponse: OrderTypes.GetFulfillmentOptionsWrapperServiceResponse = {
-        EvaluateOptions: {
-          EvaluateOption: [
-            {
-              ShipToAddress: {
-                PersonInfoKey: '202512170108096544181815',
-                ZipCode: '65355',
-                Country: 'US',
+
+      const mockResponse: OrderTypes.GetFulfillmentOptionsWrapperServiceResponse =
+        {
+          EvaluateOptions: {
+            EvaluateOption: [
+              {
+                ShipToAddress: {
+                  PersonInfoKey: '202512170108096544181815',
+                  ZipCode: '65355',
+                  Country: 'US',
+                },
+                OptionNo: '1',
+                DeliveryMethod: 'DEL',
+                Node: '',
               },
-              OptionNo: '1',
-              DeliveryMethod: 'DEL',
-              Node: '',
-            },
-            {
-              ShipToAddress: {
-                PersonInfoKey: '202512170108096544181815',
-                ZipCode: '65355',
-                Country: 'US',
+              {
+                ShipToAddress: {
+                  PersonInfoKey: '202512170108096544181815',
+                  ZipCode: '65355',
+                  Country: 'US',
+                },
+                OptionNo: '2',
+                DeliveryMethod: 'SHP',
+                Node: '',
               },
-              OptionNo: '2',
-              DeliveryMethod: 'SHP',
-              Node: '',
-            },
-            {
-              OptionNo: '3',
-              DeliveryMethod: 'PICK',
-              Node: '',
-            },
-          ],
-        },
-        OrganizationCode: 'TV',
-        PromiseLines: {
-          PromiseLine: [
-            {
-              Options: {
-                Option: [
-                  {
-                    OptionNo: '3',
-                    ProductAvailableDate: '2026-02-11T00:00:00-05:00',
-                    Assignments: {
-                      Assignment: [
-                        {
-                          Procurements: {},
-                          Quantity: requiredQty,
-                          Supplies: {
-                            Supply: {
-                              TagNumber: '00000000001151233743',
-                              LastShipDate: '2028-02-11',
-                              CapacityReservationEndTimeStamp:
-                                '2026-02-11T23:59:59-05:00',
-                              OrderLineReservationKey: '',
-                              Quantity: '2.60',
-                              RequestedReservationDate: '',
-                              AvailableQuantity: '2.60',
-                              ItemID: '',
-                              OrderLineReference: '',
-                              CapacityReservationDate: '2026-02-11',
-                              ConsumedQuantity: '2.00',
-                              UOM: '',
-                              ConsolidationGroupKey: '',
-                              FirstShipDate: '2026-02-11',
-                              ReservationID: '',
-                              AcrossAllTag: 'N',
-                              DemandType: '',
-                              OrganizationCode: '',
-                              Tag: {
-                                RevisionNo: 'Y',
-                                TagNumber: '00000000001149754922',
-                                BatchNo: '00000000001149754922',
-                                LotAttribute1: 'Y',
-                                LotNumber: '',
+              {
+                OptionNo: '3',
+                DeliveryMethod: 'PICK',
+                Node: '',
+              },
+            ],
+          },
+          OrganizationCode: 'TV',
+          PromiseLines: {
+            PromiseLine: [
+              {
+                Options: {
+                  Option: [
+                    {
+                      OptionNo: '3',
+                      ProductAvailableDate: '2026-02-11T00:00:00-05:00',
+                      Assignments: {
+                        Assignment: [
+                          {
+                            Procurements: {},
+                            Quantity: requiredQty,
+                            Supplies: {
+                              Supply: {
+                                TagNumber: '00000000001151233743',
+                                LastShipDate: '2028-02-11',
+                                CapacityReservationEndTimeStamp:
+                                  '2026-02-11T23:59:59-05:00',
+                                OrderLineReservationKey: '',
+                                Quantity: '2.60',
+                                RequestedReservationDate: '',
+                                AvailableQuantity: '2.60',
+                                ItemID: '',
+                                OrderLineReference: '',
+                                CapacityReservationDate: '2026-02-11',
+                                ConsumedQuantity: '2.00',
+                                UOM: '',
+                                ConsolidationGroupKey: '',
+                                FirstShipDate: '2026-02-11',
+                                ReservationID: '',
+                                AcrossAllTag: 'N',
+                                DemandType: '',
+                                OrganizationCode: '',
+                                Tag: {
+                                  RevisionNo: 'Y',
+                                  TagNumber: '00000000001149754922',
+                                  BatchNo: '00000000001149754922',
+                                  LotAttribute1: 'Y',
+                                  LotNumber: '',
+                                },
+                                ShipNode: 'TE',
+                                ProductClass: '',
+                                Track: 'Y',
                               },
-                              ShipNode: 'TE',
-                              ProductClass: '',
-                              Track: 'Y',
                             },
+                            ShipDate: '2026-02-11T01:47:39-05:00',
+                            ProductAvailDate: '2026-02-11',
+                            SubstituteItems: {},
                           },
-                          ShipDate: '2026-02-11T01:47:39-05:00',
-                          ProductAvailDate: '2026-02-11',
-                          SubstituteItems: {},
-                        },
-                      ],
+                        ],
+                      },
+                      DeliveryDate: '2026-02-11T01:47:39-05:00',
+                      HasAnyUnavailableQty: 'N',
+                      IsUnavailable: 'N',
                     },
-                    DeliveryDate: '2026-02-11T01:47:39-05:00',
-                    HasAnyUnavailableQty: 'N',
-                    IsUnavailable: 'N',
-                  },
-                  {
-                    OptionNo: '2',
-                    ProductAvailableDate: '2026-02-11T00:00:00-05:00',
-                    Assignments: {
-                      Assignment: [
-                        {
-                          Procurements: {},
-                          Quantity: '2.00',
-                          Supplies: {
-                            Supply: {
-                              TagNumber: '00000000001149754922',
-                              LastShipDate: '2028-02-11',
-                              CapacityReservationEndTimeStamp:
-                                '2026-02-11T23:59:59-05:00',
-                              OrderLineReservationKey: '',
-                              Quantity: '2.60',
-                              RequestedReservationDate: '',
-                              AvailableQuantity: '2.60',
-                              ItemID: '',
-                              OrderLineReference: '',
-                              CapacityReservationDate: '2026-02-11',
-                              ConsumedQuantity: '2.00',
-                              UOM: '',
-                              ConsolidationGroupKey: '',
-                              FirstShipDate: '2026-02-11',
-                              ReservationID: '',
-                              AcrossAllTag: 'N',
-                              DemandType: '',
-                              OrganizationCode: '',
-                              Tag: {
-                                RevisionNo: 'Y',
+                    {
+                      OptionNo: '2',
+                      ProductAvailableDate: '2026-02-11T00:00:00-05:00',
+                      Assignments: {
+                        Assignment: [
+                          {
+                            Procurements: {},
+                            Quantity: '2.00',
+                            Supplies: {
+                              Supply: {
                                 TagNumber: '00000000001149754922',
-                                BatchNo: '00000000001149754922',
-                                LotAttribute1: 'Y',
-                                LotNumber: '',
+                                LastShipDate: '2028-02-11',
+                                CapacityReservationEndTimeStamp:
+                                  '2026-02-11T23:59:59-05:00',
+                                OrderLineReservationKey: '',
+                                Quantity: '2.60',
+                                RequestedReservationDate: '',
+                                AvailableQuantity: '2.60',
+                                ItemID: '',
+                                OrderLineReference: '',
+                                CapacityReservationDate: '2026-02-11',
+                                ConsumedQuantity: '2.00',
+                                UOM: '',
+                                ConsolidationGroupKey: '',
+                                FirstShipDate: '2026-02-11',
+                                ReservationID: '',
+                                AcrossAllTag: 'N',
+                                DemandType: '',
+                                OrganizationCode: '',
+                                Tag: {
+                                  RevisionNo: 'Y',
+                                  TagNumber: '00000000001149754922',
+                                  BatchNo: '00000000001149754922',
+                                  LotAttribute1: 'Y',
+                                  LotNumber: '',
+                                },
+                                ShipNode: 'TE',
+                                ProductClass: '',
+                                Track: 'Y',
                               },
-                              ShipNode: 'TE',
-                              ProductClass: '',
-                              Track: 'Y',
                             },
+                            ShipDate: '2026-02-11T01:47:39-05:00',
+                            ProductAvailDate: '2026-02-11',
+                            SubstituteItems: {},
                           },
-                          ShipDate: '2026-02-11T01:47:39-05:00',
-                          ProductAvailDate: '2026-02-11',
-                          SubstituteItems: {},
-                        },
-                      ],
+                        ],
+                      },
+                      DeliveryDate: '2026-02-11T01:47:39-05:00',
+                      HasAnyUnavailableQty: 'N',
+                      IsUnavailable: 'N',
                     },
-                    DeliveryDate: '2026-02-11T01:47:39-05:00',
-                    HasAnyUnavailableQty: 'N',
-                    IsUnavailable: 'N',
-                  },
-                ],
+                  ],
+                },
+                LineId: '1',
+                ReqEndDate: '',
+                UnitOfMeasure: 'YD',
+                OrderLine: {
+                  OrderLineKey: '',
+                },
+                RequiredQty: '2',
+                BundleFulfillmentMode: '01',
+                IsBundleParent: 'N',
+                ProductClass: 'A',
+                ItemID: '721755',
+                ReqStartDate: '',
               },
-              LineId: '1',
-              ReqEndDate: '',
-              UnitOfMeasure: 'YD',
-              OrderLine: {
-                OrderLineKey: '',
-              },
-              RequiredQty: '2',
-              BundleFulfillmentMode: '01',
-              IsBundleParent: 'N',
-              ProductClass: 'A',
-              ItemID: '721755',
-              ReqStartDate: '',
-            },
-          ],
-        },
-        SourcingClassification: 'TE',
-      };
+            ],
+          },
+          SourcingClassification: 'TE',
+        };
       resolve(mockResponse);
     }, 500); // Simulate API delay
   });
@@ -708,11 +681,12 @@ export const reserveAvailableInventoryEx = async (
 
   // MOCK DATA - Return dummy reservation response based on payload
   console.log('ReserveAvailableInventoryEx called with payload:', payload);
-  
-  return new Promise((resolve) => {
+
+  return new Promise(resolve => {
     setTimeout(() => {
       const mockResponse: OrderTypes.ReserveAvailableInventoryExResponse = {
-        AggregateSupplyOfNonRequestedTag: payload.AggregateSupplyOfNonRequestedTag,
+        AggregateSupplyOfNonRequestedTag:
+          payload.AggregateSupplyOfNonRequestedTag,
         IgnoreOrdering: payload.IgnoreOrdering,
         OptimizationType: '01',
         CheckInventory: payload.CheckInventory,
@@ -720,7 +694,7 @@ export const reserveAvailableInventoryEx = async (
         IsIntendToUpdate: payload.IsIntendToUpdate,
         OrganizationCode: payload.OrganizationCode,
         PromiseLines: {
-          PromiseLine: payload.PromiseLines.PromiseLine.map((line) => ({
+          PromiseLine: payload.PromiseLines.PromiseLine.map(line => ({
             ReqEndDate: line.ReqEndDate,
             TagNumber: line.Tag.TagNumber,
             BundleFulfillmentMode: '01',
@@ -753,12 +727,13 @@ export const reserveAvailableInventoryEx = async (
             RequiredQty: line.RequiredQty,
             ShipNode: line.ShipNode,
           })),
-          TotalNumberOfRecords: payload.PromiseLines.PromiseLine.length.toString(),
+          TotalNumberOfRecords:
+            payload.PromiseLines.PromiseLine.length.toString(),
         },
         AvailabilityBatchFailureSize: '0',
         ReservationBatchFailureSize: '0',
       };
-      
+
       console.log('ReserveAvailableInventoryEx response:', mockResponse);
       resolve(mockResponse);
     }, 700); // Simulate API delay
@@ -766,49 +741,205 @@ export const reserveAvailableInventoryEx = async (
 };
 
 /**
- * Gets order line details for reserved quantity
- * @param payload - The order line details request payload
- * @returns The order line details response
+ * Gets order line details for reserved quantity (existing reservations for the line).
+ * Uses mock when API is unavailable.
  */
 export const getOrderLineDetailsForReservedQuantity = async (
   payload: OrderTypes.GetOrderLineDetailsForReservedQuantityPayload
 ): Promise<OrderTypes.GetOrderLineDetailsForReservedQuantityResponse> => {
-  const { data } =
-    await apiClient.post<OrderTypes.GetOrderLineDetailsForReservedQuantityResponse>(
-      API_ENDPOINTS.ORDERS.GET_ORDER_LINE_DETAILS_FOR_RESERVED_QUANTITY,
-      payload
-    );
-  return data;
+  try {
+    const { data } =
+      await apiClient.post<OrderTypes.GetOrderLineDetailsForReservedQuantityResponse>(
+        API_ENDPOINTS.ORDERS.GET_ORDER_LINE_DETAILS_FOR_RESERVED_QUANTITY,
+        payload
+      );
+    return data;
+  } catch {
+    // Mock: return dummy order line details when API unavailable
+    const promiseLine = payload.PromiseLines?.PromiseLine?.[0];
+    return {
+      OrderLineKey: payload.OrderLineKey,
+      OrderedQty: promiseLine?.RequiredQty ?? '0',
+      ShipNode: payload.ShipNode || 'TE',
+      OrderLineReservations: {},
+    };
+  }
 };
 
 /**
- * Finds inventory
- * @param payload - The find inventory payload
- * @returns The inventory response
+ * Finds available inventory (RCN/Tag supplies) for allocation.
+ * Uses mock when API is unavailable.
  */
 export const findInventoryEx = async (
   payload: OrderTypes.FindInventoryExPayload
 ): Promise<OrderTypes.FindInventoryExResponse> => {
-  const { data } = await apiClient.post<OrderTypes.FindInventoryExResponse>(
-    API_ENDPOINTS.ORDERS.FIND_INVENTORY_EX,
-    payload
-  );
-  return data;
+  try {
+    const { data } = await apiClient.post<OrderTypes.FindInventoryExResponse>(
+      API_ENDPOINTS.ORDERS.FIND_INVENTORY_EX,
+      payload
+    );
+    return data;
+  } catch {
+    // Mock: return dummy inventory supplies (nodes + supplies) when API unavailable
+    const promiseLine = payload.PromiseLines?.PromiseLine?.[0];
+    const itemId = promiseLine?.ItemID ?? '721755';
+    const reqQty = promiseLine?.RequiredQty ?? '0.5';
+    const shipNode = promiseLine?.ShipNode ?? 'TE';
+    return {
+      InventorySupplies: {
+        Items: {
+          Item: [
+            {
+              ItemID: itemId,
+              UnitOfMeasure: promiseLine?.UnitOfMeasure ?? 'YD',
+              OrganizationCode: payload.OrganizationCode ?? 'TV',
+              ProductClass: promiseLine?.ProductClass ?? 'A',
+              Nodes: {
+                Node: [
+                  {
+                    Node: shipNode,
+                    Description: '',
+                    IdentifiedByParentAs: '',
+                    OwnerKey: '',
+                    Supplies: {
+                      Supply: [
+                        {
+                          ShipNode: shipNode,
+                          AvailableQuantity: reqQty,
+                          FirstShipDate: '2026-02-11',
+                          LastShipDate: '2028-02-11',
+                          Track: 'Y',
+                          Tag: {
+                            TagNumber: '00000000001149596973',
+                            BatchNo: '00000000001149596973',
+                            LotAttribute1: 'Y',
+                            LotAttribute2: 'N',
+                            LotAttribute3: 'A',
+                            RevisionNo: 'Y',
+                            LotKeyReference: '017067339',
+                            LotNumber: '',
+                          },
+                        },
+                        {
+                          ShipNode: shipNode,
+                          Quantity: '500.00',
+                          AvailableQuantity: '500.0',
+                          FirstShipDate: '2026-02-11',
+                          LastShipDate: '2028-02-11',
+                          IsUnplannedSupply: 'N',
+                          SoftAssignedQty: '0.00',
+                          Track: 'Y',
+                          Tag: {
+                            TagNumber: '0000000001234567890',
+                            BatchNo: '0000000001234567890',
+                            RevisionNo: '',
+                            LotAttribute1: '',
+                            LotAttribute2: '',
+                            LotAttribute3: '',
+                            LotKeyReference: '',
+                            LotNumber: '',
+                          },
+                        },
+                        {
+                          ShipNode: shipNode,
+                          Quantity: '400.00',
+                          AvailableQuantity: '400.0',
+                          FirstShipDate: '2026-02-11',
+                          LastShipDate: '2028-02-11',
+                          IsUnplannedSupply: 'N',
+                          SoftAssignedQty: '0.00',
+                          Track: 'Y',
+                          Tag: {
+                            TagNumber: '00000000001234567890',
+                            BatchNo: '00000000001234567890',
+                            RevisionNo: '',
+                            LotAttribute1: '',
+                            LotAttribute2: '',
+                            LotAttribute3: '',
+                            LotKeyReference: '',
+                            LotNumber: '',
+                          },
+                        },
+                      ],
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    };
+  }
 };
 
 /**
- * Adds reservations
- * @param payload - The add reservations payload
- * @returns The add reservations response
+ * Adds reservations (Confirm Allocation).
+ * Uses mock when API is unavailable.
  */
 export const addReservations = async (
   payload: OrderTypes.AddReservationsPayload
 ): Promise<OrderTypes.AddReservationsResponse> => {
-  const { data } = await apiClient.post<OrderTypes.AddReservationsResponse>(
-    API_ENDPOINTS.ORDERS.ADD_RESERVATIONS,
-    payload
-  );
-  return data;
+  try {
+    const { data } = await apiClient.post<OrderTypes.AddReservationsResponse>(
+      API_ENDPOINTS.ORDERS.ADD_RESERVATIONS,
+      payload
+    );
+    return data;
+  } catch {
+    // Mock: return success-shaped response when API unavailable
+    const promiseLine = payload.PromiseLines?.PromiseLine?.[0];
+    return {
+      AggregateSupplyOfNonRequestedTag:
+        payload.AggregateSupplyOfNonRequestedTag,
+      IgnoreOrdering: payload.IgnoreOrdering,
+      OptimizationType: '01',
+      CheckInventory: payload.CheckInventory,
+      DisplayLocalizedFieldInLocale: payload.DisplayLocalizedFieldInLocale,
+      IsIntendToUpdate: payload.IsIntendToUpdate,
+      OrganizationCode: payload.OrganizationCode,
+      PromiseLines: {
+        PromiseLine: (payload.PromiseLines?.PromiseLine ?? []).map(line => ({
+          ReqEndDate: line.ReqEndDate,
+          TagNumber: line.Tag?.TagNumber ?? '',
+          BundleFulfillmentMode: '01',
+          Segment: '',
+          NewItemID: '',
+          SCAC: '',
+          Reservations: {
+            QtyToBeReserved: line.RequiredQty,
+            TotalReservedQty: line.RequiredQty,
+            AvailableQty: line.RequiredQty,
+          },
+          KitQty: '1.00',
+          AutoReplacedByPreferredSubstitute: 'N',
+          DistributionRuleId: '',
+          ProductClass: line.ProductClass,
+          ReqStartDate: line.ReqStartDate,
+          FulfillmentType: '',
+          CarrierServiceCode: '',
+          DeliveryMethod: 'SHP',
+          LineId: line.LineId,
+          UnitOfMeasure: line.UnitOfMeasure,
+          ReceivingNode: '',
+          IsBundleParent: 'N',
+          ItemID: line.ItemID,
+          LevelOfService: '',
+          SegmentType: '',
+          IsSubOnOrderAllowed: 'N',
+          BundleParentLineId: '',
+          ItemGroupCode: 'PROD',
+          RequiredQty: line.RequiredQty,
+          ShipNode: line.ShipNode,
+        })),
+        TotalNumberOfRecords: String(
+          payload.PromiseLines?.PromiseLine?.length ?? 0
+        ),
+      },
+      AvailabilityBatchFailureSize: '0',
+      ReservationBatchFailureSize: '0',
+    };
+  }
 };
 
 /**

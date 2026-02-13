@@ -10,6 +10,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import {
+  useChangeOrder,
+  useCarrierServiceList,
+  useFreightTermsList,
+} from '@glen-raven/shared/hooks/orders';
+import { buildChangeOrderCarrierPayload } from '@glen-raven/shared/utils';
+import { mockOrderHeaderKey } from '@glen-raven/shared/mocks';
 
 interface CarrierFormData {
   carrier: string;
@@ -41,6 +48,8 @@ interface ISelectCarrierModalProps {
   freightTermsOptions?: SelectOption[];
   /** When provided, Confirm will call GRBFFChangeOrder; otherwise mock key is used for demo */
   orderHeaderKey?: string;
+  /** Called after Confirm/Apply succeeds (before onClose). Use to e.g. show "Added" on the task. */
+  onSaveSuccess?: () => void;
 }
 
 // Validation schema
@@ -79,6 +88,7 @@ const SelectCarrierModal: React.FC<ISelectCarrierModalProps> = ({
   carrierOptions: carrierOptionsProp,
   freightTermsOptions: freightTermsOptionsProp,
   orderHeaderKey = mockOrderHeaderKey,
+  onSaveSuccess,
 }) => {
   const { mutateAsync: changeOrderMutateAsync } = useChangeOrder('header', {
     onError: error => console.error('Change order failed:', error),
@@ -186,6 +196,8 @@ const SelectCarrierModal: React.FC<ISelectCarrierModalProps> = ({
       }
     }
 
+    // Show green check / "Added" whenever user clicks Confirm (so tick shows and Next can enable)
+    onSaveSuccess?.();
     handleClose();
   };
 

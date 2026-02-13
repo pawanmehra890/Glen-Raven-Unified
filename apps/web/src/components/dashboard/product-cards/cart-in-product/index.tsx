@@ -1,10 +1,13 @@
+import { useRef } from 'react';
 import { PencilIcon, Trash2Icon } from '@/assets/icons';
 import Badge from '@/components/badge/badge';
 import {
   QuantityAndActions,
   SidemarkList,
+  type QuantityAndActionsRef,
 } from '@/components/dashboard/product-cards/product-cart-details';
 import { cn } from '@/lib/utils';
+import { formatQuantityUS } from '@glen-raven/shared';
 
 export type CartInProductSidemark = {
   label: string;
@@ -31,15 +34,36 @@ type Props = {
   item: CartInProductItem;
   className?: string;
   onChipClick?: (label: string, item: CartInProductItem) => void;
+  allocationDone?: boolean;
+  chargesDone?: boolean;
+  discountsDone?: boolean;
+  onDelete?: (item: CartInProductItem) => void;
+  onEdit?: (item: CartInProductItem) => void;
+  isEditing?: boolean;
+  onSaveQuantity?: (lineId: string, newQuantity: string) => void;
+  onCancelEdit?: () => void;
 };
 
-// Small internal component for action chips (Allocation / Charge / Discounts, etc.)
+const doneDot = (
+  <span
+    className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full"
+    style={{ backgroundColor: '#15803D' }}
+    aria-hidden
+  />
+);
+
 const CartInProductActions = ({
   labels,
   onClick,
+  allocationDone,
+  chargesDone,
+  discountsDone,
 }: {
   labels: string[];
   onClick?: (label: string) => void;
+  allocationDone?: boolean;
+  chargesDone?: boolean;
+  discountsDone?: boolean;
 }) => {
   if (!labels.length) return null;
   return (
@@ -48,9 +72,12 @@ const CartInProductActions = ({
         <button
           key={label}
           type="button"
-          className="px-3 py-1 rounded border border-[#E4E4E7] bg-[#F9FAFB] text-[11px] text-[#4B5563] hover:bg-[#E5E7EB]"
+          className="relative px-3 py-1 rounded border border-[#E4E4E7] bg-[#F9FAFB] text-[11px] text-[#4B5563] hover:bg-[#E5E7EB]"
           onClick={() => onClick?.(label)}
         >
+          {label === 'Allocation' && allocationDone && doneDot}
+          {label === 'Charge' && chargesDone && doneDot}
+          {label === 'Discounts' && discountsDone && doneDot}
           {label}
         </button>
       ))}
@@ -58,7 +85,35 @@ const CartInProductActions = ({
   );
 };
 
-const CartInProduct = ({ item, className, onChipClick }: Props) => {
+const CartInProduct = ({
+  item,
+  className,
+  onChipClick,
+  allocationDone,
+  chargesDone,
+  discountsDone,
+  onDelete,
+  onEdit,
+  isEditing,
+  onSaveQuantity,
+  onCancelEdit,
+}: Props) => {
+  const qtyRef = useRef<QuantityAndActionsRef>(null);
+
+  const handleSaveQty = () => {
+    const raw = qtyRef.current?.getValue() ?? '';
+    const trimmed = raw.trim();
+    if (trimmed !== '') {
+      const formatted = formatQuantityUS(trimmed);
+      if (formatted !== formatQuantityUS(item.yardage)) {
+        onSaveQuantity?.(item.id, formatted);
+      }
+      onCancelEdit?.();
+    } else {
+      onCancelEdit?.();
+    }
+  };
+
   return (
     <div
       className={cn(
@@ -119,35 +174,65 @@ const CartInProduct = ({ item, className, onChipClick }: Props) => {
           </div>
 
           <QuantityAndActions
+            key={isEditing ? `edit-${item.id}` : `view-${item.id}`}
+            ref={qtyRef}
             unitLabel={item.unitLabel ?? 'Yard'}
             showButton={false}
+            value={formatQuantityUS(item.yardage)}
+            disabled={!isEditing}
           />
         </div>
       </div>
 
-      {/* Action chips row */}
+      {/* Action chips row + Edit/Delete or Save/Cancel */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
         {item.actionChips && item.actionChips.length > 0 && (
           <CartInProductActions
             labels={item.actionChips}
             onClick={label => onChipClick?.(label, item)}
+            allocationDone={allocationDone}
+            chargesDone={chargesDone}
+            discountsDone={discountsDone}
           />
         )}
         <div className="flex items-center gap-4 text-[12px]">
-          <button
-            type="button"
-            className="text-[#2563EB] font-medium hover:underline flex items-center gap-[3px]"
-          >
-            <PencilIcon className="w-4 h-4" width={8} height={8} />
-            Edit
-          </button>
-          <button
-            type="button"
-            className="text-[#EF4444] font-medium hover:underline flex items-center gap-[3px]"
-          >
-            <Trash2Icon width={14} height={14} />
-            Delete
-          </button>
+          {isEditing ? (
+            <>
+              <button
+                type="button"
+                className="text-[#2563EB] font-medium hover:underline flex items-center gap-[3px]"
+                onClick={handleSaveQty}
+              >
+                Save
+              </button>
+              <button
+                type="button"
+                className="text-[#6B7280] font-medium hover:underline flex items-center gap-[3px]"
+                onClick={onCancelEdit}
+              >
+                Cancel
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="text-[#2563EB] font-medium hover:underline flex items-center gap-[3px]"
+                onClick={() => onEdit?.(item)}
+              >
+                <PencilIcon className="w-4 h-4" width={8} height={8} />
+                Edit
+              </button>
+              <button
+                type="button"
+                className="text-[#EF4444] font-medium hover:underline flex items-center gap-[3px]"
+                onClick={() => onDelete?.(item)}
+              >
+                <Trash2Icon width={14} height={14} />
+                Delete
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>

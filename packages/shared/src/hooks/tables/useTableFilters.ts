@@ -94,7 +94,7 @@ export function useTableFilters(tableType: string) {
     [sortBy]
   );
 
-  // Check if any filters are applied (using immediate searchValue for UI responsiveness)
+  // Check if any filters or search are applied (using immediate searchValue for UI responsiveness)
   const hasActiveFilters = useMemo(() => {
     if (searchValue) return true; // Use immediate searchValue instead of debouncedSearch for instant UI feedback
     return Object.values(filters).some(v => {
@@ -102,6 +102,14 @@ export function useTableFilters(tableType: string) {
       return v !== undefined && v !== null && String(v) !== '';
     });
   }, [filters, searchValue]);
+
+  // Check if filter fields (excluding search) are applied - for filter icon indicator
+  const hasFilterFieldsApplied = useMemo(() => {
+    return Object.values(filters).some(v => {
+      if (Array.isArray(v)) return v.length > 0;
+      return v !== undefined && v !== null && String(v) !== '';
+    });
+  }, [filters]);
 
   // Query params for API calls
   const queryParams = useMemo(
@@ -129,6 +137,7 @@ export function useTableFilters(tableType: string) {
     filterFields,
     isLoadingFilters,
     hasActiveFilters,
+    hasFilterFieldsApplied,
 
     // Handlers
     setSearchValue: handleSearchChange,

@@ -1,7 +1,13 @@
 import OrderSummary, {
   type OrderSummaryItem,
 } from '@/components/dashboard/order-tracking/order-summary';
-import { CircleIcon, ListViewIcon, PlusBoxIcon } from '@/assets/icons';
+import {
+  CircleIcon,
+  ListViewIcon,
+  PlusBoxIcon,
+  CircleCheckIcon,
+  PencilIcon,
+} from '@/assets/icons';
 import { cn } from '@/lib/utils';
 
 export type CreateOrderTaskItem = {
@@ -58,9 +64,10 @@ const OrderDetailsCard = ({
   );
 };
 
-// Small reusable task row like "Special Services / Not started / Add"
+// Small reusable task row: "Special Services / Not started / Add" or "Special Services / Added / Edit"
 const CreateOrderTaskRow = ({ task }: { task: CreateOrderTaskItem }) => {
   const actionText = task.actionLabel ?? 'Add';
+  const isDone = task.status === 'Added';
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg border border-[#E4E4E7] bg-white px-3 py-2.5">
       <div className="flex items-center gap-3 min-w-0">
@@ -73,8 +80,27 @@ const CreateOrderTaskRow = ({ task }: { task: CreateOrderTaskItem }) => {
           <p className="text-sm font-medium text-[#111827] truncate">
             {task.title}
           </p>
-          <p className="text-xs text-[#B91C1C] mt-0.5 flex items-center gap-1">
-            <CircleIcon className="w-4 h-4" color="#B91C1C" />
+          <p
+            className={cn(
+              'text-xs mt-0.5 flex items-center gap-1.5',
+              isDone ? 'text-[#15803D]' : 'text-[#B91C1C]'
+            )}
+          >
+            {isDone ? (
+              <CircleCheckIcon
+                className="shrink-0 mt-0.5"
+                width={18}
+                height={18}
+                color="#15803D"
+              />
+            ) : (
+              <CircleIcon
+                className="shrink-0 mt-0.5"
+                width={20}
+                height={20}
+                color="#B91C1C"
+              />
+            )}
             {task.status}
           </p>
         </div>
@@ -87,7 +113,11 @@ const CreateOrderTaskRow = ({ task }: { task: CreateOrderTaskItem }) => {
           'inline-flex items-center gap-1 text-sm font-medium text-[#2563EB] hover:underline shrink-0'
         )}
       >
-        <PlusBoxIcon className="w-4 h-4" />
+        {isDone ? (
+          <PencilIcon className="w-4 h-4" />
+        ) : (
+          <PlusBoxIcon className="w-4 h-4" />
+        )}
         {actionText}
       </button>
     </div>

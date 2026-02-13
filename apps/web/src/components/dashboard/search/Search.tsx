@@ -45,7 +45,7 @@ const Search = ({
             type="submit"
             aria-label="Search"
             variant="tertiary"
-            className="absolute left-[10px] top-1/2 -translate-y-1/2 h-10 w-14 flex items-center justify-center shrink-0 z-10"
+            className="absolute left-[5px] top-1/2 -translate-y-1/2 h-10 w-14 flex items-center justify-center shrink-0 z-10"
           >
             <SearchIcon width={32} height={32} />
           </Button>

@@ -102,6 +102,14 @@ DASHBOARD:{
 
 
 
+  SAVED_SEARCHES: {
+    CREATE: '/BFF/landingpage/savedsearches/create',
+    GET_LIST: '/BFF/landingpage/savedsearches/getlist',
+    MODIFY: '/BFF/landingpage/savedsearches/modify',
+  },
+  LANDING_PAGE: {
+    ALERTS_AND_EXCEPTION: '/BFF/landingpage/alertsandexception',
+  },
 } as const;
 
 /**
@@ -118,6 +126,7 @@ export const QUERY_KEYS = {
   FILTER_FIELDS: 'filter-fields',
   FILTER_OPTIONS: 'filter-options',
   PROMO_BANNERS: 'promo-banners',
+  ALERTS_AND_EXCEPTIONS: 'alerts-and-exceptions',
 } as const;
 
 /**

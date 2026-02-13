@@ -6,6 +6,7 @@ import { type OrderInfoData } from '../order-info';
 import OrderInfo from '../order-info';
 
 export type OrderStatus =
+  | 'draft'
   | 'confirmed'
   | 'pending'
   | 'shipped'

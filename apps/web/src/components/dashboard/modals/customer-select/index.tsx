@@ -40,13 +40,13 @@ const CustomerSelectModal = ({
 }: Props) => {
   const { activeTabId, updateTabContent, addTab } = useTabsStore();
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
-  const { 
-    setCurrentOrder: storeCurrentOrder, 
-    setCustomerData: storeCustomerData, 
-    setAddressData: storeAddressData 
+  const {
+    currentOrder,
+    setCurrentOrder: storeCurrentOrder,
+    setCustomerData: storeCustomerData,
+    setAddressData: storeAddressData,
   } = useOrderStore();
 
-  
   const [customerData, setCustomerData] = useState<any[]>([]);
   const [customersList, setCustomersList] = useState<SelectOption[]>([]);
   const [contactsList, setContactsList] = useState<SelectOption[]>([]);
@@ -54,7 +54,6 @@ const CustomerSelectModal = ({
     useState<SelectedCustomer | null>(null);
   const [selectedContact, setSelectedContact] =
     useState<SelectedContact | null>(null);
-
 
   // Hook to fetch customer list
   const { mutate: fetchCustomers, isSubmitting: isLoadingCustomers } =
@@ -80,10 +79,6 @@ const CustomerSelectModal = ({
   const { mutate: modifyFulfillmentOptions, isSubmitting: isModifying } =
     useModifyFulfillmentOptions({
       onSuccess: response => {
-        console.log('✅ STEP 3 SUCCESS: Customer attached to order');
-        console.log('📥 ModifyFulfillmentOptions Response:', response);
-        console.log('📋 OrderHeaderKey:', response.OrderHeaderKey);
-
         // Now update tab content after successful API call
         if (!selectedCustomer || !selectedContact) return;
 
@@ -98,26 +93,43 @@ const CustomerSelectModal = ({
         if (!customer || !contact) return;
 
         // Get addresses
-        const billToAddress = contact.DefaultBillToAddress || customer.DefaultBillToAddress;
-        const shipToAddress = contact.DefaultShipToAddress || customer.DefaultShipToAddress;
-        const soldToAddress = contact.DefaultSoldToAddress || customer.DefaultSoldToAddress;
+        const billToAddress =
+          contact.DefaultBillToAddress || customer.DefaultBillToAddress;
+        const shipToAddress =
+          contact.DefaultShipToAddress || customer.DefaultShipToAddress;
+        const soldToAddress =
+          contact.DefaultSoldToAddress || customer.DefaultSoldToAddress;
 
         // Store order data in order store
+        // Preserve existing order info (OrderNo, dates, etc.) from draft order
+        // and only update OrderHeaderKey + any missing defaults.
+        const orderNo =
+          currentOrder?.orderNo || `Y${Date.now().toString().slice(-9)}`;
         storeCurrentOrder({
-          orderHeaderKey: response.OrderHeaderKey || '202601271233086557266055', // From API response
-          orderNo: 'Y105224646', // Will come from createDraftOrder API
-          orderDate: new Date(),
-          orderStatus: 'draft',
-          poNumber: '#315156465',
-          paymentTerms: 'Net 30',
-          fulfillmentMethod: 'shipping',
-          documentType: '0001',
-          enterpriseCode: 'TV',
+          ...(currentOrder ?? {
+            orderHeaderKey:
+              response.OrderHeaderKey || '202601271233086557266055',
+            orderNo: orderNo,
+            orderDate: new Date(),
+            orderStatus: 'draft',
+            poNumber: '',
+            paymentTerms: 'Net 30',
+            fulfillmentMethod: 'shipping',
+            documentType: '0001',
+            enterpriseCode: 'TV',
+          }),
+          orderHeaderKey:
+            response.OrderHeaderKey ||
+            currentOrder?.orderHeaderKey ||
+            '202601271233086557266055',
+          orderNo: orderNo, // Preserve orderNo from current order
         });
 
         // Store customer data
         storeCustomerData({
-          customerName: `${contact.FirstName || ''} ${contact.LastName || ''}`.trim() || customer.OrganizationName,
+          customerName:
+            `${contact.FirstName || ''} ${contact.LastName || ''}`.trim() ||
+            customer.OrganizationName,
           customerEmail: contact.EmailID || '',
           customerPhone: contact.DayPhone || '',
           customerId: customer.CustomerID,
@@ -130,17 +142,18 @@ const CustomerSelectModal = ({
           contactDetails: [
             { label: 'Email ID', value: contact.EmailID || 'N/A' },
             { label: 'Contact No', value: contact.DayPhone || 'N/A' },
-            { 
-              label: 'Billing Address', 
-              value: billToAddress 
+            {
+              label: 'Billing Address',
+              value: billToAddress
                 ? `${billToAddress.AddressLine1}, ${billToAddress.City}, ${billToAddress.State} ${billToAddress.ZipCode}`
-                : 'N/A'
+                : 'N/A',
             },
             { label: 'Customer Since', value: '10-10-2022' },
           ],
           customerNotes: [
             {
-              label: 'Customer prefers email communication for all order updates.',
+              label:
+                'Customer prefers email communication for all order updates.',
               value: new Date().toLocaleDateString('en-US'),
             },
             {
@@ -184,24 +197,28 @@ const CustomerSelectModal = ({
           });
         }
 
-        const tabTitle = `Order Draft`;
+        // Use the orderNo we already defined above
+        const tabTitle = `Draft Order ID #${orderNo}`;
         const content = getTabContent('product-search-cart');
 
-        const tabId = activeTabId!;
-        const finalTabId = activeTabId;
+        // Create a new tab ID based on order number if no active tab exists
+        const tabId = activeTabId || `draft-order-${orderNo}`;
+        const finalTabId = tabId;
 
         // Build breadcrumb from flow config
         const breadcrumb = buildFlow('order-from-customer', {
           companyName: selectedCustomer.name,
           contactName: selectedContact.name,
-          tabId: finalTabId!,
+          tabId: finalTabId,
         });
 
         if (content) {
           setBreadcrumb(breadcrumb);
           if (activeTabId) {
+            // Update existing tab with new title showing order ID
             updateTabContent(activeTabId, content, tabTitle, breadcrumb);
           } else {
+            // Create new tab with order ID in title
             addTab({
               id: tabId,
               title: tabTitle,
@@ -241,13 +258,17 @@ const CustomerSelectModal = ({
 
     // Get addresses from proper structure (CustomerContact or Customer level)
     // Priority: 1. Contact level, 2. Customer level
-    const billToAddress = contact.DefaultBillToAddress || customer.DefaultBillToAddress;
-    const shipToAddress = contact.DefaultShipToAddress || customer.DefaultShipToAddress;
-    const soldToAddress = contact.DefaultSoldToAddress || customer.DefaultSoldToAddress;
+    const billToAddress =
+      contact.DefaultBillToAddress || customer.DefaultBillToAddress;
+    const shipToAddress =
+      contact.DefaultShipToAddress || customer.DefaultShipToAddress;
+    const soldToAddress =
+      contact.DefaultSoldToAddress || customer.DefaultSoldToAddress;
 
     // Build the payload for modifyFulfillmentOptions (AS PER DOCUMENTATION)
     const payload = {
-      BillToID: billToAddress?.CustomerAdditionalAddressID || customer.CustomerID || '',
+      BillToID:
+        billToAddress?.CustomerAdditionalAddressID || customer.CustomerID || '',
       BuyerOrganizationCode: customer.BuyerOrganizationCode || '',
       CustomerContactID: contact.CustomerContactID || '',
       CustomerEMailID: contact.EmailID || '',
@@ -263,7 +284,8 @@ const CustomerSelectModal = ({
       OrderHeaderKey: '202601271233086557266055', // This will come from createDraftOrder response
       OrderNo: 'Y105224646', // This will come from createDraftOrder response
       OrderType: ' ',
-      ShipToID: shipToAddress?.CustomerAdditionalAddressID || customer.CustomerID || '',
+      ShipToID:
+        shipToAddress?.CustomerAdditionalAddressID || customer.CustomerID || '',
       TaxExemptFlag: 'N',
       TaxExemptionCertificate: '',
       Extn: {
@@ -345,7 +367,7 @@ const CustomerSelectModal = ({
 
     console.log('📦 STEP 3: Attaching Customer to Draft Order');
     console.log('📤 ModifyFulfillmentOptions Payload:', payload);
-    
+
     // Call the modify fulfillment options API (STEP 3: Attach Customer)
     // Tab content will be updated in the onSuccess callback
     modifyFulfillmentOptions(payload);
@@ -366,12 +388,13 @@ const CustomerSelectModal = ({
     // NEW STRUCTURE: CustomerContactList.CustomerContact
     if (customer?.CustomerContactList?.CustomerContact) {
       // Convert contacts to SelectOption format
-      const contactOptions: SelectOption[] = customer.CustomerContactList.CustomerContact.map(
-        (contact: any) => ({
+      const contactOptions: SelectOption[] =
+        customer.CustomerContactList.CustomerContact.map((contact: any) => ({
           value: contact.CustomerContactID,
-          label: `${contact.FirstName || ''} ${contact.LastName || ''}`.trim() || contact.CustomerContactID,
-        })
-      );
+          label:
+            `${contact.FirstName || ''} ${contact.LastName || ''}`.trim() ||
+            contact.CustomerContactID,
+        }));
       setContactsList(contactOptions);
       // Reset contact selection when customer changes
       setSelectedContact(null);

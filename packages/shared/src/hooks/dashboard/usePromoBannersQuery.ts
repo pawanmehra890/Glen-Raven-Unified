@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { getPromoBanners } from '../../api/dashboard';
+import { getPromoBanners } from '../../api/mobile-dashboard';
 import { QUERY_KEYS } from '../../constants';
 import type { PromoBanner } from '../../types/dashboard';
 

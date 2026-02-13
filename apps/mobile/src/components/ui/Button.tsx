@@ -34,6 +34,7 @@ export interface ButtonProps {
   textColor?: string;
   fullWidth?: boolean;
   gradient?: GradientConfig;
+  accessibilityLabel?: string;
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -49,6 +50,7 @@ export const Button: React.FC<ButtonProps> = ({
   fullWidth = false,
   gradient,
   icon: Icon,
+  accessibilityLabel,
 }) => {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
@@ -104,6 +106,7 @@ export const Button: React.FC<ButtonProps> = ({
         onPress={onPress}
         disabled={disabled || loading}
         activeOpacity={0.7}
+        accessibilityLabel={accessibilityLabel}
         style={[
           dynamicStyles.container,
           disabled && dynamicStyles.disabled,
@@ -138,6 +141,7 @@ export const Button: React.FC<ButtonProps> = ({
       onPress={onPress}
       disabled={disabled || loading}
       activeOpacity={0.7}
+      accessibilityLabel={accessibilityLabel}
     >
       {buttonContent}
     </TouchableOpacity>

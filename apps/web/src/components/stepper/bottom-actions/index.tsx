@@ -5,7 +5,7 @@ interface StepperBottomActionsProps {
   totalSteps: number;
   onStepChange: (step: number) => void;
   onSubmit: () => void;
-  onNext?: () => boolean | void; // Optional validation before next
+  onNext?: () => boolean | Promise<boolean> | void; // Optional validation before next
   onBack?: () => void; // Optional callback when going back
 }
 
@@ -20,12 +20,12 @@ const StepperBottomActions = ({
   const isFirstStep = currentStep === 1;
   const isLastStep = currentStep === totalSteps;
 
-  const handleNext = () => {
-    // If onNext validation exists, check if it returns false
+  const handleNext = async () => {
     if (onNext) {
-      const canProceed = onNext();
+      const result = onNext();
+      const canProceed = result instanceof Promise ? await result : result;
       if (canProceed === false) {
-        return; // Don't proceed if validation fails
+        return;
       }
     }
 

@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { FormProvider } from 'react-hook-form';
 import Stepper, { type Step } from '@/components/stepper';
 import StepperBottomActions from '@/components/stepper/bottom-actions';
 import RightSideBarWithBottomBarLayout from '@/layouts/right-sidebar-with-bottom-bar';
-import OtherInformation from '@/components/business/create/other-information';
 import BasicInformation from '@/components/business/create/basic-information';
+import OtherInformation from '@/components/business/create/other-information';
 import AddressInformation from '@/components/business/create/address-information';
 import CarrierAndPaymentInformation from '@/components/business/create/carrier-and-payment-information';
 import ContactInformation from '@/components/business/create/contact-information';
+import { useCreateBusinessForm } from '@/hooks';
 
 const steps: Step[] = [
   {
@@ -42,45 +43,41 @@ const steps: Step[] = [
 ];
 
 const CreateBusiness = () => {
-  const [currentStep, setCurrentStep] = useState<number>(1);
-
-  const handleNextValidation = () => {
-    // Add your validation logic here
-    console.log('Validating step', currentStep);
-
-    // Return false to prevent navigation, or true/undefined to allow
-    // Example: return formIsValid;
-    return true;
-  };
-
-  const handleSubmit = () => {
-    console.log('Form submitted!');
-    // Add your submit logic here
-  };
+  const {
+    methods,
+    currentStep,
+    setCurrentStep,
+    handleNextValidation,
+    handleSubmit,
+  } = useCreateBusinessForm({
+    onSubmit: async data => {
+      // API call or navigation can go here
+      console.log('Create business submitted:', data);
+    },
+  });
 
   return (
-    <RightSideBarWithBottomBarLayout
-      rightSidebar={<Stepper steps={steps} currentStep={currentStep} />}
-      bottomBar={
-        <StepperBottomActions
-          currentStep={currentStep}
-          totalSteps={steps.length}
-          onStepChange={setCurrentStep}
-          onSubmit={handleSubmit}
-          onNext={handleNextValidation}
-        />
-      }
-    >
-      <div className="bg-background p-6 rounded-lg shadow-sm space-y-4">
-        {/* title */}
-        <p className="text-zinc-800 text-lg font-semibold">
-          {steps[currentStep - 1].title}
-        </p>
-
-        {/* content */}
-        {steps[currentStep - 1].content}
-      </div>
-    </RightSideBarWithBottomBarLayout>
+    <FormProvider {...methods}>
+      <RightSideBarWithBottomBarLayout
+        rightSidebar={<Stepper steps={steps} currentStep={currentStep} />}
+        bottomBar={
+          <StepperBottomActions
+            currentStep={currentStep}
+            totalSteps={steps.length}
+            onStepChange={setCurrentStep}
+            onSubmit={handleSubmit}
+            onNext={handleNextValidation}
+          />
+        }
+      >
+        <div className="bg-background p-6 rounded-lg shadow-sm space-y-4">
+          <p className="text-zinc-800 text-lg font-semibold">
+            {steps[currentStep - 1].title}
+          </p>
+          {steps[currentStep - 1].content}
+        </div>
+      </RightSideBarWithBottomBarLayout>
+    </FormProvider>
   );
 };
 

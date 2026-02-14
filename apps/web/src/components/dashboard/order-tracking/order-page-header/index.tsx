@@ -24,7 +24,14 @@ const OrderPageHeader = ({
   className,
   deliverToRowClassName,
 }: OrderPageHeaderProps) => {
-  const { currentOrder, customerData, addressData } = useOrderStore();
+  const { currentOrder, customerData, addressData, addCustomerNote } =
+    useOrderStore();
+
+  const baseNotes = customerData?.customerNotes ?? [];
+  const customerNotesWithAddMore = [
+    ...baseNotes,
+    { label: '+ Add More', value: '', onClick: () => {} },
+  ];
 
   const orderHeaderData = {
     customerName: customerData?.customerName ?? 'Guest Customer',
@@ -37,8 +44,17 @@ const OrderPageHeader = ({
     orderStatus: currentOrder?.orderStatus ?? 'draft',
     orderDate: currentOrder?.orderDate ?? new Date(),
     contactDetails: customerData?.contactDetails ?? [],
-    customerNotes: customerData?.customerNotes ?? [],
+    customerNotes: customerNotesWithAddMore,
     orderNotes: customerData?.contactDetails ?? [],
+  };
+
+  const handleAddCustomerNote = (label: string) => {
+    const dateStr = new Date().toLocaleDateString('en-US', {
+      month: '2-digit',
+      day: '2-digit',
+      year: 'numeric',
+    });
+    addCustomerNote({ label, value: dateStr });
   };
 
   const fullAddress = addressData?.shipToAddress
@@ -77,6 +93,7 @@ const OrderPageHeader = ({
           paymentTerms={orderHeaderData.paymentTerms}
           contactDetails={orderHeaderData.contactDetails as any}
           customerNotes={orderHeaderData.customerNotes as any}
+          onAddCustomerNote={handleAddCustomerNote}
           orderNumber={orderHeaderData.orderNumber}
           orderStatus={orderHeaderData.orderStatus as any}
           orderDate={orderHeaderData.orderDate}

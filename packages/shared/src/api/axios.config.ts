@@ -4,8 +4,6 @@ import { API_CONFIG } from '../constants';
 import type { ApiResponse } from '../types';
 import { useAuthStore } from '../stores/auth.store';
 
-declare const process: { env: Record<string, string | undefined> };
-
 /**
  * Create axios instance with default config
  */
@@ -18,9 +16,8 @@ export const apiClient = axios.create({
   timeout: 30000, // 30 seconds
 });
 
-// Token endpoint: full URL from env (Expo uses EXPO_PUBLIC_*, Vite uses VITE_*)
-const tokenBaseUrl =
-  process.env.EXPO_PUBLIC_ENV_TOKEN_URL || process.env.VITE_ENV_TOKEN_URL || '';
+// Token endpoint: full URL from env, or /token-dev for web dev proxy
+const tokenBaseUrl = process.env.VITE_ENV_TOKEN_URL;
 
 export const apiTokenClient = axios.create({
   baseURL: tokenBaseUrl,
@@ -29,6 +26,48 @@ export const apiTokenClient = axios.create({
   },
   timeout: 30000, // 30 seconds
 });
+
+export const apiTokenforapplicationClient = axios.create({
+  baseURL: API_CONFIG.BASE_URL,
+  headers: {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+  },
+  timeout: 30000, // 30 seconds
+});
+
+/**
+ * Request interceptor: add access token for promo banners (and other) requests.
+ * Uses same token source as apiClient: env token (client_credentials) or user getAccessToken().
+ */
+apiTokenforapplicationClient.interceptors.request.use(
+  async config => {
+    const { envTokenData } = useAuthStore.getState();
+    const token = envTokenData?.access_token ?? (await getAccessToken());
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    } else {
+      console.warn('[apiTokenforapplicationClient] No access token available');
+    }
+    return config;
+  },
+  err => Promise.reject(err)
+);
+
+apiTokenforapplicationClient.interceptors.request.use(
+  config => {
+    if (config.url?.includes('promobanners')) {
+      const requestURL = `${config.baseURL ?? ''}${config.url ?? ''}`;
+      console.log('[getPromoBanners] Request URL:', requestURL);
+      console.log(
+        '[getPromoBanners] Headers:',
+        JSON.stringify(config.headers, null, 2)
+      );
+    }
+    return config;
+  },
+  err => Promise.reject(err)
+);
 
 /**
  * Get stored access token
@@ -41,23 +80,24 @@ export function setTokenGetter(getter: () => Promise<string | null>) {
   getAccessToken = getter;
 }
 
+// Environment variables - platform-specific access
+declare const process: any;
+
 /**
- * Request interceptor to add auth tokens
- * Priority: Static Env Token > User access token > Internal Environment token
+ * Request interceptor to add auth tokens.
+ * Skips if Authorization is already set (e.g. PROMO_BANNERS with WCToken).
+ * Priority: env token (client_credentials), then user access token from getAccessToken().
  */
 apiClient.interceptors.request.use(
   async config => {
-    // Get tokens from Zustand store
+    if (config.headers?.Authorization) {
+      return config;
+    }
     const { envTokenData } = useAuthStore.getState();
-
-    // Priority order for tokens:
-    // 1. Internal environment token (fetched dynamically)
-    // 2. User access token (from storage)
     const token = envTokenData?.access_token || (await getAccessToken());
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
-      console.log('Authorization header set with token');
     } else {
       console.warn('No token available for authorization');
     }

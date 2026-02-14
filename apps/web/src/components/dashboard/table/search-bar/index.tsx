@@ -35,6 +35,8 @@ export type SearchBarProps = {
   onExport?: () => void;
   customButtons?: SearchBarCustomButton[];
   filtersApplied?: boolean;
+  /** When true, shows red dot on filter icon. Defaults to filtersApplied. Pass hasFilterFieldsApplied to show dot only when filter fields (not search) are applied. */
+  filterFieldsApplied?: boolean;
   onClearSearch?: () => void;
   onSaveSearch?: () => void;
   onUpdateSearch?: () => void;
@@ -81,6 +83,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
   onExport,
   customButtons = [],
   filtersApplied = false,
+  filterFieldsApplied,
   onClearSearch,
   onSaveSearch,
   onUpdateSearch,
@@ -145,12 +148,12 @@ const SearchBar: React.FC<SearchBarProps> = ({
                 aria-label="filter"
                 onClick={onFilter}
                 className={`h-9 w-9 rounded-[6px] ${
-                  filtersApplied ? 'bg-gray-100' : 'bg-white'
+                  (filterFieldsApplied ?? filtersApplied) ? 'bg-gray-100' : 'bg-white'
                 } border border-[#E4E4E7]`}
               >
                 <PaperPlaneIcon width={15} height={17} />
               </IconButton>
-              {filtersApplied && (
+              {(filterFieldsApplied ?? filtersApplied) && (
                 <span className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-[#C50F1F] ring-2 ring-white" />
               )}
             </div>
@@ -184,10 +187,11 @@ const SearchBar: React.FC<SearchBarProps> = ({
               <button
                 type="button"
                 onClick={onClearSearch}
-                className="inline-flex items-center gap-2 px-3 h-9 rounded-[6px] border border-[#C50F1F] bg-[#C50F1F1A] text-[#B91C1C] text-sm cursor-pointer"
+                title="Clear Search"
+                className="inline-flex items-center gap-2 px-2 xl:px-3 h-9 rounded-[6px] border border-[#C50F1F] bg-[#C50F1F1A] text-[#B91C1C] text-sm cursor-pointer"
               >
-                <X className="h-4 w-4 text-[#B91C1C] border border-[#B91C1C] rounded-[2px] p-0.5" />
-                <span>Clear Search</span>
+                <X className="h-4 w-4 text-[#B91C1C] border border-[#B91C1C] rounded-[2px] p-0.5 shrink-0" />
+                <span className="hidden xl:inline">Clear Search</span>
               </button>
 
               {/* Show Update button when active search is modified, otherwise show Save New Search */}
@@ -195,19 +199,21 @@ const SearchBar: React.FC<SearchBarProps> = ({
                 <button
                   type="button"
                   onClick={onUpdateSearch}
-                  className="inline-flex items-center gap-2 px-3 h-9 rounded-[6px] border border-[#15803D] bg-[#15803D1A] text-[#15803D] text-sm cursor-pointer"
+                  title="Update Search"
+                  className="inline-flex items-center gap-2 px-2 xl:px-3 h-9 rounded-[6px] border border-[#15803D] bg-[#15803D1A] text-[#15803D] text-sm cursor-pointer"
                 >
-                  <Check className="h-4 w-4 text-[#15803D]" />
-                  <span>Update Search</span>
+                  <Check className="h-4 w-4 text-[#15803D] shrink-0" />
+                  <span className="hidden xl:inline">Update Search</span>
                 </button>
               ) : !activeSearchId && onSaveSearch && filtersApplied ? (
                 <button
                   type="button"
                   onClick={onSaveSearch}
-                  className="inline-flex items-center gap-2 px-3 h-9 rounded-[6px] border border-[#15803D] bg-[#15803D1A] text-[#15803D] text-sm cursor-pointer"
+                  title="Save New Search"
+                  className="inline-flex items-center gap-2 px-2 xl:px-3 h-9 rounded-[6px] border border-[#15803D] bg-[#15803D1A] text-[#15803D] text-sm cursor-pointer"
                 >
-                  <Check className="h-4 w-4 text-[#15803D]" />
-                  <span>Save New Search</span>
+                  <Check className="h-4 w-4 text-[#15803D] shrink-0" />
+                  <span className="hidden xl:inline">Save New Search</span>
                 </button>
               ) : null}
 
@@ -215,10 +221,11 @@ const SearchBar: React.FC<SearchBarProps> = ({
                 <button
                   type="button"
                   onClick={onDeleteSearch}
-                  className="inline-flex items-center gap-2 px-3 h-9 rounded-[6px] border border-[#C50F1F] bg-[#C50F1F1A] text-[#B91C1C] text-sm cursor-pointer"
+                  title="Delete Search"
+                  className="inline-flex items-center gap-2 px-2 xl:px-3 h-9 rounded-[6px] border border-[#C50F1F] bg-[#C50F1F1A] text-[#B91C1C] text-sm cursor-pointer"
                 >
-                  <Trash2 className="h-4 w-4 text-[#B91C1C]" />
-                  <span>Delete Search</span>
+                  <Trash2 className="h-4 w-4 text-[#B91C1C] shrink-0" />
+                  <span className="hidden xl:inline">Delete Search</span>
                 </button>
               )}
             </div>

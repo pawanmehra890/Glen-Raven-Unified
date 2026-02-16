@@ -94,6 +94,7 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
   open,
   onClose,
   title = 'Add Charges',
+  type,
   itemDetails,
   onApply,
   initialCharges = [],
@@ -176,29 +177,31 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
           onSubmit={handleSubmit(onAddCharge)}
         >
           {/* item details */}
-          <div className="col-span-12">
-            <div className="px-4 py-4 bg-gray-50 rounded-md border border-gray-200 flex flex-col gap-2.5">
-              <div className="flex justify-between items-center">
-                <div className="flex items-center gap-3">
-                  {itemDetails.image && (
-                    <img
-                      className="w-20 h-11 rounded-md object-cover"
-                      src={itemDetails.image}
-                      alt={itemDetails.name}
-                    />
-                  )}
-                  <div className="text-gray-700 text-sm font-medium">
-                    {itemDetails.name}
+          {type === 'line-level' && (
+            <div className="col-span-12">
+              <div className="px-4 py-4 bg-gray-50 rounded-md border border-gray-200 flex flex-col gap-2.5">
+                <div className="flex justify-between items-center">
+                  <div className="flex items-center gap-3">
+                    {itemDetails.image && (
+                      <img
+                        className="w-20 h-11 rounded-md object-cover"
+                        src={itemDetails.image}
+                        alt={itemDetails.name}
+                      />
+                    )}
+                    <div className="text-gray-700 text-sm font-medium">
+                      {itemDetails.name}
+                    </div>
                   </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="text-gray-500 text-sm font-normal leading-6">
-                    {itemDetails.sku}
+                  <div className="flex items-center gap-3">
+                    <div className="text-gray-500 text-sm font-normal leading-6">
+                      {itemDetails.sku}
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
+          )}
 
           <div className="col-span-12 md:col-span-6 lg:col-span-4 space-y-2">
             <Label htmlFor="charge-category" className="block">
@@ -331,11 +334,13 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
             </div>
           </div>
 
-          <div className="col-span-12 space-y-2 text-end">
-            <Button type="submit" variant={'outline'}>
-              Add Charge
-            </Button>
-          </div>
+          {type === 'line-level' && (
+            <div className="col-span-12 space-y-2 text-end">
+              <Button type="submit" variant={'outline'}>
+                Add Charge
+              </Button>
+            </div>
+          )}
         </form>
 
         <div className="grid grid-cols-12 gap-4">
@@ -371,77 +376,84 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
           </div>
 
           {/* added items list - show for both line-level and header-level */}
-          <DataTableList<AddedCharge>
-            title="Added"
-            data={addedCharges}
-            columns={[
-              {
-                header: 'Charge Category',
-                key: 'chargeCategory',
-                headerClassName: 'text-left',
-                cellClassName: 'text-left',
-                width: 'flex-1',
-                render: charge =>
-                  chargeCategoryOptions.find(
-                    opt => opt.value === charge.chargeCategory
-                  )?.label || charge.chargeCategory,
-              },
-              {
-                header: 'Charge Name',
-                key: 'chargeName',
-                headerClassName: 'text-left',
-                cellClassName: 'text-left',
-                width: 'flex-1',
-                render: charge =>
-                  chargeNameOptions.find(opt => opt.value === charge.chargeName)
-                    ?.label || charge.chargeName,
-              },
-              {
-                header: 'Charge Amount',
-                key: 'chargeAmount',
-                headerClassName: 'text-left',
-                cellClassName: 'text-left',
-                width: 'flex-1',
-                render: charge => `$${charge.chargeAmount}`,
-              },
-              {
-                header: 'Instruction Notes',
-                key: 'note',
-                render: charge => (
-                  <span className="max-w-xs truncate block">{charge.note}</span>
-                ),
-              },
-              {
-                header: 'Priority',
-                key: 'highPriority',
-                headerClassName: 'text-center',
-                cellClassName: 'text-center',
-                width: 'flex-1',
-                render: charge => (
-                  <div className="flex justify-center gap-2">
-                    {charge.highPriority && (
-                      <span className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded">
-                        High
-                      </span>
-                    )}
-                    {charge.internal && (
-                      <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
-                        Internal
-                      </span>
-                    )}
-                    {!charge.highPriority && !charge.internal && (
-                      <span className="text-gray-400">-</span>
-                    )}
-                  </div>
-                ),
-              },
-            ]}
-            actionsColumnWidth="w-none flex-none"
-            emptyMessage="No charges added yet. Add a charge using the form above."
-            onRemove={(id: string | number) => handleRemoveCharge(id as string)}
-            removeButtonText="Remove"
-            showRemoveButton
-          />
+          {type === 'line-level' && (
+            <DataTableList<AddedCharge>
+              title="Added"
+              data={addedCharges}
+              columns={[
+                {
+                  header: 'Charge Category',
+                  key: 'chargeCategory',
+                  headerClassName: 'text-left',
+                  cellClassName: 'text-left',
+                  width: 'flex-1',
+                  render: charge =>
+                    chargeCategoryOptions.find(
+                      opt => opt.value === charge.chargeCategory
+                    )?.label || charge.chargeCategory,
+                },
+                {
+                  header: 'Charge Name',
+                  key: 'chargeName',
+                  headerClassName: 'text-left',
+                  cellClassName: 'text-left',
+                  width: 'flex-1',
+                  render: charge =>
+                    chargeNameOptions.find(
+                      opt => opt.value === charge.chargeName
+                    )?.label || charge.chargeName,
+                },
+                {
+                  header: 'Charge Amount',
+                  key: 'chargeAmount',
+                  headerClassName: 'text-left',
+                  cellClassName: 'text-left',
+                  width: 'flex-1',
+                  render: charge => `$${charge.chargeAmount}`,
+                },
+                {
+                  header: 'Instruction Notes',
+                  key: 'note',
+                  render: charge => (
+                    <span className="max-w-xs truncate block">
+                      {charge.note}
+                    </span>
+                  ),
+                },
+                {
+                  header: 'Priority',
+                  key: 'highPriority',
+                  headerClassName: 'text-center',
+                  cellClassName: 'text-center',
+                  width: 'flex-1',
+                  render: charge => (
+                    <div className="flex justify-center gap-2">
+                      {charge.highPriority && (
+                        <span className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded">
+                          High
+                        </span>
+                      )}
+                      {charge.internal && (
+                        <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
+                          Internal
+                        </span>
+                      )}
+                      {!charge.highPriority && !charge.internal && (
+                        <span className="text-gray-400">-</span>
+                      )}
+                    </div>
+                  ),
+                },
+              ]}
+              actionsColumnWidth="w-none flex-none"
+              emptyMessage="No charges added yet. Add a charge using the form above."
+              onRemove={(id: string | number) =>
+                handleRemoveCharge(id as string)
+              }
+              removeButtonText="Remove"
+              showRemoveButton
+            />
+          )}
         </div>
       </div>
     </Modal>

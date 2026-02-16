@@ -38,7 +38,8 @@ const CustomerSelectModal = ({
   title = 'Select Contact',
   onAttach,
 }: Props) => {
-  const { activeTabId, updateTabContent, updateTabData, addTab } = useTabsStore();
+  const { activeTabId, updateTabContent, updateTabData, addTab } =
+    useTabsStore();
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
   const {
     currentOrder,
@@ -48,7 +49,10 @@ const CustomerSelectModal = ({
   } = useOrderStore();
 
   /** Order keys used for this attach so onSuccess can use them if API doesn't return */
-  const attachedOrderRef = useRef<{ orderHeaderKey: string; orderNo: string } | null>(null);
+  const attachedOrderRef = useRef<{
+    orderHeaderKey: string;
+    orderNo: string;
+  } | null>(null);
 
   const [customerData, setCustomerData] = useState<any[]>([]);
   const [customersList, setCustomersList] = useState<SelectOption[]>([]);
@@ -105,9 +109,13 @@ const CustomerSelectModal = ({
 
         // Use order key from API or the one we sent (attach uses same draft – bifurcated data per order)
         const orderHeaderKey =
-          response.OrderHeaderKey ?? attachedOrderRef.current?.orderHeaderKey ?? `DRAFT-${Date.now()}`;
+          response.OrderHeaderKey ??
+          attachedOrderRef.current?.orderHeaderKey ??
+          `DRAFT-${Date.now()}`;
         const orderNo =
-          (response as { OrderNo?: string }).OrderNo ?? attachedOrderRef.current?.orderNo ?? `Y${Date.now().toString().slice(-9)}`;
+          (response as { OrderNo?: string }).OrderNo ??
+          attachedOrderRef.current?.orderNo ??
+          `Y${Date.now().toString().slice(-9)}`;
         const orderDate = new Date();
 
         storeCurrentOrder({
@@ -271,8 +279,10 @@ const CustomerSelectModal = ({
       contact.DefaultSoldToAddress || customer.DefaultSoldToAddress;
 
     // Use existing draft from Create Order so cart/data stay with that order (bifurcated per order)
-    const orderHeaderKey = currentOrder?.orderHeaderKey ?? `DRAFT-${Date.now()}`;
-    const orderNo = currentOrder?.orderNo ?? `Y${Date.now().toString().slice(-9)}`;
+    const orderHeaderKey =
+      currentOrder?.orderHeaderKey ?? `DRAFT-${Date.now()}`;
+    const orderNo =
+      currentOrder?.orderNo ?? `Y${Date.now().toString().slice(-9)}`;
     attachedOrderRef.current = { orderHeaderKey, orderNo };
 
     const payload = {

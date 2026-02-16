@@ -148,7 +148,9 @@ const SearchBar: React.FC<SearchBarProps> = ({
                 aria-label="filter"
                 onClick={onFilter}
                 className={`h-9 w-9 rounded-[6px] ${
-                  (filterFieldsApplied ?? filtersApplied) ? 'bg-gray-100' : 'bg-white'
+                  (filterFieldsApplied ?? filtersApplied)
+                    ? 'bg-gray-100'
+                    : 'bg-white'
                 } border border-[#E4E4E7]`}
               >
                 <PaperPlaneIcon width={15} height={17} />

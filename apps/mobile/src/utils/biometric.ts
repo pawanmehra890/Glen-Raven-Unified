@@ -22,7 +22,9 @@ export async function handleBiometricAuthentication(
     const hasHardware = await LocalAuthentication.hasHardwareAsync();
     console.log('[Biometric] hasHardware:', hasHardware);
     if (!hasHardware) {
-      console.log('[Biometric] No biometric hardware available (e.g. emulator)');
+      console.log(
+        '[Biometric] No biometric hardware available (e.g. emulator)'
+      );
       return false;
     }
 
@@ -33,14 +35,17 @@ export async function handleBiometricAuthentication(
       return false;
     }
 
-    const promptMessage =
-      options?.promptMessage ?? 'Authenticate to sign in';
+    const promptMessage = options?.promptMessage ?? 'Authenticate to sign in';
     console.log('[Biometric] Starting authenticateAsync...');
     const result = await LocalAuthentication.authenticateAsync({
       promptMessage,
     });
 
-    console.log('[Biometric] authenticateAsync result:', result.success, result);
+    console.log(
+      '[Biometric] authenticateAsync result:',
+      result.success,
+      result
+    );
     return result.success;
   } catch (err) {
     console.warn('[Biometric] Error:', err);
@@ -52,5 +57,7 @@ export async function handleBiometricAuthentication(
  * Platform-specific label for the biometric login button.
  */
 export function getBiometricButtonLabel(): string {
-  return Platform.OS === 'ios' ? 'Login with Face ID' : 'Login with Fingerprint';
+  return Platform.OS === 'ios'
+    ? 'Login with Face ID'
+    : 'Login with Fingerprint';
 }

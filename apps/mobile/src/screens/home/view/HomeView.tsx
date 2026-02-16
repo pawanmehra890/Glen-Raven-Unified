@@ -33,8 +33,12 @@ const HomeView: React.FC<HomeViewProps> = () => {
   const [isAddressSheetOpen, setIsAddressSheetOpen] = useState(false);
   const [showSuccessPopup, setShowSuccessPopup] = useState(false);
   const [wideBannerData, setWideBannerData] = useState<GridItem | null>(null);
-  const [selectHardwareData, setSelectHardwareData] = useState<GridItem | null>(null);
-  const [marineVinylsData, setMarineVinylsData] = useState<GridItem | null>(null);
+  const [selectHardwareData, setSelectHardwareData] = useState<GridItem | null>(
+    null
+  );
+  const [marineVinylsData, setMarineVinylsData] = useState<GridItem | null>(
+    null
+  );
 
   const handlePromoGridData = useCallback(
     (wb: GridItem | null, sh: GridItem | null, mv: GridItem | null) => {
@@ -206,7 +210,8 @@ const HomeView: React.FC<HomeViewProps> = () => {
           ))}
         </ScrollView>
         <MembershipCard />
-        {wideBannerData && <WideBanner
+        {wideBannerData && (
+          <WideBanner
             title={wideBannerData.title}
             subtitle={wideBannerData.subtitle ?? ''}
             buttonText={wideBannerData.cta?.text ?? 'Explore Now'}
@@ -217,14 +222,21 @@ const HomeView: React.FC<HomeViewProps> = () => {
               })
             }
             image={{ uri: wideBannerData.imageUrl }}
-          /> }
+          />
+        )}
         <View style={dynamicStyles.categoryRow}>
-          {selectHardwareData &&
+          {selectHardwareData && (
             <CategoryCard
               title="Select Hardware"
               subtitle={selectHardwareData.subtitle ?? ''}
-              badgeText={selectHardwareData.badge?.text ?? selectHardwareData.cta?.text ?? 'Upto 30% OFF'}
-              subscriptionFlag={selectHardwareData.cta?.style === 'filledAccent'}
+              badgeText={
+                selectHardwareData.badge?.text ??
+                selectHardwareData.cta?.text ??
+                'Upto 30% OFF'
+              }
+              subscriptionFlag={
+                selectHardwareData.cta?.style === 'filledAccent'
+              }
               onPress={() =>
                 router.push({
                   pathname: '/fabricView',
@@ -232,12 +244,17 @@ const HomeView: React.FC<HomeViewProps> = () => {
                 })
               }
               image={{ uri: selectHardwareData.imageUrl }}
-            />}
-          {marineVinylsData &&
+            />
+          )}
+          {marineVinylsData && (
             <CategoryCard
               title="Marine Vinyls"
               subtitle={marineVinylsData.subtitle ?? ''}
-              badgeText={marineVinylsData.badge?.text ?? marineVinylsData.cta?.text ?? 'Trivantage Plus'}
+              badgeText={
+                marineVinylsData.badge?.text ??
+                marineVinylsData.cta?.text ??
+                'Trivantage Plus'
+              }
               subscriptionFlag={marineVinylsData.cta?.style === 'filledAccent'}
               onPress={() =>
                 router.push({
@@ -246,7 +263,8 @@ const HomeView: React.FC<HomeViewProps> = () => {
                 })
               }
               image={{ uri: marineVinylsData.imageUrl }}
-            />}
+            />
+          )}
         </View>
 
         <View style={[dynamicStyles.sectionHeader]}>

@@ -10,13 +10,15 @@ const PROMO_BANNERS_ENDPOINT = API_ENDPOINTS.DASHBOARD.GET_PROMO_BANNERS;
  */
 /** Header name for WCToken (backend may reject Authorization: Bearer for this token) */
 
-
-export const getPromoBanners = async (payload:{}): Promise<PromoBanner> => {
+export const getPromoBanners = async (payload: {}): Promise<PromoBanner> => {
   try {
     const requestURL = `${apiTokenforapplicationClient.defaults.baseURL}${PROMO_BANNERS_ENDPOINT}`;
-    const {data} = await apiTokenforapplicationClient.post<PromoBanner>(PROMO_BANNERS_ENDPOINT,payload);
+    const { data } = await apiTokenforapplicationClient.post<PromoBanner>(
+      PROMO_BANNERS_ENDPOINT,
+      payload
+    );
     return data;
   } catch (err) {
     throw err;
   }
-}
+};

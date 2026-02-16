@@ -77,9 +77,7 @@ export default function AlertsExceptionsCard({
               <Badge
                 key={type}
                 variant="default"
-                title={
-                  EXCEPTION_TYPE_LABELS[type] ?? type.replace(/_/g, ' ')
-                }
+                title={EXCEPTION_TYPE_LABELS[type] ?? type.replace(/_/g, ' ')}
               />
             ))}
           </div>

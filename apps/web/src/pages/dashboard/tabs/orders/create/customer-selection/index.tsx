@@ -6,11 +6,8 @@ import {
 import TableSearchHeader from '@/components/dashboard/search/table-search-header';
 import { Button } from '@/components/ui/button';
 import { PlusIcon } from '@/assets/icons';
-import {
-  useTabsStore,
-  useBreadcrumbStore,
-  useOrderStore,
-} from '@glen-raven/shared';
+import { useTabsStore, useBreadcrumbStore } from '@glen-raven/shared';
+import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 import { buildFlow } from '@glen-raven/shared/utils';
 import { getTabContent } from '@/utils/tabContentMap';
 
@@ -68,7 +65,7 @@ const BusinessContact = () => {
   const [customerNotes, setCustomerNotes] = useState(initialCustomerNotes);
   const { tabs, activeTabId, updateTabContent, updateTabData } = useTabsStore();
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
-  const setCurrentOrder = useOrderStore(s => s.setCurrentOrder);
+  const addOrder = useOrderDataStore(s => s.addOrder);
 
   const addMoreNote = {
     label: '+ Add More',
@@ -175,7 +172,7 @@ const BusinessContact = () => {
               const tabId = activeTabId;
               if (content && tabId) {
                 const newOrder = createNewDraftOrder();
-                setCurrentOrder(newOrder);
+                addOrder(newOrder.orderHeaderKey);
                 updateTabData(tabId, {
                   OrderHeaderKey: newOrder.orderHeaderKey,
                   OrderNo: newOrder.orderNo,
@@ -183,7 +180,8 @@ const BusinessContact = () => {
                   DocumentType: newOrder.documentType,
                   EnterpriseCode: newOrder.enterpriseCode,
                 });
-                const tabTitle = `Draft Order #${newOrder.orderNo}`;
+                console.log('newOrder', newOrder.orderHeaderKey);
+                const tabTitle = `Draft Order #${newOrder.orderHeaderKey}`;
                 const activeTab = tabs.find(t => t.id === tabId);
                 const baseBreadcrumb = activeTab?.breadcrumb || [];
                 const breadcrumb = buildFlow(

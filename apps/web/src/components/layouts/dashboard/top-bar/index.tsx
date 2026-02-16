@@ -1,7 +1,8 @@
 import { cn } from '@/lib/utils';
 import { XIcon } from '@/assets/icons';
 import React, { useEffect, useRef, forwardRef } from 'react';
-import { type ITab, useTabsStore, useOrderStore } from '@glen-raven/shared';
+import { type ITab, useTabsStore } from '@glen-raven/shared';
+import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 
 // Re-export ITab for backward compatibility
 export type { ITab };
@@ -71,7 +72,7 @@ const Tab = forwardRef<HTMLButtonElement, TabProps>(
 const TabBar = () => {
   const { tabs, activeTabId, setActiveTabId, closeTab, reorderTabs } =
     useTabsStore();
-  const setCurrentOrder = useOrderStore(s => s.setCurrentOrder);
+  const setCurrentOrderId = useOrderDataStore(s => s.setCurrentOrderId);
   const tabRefs = useRef<{ [key: string]: HTMLButtonElement | null }>({});
   const draggedIndexRef = useRef<number | null>(null);
   const [draggingTabId, setDraggingTabId] = React.useState<string | null>(null);
@@ -80,17 +81,7 @@ const TabBar = () => {
     setActiveTabId(tab.id);
     const data = tab.data;
     if (data?.OrderHeaderKey && data?.OrderNo) {
-      setCurrentOrder({
-        orderHeaderKey: data.OrderHeaderKey,
-        orderNo: data.OrderNo,
-        orderDate: data.OrderDate ? new Date(data.OrderDate) : new Date(),
-        orderStatus: 'draft',
-        poNumber: '',
-        paymentTerms: 'Net 30',
-        fulfillmentMethod: 'shipping',
-        documentType: data.DocumentType ?? '0001',
-        enterpriseCode: data.EnterpriseCode ?? 'TV',
-      });
+      setCurrentOrderId(data.OrderHeaderKey);
     }
   };
 

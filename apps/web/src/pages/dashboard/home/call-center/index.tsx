@@ -11,11 +11,8 @@ import {
   LogoutIcon,
 } from '@/assets/icons/index';
 import { getTabContent } from '@/utils/tabContentMap';
-import {
-  useBreadcrumbStore,
-  useTabsStore,
-  useOrderStore,
-} from '@glen-raven/shared';
+import { useBreadcrumbStore, useTabsStore } from '@glen-raven/shared';
+import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 import { buildFlow } from '@glen-raven/shared/utils';
 import SearchCommand from '@/components/dashboard/search/search-command';
 
@@ -124,44 +121,37 @@ const dummyCustomers = [
 const CallCenterPersona = () => {
   const { addTab } = useTabsStore();
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
-  const { setCurrentOrder } = useOrderStore();
+  const addOrder = useOrderDataStore(s => s.addOrder);
+  const setCurrentOrderId = useOrderDataStore(s => s.setCurrentOrderId);
 
   const { mutate: createDraftOrder, isSubmitting: isCreatingDraftOrder } =
     useCreateDraftOrder({
       onSuccess: response => {
         console.log('Draft order created:', response);
 
-        const tabId = `draft-order-${response.Order.OrderNo}`;
+        const serverOrderKey = response.Order.OrderHeaderKey;
+        const orderNo = response.Order.OrderNo;
+        console.log('orderNo', orderNo);
+        // Use OrderHeaderKey in tab id so this tab is never confused with a local DRAFT-xxx tab
+        const tabId = `draft-order-${orderNo}`;
         const tabContent = getTabContent(tabId);
 
-        // Sync current order in global store so business tabs see same Order ID
-        setCurrentOrder({
-          orderHeaderKey: response.Order.OrderHeaderKey,
-          orderNo: response.Order.OrderNo,
-          orderDate: response.Order.OrderDate
-            ? new Date(response.Order.OrderDate)
-            : new Date(),
-          orderStatus: 'draft',
-          poNumber: response.Order.CustomerPONo || '',
-          paymentTerms: 'Net 30',
-          fulfillmentMethod: 'shipping',
-          documentType: response.Order.DocumentType,
-          enterpriseCode: response.Order.EnterpriseCode,
-        });
+        addOrder(serverOrderKey);
 
         addTab({
           id: tabId,
-          title: `Draft Order #${response.Order.OrderNo}`,
+          title: `Draft Order #${orderNo}`,
           content: tabContent || undefined,
           data: {
             DraftOrderFlag: response.Order.DraftOrderFlag,
             OrderDate: response.Order.OrderDate,
-            OrderHeaderKey: response.Order.OrderHeaderKey,
-            OrderNo: response.Order.OrderNo,
+            OrderHeaderKey: serverOrderKey,
+            OrderNo: orderNo,
             DocumentType: response.Order.DocumentType,
             EnterpriseCode: response.Order.EnterpriseCode,
           },
         });
+        setCurrentOrderId(serverOrderKey);
       },
       onError: error => {
         console.error('Error creating draft order:', error);

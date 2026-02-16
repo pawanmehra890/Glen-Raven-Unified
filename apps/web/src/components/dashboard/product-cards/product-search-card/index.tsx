@@ -5,9 +5,9 @@ import {
   QuantityAndActions,
 } from '@/components/dashboard/product-cards/product-cart-details';
 import { cn } from '@/lib/utils';
+import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 import {
   useTabsStore,
-  useOrderStore,
   formatCurrency,
 } from '@glen-raven/shared';
 import {
@@ -87,8 +87,29 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   className,
 }) => {
   const { activeTabId, updateTabContent } = useTabsStore();
-  const { currentOrder, customerData, addressData, addCartItem } =
-    useOrderStore();
+  const {
+    currentOrderId,
+    getCustomerSelect,
+    addCartItemToOrder,
+  } = useOrderDataStore();
+  const customerSelect = currentOrderId ? getCustomerSelect(currentOrderId) : undefined;
+  const customerData = customerSelect?.customer as {
+    customerId?: string;
+    customerName?: string;
+    customerPhone?: string;
+  } | undefined;
+  const addressData = customerSelect?.address as {
+    shipToAddress?: {
+      addressLine1?: string;
+      addressLine2?: string;
+      city?: string;
+      state?: string;
+      zipCode?: string;
+      country?: string;
+      personInfoKey?: string;
+    };
+  } | undefined;
+  const orderHeaderKey = currentOrderId ?? '';
 
   // State to store user-entered quantity
   const [userQuantity, setUserQuantity] = useState<string>('2');
@@ -142,7 +163,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             OrganizationCode: 'TV',
             ReservationParameters: {
               AllowPartialReservation: 'N',
-              ReservationID: `${currentOrder?.orderHeaderKey}_${Date.now()}`,
+              ReservationID: `${orderHeaderKey}_${Date.now()}`,
             },
             ShipToAddress: {
               State: addressData?.shipToAddress?.state || 'MO',
@@ -182,7 +203,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
         console.log('✅ [SEARCH CARD] STEP 4.3 SUCCESS: Inventory reserved');
 
         addLineItem({
-          OrderHeaderKey: currentOrder?.orderHeaderKey || '',
+          OrderHeaderKey: orderHeaderKey || '',
           EnterpriseCode: 'TV',
           DocumentType: '0001',
           OrderLines: {
@@ -223,8 +244,8 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
         console.log('✅ [SEARCH CARD] STEP 4.4 SUCCESS: Line item added');
 
         // Add item to cart store
-        if (currentProductData) {
-          addCartItem({
+        if (currentProductData && orderHeaderKey) {
+          addCartItemToOrder(orderHeaderKey, {
             lineId: Date.now().toString(),
             itemId: productId,
             itemName: productName,
@@ -242,12 +263,11 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             shipNode: currentProductData.shipNode || 'TE',
             tagNumber: currentProductData.tagNumber,
             batchNo: currentProductData.batchNo,
-            reservationId: `${currentOrder?.orderHeaderKey}_${Date.now()}`,
+            reservationId: `${orderHeaderKey}_${Date.now()}`,
             imageUrl: detail.mainImage,
             color: colour,
             size: size,
           });
-
           console.log('🛒 [SEARCH CARD] Item added to cart store');
         }
 
@@ -271,23 +291,18 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       '🛒 [SEARCH CARD] ADD TO CART CLICKED with quantity:',
       quantity
     );
-    console.log('📋 Current Order:', currentOrder);
+    console.log('📋 Order ID:', orderHeaderKey);
     console.log('👤 Customer Data:', customerData);
 
     // Store the user-entered quantity
     setUserQuantity(quantity);
 
-    if (!currentOrder?.orderHeaderKey) {
+    if (!orderHeaderKey) {
       console.error('❌ No order found!');
       return;
     }
 
-    if (!customerData?.customerId) {
-      console.error('❌ No customer selected!');
-      return;
-    }
-
-    // Start API chain
+    // Start API chain (customer from new store – use defaults if not selected yet)
     getFulfillmentOptions({
       AggregateSupplyOfNonRequestedTag: 'N',
       DemandType: 'OPEN_ORDER',
@@ -297,7 +312,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       OrganizationCode: 'TV',
       SourcingClassification: 'TE',
       EvaluateOrder: {
-        OrderHeaderKey: currentOrder.orderHeaderKey,
+        OrderHeaderKey: orderHeaderKey,
       },
       PromiseLines: {
         PromiseLine: [

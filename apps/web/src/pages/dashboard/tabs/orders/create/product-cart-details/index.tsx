@@ -18,7 +18,6 @@ import { type ProductSearchItem } from '@/components/dashboard/product-cards/pro
 import { DocumentAddIcon } from '@/assets/icons';
 import {
   useTabsStore,
-  useOrderStore,
   useGetFulfillmentOptionsWrapperService,
   useReserveAvailableInventoryEx,
   useModifyFulfillmentOptions,
@@ -28,6 +27,7 @@ import {
   type ModifyFulfillmentOptionsResponse,
   useGetCompleteItemList,
 } from '@glen-raven/shared';
+import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 import { getTabContent } from '@/utils/tabContentMap';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft } from 'lucide-react';
@@ -319,8 +319,28 @@ const productAccordionData: AccordionItemType[] = [
 
 const SearchProduct = () => {
   const { activeTabId, updateTabContent } = useTabsStore();
-  const { currentOrder, customerData, addressData, addCartItem } =
-    useOrderStore();
+  // All order, customer, and address data from new order store (order.ts) – persisted
+  const {
+    currentOrderId,
+    getCustomerSelect,
+    addCartItemToOrder,
+  } = useOrderDataStore();
+  const customerSelect = currentOrderId ? getCustomerSelect(currentOrderId) : undefined;
+  const customerData = customerSelect?.customer as { customerId?: string } | undefined;
+  const addressData = customerSelect?.address as {
+    shipToAddress?: {
+      addressLine1?: string;
+      addressLine2?: string;
+      city?: string;
+      state?: string;
+      zipCode?: string;
+      country?: string;
+      personInfoKey?: string;
+    };
+  } | undefined;
+  const orderHeaderKey = currentOrderId ?? '';
+  const [productList, setProductList] = useState<ProductSearchItem[]>([]);
+  // const [isLoadingProducts, setIsLoadingProducts] = useState(false);
 
   // State to store user-entered quantity
   const [userQuantity, setUserQuantity] = useState<string>('2');
@@ -379,7 +399,7 @@ const SearchProduct = () => {
             OrganizationCode: 'TV',
             ReservationParameters: {
               AllowPartialReservation: 'N',
-              ReservationID: `${currentOrder?.orderHeaderKey}_1`,
+              ReservationID: `${orderHeaderKey}_1`,
             },
             ShipToAddress: {
               State: addressData?.shipToAddress?.state || 'MO',
@@ -429,7 +449,7 @@ const SearchProduct = () => {
           EntryType: 'Call Center',
           IgnoreOrdering: 'Y',
           IsShipComplete: 'N',
-          OrderHeaderKey: currentOrder?.orderHeaderKey || '',
+          OrderHeaderKey: orderHeaderKey || '',
           ReqShipDate: '',
           ShipNode: '',
           ValidateItems: 'Y',
@@ -456,7 +476,7 @@ const SearchProduct = () => {
                       ProductClass: 'A',
                       Quantity: currentProductData?.quantity || userQuantity,
                       RequestedReservationDate: '',
-                      ReservationID: `${currentOrder?.orderHeaderKey}_1`,
+                      ReservationID: `${orderHeaderKey}_1`,
                       RevisionNo: 'Y',
                       TagNumber:
                         reserveResponse.PromiseLines?.PromiseLine?.[0]
@@ -495,12 +515,12 @@ const SearchProduct = () => {
         console.log('✅ STEP 4.4 SUCCESS: Line item added to order');
         console.log('📥 Add Line Item Response:', response);
 
-        // Add item to cart store
-        if (currentProductData) {
-          addCartItem({
-            lineId: '1', // Will be dynamic later
+        // Add item to cart in new order store (order.ts) – persisted
+        if (currentProductData && orderHeaderKey) {
+          addCartItemToOrder(orderHeaderKey, {
+            lineId: '1',
             itemId: currentProductData.itemId,
-            itemName: 'Sunbrella® Transcend Upholstery 54" Overdraw Neon', // From productDetail
+            itemName: 'Sunbrella® Transcend Upholstery 54" Overdraw Neon',
             sku: '87002-0006',
             description:
               'The Sunbrella collection of Awning & Marine Fabric...',
@@ -515,13 +535,12 @@ const SearchProduct = () => {
             shipNode: currentProductData.shipNode || 'TE',
             tagNumber: currentProductData.tagNumber,
             batchNo: currentProductData.batchNo,
-            reservationId: `${currentOrder?.orderHeaderKey}_1`,
+            reservationId: `${orderHeaderKey}_1`,
             imageUrl:
               'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=800&h=600&fit=crop',
             color: 'Neon',
             size: 'Standard pack of 43.745 yd',
           });
-
           console.log('🛒 Item added to cart store');
         }
 
@@ -620,7 +639,7 @@ const SearchProduct = () => {
         },
       },
     });
-  }, [customerData?.customerId]); // Fetch when customer changes
+  }, [customerData?.customerId, currentOrderId]); // Fetch when customer or order changes
 
   // Combined loading state for all three API calls
   const isAddingToCart =
@@ -628,7 +647,7 @@ const SearchProduct = () => {
 
   const handleAddToCart = (quantity: string) => {
     console.log('🛒 ADD TO CART CLICKED - Starting API chain...');
-    console.log('📋 Current Order:', currentOrder);
+    console.log('📋 Order ID:', orderHeaderKey);
     console.log('👤 Customer Data:', customerData);
     console.log('📍 Address Data:', addressData);
     console.log('📦 Quantity:', quantity);
@@ -711,8 +730,7 @@ const SearchProduct = () => {
         ],
       },
       EvaluateOrder: {
-        OrderHeaderKey:
-          currentOrder?.orderHeaderKey || '202601271233086557266055',
+        OrderHeaderKey: orderHeaderKey || '202601271233086557266055',
       },
     });
   };

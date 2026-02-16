@@ -13,11 +13,8 @@ import CreateOrderRightBar, {
   type CreateOrderTaskItem,
 } from '@/components/dashboard/product-cards/create-order-right-bar';
 import type { OrderSummaryItem } from '@/components/dashboard/order-tracking/order-summary';
-import {
-  useTabsStore,
-  useOrderStore,
-  formatQuantityUS,
-} from '@glen-raven/shared';
+import { useTabsStore, formatQuantityUS } from '@glen-raven/shared';
+import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 import { getTabContent } from '@/utils/tabContentMap';
 import {
   DocumentAddIcon,
@@ -152,28 +149,27 @@ const baseCreateOrderTasks: Omit<CreateOrderTaskItem, 'onAction'>[] = [
 const CartInProducts = () => {
   const { activeTabId, updateTabContent, getTabData } = useTabsStore();
   const {
-    currentOrder,
-    cartByOrderKey,
-    allocatedLineIdsByOrderKey,
-    chargesDoneLineIdsByOrderKey,
-    discountsDoneLineIdsByOrderKey,
-    headerTasksDoneByOrderKey,
+    currentOrderId,
+    getCartForOrder,
+    removeCartItemFromOrder,
+    updateCartItemQuantityInOrder,
+    getAllocatedLineIds,
+    getChargesDoneLineIds,
+    getDiscountsDoneLineIds,
+    getHeaderTasksDone,
     setAllocationLine,
-    removeCartItem,
-    updateCartItemQuantity,
-    markLineChargesDone,
-    markLineDiscountsDone,
-    markHeaderTaskDone,
-  } = useOrderStore();
+    markLineChargesDoneForOrder,
+    markLineDiscountsDoneForOrder,
+    markHeaderTaskDoneForOrder,
+  } = useOrderDataStore();
 
-  // Tie cart to the active tab's order so each draft shows its own cart (not currentOrder, which can lag)
   const tabOrderKey = getTabData(activeTabId ?? '')?.OrderHeaderKey;
-  const orderKey = tabOrderKey ?? currentOrder?.orderHeaderKey ?? '';
-  const cartItems = cartByOrderKey[orderKey] ?? [];
-  const allocatedLineIds = allocatedLineIdsByOrderKey[orderKey] ?? [];
-  const chargesDoneLineIds = chargesDoneLineIdsByOrderKey[orderKey] ?? [];
-  const discountsDoneLineIds = discountsDoneLineIdsByOrderKey[orderKey] ?? [];
-  const headerTasksDone = headerTasksDoneByOrderKey[orderKey] ?? [];
+  const orderKey = tabOrderKey ?? currentOrderId ?? '';
+  const cartItems = getCartForOrder(orderKey) ?? [];
+  const allocatedLineIds = getAllocatedLineIds(orderKey);
+  const chargesDoneLineIds = getChargesDoneLineIds(orderKey);
+  const discountsDoneLineIds = getDiscountsDoneLineIds(orderKey);
+  const headerTasksDone = getHeaderTasksDone(orderKey);
 
   const HEADER_TASK_IDS = [
     'special-services',
@@ -200,31 +196,52 @@ const CartInProducts = () => {
   const [showCarrierSelection, setShowCarrierSelection] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
 
-  // Transform cart items from store to CartInProductItem format (quantity in US format e.g. 1.00)
-  const displayCartItems: CartInProductItem[] = cartItems.map(item => ({
-    id: item.lineId,
-    title: item.itemName,
-    sku: item.sku,
-    color: item.color || 'N/A',
-    yardage: formatQuantityUS(item.quantity),
-    unitLabel: item.unitOfMeasure,
-    imageUrl: item.imageUrl || 'https://via.placeholder.com/400x300',
-    discountLabel: undefined,
-    originalPrice: `$${item.listPrice}`,
-    currentPrice: `$${item.currentPrice}`,
-    status: 'In Stock',
-    sidemarks: [
-      { label: item.sku },
-      { label: item.color || 'N/A' },
-      { label: 'Sidemarks', icon: <DocumentAddIcon className="w-4 h-4" /> },
-      { label: 'Line Notes', icon: <DocumentAddIcon className="w-4 h-4" /> },
-    ],
-    actionChips: ['Allocation', 'Charge', 'Discounts'],
-  }));
+  type CartItemShape = {
+    lineId: string;
+    itemId: string;
+    itemName: string;
+    sku: string;
+    color?: string;
+    quantity: string;
+    unitOfMeasure: string;
+    imageUrl?: string;
+    listPrice: string;
+    currentPrice: string;
+    lineTotal: string;
+    orderLineKey?: string;
+    shipNode?: string;
+  };
+
+  // Transform cart items from new store to CartInProductItem format
+  const displayCartItems: CartInProductItem[] = cartItems.map((item: Record<string, unknown>) => {
+    const c = item as unknown as CartItemShape;
+    return {
+      id: c.lineId,
+      title: c.itemName,
+      sku: c.sku,
+      color: c.color || 'N/A',
+      yardage: formatQuantityUS(c.quantity),
+      unitLabel: c.unitOfMeasure,
+      imageUrl: c.imageUrl || 'https://via.placeholder.com/400x300',
+      discountLabel: undefined,
+      originalPrice: `$${c.listPrice}`,
+      currentPrice: `$${c.currentPrice}`,
+      status: 'In Stock',
+      sidemarks: [
+        { label: c.sku },
+        { label: c.color || 'N/A' },
+        { label: 'Sidemarks', icon: <DocumentAddIcon className="w-4 h-4" /> },
+        { label: 'Line Notes', icon: <DocumentAddIcon className="w-4 h-4" /> },
+      ],
+      actionChips: ['Allocation', 'Charge', 'Discounts'],
+    };
+  });
+  
 
   // Calculate order summary from cart items
   const subtotal = cartItems.reduce(
-    (sum, item) => sum + parseFloat(item.lineTotal),
+    (sum, item: Record<string, unknown>) =>
+      sum + parseFloat((item as unknown as CartItemShape).lineTotal || '0'),
     0
   );
   const freight = 40.0; // Static for now
@@ -261,7 +278,8 @@ const CartInProducts = () => {
     }
   );
   return (
-    <>
+
+<>
       <div className="w-full min-h-screen bg-splashbg flex flex-col">
         <OrderPageHeader />
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] h-[calc(100vh-120px)]">
@@ -317,11 +335,11 @@ const CartInProducts = () => {
                     allocationDone={allocatedLineIds.includes(item.id)}
                     chargesDone={chargesDoneLineIds.includes(item.id)}
                     discountsDone={discountsDoneLineIds.includes(item.id)}
-                    onDelete={i => removeCartItem(i.id)}
+                    onDelete={i => removeCartItemFromOrder(orderKey, i.id)}
                     onEdit={i => setEditingLineId(i.id)}
                     isEditing={editingLineId === item.id}
                     onSaveQuantity={(lineId, newQty) => {
-                      updateCartItemQuantity(lineId, newQty);
+                      updateCartItemQuantityInOrder(orderKey, lineId, newQty);
                       setEditingLineId(null);
                     }}
                     onCancelEdit={() => setEditingLineId(null)}
@@ -335,9 +353,10 @@ const CartInProducts = () => {
                     }}
                     onChipClick={label => {
                       if (label === 'Allocation') {
-                        const cartLine = cartItems.find(
-                          c => c.lineId === item.id
+                        const raw = cartItems.find(
+                          (c: Record<string, unknown>) => c.lineId === item.id
                         );
+                        const cartLine = raw as unknown as CartItemShape | undefined;
                         if (cartLine) {
                           setAllocationLine({
                             orderLineKey:
@@ -396,7 +415,7 @@ const CartInProducts = () => {
             summaryTotal="$300.56"
             tasks={createOrderTasks}
             orderDetails={{
-              payment: currentOrder?.paymentTerms ?? 'Net 30',
+              payment: 'Net 30',
               paymentAccount: 'Corporate Gear',
             }}
           />
@@ -409,7 +428,7 @@ const CartInProducts = () => {
             onClose={() => setShowSpecialServices(false)}
             orderHeaderKey={orderKey || undefined}
             onSaveSuccess={() =>
-              markHeaderTaskDone('special-services', orderKey)
+              markHeaderTaskDoneForOrder(orderKey, 'special-services')
             }
           />
         )}
@@ -418,7 +437,7 @@ const CartInProducts = () => {
             open={showHeaderCharges}
             onClose={() => setShowHeaderCharges(false)}
             orderHeaderKey={orderKey || undefined}
-            onSaveSuccess={() => markHeaderTaskDone('charges', orderKey)}
+            onSaveSuccess={() => markHeaderTaskDoneForOrder(orderKey, 'charges')}
           />
         )}
         {showHeaderDiscounts && (
@@ -426,7 +445,7 @@ const CartInProducts = () => {
             open={showHeaderDiscounts}
             onClose={() => setShowHeaderDiscounts(false)}
             orderHeaderKey={orderKey || undefined}
-            onSaveSuccess={() => markHeaderTaskDone('discounts', orderKey)}
+            onSaveSuccess={() => markHeaderTaskDoneForOrder(orderKey, 'discounts')}
           />
         )}
         {showLineCharges && (
@@ -438,7 +457,7 @@ const CartInProducts = () => {
             }}
             onSaveSuccess={() => {
               if (lineIdForChargesModal)
-                markLineChargesDone(lineIdForChargesModal, orderKey);
+                markLineChargesDoneForOrder(orderKey, lineIdForChargesModal);
               setShowLineCharges(false);
               setLineIdForChargesModal(null);
             }}
@@ -453,7 +472,7 @@ const CartInProducts = () => {
             }}
             onSaveSuccess={() => {
               if (lineIdForDiscountsModal)
-                markLineDiscountsDone(lineIdForDiscountsModal, orderKey);
+                markLineDiscountsDoneForOrder(orderKey, lineIdForDiscountsModal);
               setShowLineDiscounts(false);
               setLineIdForDiscountsModal(null);
             }}
@@ -465,7 +484,7 @@ const CartInProducts = () => {
             onClose={() => setShowCarrierSelection(false)}
             orderHeaderKey={orderKey || undefined}
             onSaveSuccess={() =>
-              markHeaderTaskDone('carrier-selection', orderKey)
+              markHeaderTaskDoneForOrder(orderKey, 'carrier-selection')
             }
           />
         )}

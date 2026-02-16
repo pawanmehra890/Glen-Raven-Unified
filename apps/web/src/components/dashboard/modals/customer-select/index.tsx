@@ -15,7 +15,7 @@ import {
   useModifyFulfillmentOptions,
 } from '@glen-raven/shared/hooks/orders';
 import { getTabContent } from '@/utils/tabContentMap';
-import { useOrderStore } from '@glen-raven/shared/stores/order.store';
+import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 
 export type CustomerContactValue = string;
 
@@ -48,11 +48,12 @@ const CustomerSelectModal = ({
     useTabsStore();
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
   const {
-    currentOrder,
-    setCurrentOrder: storeCurrentOrder,
-    setCustomerData: storeCustomerData,
-    setAddressData: storeAddressData,
-  } = useOrderStore();
+    currentOrderId,
+    getCustomerSelect,
+    addOrder,
+    setCustomerSelectForOrder,
+    setCurrentOrderId,
+  } = useOrderDataStore();
 
   /** Order keys used for this attach so onSuccess can use them if API doesn't return */
   const attachedOrderRef = useRef<{
@@ -128,25 +129,7 @@ const CustomerSelectModal = ({
           `Y${Date.now().toString().slice(-9)}`;
         const orderDate = new Date();
 
-        storeCurrentOrder({
-          ...(currentOrder ?? {
-            orderHeaderKey,
-            orderNo,
-            orderDate,
-            orderStatus: 'draft',
-            poNumber: '',
-            paymentTerms: 'Net 30',
-            fulfillmentMethod: 'shipping',
-            documentType: '0001',
-            enterpriseCode: 'TV',
-          }),
-          orderHeaderKey,
-          orderNo,
-          orderDate,
-        });
-
-        // Store customer data
-        storeCustomerData({
+        const customerPayload = {
           customerName:
             `${contact.FirstName || ''} ${contact.LastName || ''}`.trim() ||
             customer.OrganizationName,
@@ -182,40 +165,52 @@ const CustomerSelectModal = ({
               onClick: () => console.log('Add note'),
             },
           ],
-        });
+        };
 
-        // Store address data
-        if (billToAddress && shipToAddress && soldToAddress) {
-          storeAddressData({
-            billToAddress: {
-              addressLine1: billToAddress.AddressLine1,
-              addressLine2: billToAddress.AddressLine2,
-              city: billToAddress.City,
-              state: billToAddress.State,
-              zipCode: billToAddress.ZipCode,
-              country: billToAddress.Country,
-              personInfoKey: billToAddress.PersonInfoKey,
-            },
-            shipToAddress: {
-              addressLine1: shipToAddress.AddressLine1,
-              addressLine2: shipToAddress.AddressLine2,
-              city: shipToAddress.City,
-              state: shipToAddress.State,
-              zipCode: shipToAddress.ZipCode,
-              country: shipToAddress.Country,
-              personInfoKey: shipToAddress.PersonInfoKey,
-            },
-            soldToAddress: {
-              addressLine1: soldToAddress.AddressLine1,
-              addressLine2: soldToAddress.AddressLine2,
-              city: soldToAddress.City,
-              state: soldToAddress.State,
-              zipCode: soldToAddress.ZipCode,
-              country: soldToAddress.Country,
-              personInfoKey: soldToAddress.PersonInfoKey,
-            },
-          });
-        }
+        const addressPayload =
+          billToAddress && shipToAddress && soldToAddress
+            ? {
+                billToAddress: {
+                  addressLine1: billToAddress.AddressLine1,
+                  addressLine2: billToAddress.AddressLine2,
+                  city: billToAddress.City,
+                  state: billToAddress.State,
+                  zipCode: billToAddress.ZipCode,
+                  country: billToAddress.Country,
+                  personInfoKey: billToAddress.PersonInfoKey,
+                },
+                shipToAddress: {
+                  addressLine1: shipToAddress.AddressLine1,
+                  addressLine2: shipToAddress.AddressLine2,
+                  city: shipToAddress.City,
+                  state: shipToAddress.State,
+                  zipCode: shipToAddress.ZipCode,
+                  country: shipToAddress.Country,
+                  personInfoKey: shipToAddress.PersonInfoKey,
+                },
+                soldToAddress: {
+                  addressLine1: soldToAddress.AddressLine1,
+                  addressLine2: soldToAddress.AddressLine2,
+                  city: soldToAddress.City,
+                  state: soldToAddress.State,
+                  zipCode: soldToAddress.ZipCode,
+                  country: soldToAddress.Country,
+                  personInfoKey: soldToAddress.PersonInfoKey,
+                },
+              }
+            : null;
+
+        // New order store only: persist customer-select data and set current order
+        addOrder(orderHeaderKey);
+        setCurrentOrderId(orderHeaderKey);
+        setCustomerSelectForOrder(orderHeaderKey, {
+          customer: customerPayload,
+          address: addressPayload,
+          orderNo,
+          orderDate: orderDate.toISOString(),
+          selectedCustomer: { id: selectedCustomer.id, name: selectedCustomer.name },
+          selectedContact: { id: selectedContact.id, name: selectedContact.name },
+        });
 
         const tabTitle = `Draft Order #${orderNo}`;
         const content = getTabContent('product-search-cart');
@@ -288,11 +283,11 @@ const CustomerSelectModal = ({
     const soldToAddress =
       contact.DefaultSoldToAddress || customer.DefaultSoldToAddress;
 
-    // Use existing draft from Create Order so cart/data stay with that order (bifurcated per order)
-    const orderHeaderKey =
-      currentOrder?.orderHeaderKey ?? `DRAFT-${Date.now()}`;
+    // Use current order from new order store, or fallback for new draft
+    const existingSelect = currentOrderId ? getCustomerSelect(currentOrderId) : undefined;
+    const orderHeaderKey = currentOrderId ?? `DRAFT-${Date.now()}`;
     const orderNo =
-      currentOrder?.orderNo ?? `Y${Date.now().toString().slice(-9)}`;
+      (existingSelect?.orderNo as string) ?? `Y${Date.now().toString().slice(-9)}`;
     attachedOrderRef.current = { orderHeaderKey, orderNo };
 
     const payload = {

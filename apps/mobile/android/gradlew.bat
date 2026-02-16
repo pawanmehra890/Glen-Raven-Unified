@@ -68,9 +68,8 @@ echo location of your Java installation. 1>&2
 goto fail
 
 :execute
-@rem Setup the command line
-
-set CLASSPATH=
+@rem Setup the command line (use . so Java does not reject empty -classpath on some versions)
+set CLASSPATH=.
 
 
 @rem Execute Gradle

@@ -14,11 +14,6 @@ import InventoryTable, {
   type InventoryColumn,
   type InventoryRow,
 } from '@/components/dashboard/table/inventory-table';
-import SearchCommand from '@/components/dashboard/search/search-command';
-import {
-  ProductSearchCommandCard,
-  type ProductSearchItem,
-} from '@/components/dashboard/product-cards/product-search-card';
 import { DocumentAddIcon } from '@/assets/icons';
 import {
   useTabsStore,
@@ -232,45 +227,6 @@ const relatedProductsData: RelatedProductItem[] = [
     unitLabel: 'Yard',
   },
 ];
-const products: ProductSearchItem[] = [
-  {
-    id: '877355',
-    productId: '877355',
-    productName: 'Sunbrella® Fusion Upholstery',
-    size: 'Standard pack of 43.745 yd',
-    colour: 'Black',
-    currentPriceRange: '$110.56 – $129.99',
-    originalPriceRange: '$229.99 – $320.01',
-    saveText: 'Save upto $90 (56%)',
-    unitLabel: 'Yard',
-    detail: productDetail,
-  },
-  // For now, same data repeated 2 more times to match design
-  {
-    id: '877355-2',
-    productId: '877355',
-    productName: 'Sunbrella® Fusion Upholstery',
-    size: 'Standard pack of 43.745 yd',
-    colour: 'Black',
-    currentPriceRange: '$110.56 – $129.99',
-    originalPriceRange: '$229.99 – $320.01',
-    saveText: 'Save upto $90 (56%)',
-    unitLabel: 'Yard',
-    detail: productDetail,
-  },
-  {
-    id: '877355-3',
-    productId: '877355',
-    productName: 'Sunbrella® Fusion Upholstery',
-    size: 'Standard pack of 43.745 yd',
-    colour: 'Black',
-    currentPriceRange: '$110.56 – $129.99',
-    originalPriceRange: '$229.99 – $320.01',
-    saveText: 'Save upto $90 (56%)',
-    unitLabel: 'Yard',
-    detail: productDetail,
-  },
-];
 
 // Accordion data for product details
 const productAccordionData: AccordionItemType[] = [
@@ -322,8 +278,6 @@ const SearchProduct = () => {
   const { activeTabId, updateTabContent } = useTabsStore();
   const { currentOrder, customerData, addressData, addCartItem } =
     useOrderStore();
-  const [productList, setProductList] = useState<ProductSearchItem[]>([]);
-  // const [isLoadingProducts, setIsLoadingProducts] = useState(false);
 
   // State to store user-entered quantity
   const [userQuantity, setUserQuantity] = useState<string>('2');
@@ -541,62 +495,60 @@ const SearchProduct = () => {
       },
     });
 
-  const { mutate: fetchProducts, isSubmitting: isLoadingProducts } =
-    useGetCompleteItemList({
-      onSuccess: response => {
-        console.log('Products fetched:', response);
-        // Transform API format to UI format
-        const products = response.items.map(item => {
-          const savings = (item.originalPrice || 0) - (item.currentPrice || 0);
-          const savingsPercent =
-            item.originalPrice > 0
-              ? Math.round((savings / item.originalPrice) * 100)
-              : 0;
+  const { mutate: fetchProducts } = useGetCompleteItemList({
+    onSuccess: response => {
+      // Transform API format to UI format (reserved for future use)
+      const products = response.items.map(item => {
+        const savings = (item.originalPrice || 0) - (item.currentPrice || 0);
+        const savingsPercent =
+          item.originalPrice > 0
+            ? Math.round((savings / item.originalPrice) * 100)
+            : 0;
 
-          return {
-            id: item.id,
-            productId: item.itemId,
-            productName: item.name,
-            size: item.size || item.packSize || 'Standard pack',
-            colour: item.color || 'N/A',
-            currentPriceRange: `$${item.currentPrice.toFixed(2)}`,
+        return {
+          id: item.id,
+          productId: item.itemId,
+          productName: item.name,
+          size: item.size || item.packSize || 'Standard pack',
+          colour: item.color || 'N/A',
+          currentPriceRange: `$${item.currentPrice.toFixed(2)}`,
+          originalPriceRange:
+            item.originalPrice > 0
+              ? `$${item.originalPrice.toFixed(2)}`
+              : undefined,
+          saveText:
+            savingsPercent > 0
+              ? `Save up to $${savings.toFixed(2)} (${savingsPercent}%)`
+              : undefined,
+          unitLabel: item.unitLabel || item.uom,
+          detail: {
+            title: item.name,
+            sku: item.sku || item.itemId,
+            description: item.description,
+            sidemarks: item.sidemarks || [],
+            mainImage:
+              item.images?.[0] ||
+              item.imageUrl ||
+              'https://via.placeholder.com/800x600',
+            thumbnails: item.images || (item.imageUrl ? [item.imageUrl] : []),
+            priceTiers: item.priceTiers || [],
+            discountLabel:
+              savingsPercent > 0 ? `-${savingsPercent}%` : undefined,
             originalPriceRange:
               item.originalPrice > 0
                 ? `$${item.originalPrice.toFixed(2)}`
                 : undefined,
-            saveText:
-              savingsPercent > 0
-                ? `Save up to $${savings.toFixed(2)} (${savingsPercent}%)`
-                : undefined,
+            currentPriceRange: `$${item.currentPrice.toFixed(2)}`,
             unitLabel: item.unitLabel || item.uom,
-            detail: {
-              title: item.name,
-              sku: item.sku || item.itemId,
-              description: item.description,
-              sidemarks: item.sidemarks || [],
-              mainImage:
-                item.images?.[0] ||
-                item.imageUrl ||
-                'https://via.placeholder.com/800x600',
-              thumbnails: item.images || (item.imageUrl ? [item.imageUrl] : []),
-              priceTiers: item.priceTiers || [],
-              discountLabel:
-                savingsPercent > 0 ? `-${savingsPercent}%` : undefined,
-              originalPriceRange:
-                item.originalPrice > 0
-                  ? `$${item.originalPrice.toFixed(2)}`
-                  : undefined,
-              currentPriceRange: `$${item.currentPrice.toFixed(2)}`,
-              unitLabel: item.unitLabel || item.uom,
-            },
-          };
-        });
-        setProductList(products as any);
-      },
-      onError: error => {
-        console.error('Error fetching products:', error);
-      },
-    });
+          },
+        };
+      });
+      console.log('Products fetched:', response, products);
+    },
+    onError: error => {
+      console.error('Error fetching products:', error);
+    },
+  });
 
   const handleBack = () => {
     const tabId = activeTabId;

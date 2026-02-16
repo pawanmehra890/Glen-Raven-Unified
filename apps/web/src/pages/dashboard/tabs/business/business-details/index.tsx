@@ -4,11 +4,10 @@ import { buildFlow } from '@glen-raven/shared/utils';
 import { getTabContent } from '@/utils/tabContentMap';
 import { OrderUserInfo } from '@/components/dashboard/order-tracking';
 import TableSearchHeader from '@/components/dashboard/search/table-search-header';
-import { Button } from '@/components/ui/button';
 import ContactsTable, {
   type ContactRow,
 } from '@/components/dashboard/table/contacts-table';
-import { PlusIcon, BuildingIcon } from '@/assets/icons';
+import { BuildingIcon } from '@/assets/icons';
 import QuickTasks from '@/components/dashboard/order-tracking/quick-task';
 import PaymentDetails from '@/components/dashboard/order-tracking/payment-details';
 import CustomerDetailsCard, {

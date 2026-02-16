@@ -4,3 +4,4 @@
 export * from './useWebLogin';
 export * from './useMobileLogin';
 export * from './useWebLogout';
+export * from './useMobileLogout';

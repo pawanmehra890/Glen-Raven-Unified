@@ -48,6 +48,12 @@ export interface WebLogoutResponse {}
 // ---------------------------------------------------------------------------
 // Mobile Logout
 // ---------------------------------------------------------------------------
+export interface LogoutRequest {
+  WCTrustedToken: string;
+}
+
+export interface LogoutResponse {}
+
 export interface MobileLogoutPayload {
   userId?: string;
   WCToken?: string;

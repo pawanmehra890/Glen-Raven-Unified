@@ -13,7 +13,7 @@ const PROMO_BANNERS_ENDPOINT = API_ENDPOINTS.DASHBOARD.GET_PROMO_BANNERS;
 
 export const getPromoBanners = async (payload:{}): Promise<PromoBanner> => {
   try {
-    const requestURL = `${apiTokenforapplicationClient.defaults.baseURL}${PROMO_BANNERS_ENDPOINT}`;
+
     const {data} = await apiTokenforapplicationClient.post<PromoBanner>(PROMO_BANNERS_ENDPOINT,payload);
     return data;
   } catch (err) {

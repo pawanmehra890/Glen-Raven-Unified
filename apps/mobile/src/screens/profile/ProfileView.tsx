@@ -70,6 +70,7 @@ interface Props {
   onGoToPaymentMethods?: () => void;
   onGoToProfileDetails: () => void;
   onLogout: () => void;
+  isLoggingOut?: boolean;
 }
 
 export default function ProfileView({
@@ -88,6 +89,7 @@ export default function ProfileView({
   onGoToPaymentMethods,
   onGoToProfileDetails,
   onLogout,
+  isLoggingOut = false,
 }: Props) {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
@@ -277,13 +279,16 @@ export default function ProfileView({
 
       <Pressable
         onPress={onLogout}
+        disabled={isLoggingOut}
         style={({ pressed }) => [
           dynamicStyles.logoutBtn,
           pressed && dynamicStyles.logoutPressed,
         ]}
       >
         <LogOutIcon width={18} height={18} />
-        <Text style={dynamicStyles.logoutText}>Logout</Text>
+        <Text style={dynamicStyles.logoutText}>
+          {isLoggingOut ? 'Logging out...' : 'Logout'}
+        </Text>
       </Pressable>
 
       <Text style={dynamicStyles.versionText}>

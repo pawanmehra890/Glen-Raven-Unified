@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { usePromoBannersQuery } from '@glen-raven/shared';
+import { usePromoBannersQuery, STORAGE_KEYS } from '@glen-raven/shared';
 import type {
   PromoBanner,
   PromoBannerSection,
@@ -13,8 +13,6 @@ import { margin, padding } from '@glen-raven/ui';
 import { useTheme } from '@glen-raven/ui/themes';
 import PromoCarousel from './PromoCarousel';
 
-/** Key where login stores the auth response (including WCToken). Not modified by this component. */
-const MOBILE_AUTH_RESPONSE_KEY = 'MOBILE_AUTH_RESPONSE';
 
 /** Carousel item format expected by PromoCarousel */
 export interface CarouselListItem {
@@ -53,7 +51,7 @@ const PromoBanners: React.FC<PromoBannersProps> = ({ onGridData }) => {
   const [carouselData, setCarouselData] = useState<CarouselListItem[]>([]);
 
   useEffect(() => {
-    AsyncStorage.getItem(MOBILE_AUTH_RESPONSE_KEY)
+    AsyncStorage.getItem(STORAGE_KEYS.MOBILE_AUTH_RESPONSE)
       .then(raw => {
         if (!raw) {
           setWcToken(null);

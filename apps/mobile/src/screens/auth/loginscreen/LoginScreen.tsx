@@ -4,10 +4,15 @@ import { CheckBox } from '@/src/components/ui/CheckBox';
 import { TextInput } from '@/src/components/ui/TextInput';
 import { useTheme } from '@glen-raven/ui/themes';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useMobileLogin, useAuthStore } from '@glen-raven/shared';
+import {
+  useMobileLogin,
+  useAuthStore,
+  mob_login_with_guest_user,
+  STORAGE_KEYS,
+} from '@glen-raven/shared';
 import type { MobileLoginResponse } from '@glen-raven/shared';
 import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
-import React from 'react';
+import React, { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ScrollView,
@@ -38,8 +43,8 @@ export const LoginScreen: React.FC = () => {
     onSuccess: async (response: MobileLoginResponse) => {
       console.log('Login Success:', response);
       await AsyncStorage.setItem(
-        'MOBILE_AUTH_RESPONSE',
-        JSON.stringify(response)
+        STORAGE_KEYS.MOBILE_AUTH_RESPONSE,
+        JSON.stringify(response),
       );
       useAuthStore.getState().setGuest(false);
       router.replace({ pathname: '/(tabs)/home' as any });
@@ -63,9 +68,28 @@ export const LoginScreen: React.FC = () => {
     (logonId?.trim()?.length ?? 0) > 0 &&
     (passwordFieldValue?.trim()?.length ?? 0) > 0;
 
+  const [isGuestLoading, setIsGuestLoading] = useState(false);
+
   const handleBrowseAsGuest = async () => {
-    useAuthStore.getState().setGuest(true);
-    router.replace({ pathname: '/(tabs)/home' as any });
+    try {
+      setIsGuestLoading(true);
+      const response = await mob_login_with_guest_user();
+      await AsyncStorage.setItem(
+        STORAGE_KEYS.MOBILE_AUTH_RESPONSE,
+        JSON.stringify(response),
+      );
+      useAuthStore.getState().setGuest(true);
+      router.replace({ pathname: '/(tabs)/home' as any });
+    } catch (error) {
+      console.error('Guest login error:', error);
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : 'Guest login failed. Please try again.';
+      console.error('Guest login errorMessage:', errorMessage);
+    } finally {
+      setIsGuestLoading(false);
+    }
   };
 
   const handleForgotPassword = () => {
@@ -189,6 +213,8 @@ export const LoginScreen: React.FC = () => {
           <Button
             title="Browse as a Guest"
             onPress={handleBrowseAsGuest}
+            loading={isGuestLoading}
+            disabled={isGuestLoading}
             variant="secondary"
             fullWidth
             size="large"
@@ -198,13 +224,21 @@ export const LoginScreen: React.FC = () => {
 
         <View style={dynamicStyles.termsContainer}>
           <Text style={dynamicStyles.termsText}>
-            By clicking the "Continue", i have read and agree with the
+            By clicking the "Continue", I have read and agree with the
           </Text>
+          <View style={{flexDirection: 'row', justifyContent: 'center'}}>
           <TouchableOpacity>
             <Text style={dynamicStyles.termsLink}>
-              Terms sheet, Privacy Policy
+              Terms sheet,
             </Text>
           </TouchableOpacity>
+          <TouchableOpacity>
+            <Text style={dynamicStyles.termsLink}>
+               Privacy Policy
+            </Text>
+          </TouchableOpacity>
+          </View>
+          
         </View>
       </ScrollView>
     </SafeAreaView>

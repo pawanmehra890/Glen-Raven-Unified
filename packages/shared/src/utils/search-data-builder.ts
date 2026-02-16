@@ -56,11 +56,15 @@ export function buildOrderSearchDataFromFilters(
   };
 
   for (const [key, value] of Object.entries(filters)) {
-    if (value === undefined || value === '' || (Array.isArray(value) && value.length === 0))
+    if (
+      value === undefined ||
+      value === '' ||
+      (Array.isArray(value) && value.length === 0)
+    )
       continue;
     const attr = ORDER_FILTER_TO_ATTR[key] ?? key;
     order[attr as keyof OrderSearchCriteria] = Array.isArray(value)
-      ? value[0] ?? ''
+      ? (value[0] ?? '')
       : String(value);
   }
 

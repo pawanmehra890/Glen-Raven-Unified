@@ -14,6 +14,7 @@ import InventoryTable, {
   type InventoryColumn,
   type InventoryRow,
 } from '@/components/dashboard/table/inventory-table';
+import { type ProductSearchItem } from '@/components/dashboard/product-cards/product-search-card';
 import { DocumentAddIcon } from '@/assets/icons';
 import {
   useTabsStore,
@@ -225,6 +226,48 @@ const relatedProductsData: RelatedProductItem[] = [
     originalPrice: '$329.99',
     currentPriceRange: '$110.56 - $129.99',
     unitLabel: 'Yard',
+  },
+];
+const products: ProductSearchItem[] = [
+  {
+    id: '877355',
+    productId: '877355',
+    productName: 'Sunbrella® Fusion Upholstery',
+    size: 'Standard pack of 43.745 yd',
+    colour: 'Black',
+    currentPriceRange: { from: '110.56', to: '129.99' },
+    originalPriceRange: { from: '229.99', to: '320.01' },
+    saveAmount: '90',
+    savePercentage: '56',
+    unitLabel: 'Yard',
+    detail: productDetail,
+  },
+  // For now, same data repeated 2 more times to match design
+  {
+    id: '877355-2',
+    productId: '877355',
+    productName: 'Sunbrella® Fusion Upholstery',
+    size: 'Standard pack of 43.745 yd',
+    colour: 'Black',
+    currentPriceRange: { from: '110.56', to: '129.99' },
+    originalPriceRange: { from: '229.99', to: '320.01' },
+    saveAmount: '90',
+    savePercentage: '56',
+    unitLabel: 'Yard',
+    detail: productDetail,
+  },
+  {
+    id: '877355-3',
+    productId: '877355',
+    productName: 'Sunbrella® Fusion Upholstery',
+    size: 'Standard pack of 43.745 yd',
+    colour: 'Black',
+    currentPriceRange: { from: '110.56', to: '129.99' },
+    originalPriceRange: { from: '229.99', to: '320.01' },
+    saveAmount: '90',
+    savePercentage: '56',
+    unitLabel: 'Yard',
+    detail: productDetail,
   },
 ];
 
@@ -514,31 +557,29 @@ const SearchProduct = () => {
           currentPriceRange: `$${item.currentPrice.toFixed(2)}`,
           originalPriceRange:
             item.originalPrice > 0
-              ? `$${item.originalPrice.toFixed(2)}`
-              : undefined,
-          saveText:
-            savingsPercent > 0
-              ? `Save up to $${savings.toFixed(2)} (${savingsPercent}%)`
-              : undefined,
-          unitLabel: item.unitLabel || item.uom,
-          detail: {
-            title: item.name,
-            sku: item.sku || item.itemId,
-            description: item.description,
-            sidemarks: item.sidemarks || [],
-            mainImage:
-              item.images?.[0] ||
-              item.imageUrl ||
-              'https://via.placeholder.com/800x600',
-            thumbnails: item.images || (item.imageUrl ? [item.imageUrl] : []),
-            priceTiers: item.priceTiers || [],
-            discountLabel:
-              savingsPercent > 0 ? `-${savingsPercent}%` : undefined,
+              ? Math.round((savings / item.originalPrice) * 100)
+              : 0;
+
+          return {
+            id: item.id,
+            productId: item.itemId,
+            productName: item.name,
+            size: item.size || item.packSize || 'Standard pack',
+            colour: item.color || 'N/A',
+            currentPriceRange: {
+              from: item.currentPrice.toFixed(2),
+              to: item.currentPrice.toFixed(2),
+            },
             originalPriceRange:
               item.originalPrice > 0
-                ? `$${item.originalPrice.toFixed(2)}`
+                ? {
+                    from: item.originalPrice.toFixed(2),
+                    to: item.originalPrice.toFixed(2),
+                  }
                 : undefined,
-            currentPriceRange: `$${item.currentPrice.toFixed(2)}`,
+            saveAmount: savingsPercent > 0 ? savings.toFixed(2) : undefined,
+            savePercentage:
+              savingsPercent > 0 ? savingsPercent.toString() : undefined,
             unitLabel: item.unitLabel || item.uom,
           },
         };

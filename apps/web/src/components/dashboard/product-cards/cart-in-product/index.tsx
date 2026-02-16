@@ -42,6 +42,7 @@ type Props = {
   isEditing?: boolean;
   onSaveQuantity?: (lineId: string, newQuantity: string) => void;
   onCancelEdit?: () => void;
+  onTitleClick?: (item: CartInProductItem) => void;
 };
 
 const doneDot = (
@@ -97,6 +98,7 @@ const CartInProduct = ({
   isEditing,
   onSaveQuantity,
   onCancelEdit,
+  onTitleClick,
 }: Props) => {
   const qtyRef = useRef<QuantityAndActionsRef>(null);
 
@@ -135,7 +137,10 @@ const CartInProduct = ({
           </div>
 
           <div className="min-w-0 space-y-1">
-            <h3 className="text-sm font-semibold text-foreground-default leading-snug truncate">
+            <h3
+              className="text-sm font-semibold text-foreground-default leading-snug truncate cursor-pointer hover:text-tertiary"
+              onClick={() => onTitleClick?.(item)}
+            >
               {item.title}
             </h3>
             {item.sidemarks && item.sidemarks.length > 0 && (

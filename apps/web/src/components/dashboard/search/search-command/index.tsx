@@ -96,7 +96,6 @@ const SearchCommand = <T extends SearchItem>({
               console.log('Search submitted:', value);
             }}
             buttonInside={buttonInside}
-
           />
         </div>
       </PopoverTrigger>

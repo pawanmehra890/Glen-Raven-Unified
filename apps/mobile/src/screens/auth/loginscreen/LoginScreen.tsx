@@ -102,7 +102,10 @@ export const LoginScreen: React.FC = () => {
   };
 
   const handleBiometricPress = useCallback(async () => {
-    console.log('[Login] Biometric button pressed, biometricEnabled:', biometricEnabled);
+    console.log(
+      '[Login] Biometric button pressed, biometricEnabled:',
+      biometricEnabled
+    );
     if (!biometricEnabled) {
       console.log('[Login] Biometric not enabled — showing alert');
       Alert.alert(

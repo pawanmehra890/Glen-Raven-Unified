@@ -3,7 +3,11 @@ import { type ColDef } from 'ag-grid-community';
 import Table from '@/components/dashboard/table/Table';
 import Badge, { type BadgeVariant } from '@/components/badge/badge';
 import Pagination from '@/components/dashboard/table/pagination';
-import type { TableComponentProps } from '@glen-raven/shared';
+import {
+  formatCurrency,
+  formatDate,
+  type TableComponentProps,
+} from '@glen-raven/shared';
 import OrdersRightSideDrawer from '@/components/dashboard/table/right-side-drawer/orders-right-side-drawer';
 
 type OrderRow = {
@@ -20,18 +24,31 @@ const StatusCellRenderer = (props: { value: string }) => {
 };
 
 const colDefs: ColDef[] = [
-  { field: 'Order ID' as const, filter: true, flex: 1 },
-  { field: 'Customer ID' as const, filter: true, flex: 1 },
-  { field: 'Customer Name' as const, filter: true, flex: 1 },
-  { field: 'Preferred DC' as const, filter: true, flex: 1 },
-  { field: 'Order Total' as const, filter: true, flex: 1 },
+  { field: 'Order ID' as const, filter: true, width: 150 },
+  { field: 'Customer ID' as const, filter: true, width: 180 },
+  { field: 'Customer Name' as const, filter: true, width: 250 },
+  { field: 'Preferred DC' as const, filter: true, width: 180 },
+  {
+    field: 'Order Total' as const,
+    cellRenderer: (params: { value: string }) =>
+      formatCurrency(Number(params.value)),
+    filter: true,
+    width: 180,
+    cellClass: 'text-right',
+  },
   {
     field: 'Status' as const,
     cellRenderer: StatusCellRenderer,
     filter: true,
-    flex: 1,
+    width: 200,
   },
-  { field: 'Order Date' as const, filter: true, flex: 1 },
+  {
+    field: 'Order Date' as const,
+    cellRenderer: (params: { value: string }) =>
+      formatDate(params.value, { includeTime: true }),
+    filter: true,
+    width: 250,
+  },
 ];
 
 const getStatusVariant = (status: string): BadgeVariant => {

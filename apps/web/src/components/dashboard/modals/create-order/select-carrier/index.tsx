@@ -15,7 +15,10 @@ import {
   useCarrierServiceList,
   useFreightTermsList,
 } from '@glen-raven/shared/hooks/orders';
-import { buildChangeOrderCarrierPayload } from '@glen-raven/shared/utils';
+import {
+  buildChangeOrderCarrierPayload,
+  type CarrierSelectionInput,
+} from '@glen-raven/shared/utils';
 import { mockOrderHeaderKey } from '@glen-raven/shared/mocks';
 
 interface CarrierFormData {
@@ -215,7 +218,7 @@ const SelectCarrierModal: React.FC<ISelectCarrierModalProps> = ({
     });
   };
 
-  const handleRemoveCarrier = (id: string) => {
+  const handleRemoveCarrier = (id: string | number) => {
     setAddedCarriers(prev => prev.filter(carrier => carrier.id !== id));
   };
 

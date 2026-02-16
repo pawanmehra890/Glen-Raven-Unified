@@ -101,7 +101,11 @@ const PromoBanners: React.FC<PromoBannersProps> = ({ onGridData }) => {
 
       if (section.type === 'grid') {
         foundGrid = true;
-        const gridSection = section as { type: 'grid'; id: string; items: GridItem[] };
+        const gridSection = section as {
+          type: 'grid';
+          id: string;
+          items: GridItem[];
+        };
         let wb: GridItem | null = null;
         let sh: GridItem | null = null;
         let mv: GridItem | null = null;
@@ -121,8 +125,13 @@ const PromoBanners: React.FC<PromoBannersProps> = ({ onGridData }) => {
 
   if (wcToken === undefined || isLoading) {
     return (
-      <View style={[styles.loadingContainer, { backgroundColor: colors['app-bg'] }]}>
-        <ActivityIndicator size="small" color={colors['app-button-primary-dark']} />
+      <View
+        style={[styles.loadingContainer, { backgroundColor: colors['app-bg'] }]}
+      >
+        <ActivityIndicator
+          size="small"
+          color={colors['app-button-primary-dark']}
+        />
         <Text style={[styles.loadingText, { color: colors['app-primary'] }]}>
           Loading promos...
         </Text>
@@ -132,7 +141,9 @@ const PromoBanners: React.FC<PromoBannersProps> = ({ onGridData }) => {
 
   if (isError) {
     return (
-      <View style={[styles.errorContainer, { backgroundColor: colors['app-bg'] }]}>
+      <View
+        style={[styles.errorContainer, { backgroundColor: colors['app-bg'] }]}
+      >
         <Text style={[styles.errorText, { color: colors['app-primary'] }]}>
           {error instanceof Error ? error.message : 'Failed to load promos'}
         </Text>

@@ -888,7 +888,6 @@ export const addReservations = async (
     return data;
   } catch {
     // Mock: return success-shaped response when API unavailable
-    const promiseLine = payload.PromiseLines?.PromiseLine?.[0];
     return {
       AggregateSupplyOfNonRequestedTag:
         payload.AggregateSupplyOfNonRequestedTag,

@@ -2,7 +2,7 @@ import { type INavigationItem } from '@/constants/navigation';
 import { useState } from 'react';
 import { useTabsStore, useAuthStore } from '@glen-raven/shared';
 import { cn } from '@/lib/utils';
-import { ChevronDownIcon, ChevronUpIcon, SpinnerIcon } from '@/assets/icons';
+import { ChevronDownIcon, SpinnerIcon } from '@/assets/icons';
 import { useMenuItems } from '@/hooks';
 
 interface IMenusProps {
@@ -17,9 +17,7 @@ const Menus: React.FC<IMenusProps> = ({ setShowDrawer }) => {
   const menuItems = useMenuItems(authUser?.role || '');
 
   const toggleExpanded = (index: number) => {
-    setExpandedItems(prev =>
-      prev.includes(index) ? prev.filter(i => i !== index) : [...prev, index]
-    );
+    setExpandedItems(prev => (prev.includes(index) ? [] : [index]));
   };
 
   const isItemActive = (id: string) => {
@@ -93,19 +91,14 @@ const Menus: React.FC<IMenusProps> = ({ setShowDrawer }) => {
                     </span>
                   </div>
 
-                  {isExpanded ? (
-                    <ChevronUpIcon
-                      height={12}
-                      width={12}
-                      className="transition-transform"
-                    />
-                  ) : (
-                    <ChevronDownIcon
-                      height={12}
-                      width={12}
-                      className="transition-transform"
-                    />
-                  )}
+                  <ChevronDownIcon
+                    height={12}
+                    width={12}
+                    className={cn(
+                      'transition-transform duration-300 ease-in-out',
+                      isExpanded && 'rotate-180'
+                    )}
+                  />
                 </button>
               ) : (
                 <button
@@ -144,8 +137,15 @@ const Menus: React.FC<IMenusProps> = ({ setShowDrawer }) => {
               )}
 
               {/* Nested Children */}
-              {hasChildren && isExpanded && (
-                <div className="ml-5 mt-1 flex flex-col gap-1 border-l-2 border-gray-200 pl-6">
+              {hasChildren && (
+                <div
+                  className={cn(
+                    'ml-5 flex flex-col gap-1 border-l-2 border-gray-200 pl-6 overflow-hidden transition-all duration-300 ease-in-out',
+                    isExpanded
+                      ? 'max-h-96 opacity-100 mt-1'
+                      : 'max-h-0 opacity-0 mt-0'
+                  )}
+                >
                   {item.children!.map((child, childIndex) => {
                     const isChildActiveState = isChildActive(child.id);
                     // Access loading/disabled from child (children can be INavigationItem with these props)

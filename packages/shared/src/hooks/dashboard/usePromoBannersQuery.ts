@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { getPromoBanners } from '../../api/mobile-dashboard';
 import { QUERY_KEYS } from '../../constants';
-import type { PromoBanner } from '../../types/dashboard';
 
 export const promoBannersKeys = {
   all: [QUERY_KEYS.PROMO_BANNERS] as const,
@@ -21,8 +20,8 @@ interface UsePromoBannersQueryOptions {
  */
 export function usePromoBannersQuery(options?: UsePromoBannersQueryOptions) {
   const isDev =
-    typeof (globalThis as unknown as { __DEV__?: boolean }).__DEV__ !== 'undefined' &&
-    (globalThis as unknown as { __DEV__?: boolean }).__DEV__;
+    typeof (globalThis as unknown as { __DEV__?: boolean }).__DEV__ !==
+      'undefined' && (globalThis as unknown as { __DEV__?: boolean }).__DEV__;
   const shouldLog = options?.logResponse ?? isDev;
   const wcToken = options?.wcToken;
 
@@ -31,17 +30,15 @@ export function usePromoBannersQuery(options?: UsePromoBannersQueryOptions) {
     queryFn: async () => {
       const response = await getPromoBanners(wcToken ?? undefined);
       if (shouldLog) {
-        console.warn('[usePromoBannersQuery] Response:', JSON.stringify(response, null, 2));
+        console.warn(
+          '[usePromoBannersQuery] Response:',
+          JSON.stringify(response, null, 2)
+        );
       }
       return response;
     },
     enabled: wcToken !== undefined,
     staleTime: 5 * 60 * 1000, // 5 minutes
-    onSuccess: (data: PromoBanner) => {
-      if (shouldLog && data) {
-        console.warn('[usePromoBannersQuery] onSuccess – Parsed payload:', JSON.stringify(data, null, 2));
-      }
-    },
   });
 
   return query;

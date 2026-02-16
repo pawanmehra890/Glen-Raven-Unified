@@ -1,7 +1,9 @@
+import { useEffect } from 'react';
 import { ThemeProvider, useTheme } from '@glen-raven/ui/themes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { fetchEnvTokens } from '@glen-raven/shared/api';
 
 const queryClient = new QueryClient();
 
@@ -9,11 +11,23 @@ export const unstable_settings = {
   initialRouteName: 'login',
 };
 
+/** Fetches environment token at app startup so it is available before login. */
+function EnvTokenFetcher({ children }: { children: React.ReactNode }) {
+  useEffect(() => {
+    fetchEnvTokens().catch(err => {
+      console.warn('[App] Failed to fetch env token at startup:', err);
+    });
+  }, []);
+  return <>{children}</>;
+}
+
 function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <RootLayoutNav />
+        <EnvTokenFetcher>
+          <RootLayoutNav />
+        </EnvTokenFetcher>
       </ThemeProvider>
     </QueryClientProvider>
   );

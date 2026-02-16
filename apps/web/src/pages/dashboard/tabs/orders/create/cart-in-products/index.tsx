@@ -62,9 +62,16 @@ const products: ProductSearchItem[] = [
     productName: 'Sunbrella® Fusion Upholstery',
     size: 'Standard pack of 43.745 yd',
     colour: 'Black',
-    currentPriceRange: '$110.56 – $129.99',
-    originalPriceRange: '$229.99 – $320.01',
-    saveText: 'Save upto $90 (56%)',
+    currentPriceRange: {
+      from: '110.56',
+      to: '129.99',
+    },
+    originalPriceRange: {
+      from: '229.99',
+      to: '320.01',
+    },
+    saveAmount: '90',
+    savePercentage: '56',
     unitLabel: 'Yard',
     detail: productDetail,
   },
@@ -75,9 +82,16 @@ const products: ProductSearchItem[] = [
     productName: 'Sunbrella® Fusion Upholstery',
     size: 'Standard pack of 43.745 yd',
     colour: 'Black',
-    currentPriceRange: '$110.56 – $129.99',
-    originalPriceRange: '$229.99 – $320.01',
-    saveText: 'Save upto $90 (56%)',
+    currentPriceRange: {
+      from: '110.56',
+      to: '129.99',
+    },
+    originalPriceRange: {
+      from: '229.99',
+      to: '320.01',
+    },
+    saveAmount: '90',
+    savePercentage: '56',
     unitLabel: 'Yard',
     detail: productDetail,
   },
@@ -87,9 +101,16 @@ const products: ProductSearchItem[] = [
     productName: 'Sunbrella® Fusion Upholstery',
     size: 'Standard pack of 43.745 yd',
     colour: 'Black',
-    currentPriceRange: '$110.56 – $129.99',
-    originalPriceRange: '$229.99 – $320.01',
-    saveText: 'Save upto $90 (56%)',
+    currentPriceRange: {
+      from: '110.56',
+      to: '129.99',
+    },
+    originalPriceRange: {
+      from: '229.99',
+      to: '320.01',
+    },
+    saveAmount: '90',
+    savePercentage: '56',
     unitLabel: 'Yard',
     detail: productDetail,
   },
@@ -322,6 +343,14 @@ const CartInProducts = () => {
                       setEditingLineId(null);
                     }}
                     onCancelEdit={() => setEditingLineId(null)}
+                    onTitleClick={() => {
+                      const tabId = activeTabId;
+                      const content = getTabContent('product-cart-details');
+
+                      if (content && tabId) {
+                        updateTabContent(tabId, content);
+                      }
+                    }}
                     onChipClick={label => {
                       if (label === 'Allocation') {
                         const raw = cartItems.find(

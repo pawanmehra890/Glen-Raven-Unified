@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import RightSideBarWithBottomBarLayout from '@/layouts/right-sidebar-with-bottom-bar';
-import { Pencil } from 'lucide-react';
+import { Check, Pencil, X } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import {
   useTabsStore,
@@ -192,25 +192,25 @@ const RollAllocationTable = ({
     <table className="w-full">
       <thead>
         <tr className="border-b border-zinc-100">
-          <th className="px-3 py-2 text-left text-zinc-500 text-xs font-normal">
+          <th className="px-3 py-2 text-left text-zinc-500 text-xs font-normal w-32">
             Roll ID
           </th>
-          <th className="px-3 py-2 text-center text-zinc-500 text-xs font-normal">
+          <th className="px-3 py-2 text-left text-zinc-500 text-xs font-normal w-28">
             Roll Length
           </th>
-          <th className="px-3 py-2 text-center text-zinc-500 text-xs font-normal">
+          <th className="px-3 py-2 text-left text-zinc-500 text-xs font-normal w-40">
             Allocate Length
           </th>
-          <th className="px-3 py-2 text-center text-zinc-500 text-xs font-normal">
+          <th className="px-3 py-2 text-left text-zinc-500 text-xs font-normal w-24">
             Status
           </th>
-          <th className="px-3 py-2 text-center text-zinc-500 text-xs font-normal">
+          <th className="px-3 py-2 text-left text-zinc-500 text-xs font-normal w-24">
             ETA
           </th>
-          <th className="px-3 py-2 text-center text-zinc-500 text-xs font-normal">
+          <th className="px-3 py-2 text-center text-zinc-500 text-xs font-normal w-20">
             Allocate
           </th>
-          <th className="px-3 py-2 text-center text-zinc-500 text-xs font-normal">
+          <th className="px-3 py-2 text-center text-zinc-500 text-xs font-normal w-24">
             Action
           </th>
         </tr>
@@ -223,50 +223,44 @@ const RollAllocationTable = ({
               index !== data.length - 1 ? 'border-b border-gray-100' : ''
             }
           >
-            <td className="px-3 py-2.5 text-gray-900 text-sm">{row.rollId}</td>
-            <td className="px-3 py-2.5 text-gray-900 text-sm text-center">
-              {formatLengthForDisplay(row.rollLength)}
+            <td className="px-3 py-2.5 text-gray-900 text-sm w-32">
+              {row.rollId}
             </td>
-            <td className="px-3 py-2.5 text-gray-900 text-sm text-center">
-              {editingRowId === row.rollId ? (
-                <div className="flex items-center justify-center gap-2">
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={editValue}
-                    onChange={e => setEditValue(e.target.value)}
-                    className="w-20 px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    autoFocus
-                  />
-                  <span className="text-gray-700 text-sm font-medium min-w-[1.5rem]">
-                    {editUnit}
-                  </span>
-                  <button
-                    onClick={handleSave}
-                    className="text-green-600 hover:text-green-800 text-xs font-medium"
-                  >
-                    Save
-                  </button>
-                  <button
-                    onClick={handleCancel}
-                    className="text-gray-600 hover:text-gray-800 text-xs font-medium"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              ) : (
-                formatLengthForDisplay(row.allocateLength)
-              )}
+            <td className="px-3 py-2.5 text-gray-900 text-sm text-left w-28">
+              <div className="flex items-center justify-start gap-2 min-h-8">
+                {formatLengthForDisplay(row.rollLength)}
+              </div>
             </td>
-            <td className="px-3 py-2.5 text-center">
+            <td className="px-3 py-2.5 text-gray-900 text-sm text-left w-40">
+              <div className="flex items-center justify-start gap-2 min-h-8">
+                {editingRowId === row.rollId ? (
+                  <>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={editValue}
+                      onChange={e => setEditValue(e.target.value)}
+                      className="w-20 px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      autoFocus
+                    />
+                    <span className="text-gray-700 text-sm font-medium min-w-6">
+                      {editUnit}
+                    </span>
+                  </>
+                ) : (
+                  formatLengthForDisplay(row.allocateLength)
+                )}
+              </div>
+            </td>
+            <td className="px-3 py-2.5 text-left w-24">
               <span className="inline-block px-1 py-0.5 bg-green-800 text-white text-xs font-semibold rounded-sm">
                 {row.status}
               </span>
             </td>
-            <td className="px-3 py-2.5 text-gray-900 text-sm text-center">
+            <td className="px-3 py-2.5 text-gray-900 text-sm text-left w-24">
               {row.eta}
             </td>
-            <td className="px-3 py-2.5 text-center">
+            <td className="px-3 py-2.5 text-left w-20">
               <div className="flex justify-center">
                 <Checkbox
                   checked={row.allocate}
@@ -276,16 +270,33 @@ const RollAllocationTable = ({
                 />
               </div>
             </td>
-            <td className="px-3 py-2.5 text-center">
-              <div className="flex justify-center">
-                <button
-                  onClick={() =>
-                    handleEditClick(row.rollId, row.allocateLength)
-                  }
-                  className="w-6 h-6 bg-zinc-800/10 rounded-sm flex items-center justify-center hover:bg-zinc-800/20 transition-colors"
-                >
-                  <Pencil className="w-3 h-3 text-zinc-800" />
-                </button>
+            <td className="px-3 py-2.5 text-left w-24">
+              <div className="flex justify-center gap-1 min-w-13">
+                {editingRowId !== row.rollId ? (
+                  <button
+                    onClick={() =>
+                      handleEditClick(row.rollId, row.allocateLength)
+                    }
+                    className="w-6 h-6 bg-zinc-800/10 rounded-sm flex items-center justify-center hover:bg-zinc-800/20 transition-colors"
+                  >
+                    <Pencil className="w-3 h-3 text-zinc-800" />
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      onClick={handleSave}
+                      className="w-6 h-6 bg-green-800/10 rounded-sm flex items-center justify-center hover:bg-green-800/20 text-green-800 transition-colors"
+                    >
+                      <Check className="size-3" />
+                    </button>
+                    <button
+                      onClick={handleCancel}
+                      className="w-6 h-6 bg-red-800/10 rounded-sm flex items-center justify-center hover:bg-red-800/20 text-red-800 transition-colors"
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </>
+                )}
               </div>
             </td>
           </tr>
@@ -639,7 +650,10 @@ const Allocation = () => {
                         ) : (
                           <div className="w-5 h-5 bg-white border border-zinc-100 rounded-full flex items-center justify-center" />
                         )}
-                        {node.name}
+                        <span>{node.name}</span>
+                        <span className="bg-green-100 text-green-700 text-xs font-semibold px-2 py-1 rounded">
+                          Allocated
+                        </span>
                       </div>
                       <p className="text-gray-700 text-sm font-semibold pr-4">
                         820 YD
@@ -788,7 +802,7 @@ const RightSideBarContent = ({
                             </span>
                           </div>
                         </AccordionTrigger>
-                        <AccordionContent className="px-3 pb-2 pt-1">
+                        <AccordionContent className="px-3 pb-2 pt-1 border-t border-border">
                           <div className="flex flex-col gap-1">
                             <div className="flex justify-between items-center py-1">
                               <span className="text-gray-500 text-xs">

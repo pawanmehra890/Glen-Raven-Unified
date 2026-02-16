@@ -13,11 +13,11 @@ import { Pencil } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import {
   useTabsStore,
-  useOrderStore,
   useGetOrderLineDetailsforReservedQuantity,
   useFindInventoryEx,
   useAddReservations,
 } from '@glen-raven/shared';
+import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 import { getTabContent } from '@/utils/tabContentMap';
 import { useAllocationStore } from '@/stores/allocation.store';
 
@@ -298,12 +298,17 @@ const RollAllocationTable = ({
 const Allocation = () => {
   const { activeTabId, updateTabContent } = useTabsStore();
   const {
+    currentOrderId,
+    getCustomerSelect,
     allocationLine,
     setAllocationLine,
-    markLineAllocated,
-    currentOrder,
-    addressData,
-  } = useOrderStore();
+    markLineAllocatedForOrder,
+  } = useOrderDataStore();
+  const customerSelect = currentOrderId ? getCustomerSelect(currentOrderId) : undefined;
+  const addressData = customerSelect?.address as {
+    shipToAddress?: { state?: string };
+  } | undefined;
+  const orderHeaderKey = currentOrderId ?? '';
   const { getAllocationState, setAllocationState, clearAllocationState } =
     useAllocationStore();
 
@@ -342,8 +347,8 @@ const Allocation = () => {
   const { mutate: addReservations, isSubmitting: confirming } =
     useAddReservations({
       onSuccess: () => {
-        if (allocationLine) {
-          markLineAllocated(allocationLine.lineId);
+        if (allocationLine && orderHeaderKey) {
+          markLineAllocatedForOrder(orderHeaderKey, allocationLine.lineId);
           clearAllocationState(allocationLine.lineId);
         }
         setAllocationLine(null);
@@ -442,7 +447,7 @@ const Allocation = () => {
   };
 
   const handleConfirmAllocation = () => {
-    if (!allocationLine || !currentOrder) return;
+    if (!allocationLine || !orderHeaderKey) return;
     const firstSelected = selectedRolls[0];
     if (!firstSelected?.tagNumber) {
       console.warn('Select at least one roll with a tag to allocate');
@@ -460,7 +465,7 @@ const Allocation = () => {
       OrganizationCode: 'TV',
       ReservationParameters: {
         AllowPartialReservation: 'N',
-        ReservationID: `${currentOrder.orderHeaderKey}_${allocationLine.lineId}`,
+        ReservationID: `${orderHeaderKey}_${allocationLine.lineId}`,
       },
       ShipToAddress: { State: addressData?.shipToAddress?.state ?? 'MO' },
       PromiseLines: {

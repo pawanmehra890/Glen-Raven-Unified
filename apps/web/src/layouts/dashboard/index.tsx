@@ -3,9 +3,9 @@ import { Outlet } from 'react-router';
 import {
   useTabsStore,
   useBreadcrumbStore,
-  useOrderStore,
   type ITab,
 } from '@glen-raven/shared';
+import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 import { BASE_BREADCRUMBS } from '@glen-raven/shared/utils';
 import Header from '@/components/layouts/dashboard/header';
 import LeftSidebar from '@/components/layouts/dashboard/leftsidebar';
@@ -16,26 +16,16 @@ import { getTabContent } from '@/utils/tabContentMap';
 const DashboardLayout = () => {
   const { tabs, activeTabId, updateTabContent, getTabData } = useTabsStore();
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
-  const setCurrentOrder = useOrderStore(s => s.setCurrentOrder);
+  const setCurrentOrderId = useOrderDataStore(s => s.setCurrentOrderId);
 
-  // When switching to a tab that has draft order data, restore currentOrder so cart shows that order's items
+  // When switching to a tab that has draft order data, restore current order (new store only)
   useEffect(() => {
     if (!activeTabId) return;
     const data = getTabData(activeTabId);
     if (data?.OrderHeaderKey && data?.OrderNo) {
-      setCurrentOrder({
-        orderHeaderKey: data.OrderHeaderKey,
-        orderNo: data.OrderNo,
-        orderDate: data.OrderDate ? new Date(data.OrderDate) : new Date(),
-        orderStatus: 'draft',
-        poNumber: '',
-        paymentTerms: 'Net 30',
-        fulfillmentMethod: 'shipping',
-        documentType: data.DocumentType ?? '0001',
-        enterpriseCode: data.EnterpriseCode ?? 'TV',
-      });
+      setCurrentOrderId(data.OrderHeaderKey);
     }
-  }, [activeTabId, getTabData, setCurrentOrder]);
+  }, [activeTabId, getTabData, setCurrentOrderId]);
 
   // Sync breadcrumb when active tab changes
   useEffect(() => {

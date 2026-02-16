@@ -14,11 +14,7 @@ import InventoryTable, {
   type InventoryColumn,
   type InventoryRow,
 } from '@/components/dashboard/table/inventory-table';
-import SearchCommand from '@/components/dashboard/search/search-command';
-import {
-  ProductSearchCommandCard,
-  type ProductSearchItem,
-} from '@/components/dashboard/product-cards/product-search-card';
+import { type ProductSearchItem } from '@/components/dashboard/product-cards/product-search-card';
 import { DocumentAddIcon } from '@/assets/icons';
 import {
   useTabsStore,
@@ -239,9 +235,10 @@ const products: ProductSearchItem[] = [
     productName: 'Sunbrella® Fusion Upholstery',
     size: 'Standard pack of 43.745 yd',
     colour: 'Black',
-    currentPriceRange: '$110.56 – $129.99',
-    originalPriceRange: '$229.99 – $320.01',
-    saveText: 'Save upto $90 (56%)',
+    currentPriceRange: { from: '110.56', to: '129.99' },
+    originalPriceRange: { from: '229.99', to: '320.01' },
+    saveAmount: '90',
+    savePercentage: '56',
     unitLabel: 'Yard',
     detail: productDetail,
   },
@@ -252,9 +249,10 @@ const products: ProductSearchItem[] = [
     productName: 'Sunbrella® Fusion Upholstery',
     size: 'Standard pack of 43.745 yd',
     colour: 'Black',
-    currentPriceRange: '$110.56 – $129.99',
-    originalPriceRange: '$229.99 – $320.01',
-    saveText: 'Save upto $90 (56%)',
+    currentPriceRange: { from: '110.56', to: '129.99' },
+    originalPriceRange: { from: '229.99', to: '320.01' },
+    saveAmount: '90',
+    savePercentage: '56',
     unitLabel: 'Yard',
     detail: productDetail,
   },
@@ -264,9 +262,10 @@ const products: ProductSearchItem[] = [
     productName: 'Sunbrella® Fusion Upholstery',
     size: 'Standard pack of 43.745 yd',
     colour: 'Black',
-    currentPriceRange: '$110.56 – $129.99',
-    originalPriceRange: '$229.99 – $320.01',
-    saveText: 'Save upto $90 (56%)',
+    currentPriceRange: { from: '110.56', to: '129.99' },
+    originalPriceRange: { from: '229.99', to: '320.01' },
+    saveAmount: '90',
+    savePercentage: '56',
     unitLabel: 'Yard',
     detail: productDetail,
   },
@@ -559,15 +558,20 @@ const SearchProduct = () => {
             productName: item.name,
             size: item.size || item.packSize || 'Standard pack',
             colour: item.color || 'N/A',
-            currentPriceRange: `$${item.currentPrice.toFixed(2)}`,
+            currentPriceRange: {
+              from: item.currentPrice.toFixed(2),
+              to: item.currentPrice.toFixed(2),
+            },
             originalPriceRange:
               item.originalPrice > 0
-                ? `$${item.originalPrice.toFixed(2)}`
+                ? {
+                    from: item.originalPrice.toFixed(2),
+                    to: item.originalPrice.toFixed(2),
+                  }
                 : undefined,
-            saveText:
-              savingsPercent > 0
-                ? `Save up to $${savings.toFixed(2)} (${savingsPercent}%)`
-                : undefined,
+            saveAmount: savingsPercent > 0 ? savings.toFixed(2) : undefined,
+            savePercentage:
+              savingsPercent > 0 ? savingsPercent.toString() : undefined,
             unitLabel: item.unitLabel || item.uom,
             detail: {
               title: item.name,

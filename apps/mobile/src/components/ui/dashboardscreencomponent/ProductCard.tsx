@@ -59,7 +59,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
       style={[
         dynamicStyles.container,
         flag
-          ? { width: Platform.OS === 'ios' ? '9%' : '12%' }
+          ? { width: Platform.OS === 'ios' ? '9%' : '9.5%' }
           : { width: '100%' },
       ]}
     >

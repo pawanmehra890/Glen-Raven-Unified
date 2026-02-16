@@ -6,6 +6,7 @@ import DropdownMenu, {
 } from '@/components/ui/DropdownMenu';
 import { cn } from '@/lib/utils';
 import Badge, { type BadgeVariant } from '@/components/badge/badge';
+import { formatDate } from '@glen-raven/shared';
 
 export type OrderStatus =
   | 'draft'
@@ -69,10 +70,10 @@ const OrderInfo: React.FC<IOrderInfoProps> = ({
   className,
 }) => {
   const status = statusConfig[data.orderStatus] || statusConfig.draft;
-  const formattedDate =
-    typeof data.orderDate === 'string'
-      ? data.orderDate
-      : format(data.orderDate, 'EEE, d MMM h:mm a');
+  // const formattedDate =
+  //   typeof data.orderDate === 'string'
+  //     ? data.orderDate
+  //     : format(data.orderDate, 'EEE, d MMM h:mm a');
 
   return (
     <div className={cn('flex items-start gap-4', className)}>
@@ -106,7 +107,9 @@ const OrderInfo: React.FC<IOrderInfoProps> = ({
               </span>
             </div>
             <span className="text-[14px] text-input-placeholder">
-              {formattedDate}
+              {formatDate(data.orderDate, {
+                includeTime: true,
+              })}
             </span>
           </div>
           <div className="bg-[#B75E001A] rounded-full w-[50px] h-[50px] flex justify-center items-center">

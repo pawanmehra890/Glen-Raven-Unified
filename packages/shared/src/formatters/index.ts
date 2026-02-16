@@ -48,9 +48,9 @@ export const formatName = (
 };
 
 /**
- * Formats a date to US standard MM/DD/YYYY.
+ * Formats a date to US standard month(short) date, year.
  * @param date - Date object, timestamp, or string
- * @param options.includeTime - If true, adds time at HH:mm a
+ * @param options.includeTime - If true, adds time HH:mm a
  */
 export const formatDate = (
   date: Date | string | number,
@@ -60,8 +60,8 @@ export const formatDate = (
   if (!isValid(d)) return 'Invalid Date';
 
   const formatString = options?.includeTime
-    ? "MM/dd/yyyy 'at' hh:mm a"
-    : 'MM/dd/yyyy';
+    ? 'MMM dd, yyyy hh:mm a'
+    : 'MMM dd, yyyy';
   return format(d, formatString);
 };
 

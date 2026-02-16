@@ -54,7 +54,7 @@ const SummaryModal = ({
   const lineItems = useMemo((): LineItem[] => {
     const order = orderData?.Order?.[0];
     const lines = order?.OrderLines?.OrderLine ?? [];
-    return lines.map((line, i) => ({
+    return lines.map(line => ({
       id: line.OrderLineKey,
       productId: line.Item?.ItemID ?? '',
       productName: line.Item?.ItemDesc ?? '',
@@ -65,7 +65,6 @@ const SummaryModal = ({
 
   const headerCharges = useMemo((): HeaderLevelCharge[] => {
     const order = orderData?.Order?.[0];
-    const charges = order?.HeaderCharges?.HeaderCharge ?? [];
     const overall =
       order?.OverallTotals?.OverallChargeTotals?.OverallChargeTotal ?? [];
     const shippingEntry = overall.find(c => c.ChargeCategory === 'Shipping');

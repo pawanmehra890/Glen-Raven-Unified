@@ -17,7 +17,6 @@ const Login = () => {
 
   const { register, handleSubmit, errors, isSubmitting, agreeValue, setValue } =
     useWebLogin({
-      isWeb: true,
       onSuccess: (response: { user: { firstName: string } }) => {
         toast.success(`Welcome back, ${response.user.firstName}!`);
         console.log('Login successful:', response);

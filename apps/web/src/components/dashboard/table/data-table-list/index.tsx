@@ -34,7 +34,6 @@ export function CustomTable<T extends { id: string | number }>({
   tableClassName,
   showRemoveButton = false,
   onRemove,
-  removeButtonText = '',
   actionsColumnWidth,
 }: TableProps<T>) {
   // Build final columns list, optionally appending an "Actions" column

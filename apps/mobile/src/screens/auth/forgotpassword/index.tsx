@@ -13,6 +13,10 @@ import ForgotPasswordOtp from './ForgotPasswordOtp';
 import ForgotPasswordReset from './ForgotPasswordReset';
 import { StepIndicator } from '@/src/components/ui/StepIndicator';
 
+// ✅ Shared auth flow imports (ForgotPasswordMobile)
+import { forgotPasswordMobile } from '@glen-raven/shared/api/auth';
+import { forgotPasswordMobileSchema } from '@glen-raven/shared/schemas';
+
 export type ForgotPasswordStep = 'email' | 'otp' | 'verifying' | 'reset';
 
 export default function ForgotPasswordController() {
@@ -33,6 +37,13 @@ export default function ForgotPasswordController() {
   const [passwordStrength, setPasswordStrength] = useState<
     'weak' | 'medium' | 'strong'
   >('weak');
+
+  // ✅ NEW: keep API response (so other dev can use later)
+  const [forgotPasswordApiResponse, setForgotPasswordApiResponse] =
+    useState<any>(null);
+
+  // ✅ NEW: loading state for button disable
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
 
   const handleBack = () => {
     if (step === 'otp') {
@@ -63,11 +74,50 @@ export default function ForgotPasswordController() {
     }
   }, [otpTimer, step]);
 
-  const handleSendOtp = () => {
-    setOtp('');
-    setOtpError('');
-    setOtpTimer(30);
-    setStep('otp');
+  // ✅ UPDATED: call API on Get OTP click, log + store response, then continue flow unchanged
+  const handleSendOtp = async () => {
+    setEmailError('');
+
+    // Build full payload (required by ForgotPasswordMobilePayload)
+    const payload = {
+      resetPassword: 'true',
+      challengeAnswer: '-',
+      logonId: email,
+    };
+
+    // Zod validation (shared-level validation like your login flow)
+    const parsed = forgotPasswordMobileSchema.safeParse(payload);
+
+    if (!parsed.success) {
+      const firstMsg =
+        parsed.error?.errors?.[0]?.message || 'Invalid email / payload';
+      setEmailError(firstMsg);
+      return;
+    }
+
+    try {
+      setIsSendingOtp(true);
+
+      // ✅ parsed.data now includes resetPassword + challengeAnswer + logonId
+      const response = await forgotPasswordMobile(parsed.data);
+
+      // ✅ log response as requested
+      console.log('✅ ForgotPasswordMobile response:', response);
+
+      // ✅ store response for later developer logic
+      setForgotPasswordApiResponse(response);
+
+      // keep your existing flow unchanged
+      setOtp('');
+      setOtpError('');
+      setOtpTimer(30);
+      setStep('otp');
+    } catch (err: any) {
+      console.log('❌ ForgotPasswordMobile error:', err);
+      setEmailError(err?.message || 'Forgot password failed. Please try again.');
+    } finally {
+      setIsSendingOtp(false);
+    }
   };
 
   const handleVerifyOtp = () => {
@@ -84,6 +134,7 @@ export default function ForgotPasswordController() {
             emailError={emailError}
             setEmailError={setEmailError}
             onNext={handleSendOtp}
+            isSubmitting={isSendingOtp}
           />
         );
       case 'otp':
@@ -133,7 +184,9 @@ export default function ForgotPasswordController() {
         return 1;
     }
   };
+
   const dynamicStyles = styles(colors);
+
   return (
     <SafeAreaView style={dynamicStyles.safeArea}>
       <Header

@@ -69,3 +69,18 @@ export interface ForgotPasswordResponse {}
 export interface ResetPasswordPayload {}
 
 export interface ResetPasswordResponse {}
+
+
+//mob
+export interface ForgotPasswordMobilePayload {
+  resetPassword: string,
+  challengeAnswer: string; // API contract says "-" for now
+  logonId: string; // email
+}
+
+export interface ForgotPasswordMobileResponse {
+  userId: string;
+}
+
+
+ 

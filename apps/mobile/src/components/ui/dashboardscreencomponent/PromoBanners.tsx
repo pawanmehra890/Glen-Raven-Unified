@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, ActivityIndicator } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { usePromoBannersQuery, STORAGE_KEYS } from '@glen-raven/shared';
 import type {
@@ -9,7 +9,6 @@ import type {
   CarouselItem,
   GridItem,
 } from '@glen-raven/shared';
-import { margin, padding } from '@glen-raven/ui';
 import { useTheme } from '@glen-raven/ui/themes';
 import PromoCarousel from './PromoCarousel';
 
@@ -45,8 +44,25 @@ interface PromoBannersProps {
  * Passes grid data to parent via onGridData for WideBanner/CategoryCard rendering in HomeView.
  */
 const PromoBanners: React.FC<PromoBannersProps> = ({ onGridData }) => {
-  const { colors } = useTheme();
+  const { colors, responsive } = useTheme();
   const [wcToken, setWcToken] = useState<string | null | undefined>(undefined);
+  const loadingStyles = {
+    loadingContainer: {
+      paddingVertical: responsive.padding.xl,
+      alignItems: 'center' as const,
+      gap: responsive.margin.sm,
+    },
+    loadingText: {
+      fontSize: responsive.typography.fontSize.sm,
+    },
+    errorContainer: {
+      paddingVertical: responsive.padding.md,
+      paddingHorizontal: responsive.padding.lg,
+    },
+    errorText: {
+      fontSize: responsive.typography.fontSize.sm,
+    },
+  };
 
   const [carouselData, setCarouselData] = useState<CarouselListItem[]>([]);
 
@@ -119,9 +135,9 @@ const PromoBanners: React.FC<PromoBannersProps> = ({ onGridData }) => {
 
   if (wcToken === undefined || isLoading) {
     return (
-      <View style={[styles.loadingContainer, { backgroundColor: colors['app-bg'] }]}>
+      <View style={[loadingStyles.loadingContainer, { backgroundColor: colors['app-bg'] }]}>
         <ActivityIndicator size="small" color={colors['app-button-primary-dark']} />
-        <Text style={[styles.loadingText, { color: colors['app-primary'] }]}>
+        <Text style={[loadingStyles.loadingText, { color: colors['app-primary'] }]}>
           Loading promos...
         </Text>
       </View>
@@ -130,8 +146,8 @@ const PromoBanners: React.FC<PromoBannersProps> = ({ onGridData }) => {
 
   if (isError) {
     return (
-      <View style={[styles.errorContainer, { backgroundColor: colors['app-bg'] }]}>
-        <Text style={[styles.errorText, { color: colors['app-primary'] }]}>
+      <View style={[loadingStyles.errorContainer, { backgroundColor: colors['app-bg'] }]}>
+        <Text style={[loadingStyles.errorText, { color: colors['app-primary'] }]}>
           {error instanceof Error ? error.message : 'Failed to load promos'}
         </Text>
       </View>
@@ -143,31 +159,10 @@ const PromoBanners: React.FC<PromoBannersProps> = ({ onGridData }) => {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={{ marginTop: responsive.margin.xs }}>
       <PromoCarousel carouselList={carouselData} />
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    marginTop: margin.xs,
-  },
-  loadingContainer: {
-    paddingVertical: padding.xl,
-    alignItems: 'center',
-    gap: margin.sm,
-  },
-  loadingText: {
-    fontSize: 14,
-  },
-  errorContainer: {
-    paddingVertical: padding.md,
-    paddingHorizontal: padding.lg,
-  },
-  errorText: {
-    fontSize: 14,
-  },
-});
 
 export default PromoBanners;

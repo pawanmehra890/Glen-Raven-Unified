@@ -36,7 +36,7 @@ import {
   padding as paddingTokens,
   typography,
 } from '@glen-raven/ui';
-import { useTheme } from '@glen-raven/ui/themes';
+import { useTheme, useIconSize } from '@glen-raven/ui/themes';
 
 import type { ProfileData } from './index';
 
@@ -92,6 +92,9 @@ export default function ProfileView({
   isLoggingOut = false,
 }: Props) {
   const { colors } = useTheme();
+  const iconSize = useIconSize('lg');
+  const iconSizeSm = useIconSize(18);
+  const iconSizeXs = useIconSize(16);
   const dynamicStyles = styles(colors);
 
   const fullName = profile
@@ -146,7 +149,7 @@ export default function ProfileView({
           </Text>
         </View>
 
-        <ArrowForwardIcon width={18} height={18} />
+        <ArrowForwardIcon width={iconSizeSm} height={iconSizeSm} />
       </Pressable>
     );
   };
@@ -175,7 +178,7 @@ export default function ProfileView({
           <View style={dynamicStyles.cardContent}>
             <View style={dynamicStyles.cardTopRow}>
               <Text style={dynamicStyles.profileName}>{fullName}</Text>
-              <ArrowDiagonalIcon width={16} height={16} />
+              <ArrowDiagonalIcon width={iconSizeXs} height={iconSizeXs} />
             </View>
 
             <Text style={dynamicStyles.profileEmail}>{email}</Text>
@@ -195,12 +198,12 @@ export default function ProfileView({
         <View style={dynamicStyles.row}>
           <AccountCard
             title="Company Details"
-            icon={<CompanyDetailsIcon width={24} height={24} />}
+            icon={<CompanyDetailsIcon width={iconSize} height={iconSize} />}
             onPress={onGoToCompanyDetails}
           />
           <AccountCard
             title="Shipping Addresses"
-            icon={<ShippingAddressesIcon width={24} height={24} />}
+            icon={<ShippingAddressesIcon width={iconSize} height={iconSize} />}
             onPress={onGoToShippingAddresses}
           />
         </View>
@@ -208,12 +211,12 @@ export default function ProfileView({
         <View style={dynamicStyles.row}>
           <AccountCard
             title="Payment Details"
-            icon={<PaymentMethodsIcon width={24} height={24} />}
+            icon={<PaymentMethodsIcon width={iconSize} height={iconSize} />}
             onPress={onGoToPaymentMethods ?? onGoToCompanyDetails}
           />
           <AccountCard
             title="Orders"
-            icon={<OrdersIcon width={24} height={24} />}
+            icon={<OrdersIcon width={iconSize} height={iconSize} />}
             onPress={onGoToOrders}
           />
         </View>
@@ -221,12 +224,12 @@ export default function ProfileView({
         <View style={dynamicStyles.row}>
           <AccountCard
             title="My List"
-            icon={<MyListIcon width={24} height={24} />}
+            icon={<MyListIcon width={iconSize} height={iconSize} />}
             onPress={onGoToMyList}
           />
           <AccountCard
             title="Quick Order"
-            icon={<QuickOrderIcon width={24} height={24} />}
+            icon={<QuickOrderIcon width={iconSize} height={iconSize} />}
             onPress={onGoToQuickOrder}
           />
         </View>
@@ -237,22 +240,22 @@ export default function ProfileView({
       <View style={dynamicStyles.generalList}>
         <GeneralRow
           title="App Preferences"
-          icon={<AppPreferenceIcon width={24} height={24} />}
+          icon={<AppPreferenceIcon width={iconSize} height={iconSize} />}
           onPress={onGoToAppPreference ?? onGoToCompanyDetails}
         />
         <GeneralRow
           title="Security"
-          icon={<SecurityIcon width={24} height={24} />}
+          icon={<SecurityIcon width={iconSize} height={iconSize} />}
           onPress={onGoToSecurity}
         />
         <GeneralRow
           title="Distribution Center"
-          icon={<DistributionCenterIcon width={24} height={24} />}
+          icon={<DistributionCenterIcon width={iconSize} height={iconSize} />}
           onPress={onGoToCompanyDetails}
         />
         <GeneralRow
           title="Customer Care"
-          icon={<CustomerCareIcon width={24} height={24} />}
+          icon={<CustomerCareIcon width={iconSize} height={iconSize} />}
           onPress={onGoToCustomerCare ?? onGoToCompanyDetails}
         />
         {/* <GeneralRow
@@ -262,17 +265,17 @@ export default function ProfileView({
         /> */}
         <GeneralRow
           title="Terms & Conditions"
-          icon={<TermConditionIcon width={24} height={24} />}
+          icon={<TermConditionIcon width={iconSize} height={iconSize} />}
           onPress={onGoToTermsAndConditions ?? onGoToCompanyDetails}
         />
         <GeneralRow
           title="Policies"
-          icon={<PoliciesIcon width={24} height={24} />}
+          icon={<PoliciesIcon width={iconSize} height={iconSize} />}
           onPress={onGoToPolicies ?? onGoToCompanyDetails}
         />
         <GeneralRow
           title="Download Catalog"
-          icon={<DownloadCatalogIcon width={24} height={24} />}
+          icon={<DownloadCatalogIcon width={iconSize} height={iconSize} />}
           onPress={onGoToCompanyDetails}
         />
       </View>
@@ -285,7 +288,7 @@ export default function ProfileView({
           pressed && dynamicStyles.logoutPressed,
         ]}
       >
-        <LogOutIcon width={18} height={18} />
+        <LogOutIcon width={iconSizeSm} height={iconSizeSm} />
         <Text style={dynamicStyles.logoutText}>
           {isLoggingOut ? 'Logging out...' : 'Logout'}
         </Text>

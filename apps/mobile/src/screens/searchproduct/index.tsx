@@ -8,18 +8,15 @@ import {
   ScrollView,
   FlatList,
   Image,
-  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '@glen-raven/ui/themes';
-import { typography, padding, margin, borderRadius } from '@glen-raven/ui';
-
-const { width } = Dimensions.get('window');
-const { fontSize, fontWeight } = typography;
+import { useTheme, useResponsive } from '@glen-raven/ui/themes';
+import { padding, margin, borderRadius,typography } from '@glen-raven/ui';
 
 // --- Mock Data ---
+const { fontSize, fontWeight } = typography;
 
 const MOCK_DATA = {
   RECENT_SEARCHES: [
@@ -134,8 +131,10 @@ const SearchHeader = ({
   onBack: () => void;
   onClear: () => void;
 }) => {
-  const { colors } = useTheme();
-  const styles = makeStyles(colors);
+  const { colors, responsive } = useTheme();
+  const { isTablet, width } = useResponsive();
+  const iconSize = responsive?.iconSize?.md ?? 20;
+  const styles = makeStyles(colors, responsive, { isTablet, width });
 
   return (
     <View style={styles.headerContainer}>
@@ -149,7 +148,7 @@ const SearchHeader = ({
       <View style={styles.searchBarWrapper}>
         <Ionicons
           name="search-outline"
-          size={20}
+          size={iconSize}
           color={colors['app-primary-dark']}
           style={styles.searchIcon}
         />
@@ -192,8 +191,9 @@ const SectionHeader = ({
   rightLabel?: string;
   onRightPress?: () => void;
 }) => {
-  const { colors } = useTheme();
-  const styles = makeStyles(colors);
+  const { colors, responsive } = useTheme();
+  const { isTablet, width } = useResponsive();
+  const styles = makeStyles(colors, responsive, { isTablet, width });
   return (
     <View style={styles.sectionHeader}>
       <Text style={styles.sectionTitle}>{title}</Text>
@@ -207,8 +207,9 @@ const SectionHeader = ({
 };
 
 const SearchProduct = () => {
-  const { colors } = useTheme();
-  const styles = makeStyles(colors);
+  const { colors, responsive } = useTheme();
+  const { isTablet, width } = useResponsive();
+  const styles = makeStyles(colors, responsive, { isTablet, width });
   const router = useRouter();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -345,8 +346,17 @@ const SearchProduct = () => {
 
 export default SearchProduct;
 
-const makeStyles = (colors: any) =>
-  StyleSheet.create({
+const makeStyles = (
+  colors: any,
+  r: any,
+  opts?: { isTablet?: boolean; width?: number }
+) => {
+  const { isTablet, width = 393 } = opts ?? {};
+  const cols = isTablet ? 4 : 3;
+  const marketCardWidth = (width - (r?.padding?.lg ?? 16) * 2 - 16) / cols;
+  const recentItemWidth = isTablet ? 100 : 80;
+  const recentImageSize = isTablet ? 88 : 70;
+  return StyleSheet.create({
     safeArea: {
       flex: 1,
       backgroundColor: colors['app-bg'],
@@ -379,7 +389,7 @@ const makeStyles = (colors: any) =>
     },
     searchInput: {
       flex: 1,
-      fontSize: fontSize.base,
+      fontSize: r?.typography?.fontSize?.base ?? 16,
       color: '#000',
     },
     scrollContent: {
@@ -396,12 +406,12 @@ const makeStyles = (colors: any) =>
       marginBottom: margin.md,
     },
     sectionTitle: {
-      fontSize: fontSize.base,
-      fontWeight: fontWeight.bold,
+      fontSize: isTablet ? r?.typography?.fontSize?.lg ?? 18 : r?.typography?.fontSize?.base ?? 16,
+      fontWeight: r?.typography?.fontWeight?.bold ?? '700',
       color: colors['app-primary'],
     },
     sectionRightLabel: {
-      fontSize: fontSize.sm,
+      fontSize: r?.typography?.fontSize?.sm ?? 14,
       color: colors['trivantage-bg'],
       fontWeight: fontWeight.medium,
     },
@@ -410,13 +420,13 @@ const makeStyles = (colors: any) =>
       gap: 12,
     },
     recentItem: {
-      width: 80,
+      width: recentItemWidth,
       alignItems: 'center',
     },
     recentImageContainer: {
-      width: 70,
-      height: 70,
-      borderRadius: 35,
+      width: recentImageSize,
+      height: recentImageSize,
+      borderRadius: recentImageSize / 2,
       backgroundColor: '#F3F4F6',
       overflow: 'hidden',
       marginBottom: margin.xs,
@@ -426,33 +436,33 @@ const makeStyles = (colors: any) =>
       height: '100%',
     },
     recentLabel: {
-      fontSize: 10,
+      fontSize: isTablet ? r?.typography?.fontSize?.sm ?? 14 : r?.typography?.fontSize?.xs ?? 12,
       textAlign: 'center',
       color: '#374151',
     },
     marketGrid: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      paddingHorizontal: padding.lg,
+      paddingHorizontal: r?.padding?.lg ?? 16,
       gap: 8,
     },
     marketCard: {
-      width: (width - padding.lg * 2 - 16) / 3,
-      marginBottom: margin.md,
+      width: marketCardWidth,
+      marginBottom: r?.margin?.md ?? 12,
       alignItems: 'center',
     },
     marketImage: {
       width: '100%',
-      height: 90,
+      height: isTablet ? 130 : 90,
       borderRadius: borderRadius.md,
       backgroundColor: '#F3F4F6',
     },
     marketTitle: {
-      marginTop: margin.xs,
-      fontSize: 11,
+      marginTop: r?.margin?.xs ?? 4,
+      fontSize: isTablet ? r?.typography?.fontSize?.sm ?? 14 : r?.typography?.fontSize?.xs ?? 12,
       textAlign: 'center',
       color: '#374151',
-      fontWeight: fontWeight.medium,
+      fontWeight: r?.typography?.fontWeight?.medium ?? '500',
     },
     chipsContainer: {
       flexDirection: 'row',
@@ -467,7 +477,7 @@ const makeStyles = (colors: any) =>
       borderRadius: borderRadius.lg,
     },
     chipText: {
-      fontSize: 11,
+      fontSize: isTablet ? r?.typography?.fontSize?.sm ?? 14 : r?.typography?.fontSize?.xs ?? 12,
       color: '#4B5563',
     },
     resultsList: {
@@ -491,11 +501,12 @@ const makeStyles = (colors: any) =>
       flex: 1,
     },
     resultText: {
-      fontSize: fontSize.sm,
+      fontSize: r?.typography?.fontSize?.sm ?? 14,
       color: '#9CA3AF',
     },
     highlightText: {
-      fontWeight: fontWeight.bold,
+      fontWeight: r?.typography?.fontWeight?.bold ?? '700',
       color: '#000',
     },
   });
+};

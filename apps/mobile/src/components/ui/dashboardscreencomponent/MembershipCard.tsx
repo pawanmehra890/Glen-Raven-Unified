@@ -1,13 +1,24 @@
-import { useTheme } from '@glen-raven/ui/themes';
+import { useTheme, useIconSize } from '@glen-raven/ui/themes';
 import { Ionicons } from '@expo/vector-icons';
-import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
-import { StyleSheet, Text, Image, TouchableOpacity, View } from 'react-native';
+import { borderRadius } from '@glen-raven/ui';
+import {
+  PixelRatio,
+  StyleSheet,
+  Text,
+  Image,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import type { ResponsiveTokens } from '@glen-raven/ui';
 
-const { fontSize, fontWeight } = typography;
+function rs(value: number, scale: number): number {
+  return PixelRatio.roundToNearestPixel(value * scale);
+}
 
 const MembershipCard = () => {
-  const { colors } = useTheme();
-  const dynamicStyles = styles(colors);
+  const { colors, responsive } = useTheme();
+  const dynamicStyles = styles(colors, responsive);
+  const iconSize = useIconSize('sm');
 
   //  const benefits = [
   //     { icon: <SeminarIcon />, text: 'MEMBER-ONLY VIRTUAL SEMINARS' },
@@ -60,12 +71,8 @@ const MembershipCard = () => {
             <View key={index} style={dynamicStyles.benefitItem}>
               <Ionicons
                 name={benefit.icon as any}
-                size={16}
-                style={{
-                  paddingHorizontal: 3,
-                  backgroundColor: '#fff',
-                  marginTop: 2,
-                }}
+                size={iconSize}
+                style={dynamicStyles.benefitIcon}
                 color={colors['app-button-text-dark']}
               />
               <Text style={dynamicStyles.benefitText} numberOfLines={2}>
@@ -88,20 +95,20 @@ const MembershipCard = () => {
   );
 };
 
-const styles = (colors: any) =>
-  StyleSheet.create({
+const styles = (colors: any, r: ResponsiveTokens) => {
+  const scale = r.scaleFactor;
+  return StyleSheet.create({
     container: {
       backgroundColor: colors['app-bg'],
-      borderRadius: borderRadius['2xl'],
-      borderWidth: borderRadius.xss,
+      borderRadius: rs(24, scale),
+      borderWidth: 1,
       borderColor: '#F0F2F5',
-      marginHorizontal: margin['2xl'],
-      // marginVertical: margin.md,
+      marginHorizontal: r.margin['2xl'],
       overflow: 'hidden',
       flexDirection: 'row',
     },
     accentBorder: {
-      width: 8,
+      width: rs(8, scale),
       backgroundColor: colors['trivantage-bg'],
     },
     bgImage: {
@@ -111,16 +118,16 @@ const styles = (colors: any) =>
     },
     content: {
       flex: 1,
-      padding: padding.md,
+      padding: r.padding.md,
       backgroundColor: colors['app-bg'],
-      paddingVertical: padding['2xl'],
+      paddingVertical: r.padding['2xl'],
     },
     header: {
-      marginBottom: margin.md,
+      marginBottom: r.margin.md,
     },
     plusText: {
-      fontSize: fontSize.sm,
-      fontWeight: fontWeight.bold,
+      fontSize: r.typography.fontSize.sm,
+      fontWeight: r.typography.fontWeight.bold,
       color: colors['app-button-text-dark'],
       fontStyle: 'italic',
     },
@@ -128,71 +135,77 @@ const styles = (colors: any) =>
       color: colors['trivantage-bg'],
     },
     title: {
-      marginRight: margin['2xl'],
-      fontSize: fontSize.sm,
-      fontWeight: fontWeight.medium,
+      marginRight: r.margin['2xl'],
+      fontSize: r.typography.fontSize.sm,
+      fontWeight: r.typography.fontWeight.medium,
       color: colors['app-button-text-dark'],
-      marginBottom: margin.md,
+      marginBottom: r.margin.md,
       letterSpacing: 0.7,
     },
     description: {
-      fontSize: fontSize.sm,
+      fontSize: r.typography.fontSize.sm,
       color: colors['app-button-text-dark'],
-      lineHeight: 18,
-      marginBottom: margin.md,
+      lineHeight: rs(18, scale),
+      marginBottom: r.margin.md,
     },
     benefitsGrid: {
       flex: 1,
       flexDirection: 'row',
       flexWrap: 'wrap',
-      marginBottom: margin.md,
-      marginTop: margin.xl,
+      marginBottom: r.margin.md,
+      marginTop: r.margin.xl,
     },
     benefitItem: {
       width: '50%',
       flexDirection: 'row',
       alignItems: 'center',
-      marginBottom: margin.sm,
-      gap: 2,
-      paddingRight: padding.xs,
+      marginBottom: r.margin.sm,
+      gap: rs(2, scale),
+      paddingRight: r.padding.xs,
+    },
+    benefitIcon: {
+      paddingHorizontal: rs(3, scale),
+      backgroundColor: '#fff',
+      marginTop: rs(2, scale),
     },
     benefitText: {
-      fontSize: 8.5,
-      fontWeight: fontWeight.semibold,
+      fontSize: rs(8.5, scale),
+      fontWeight: r.typography.fontWeight.semibold,
       color: colors['app-button-text-dark'],
       width: '98%',
-      paddingHorizontal: padding.xs,
+      paddingHorizontal: r.padding.xs,
     },
     buttonRow: {
       flexDirection: 'row',
-      gap: 10,
+      gap: rs(10, scale),
     },
     joinButton: {
       flex: 1,
       backgroundColor: colors['trivantage-bg'],
-      height: 40,
+      height: rs(40, scale),
       borderRadius: borderRadius.md,
       justifyContent: 'center',
       alignItems: 'center',
     },
     joinButtonText: {
       color: colors['app-bg'],
-      fontSize: fontSize.sm,
-      fontWeight: fontWeight.bold,
+      fontSize: r.typography.fontSize.sm,
+      fontWeight: r.typography.fontWeight.bold,
     },
     learnButton: {
       flex: 1,
       backgroundColor: '#C4C4C4',
-      height: 40,
+      height: rs(40, scale),
       borderRadius: borderRadius.md,
       justifyContent: 'center',
       alignItems: 'center',
     },
     learnButtonText: {
       color: colors['app-bg'],
-      fontSize: fontSize.sm,
-      fontWeight: fontWeight.bold,
+      fontSize: r.typography.fontSize.sm,
+      fontWeight: r.typography.fontWeight.bold,
     },
   });
+};
 
 export default MembershipCard;

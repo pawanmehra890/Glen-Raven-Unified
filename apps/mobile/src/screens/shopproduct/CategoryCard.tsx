@@ -7,15 +7,22 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { borderRadius, margin, useTheme } from '@glen-raven/ui/themes';
+import { borderRadius, margin, useTheme, useResponsive, useIconSize } from '@glen-raven/ui/themes';
+import { PixelRatio } from 'react-native';
 type Props = {
   title: string;
   image: any;
   onPress?: () => void;
 };
+function rs(value: number, scale: number): number {
+  return PixelRatio.roundToNearestPixel(value * scale);
+}
+
 const CategoryCard: React.FC<Props> = ({ title, image, onPress }) => {
-  const { colors } = useTheme();
-  const dynamicStyles = styles(colors);
+  const { colors, responsive } = useTheme();
+  const { isTablet } = useResponsive();
+  const iconSize = useIconSize('lg');
+  const dynamicStyles = styles(colors, responsive, isTablet);
   const imageSource = typeof image === 'string' ? { uri: image } : image;
 
   return (
@@ -35,7 +42,7 @@ const CategoryCard: React.FC<Props> = ({ title, image, onPress }) => {
         <View style={dynamicStyles.iconCircle}>
           <Ionicons
             name="arrow-forward"
-            size={25}
+            size={iconSize}
             color="#fff"
             style={{ transform: [{ rotate: '-45deg' }] }}
           />
@@ -47,12 +54,15 @@ const CategoryCard: React.FC<Props> = ({ title, image, onPress }) => {
 
 export default CategoryCard;
 
-const styles = (colors: any) =>
-  StyleSheet.create({
+const styles = (colors: any, r: any, isTablet?: boolean) => {
+  const scale = r?.scaleFactor ?? 1;
+  const cardHeight = isTablet ? rs(180, scale) : rs(130, scale);
+  const iconCircleSize = isTablet ? rs(44, scale) : rs(35, scale);
+  return StyleSheet.create({
     container: {
       flex: 1,
-      height: 130,
-      marginBottom: margin.lg,
+      height: cardHeight,
+      marginBottom: r?.margin?.lg ?? margin.lg,
     },
     image: {
       flex: 1,
@@ -68,7 +78,7 @@ const styles = (colors: any) =>
     },
     title: {
       color: colors['primary-foreground'],
-      fontSize: 16,
+      fontSize: isTablet ? r?.typography?.fontSize?.lg ?? 18 : 16,
       fontWeight: '600',
       left: 10,
       bottom: 10,
@@ -77,12 +87,13 @@ const styles = (colors: any) =>
       position: 'absolute',
       right: 12,
       bottom: 12,
-      width: '35%',
-      height: '48%',
-      borderRadius: 100,
+      width: iconCircleSize,
+      height: iconCircleSize,
+      borderRadius: iconCircleSize / 2,
       borderWidth: 1,
       borderColor: '#fff',
       alignItems: 'center',
       justifyContent: 'center',
     },
   });
+};

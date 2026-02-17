@@ -1,9 +1,5 @@
 import { useTheme } from '@glen-raven/ui/themes';
-import {
-  spacing,
-  typography,
-  borderRadius,
-} from '@glen-raven/ui/themes/tokens';
+import { borderRadius } from '@glen-raven/ui';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import {
@@ -14,6 +10,7 @@ import {
   TouchableOpacity,
   ViewStyle,
 } from 'react-native';
+import type { ResponsiveTokens } from '@glen-raven/ui';
 
 interface GradientConfig {
   colors: [string, string, ...string[]];
@@ -50,8 +47,8 @@ export const Button: React.FC<ButtonProps> = ({
   gradient,
   icon: Icon,
 }) => {
-  const { colors } = useTheme();
-  const dynamicStyles = styles(colors);
+  const { colors, responsive } = useTheme();
+  const dynamicStyles = styles(colors, responsive);
 
   const buttonContent = loading ? (
     <ActivityIndicator
@@ -122,7 +119,7 @@ export const Button: React.FC<ButtonProps> = ({
               width: '100%',
               alignItems: 'center',
               justifyContent: 'center',
-              borderRadius: borderRadius.lg,
+              borderRadius: dynamicStyles.borderRadiusScaled,
             },
           ]}
         >
@@ -144,13 +141,15 @@ export const Button: React.FC<ButtonProps> = ({
   );
 };
 
-const styles = (colors: any) =>
-  StyleSheet.create({
+const styles = (colors: any, r: ResponsiveTokens) => {
+  const scale = r.scaleFactor;
+  return StyleSheet.create({
     container: {
       justifyContent: 'center',
       alignItems: 'center',
-      borderRadius: borderRadius.xl,
+      borderRadius: Math.round(16 * scale),
     },
+    borderRadiusScaled: Math.round(12 * scale),
     primary: {
       backgroundColor: colors['app-button-primary-bg'],
     },
@@ -166,52 +165,52 @@ const styles = (colors: any) =>
       borderColor: colors['app-primary'],
     },
     circular: {
-      width: 56,
-      height: 56,
-      borderRadius: borderRadius.xl,
+      width: Math.round(56 * scale),
+      height: Math.round(56 * scale),
+      borderRadius: Math.round(16 * scale),
       backgroundColor: colors['app-button-primary-bg'],
       justifyContent: 'center',
       alignItems: 'center',
     },
     size_small: {
-      paddingVertical: spacing[2],
-      paddingHorizontal: spacing[4],
-      minHeight: 36,
+      paddingVertical: r.spacing[2],
+      paddingHorizontal: r.spacing[4],
+      minHeight: Math.round(36 * scale),
     },
     size_medium: {
-      paddingVertical: spacing[3],
-      paddingHorizontal: spacing[6],
-      minHeight: 48,
+      paddingVertical: r.spacing[3],
+      paddingHorizontal: r.spacing[6],
+      minHeight: Math.round(48 * scale),
     },
     size_large: {
-      paddingVertical: spacing[4],
-      paddingHorizontal: spacing[4],
-      minHeight: 56,
+      paddingVertical: r.spacing[4],
+      paddingHorizontal: r.spacing[4],
+      minHeight: Math.round(56 * scale),
     },
     text_primary: {
       color: colors['app-button-text-light'],
-      fontSize: typography.fontSize.base,
-      fontWeight: typography.fontWeight.semibold,
+      fontSize: r.typography.fontSize.base,
+      fontWeight: r.typography.fontWeight.semibold,
     },
     text_primarySolid: {
       color: colors['app-button-text-light'],
-      fontSize: typography.fontSize.base,
-      fontWeight: typography.fontWeight.semibold,
+      fontSize: r.typography.fontSize.base,
+      fontWeight: r.typography.fontWeight.semibold,
     },
     text_secondary: {
       color: colors['app-button-text-dark'],
-      fontSize: typography.fontSize.base,
-      fontWeight: typography.fontWeight.semibold,
+      fontSize: r.typography.fontSize.base,
+      fontWeight: r.typography.fontWeight.semibold,
     },
     text_ghost: {
       color: colors['app-primary'],
-      fontSize: typography.fontSize.base,
-      fontWeight: typography.fontWeight.semibold,
+      fontSize: r.typography.fontSize.base,
+      fontWeight: r.typography.fontWeight.semibold,
     },
     text_circular: {
       color: colors['app-button-text-light'],
-      fontSize: typography.fontSize.lg,
-      fontWeight: typography.fontWeight.semibold,
+      fontSize: r.typography.fontSize.lg,
+      fontWeight: r.typography.fontWeight.semibold,
     },
     disabled: {
       opacity: 0.5,
@@ -221,9 +220,9 @@ const styles = (colors: any) =>
     },
     text: {
       textAlign: 'center',
-      fontSize: typography.fontSize['2xl'],
-      // fontWeight: typography.fontWeight.semibold,
+      fontSize: r.typography.fontSize['2xl'],
     },
   });
+};
 
 export default Button;

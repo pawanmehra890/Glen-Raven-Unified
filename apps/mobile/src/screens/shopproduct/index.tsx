@@ -1,5 +1,5 @@
 import { Filter } from '@/assets/icons';
-import { typography, margin, padding, useTheme } from '@glen-raven/ui/themes';
+import { useTheme, useResponsive } from '@glen-raven/ui/themes';
 import { View, Text, StyleSheet, FlatList, ScrollView } from 'react-native';
 import CategoryCard from './CategoryCard';
 import WideBannerCard from './WideBannerCard';
@@ -23,13 +23,13 @@ const categories = [
   },
 ];
 
-const { fontSize, fontWeight } = typography;
-
 interface ShopScreenProps {}
 
 export default function ShopScreen({}: ShopScreenProps) {
-  const { colors } = useTheme();
-  const dynamicStyles = styles(colors);
+  const { colors, responsive } = useTheme();
+  const { suggestedColumns } = useResponsive();
+  const gridItemWidthPercent = 100 / suggestedColumns;
+  const dynamicStyles = styles(colors, responsive);
   const router = useRouter();
 
   const [isAddressSheetOpen, setIsAddressSheetOpen] = useState(false);
@@ -152,7 +152,10 @@ export default function ShopScreen({}: ShopScreenProps) {
           <FlatList
             data={categories}
             numColumns={2}
-            style={{ marginRight: margin.md }}
+            columnWrapperStyle={{
+              justifyContent: 'space-between',
+              paddingRight: responsive?.margin?.md ?? 12,
+            }}
             scrollEnabled={false}
             keyExtractor={item => item.title}
             renderItem={({ item }) => (
@@ -187,7 +190,13 @@ export default function ShopScreen({}: ShopScreenProps) {
           </ScrollView>
           <View style={dynamicStyles.recommendedGrid}>
             {recommendedData.map((item, index) => (
-              <View key={index} style={dynamicStyles.gridItem}>
+              <View
+                key={index}
+                style={[
+                  dynamicStyles.gridItem,
+                  { width: `${gridItemWidthPercent}%` },
+                ]}
+              >
                 <ProductCard
                   key={index}
                   {...item}
@@ -206,55 +215,56 @@ export default function ShopScreen({}: ShopScreenProps) {
   );
 }
 
-const styles = (colors: any) =>
+const styles = (colors: any, r: any) =>
   StyleSheet.create({
     safeArea: {
       flex: 1,
       backgroundColor: colors['app-bg'],
-      marginBottom: margin.xl,
+      marginBottom: r?.margin?.xl ?? 24,
     },
     container: {
       flex: 1,
       backgroundColor: colors.background,
     },
     header: {
-      fontSize: fontSize.xl,
-      fontWeight: fontWeight.medium,
+      fontSize: r?.typography?.fontSize?.['2xl'] ?? 20,
+      fontWeight: r?.typography?.fontWeight?.medium ?? '500',
       textAlign: 'center',
-      marginBottom: margin.lg,
-      marginTop: margin.lg,
+      marginBottom: r?.margin?.lg ?? 16,
+      marginTop: r?.margin?.lg ?? 16,
     },
     sectionShopTitle: {
-      fontSize: fontSize.lg,
-      fontWeight: fontWeight.medium,
-      marginBottom: margin.lg,
-      marginTop: margin['2xl'],
-      marginLeft: margin['2xl'],
+      fontSize: r?.typography?.fontSize?.lg ?? 18,
+      fontWeight: r?.typography?.fontWeight?.medium ?? '500',
+      marginBottom: r?.margin?.lg ?? 16,
+      marginTop: r?.margin?.['2xl'] ?? 24,
+      marginLeft: r?.margin?.['2xl'] ?? 24,
     },
     sectionTitle: {
-      fontSize: fontSize.lg,
-      fontWeight: fontWeight.medium,
-      marginBottom: margin.lg,
-      marginTop: margin['2xl'],
+      fontSize: r?.typography?.fontSize?.lg ?? 18,
+      fontWeight: r?.typography?.fontWeight?.medium ?? '500',
+      marginBottom: r?.margin?.lg ?? 16,
+      marginTop: r?.margin?.['2xl'] ?? 24,
     },
     productsHeaderRow: {
-      paddingLeft: padding.xl,
+      paddingLeft: r?.padding?.xl ?? 20,
     },
     shopbytext: {
       flexDirection: 'row',
       justifyContent: 'space-between',
-      marginRight: margin['2xl'],
+      marginRight: r?.margin?.['2xl'] ?? 24,
       alignItems: 'center',
     },
     recommendedGrid: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      paddingRight: padding.md,
+      paddingRight: r?.padding?.md ?? 12,
+      paddingHorizontal: r?.padding?.xs ?? 4,
       justifyContent: 'space-between',
-      marginTop: margin.xl,
+      marginTop: r?.margin?.xl ?? 20,
     },
     gridItem: {
-      width: '50%',
+      paddingHorizontal: r?.padding?.xs ?? 4,
     },
     popupOverlay: {
       ...StyleSheet.absoluteFillObject,

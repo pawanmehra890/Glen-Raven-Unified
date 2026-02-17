@@ -6,29 +6,28 @@ import ProductCard from '@/src/components/ui/dashboardscreencomponent/ProductCar
 import MembershipCard from '@/src/components/ui/dashboardscreencomponent/MembershipCard';
 import CategoryCard from '@/src/components/ui/dashboardscreencomponent/CategoryCard';
 import AddQuantityPopup from '@/src/components/ui/AddQuantityPopup';
-import { typography, padding, margin } from '@glen-raven/ui';
 import BottomSheet from '@/src/components/ui/BottomSheet';
 import React, { useState, useCallback } from 'react';
-import {
-  ScrollView,
-  StyleSheet,
-  View,
-  Text,
-  TouchableOpacity,
-} from 'react-native';
-import { useTheme } from '@glen-raven/ui/themes';
+import { PixelRatio, ScrollView, StyleSheet, View, Text, TouchableOpacity} from 'react-native';
+import { useAuthStore } from '@glen-raven/shared';
+function rs(value: number, scale: number): number {
+  return PixelRatio.roundToNearestPixel(value * scale);
+}
+import { useTheme, useResponsive } from '@glen-raven/ui/themes';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-
-const { fontSize, fontWeight } = typography;
+import type { ResponsiveTokens } from '@glen-raven/ui';
 
 interface HomeViewProps {}
 
 const HomeView: React.FC<HomeViewProps> = () => {
-  const { colors } = useTheme();
-  const dynamicStyles = styles(colors);
+  const { colors, responsive } = useTheme();
+  const { isGuest } = useAuthStore();
+  const { suggestedColumns } = useResponsive();
+  const dynamicStyles = styles(colors, responsive);
   const router = useRouter();
+  const gridItemWidthPercent = 100 / suggestedColumns;
 
   const [isAddressSheetOpen, setIsAddressSheetOpen] = useState(false);
   const [showSuccessPopup, setShowSuccessPopup] = useState(false);
@@ -140,6 +139,10 @@ const HomeView: React.FC<HomeViewProps> = () => {
   };
 
   const handleProductCardPress = () => {
+    if (isGuest) {
+      router.push('/login');
+      return;
+    }
     console.log('handleProductCardPress called');
 
     console.log('Current isAddressSheetOpen:', isAddressSheetOpen);
@@ -159,11 +162,12 @@ const HomeView: React.FC<HomeViewProps> = () => {
     }, 2000);
   };
 
+  const popupCheckSize = rs(30, responsive.scaleFactor);
   const renderSuccessPopup = () => (
     <View style={dynamicStyles.popupOverlay}>
       <View style={dynamicStyles.popupContainer}>
         <View style={dynamicStyles.checkCircle}>
-          <Ionicons name="checkmark" size={30} color="#FFF" />
+          <Ionicons name="checkmark" size={popupCheckSize} color="#FFF" />
         </View>
         <Text style={dynamicStyles.popupText}>Item Added</Text>
         <Text style={dynamicStyles.popupText}>to List</Text>
@@ -178,13 +182,13 @@ const HomeView: React.FC<HomeViewProps> = () => {
   return (
     <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
       {showSuccessPopup && renderSuccessPopup()}
-
+      <HomeHeader searchbtn={() => searchbtn()} />
       <ScrollView
         style={dynamicStyles.container}
         contentContainerStyle={dynamicStyles.contentContainer}
         showsVerticalScrollIndicator={false}
       >
-        <HomeHeader searchbtn={() => searchbtn()} />
+   
         <PromoBanners onGridData={handlePromoGridData} />
         <View style={dynamicStyles.sectionHeader}>
           <Text style={dynamicStyles.sectionTitle}>Continue shopping</Text>
@@ -258,7 +262,13 @@ const HomeView: React.FC<HomeViewProps> = () => {
 
         <View style={dynamicStyles.recommendedGrid}>
           {recommendedData.map((item, index) => (
-            <View key={index} style={dynamicStyles.gridItem}>
+            <View
+              key={index}
+              style={[
+                dynamicStyles.gridItem,
+                { width: `${gridItemWidthPercent}%` },
+              ]}
+            >
               <ProductCard
                 {...item}
                 flag={false}
@@ -288,8 +298,9 @@ const HomeView: React.FC<HomeViewProps> = () => {
   );
 };
 
-const styles = (colors: any) =>
-  StyleSheet.create({
+const styles = (colors: any, r: ResponsiveTokens) => {
+  const scale = r.scaleFactor;
+  return StyleSheet.create({
     safeArea: {
       flex: 1,
       backgroundColor: colors['app-bg'],
@@ -297,91 +308,90 @@ const styles = (colors: any) =>
     container: {
       flex: 1,
       backgroundColor: colors['app-bg'],
-      paddingBottom: padding['2xl'],
-      marginBottom: margin['2xl'],
+      paddingBottom: r.padding['2xl'],
+      marginBottom: r.margin['2xl'],
     },
     contentContainer: {
-      paddingBottom: 100,
+      paddingBottom: rs(100, scale),
     },
     sectionHeader: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      paddingHorizontal: padding['2xl'],
-      marginTop: margin['3xl'],
-      marginBottom: margin.md,
+      paddingHorizontal: r.padding['2xl'],
+      marginTop: r.margin['3xl'],
+      marginBottom: r.margin.md,
     },
     sectionTitle: {
-      fontSize: fontSize.lg,
-      fontWeight: fontWeight.medium,
+      fontSize: r.typography.fontSize.lg,
+      fontWeight: r.typography.fontWeight.medium,
       color: colors['app-primary'],
     },
     seeAllText: {
-      fontSize: fontSize.sm,
+      fontSize: r.typography.fontSize.sm,
       color: colors['app-primary'],
     },
     horizontalScroll: {
-      paddingHorizontal: padding['2xl'],
-      paddingBottom: padding.md,
+      paddingHorizontal: r.padding['2xl'],
+      paddingBottom: r.padding.md,
     },
     categoryRow: {
       flexDirection: 'row',
-      paddingHorizontal: padding['2xl'],
-      gap: margin.md,
-      marginTop: margin.md,
+      paddingHorizontal: r.padding['2xl'],
+      gap: r.margin.md,
+      marginTop: r.margin.md,
     },
     recommendedGrid: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      paddingLeft: padding.xl,
-      paddingRight: padding.md,
+      paddingLeft: r.padding.xl,
+      paddingRight: r.padding.md,
       justifyContent: 'space-between',
     },
     gridItem: {
-      width: '50%',
+      paddingHorizontal: r.padding.xs,
     },
     loadingContainer: {
       alignItems: 'center',
-      paddingVertical: padding.md,
+      paddingVertical: r.padding.md,
     },
     loadingText: {
       color: colors.tertiary,
-      fontSize: fontSize.sm,
+      fontSize: r.typography.fontSize.sm,
     },
     popupOverlay: {
       ...StyleSheet.absoluteFillObject,
-      backgroundColor: 'rgba(0,0,0,0.1)', // Light blur effect
+      backgroundColor: 'rgba(0,0,0,0.1)',
       justifyContent: 'center',
       alignItems: 'center',
       zIndex: 10,
       flex: 1,
-      // width: '100%',
-      // height: "40%"
     },
     popupContainer: {
-      backgroundColor: 'rgba(169, 169, 169, 0.9)', // Grayish transparency
-      width: 150,
-      height: 150,
-      borderRadius: 20,
+      backgroundColor: 'rgba(169, 169, 169, 0.9)',
+      width: rs(150, scale),
+      height: rs(150, scale),
+      borderRadius: rs(24, scale),
       justifyContent: 'center',
       alignItems: 'center',
     },
     checkCircle: {
-      width: 60,
-      height: 60,
-      borderRadius: 30,
+      width: rs(60, scale),
+      height: rs(60, scale),
+      borderRadius: rs(30, scale),
       borderWidth: 2,
       borderColor: '#FFF',
       justifyContent: 'center',
       alignItems: 'center',
-      marginBottom: 10,
+      marginBottom: r.padding.sm,
     },
     popupText: {
       color: '#FFF',
-      fontSize: 16,
-      fontWeight: '600',
+      fontSize: r.typography.fontSize.base,
+      fontWeight: r.typography.fontWeight.semibold,
       textAlign: 'center',
     },
   });
+};
 
 export default HomeView;

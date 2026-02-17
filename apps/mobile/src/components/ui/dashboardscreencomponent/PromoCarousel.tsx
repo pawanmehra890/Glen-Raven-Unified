@@ -1,22 +1,29 @@
 import { TruckIcon } from '@/assets/icons';
-import { borderRadius, padding, useTheme } from '@glen-raven/ui/themes';
-import { margin } from '@glen-raven/ui';
+import { useTheme } from '@glen-raven/ui/themes';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
-import { Dimensions, StyleSheet, Text, View } from 'react-native';
+import {
+  PixelRatio,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import Carousel from 'react-native-reanimated-carousel';
-interface GradientConfig {
-  colors: [string, string, ...string[]];
-  start?: { x: number; y: number };
-  end?: { x: number; y: number };
+import type { ResponsiveTokens } from '@glen-raven/ui';
+
+function rs(value: number, scale: number): number {
+  return PixelRatio.roundToNearestPixel(value * scale);
 }
-const { width } = Dimensions.get('window');
+
 interface PromoCarouselProps {
   carouselList: any[];
 }
 
 const PromoCarousel = ({ carouselList }: PromoCarouselProps) => {
-  const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+  const { colors, responsive } = useTheme();
+  const dynamicStyles = styles(colors, responsive);
 
   const [activeIndex, setActiveIndex] = useState(0);
   const activeGradient = {
@@ -27,8 +34,6 @@ const PromoCarousel = ({ carouselList }: PromoCarouselProps) => {
     start: { x: 0, y: 0 },
     end: { x: 0.8, y: 0 },
   };
-
-  const dynamicStyles = styles(colors);
 
   const renderHighlightedText = (text: string) => {
     const parts = text.split('|');
@@ -48,12 +53,15 @@ const PromoCarousel = ({ carouselList }: PromoCarouselProps) => {
     });
   };
 
+  const bannerHeight = rs(110, responsive.scaleFactor);
+  const bannerWidth = width * 1;
+
   return (
     <View style={dynamicStyles.container}>
       <Carousel
         loop
         width={width}
-        height={110}
+        height={bannerHeight}
         autoPlay={true}
         autoPlayInterval={3000}
         data={carouselList}
@@ -71,7 +79,7 @@ const PromoCarousel = ({ carouselList }: PromoCarouselProps) => {
               colors={activeGradient.colors}
               start={activeGradient.start || { x: 0, y: 0 }}
               end={activeGradient.end || { x: 1, y: 0 }}
-              style={dynamicStyles.banner}
+              style={[dynamicStyles.banner, { width: bannerWidth, height: bannerHeight }]}
             >
               <View style={dynamicStyles.bannerContent}>
                 <View style={dynamicStyles.bannerTextContainer}>
@@ -113,19 +121,18 @@ const PromoCarousel = ({ carouselList }: PromoCarouselProps) => {
   );
 };
 
-const styles = (_colors: any) =>
-  StyleSheet.create({
+const styles = (_colors: any, r: ResponsiveTokens) => {
+  const scale = r.scaleFactor;
+  return StyleSheet.create({
     container: {
-      marginTop: margin.xs,
+      marginTop: r.margin.xs,
     },
     carouselItem: {
       alignItems: 'center',
       justifyContent: 'center',
     },
     banner: {
-      width: width * 0.94,
-      height: 110,
-      borderRadius: borderRadius.xl,
+      borderRadius: rs(16, scale),
       justifyContent: 'center',
     },
     bannerContent: {
@@ -133,7 +140,7 @@ const styles = (_colors: any) =>
       alignItems: 'center',
       justifyContent: 'space-between',
       overflow: 'hidden',
-      padding: padding.lg,
+      padding: r.padding.lg,
     },
     bannerTextContainer: {
       flex: 1,
@@ -143,53 +150,49 @@ const styles = (_colors: any) =>
       flexDirection: 'row',
       alignItems: 'center',
       flexWrap: 'wrap',
-      marginBottom: margin.md,
+      marginBottom: r.margin.md,
     },
     shippingText: {
       color: '#FFFFFF',
-      fontSize: 18,
-      fontWeight: '700',
+      fontSize: r.typography.fontSize.lg,
+      fontWeight: r.typography.fontWeight.bold,
     },
     highlightContainer: {
       backgroundColor: '#FFFFFF',
-      paddingHorizontal: 8,
-      paddingVertical: 2,
-      borderRadius: 6,
-      marginHorizontal: 6,
+      paddingHorizontal: rs(8, scale),
+      paddingVertical: rs(2, scale),
+      borderRadius: rs(6, scale),
+      marginHorizontal: rs(6, scale),
     },
     highlightText: {
       color: '#000000',
-      fontSize: 18,
-      fontWeight: '700',
+      fontSize: r.typography.fontSize.lg,
+      fontWeight: r.typography.fontWeight.bold,
     },
     bannerSubtext: {
       color: 'rgba(255, 255, 255, 0.7)',
-      fontSize: 14,
-      lineHeight: 20,
+      fontSize: r.typography.fontSize.sm,
+      lineHeight: rs(20, scale),
       maxWidth: '70%',
-    },
-    truckIcon: {
-      position: 'absolute',
-      right: -20,
-      bottom: -30,
-      transform: [{ rotate: '-5deg' }],
     },
     pagination: {
       flexDirection: 'row',
       justifyContent: 'center',
       alignItems: 'center',
-      gap: 4,
+      gap: rs(4, scale),
+      marginTop: r.margin.sm,
     },
     dot: {
-      width: 25,
-      height: 4,
+      width: rs(25, scale),
+      height: rs(4, scale),
       backgroundColor: '#717171',
-      borderRadius: 2,
+      borderRadius: rs(2, scale),
     },
     activeDot: {
       backgroundColor: '#3b82f6',
-      width: 25,
+      width: rs(25, scale),
     },
   });
+};
 
 export default PromoCarousel;

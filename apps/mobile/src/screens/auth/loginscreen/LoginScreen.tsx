@@ -1,16 +1,9 @@
 import { FaceIcon, LogoIcon, Profile, Password } from '@/assets/icons';
-import {
-  BIOMETRIC_CREDENTIALS_KEY,
-  BIOMETRIC_ENABLED_KEY,
-  type BiometricStoredCredentials,
-} from '@/src/constants/biometric';
+import {  BIOMETRIC_CREDENTIALS_KEY, BIOMETRIC_ENABLED_KEY, type BiometricStoredCredentials, } from '@/src/constants/biometric';
 import { Button } from '@/src/components/ui/Button';
 import { CheckBox } from '@/src/components/ui/CheckBox';
 import { TextInput } from '@/src/components/ui/TextInput';
-import {
-  getBiometricButtonLabel,
-  handleBiometricAuthentication,
-} from '@/src/utils/biometric';
+import { getBiometricButtonLabel, handleBiometricAuthentication} from '@/src/utils/biometric';
 import { useTheme } from '@glen-raven/ui/themes';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -19,10 +12,12 @@ import {
   mob_login_with_guest_user,
   fetchEnvTokens,
   STORAGE_KEYS,
+  useTermsAndConditions,
+  usePrivacyPolicies,
 } from '@glen-raven/shared';
 import type { MobileLoginResponse } from '@glen-raven/shared';
 import { borderRadius, type ResponsiveTokens } from '@glen-raven/ui';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   Keyboard,
@@ -47,6 +42,9 @@ export const LoginScreen: React.FC = () => {
       setBiometricEnabled(value === 'true');
     });
   }, []);
+
+  useTermsAndConditions({ autoFetch: true });
+  usePrivacyPolicies({ autoFetch: true });
 
   const [loginError, setLoginError] = useState<string | null>(null);
   const [guestError, setGuestError] = useState<string | null>(null);
@@ -231,7 +229,7 @@ export const LoginScreen: React.FC = () => {
             />
             <Button
               icon={FaceIcon}
-              onPress={handleBiometricPress}
+              onPress={handleBiometricAuthentication}
               loading={isSubmitting}
               variant="circular"
               size="medium"
@@ -273,12 +271,12 @@ export const LoginScreen: React.FC = () => {
             By clicking the "Continue", I have read and agree with the
           </Text>
           <View style={{flexDirection: 'row', justifyContent: 'center'}}>
-          <TouchableOpacity>
+          <TouchableOpacity onPress={() => router.push('/termsandconditions')}>
             <Text style={dynamicStyles.termsLink}>
               Terms sheet,
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity>
+          <TouchableOpacity onPress={() => router.push('/policies')}>
             <Text style={dynamicStyles.termsLink}>
                Privacy Policy
             </Text>

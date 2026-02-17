@@ -58,6 +58,7 @@ export const API_ENDPOINTS = {
     FORGOT_PASSWORD: '/BFF/auth/forgot-password',
     RESET_PASSWORD: '/BFF/auth/reset-password',
   },
+  
   PROFILE: {
     TERMS_AND_CONDITIONS: '/mobile/homescreen/termsconditions',
     CUSTOMER_CARE_DETAILS: '/mobile/homescreen/customercaredetails',
@@ -103,15 +104,6 @@ export const API_ENDPOINTS = {
     MOB_LOGOUT_WITH_GUEST_USER: '/mobile/LogoutPage/guest',
     FORGOT_PASSWORD_MOBILE: '/mobile/ForgetPassword',
     RESET_PASSWORD: '/mobile/ResetPassword'
-  },
-
-  DASHBOARD: {
-    GET_PROMO_BANNERS: '/mobile/homescreen/promobanners',
-  },
-
-
-  MOBILE_AUTH: {
-    MOB_LOGIN: '/mobile/LoginPage',
   },
 
   DASHBOARD: {

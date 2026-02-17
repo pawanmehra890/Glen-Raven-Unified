@@ -43,7 +43,7 @@ const SearchCommand = <T extends SearchItem>({
   onSelect,
   filterFn,
   placeholder = 'Search...',
-  title = 'Search',
+  title,
   emptyMessage = 'Start typing to search...',
   groupHeading = '',
   contentWidth,

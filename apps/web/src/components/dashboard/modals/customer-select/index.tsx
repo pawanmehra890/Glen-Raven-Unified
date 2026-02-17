@@ -208,8 +208,14 @@ const CustomerSelectModal = ({
           address: addressPayload,
           orderNo,
           orderDate: orderDate.toISOString(),
-          selectedCustomer: { id: selectedCustomer.id, name: selectedCustomer.name },
-          selectedContact: { id: selectedContact.id, name: selectedContact.name },
+          selectedCustomer: {
+            id: selectedCustomer.id,
+            name: selectedCustomer.name,
+          },
+          selectedContact: {
+            id: selectedContact.id,
+            name: selectedContact.name,
+          },
         });
 
         const tabTitle = `Draft Order #${orderNo}`;
@@ -284,10 +290,13 @@ const CustomerSelectModal = ({
       contact.DefaultSoldToAddress || customer.DefaultSoldToAddress;
 
     // Use current order from new order store, or fallback for new draft
-    const existingSelect = currentOrderId ? getCustomerSelect(currentOrderId) : undefined;
+    const existingSelect = currentOrderId
+      ? getCustomerSelect(currentOrderId)
+      : undefined;
     const orderHeaderKey = currentOrderId ?? `DRAFT-${Date.now()}`;
     const orderNo =
-      (existingSelect?.orderNo as string) ?? `Y${Date.now().toString().slice(-9)}`;
+      (existingSelect?.orderNo as string) ??
+      `Y${Date.now().toString().slice(-9)}`;
     attachedOrderRef.current = { orderHeaderKey, orderNo };
 
     const payload = {

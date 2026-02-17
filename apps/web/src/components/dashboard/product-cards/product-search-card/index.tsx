@@ -6,10 +6,7 @@ import {
 } from '@/components/dashboard/product-cards/product-cart-details';
 import { cn } from '@/lib/utils';
 import { useOrderDataStore } from '@glen-raven/shared/stores/order';
-import {
-  useTabsStore,
-  formatCurrency,
-} from '@glen-raven/shared';
+import { useTabsStore, formatCurrency } from '@glen-raven/shared';
 import {
   useGetFulfillmentOptionsWrapperService,
   useReserveAvailableInventoryEx,
@@ -87,28 +84,31 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   className,
 }) => {
   const { activeTabId, updateTabContent } = useTabsStore();
-  const {
-    currentOrderId,
-    getCustomerSelect,
-    addCartItemToOrder,
-  } = useOrderDataStore();
-  const customerSelect = currentOrderId ? getCustomerSelect(currentOrderId) : undefined;
-  const customerData = customerSelect?.customer as {
-    customerId?: string;
-    customerName?: string;
-    customerPhone?: string;
-  } | undefined;
-  const addressData = customerSelect?.address as {
-    shipToAddress?: {
-      addressLine1?: string;
-      addressLine2?: string;
-      city?: string;
-      state?: string;
-      zipCode?: string;
-      country?: string;
-      personInfoKey?: string;
-    };
-  } | undefined;
+  const { currentOrderId, getCustomerSelect, addCartItemToOrder } =
+    useOrderDataStore();
+  const customerSelect = currentOrderId
+    ? getCustomerSelect(currentOrderId)
+    : undefined;
+  const customerData = customerSelect?.customer as
+    | {
+        customerId?: string;
+        customerName?: string;
+        customerPhone?: string;
+      }
+    | undefined;
+  const addressData = customerSelect?.address as
+    | {
+        shipToAddress?: {
+          addressLine1?: string;
+          addressLine2?: string;
+          city?: string;
+          state?: string;
+          zipCode?: string;
+          country?: string;
+          personInfoKey?: string;
+        };
+      }
+    | undefined;
   const orderHeaderKey = currentOrderId ?? '';
 
   // State to store user-entered quantity

@@ -53,10 +53,6 @@ export interface OrderEntry {
 /** @deprecated Use OrderEntry + OrderItemData */
 export type OrderItem = OrderEntry;
 
-
-
-
-
 const defaultCartData = (): CartData => ({
   cartItems: [],
   allocatedLineIds: [],
@@ -71,7 +67,6 @@ const defaultOrderData = (): OrderItemData => ({
   headerTasksDone: [],
 });
 
-
 interface OrderState {
   orderdata: OrderEntry[];
   /** Currently active order id (UI only; not persisted for now) */
@@ -80,7 +75,10 @@ interface OrderState {
   /** Create Order: add new order with this id. Call when user clicks Create Order. */
   addOrder: (orderId: string) => void;
   /** Customer/Contact select: store data for this order. Persisted. */
-  setCustomerSelectForOrder: (orderId: string, data: Record<string, unknown>) => void;
+  setCustomerSelectForOrder: (
+    orderId: string,
+    data: Record<string, unknown>
+  ) => void;
   /** Get customerSelect for an order */
   getCustomerSelect: (orderId: string) => Record<string, unknown> | undefined;
   /** Append a note (from header input) for this order. Stored in customerNotes key, persisted. */
@@ -99,7 +97,11 @@ interface OrderState {
   /** Remove one cart line from this order. Persisted. */
   removeCartItemFromOrder: (orderId: string, lineId: string) => void;
   /** Update quantity for one cart line. Persisted. */
-  updateCartItemQuantityInOrder: (orderId: string, lineId: string, quantity: string) => void;
+  updateCartItemQuantityInOrder: (
+    orderId: string,
+    lineId: string,
+    quantity: string
+  ) => void;
   /** Mark line as allocated for this order. Persisted. */
   markLineAllocatedForOrder: (orderId: string, lineId: string) => void;
   /** Mark line charges done for this order. Persisted. */
@@ -114,7 +116,15 @@ interface OrderState {
   getDiscountsDoneLineIds: (orderId: string) => string[];
   getHeaderTasksDone: (orderId: string) => string[];
   /** Current allocation line context (for allocation page). Not persisted. */
-  allocationLine: { orderLineKey: string; lineId: string; itemId: string; quantity: string; shipNode: string; unitOfMeasure: string; orderedQty: string } | null;
+  allocationLine: {
+    orderLineKey: string;
+    lineId: string;
+    itemId: string;
+    quantity: string;
+    shipNode: string;
+    unitOfMeasure: string;
+    orderedQty: string;
+  } | null;
   setAllocationLine: (line: OrderState['allocationLine']) => void;
   /** Set which order is current (e.g. when switching tabs) */
   setCurrentOrderId: (orderId: string | null) => void;
@@ -165,12 +175,19 @@ export const useOrderDataStore = create<OrderState>()(
           };
         }),
       getCustomerNotesForOrder: orderId =>
-        get().orderdata.find(o => o.orderId === orderId)?.data.customerNotes ?? [],
+        get().orderdata.find(o => o.orderId === orderId)?.data.customerNotes ??
+        [],
       setCartForOrder: (orderId, items) =>
         set(state => ({
           orderdata: state.orderdata.map(o =>
             o.orderId === orderId
-              ? { ...o, data: { ...o.data, cart: { ...o.data.cart, cartItems: items } } }
+              ? {
+                  ...o,
+                  data: {
+                    ...o.data,
+                    cart: { ...o.data.cart, cartItems: items },
+                  },
+                }
               : o
           ),
         })),
@@ -178,7 +195,16 @@ export const useOrderDataStore = create<OrderState>()(
         set(state => ({
           orderdata: state.orderdata.map(o =>
             o.orderId === orderId
-              ? { ...o, data: { ...o.data, cart: { ...o.data.cart, cartItems: [...o.data.cart.cartItems, item] } } }
+              ? {
+                  ...o,
+                  data: {
+                    ...o.data,
+                    cart: {
+                      ...o.data.cart,
+                      cartItems: [...o.data.cart.cartItems, item],
+                    },
+                  },
+                }
               : o
           ),
         })),
@@ -199,9 +225,15 @@ export const useOrderDataStore = create<OrderState>()(
                   cartItems: c.cartItems.filter(
                     (item: Record<string, unknown>) => item.lineId !== lineId
                   ),
-                  allocatedLineIds: c.allocatedLineIds.filter(id => id !== lineId),
-                  chargesDoneLineIds: c.chargesDoneLineIds.filter(id => id !== lineId),
-                  discountsDoneLineIds: c.discountsDoneLineIds.filter(id => id !== lineId),
+                  allocatedLineIds: c.allocatedLineIds.filter(
+                    id => id !== lineId
+                  ),
+                  chargesDoneLineIds: c.chargesDoneLineIds.filter(
+                    id => id !== lineId
+                  ),
+                  discountsDoneLineIds: c.discountsDoneLineIds.filter(
+                    id => id !== lineId
+                  ),
                 },
               },
             };
@@ -213,8 +245,11 @@ export const useOrderDataStore = create<OrderState>()(
           orderdata: state.orderdata.map(o => {
             if (o.orderId !== orderId) return o;
             const cart = o.data.cart.cartItems;
-            const currentPrice =
-              (cart.find((c: Record<string, unknown>) => c.lineId === lineId) as Record<string, unknown>)?.currentPrice as string | undefined;
+            const currentPrice = (
+              cart.find(
+                (c: Record<string, unknown>) => c.lineId === lineId
+              ) as Record<string, unknown>
+            )?.currentPrice as string | undefined;
             const price = parseFloat(currentPrice ?? '0') || 0;
             const qty = parseFloat(quantity) || 0;
             const nextCart = cart.map((item: Record<string, unknown>) =>
@@ -222,7 +257,13 @@ export const useOrderDataStore = create<OrderState>()(
                 ? { ...item, quantity, lineTotal: (qty * price).toFixed(2) }
                 : item
             );
-            return { ...o, data: { ...o.data, cart: { ...o.data.cart, cartItems: nextCart } } };
+            return {
+              ...o,
+              data: {
+                ...o.data,
+                cart: { ...o.data.cart, cartItems: nextCart },
+              },
+            };
           }),
         })),
 
@@ -231,7 +272,18 @@ export const useOrderDataStore = create<OrderState>()(
           orderdata: state.orderdata.map(o => {
             if (o.orderId !== orderId) return o;
             const list = o.data.cart.allocatedLineIds;
-            return { ...o, data: { ...o.data, cart: { ...o.data.cart, allocatedLineIds: list.includes(lineId) ? list : [...list, lineId] } } };
+            return {
+              ...o,
+              data: {
+                ...o.data,
+                cart: {
+                  ...o.data.cart,
+                  allocatedLineIds: list.includes(lineId)
+                    ? list
+                    : [...list, lineId],
+                },
+              },
+            };
           }),
         })),
 
@@ -240,7 +292,18 @@ export const useOrderDataStore = create<OrderState>()(
           orderdata: state.orderdata.map(o => {
             if (o.orderId !== orderId) return o;
             const list = o.data.cart.chargesDoneLineIds;
-            return { ...o, data: { ...o.data, cart: { ...o.data.cart, chargesDoneLineIds: list.includes(lineId) ? list : [...list, lineId] } } };
+            return {
+              ...o,
+              data: {
+                ...o.data,
+                cart: {
+                  ...o.data.cart,
+                  chargesDoneLineIds: list.includes(lineId)
+                    ? list
+                    : [...list, lineId],
+                },
+              },
+            };
           }),
         })),
 
@@ -249,7 +312,18 @@ export const useOrderDataStore = create<OrderState>()(
           orderdata: state.orderdata.map(o => {
             if (o.orderId !== orderId) return o;
             const list = o.data.cart.discountsDoneLineIds;
-            return { ...o, data: { ...o.data, cart: { ...o.data.cart, discountsDoneLineIds: list.includes(lineId) ? list : [...list, lineId] } } };
+            return {
+              ...o,
+              data: {
+                ...o.data,
+                cart: {
+                  ...o.data.cart,
+                  discountsDoneLineIds: list.includes(lineId)
+                    ? list
+                    : [...list, lineId],
+                },
+              },
+            };
           }),
         })),
 
@@ -258,18 +332,30 @@ export const useOrderDataStore = create<OrderState>()(
           orderdata: state.orderdata.map(o => {
             if (o.orderId !== orderId) return o;
             const list = o.data.headerTasksDone;
-            return { ...o, data: { ...o.data, headerTasksDone: list.includes(taskId) ? list : [...list, taskId] } };
+            return {
+              ...o,
+              data: {
+                ...o.data,
+                headerTasksDone: list.includes(taskId)
+                  ? list
+                  : [...list, taskId],
+              },
+            };
           }),
         })),
 
-       getAllocatedLineIds: orderId =>
-        get().orderdata.find(o => o.orderId === orderId)?.data.cart.allocatedLineIds ?? [],
-       getChargesDoneLineIds: orderId =>
-        get().orderdata.find(o => o.orderId === orderId)?.data.cart.chargesDoneLineIds ?? [],
-       getDiscountsDoneLineIds: orderId =>
-        get().orderdata.find(o => o.orderId === orderId)?.data.cart.discountsDoneLineIds ?? [],
-       getHeaderTasksDone: orderId =>
-        get().orderdata.find(o => o.orderId === orderId)?.data.headerTasksDone ?? [],
+      getAllocatedLineIds: orderId =>
+        get().orderdata.find(o => o.orderId === orderId)?.data.cart
+          .allocatedLineIds ?? [],
+      getChargesDoneLineIds: orderId =>
+        get().orderdata.find(o => o.orderId === orderId)?.data.cart
+          .chargesDoneLineIds ?? [],
+      getDiscountsDoneLineIds: orderId =>
+        get().orderdata.find(o => o.orderId === orderId)?.data.cart
+          .discountsDoneLineIds ?? [],
+      getHeaderTasksDone: orderId =>
+        get().orderdata.find(o => o.orderId === orderId)?.data
+          .headerTasksDone ?? [],
 
       allocationLine: null,
       setAllocationLine: line => set({ allocationLine: line }),
@@ -285,13 +371,15 @@ export const useOrderDataStore = create<OrderState>()(
       }),
       migrate: (persisted: unknown, _version: number) => {
         const raw = persisted as { orderdata?: unknown[] };
-        if (!raw?.orderdata || !Array.isArray(raw.orderdata)) return persisted as OrderState;
+        if (!raw?.orderdata || !Array.isArray(raw.orderdata))
+          return persisted as OrderState;
         const orderdata: OrderEntry[] = raw.orderdata.map((o: unknown) => {
           const item = o as Record<string, unknown>;
           const orderId = item.orderId as string;
           if (item.data && typeof item.data === 'object') {
             const d = item.data as Record<string, unknown>;
-            if (d.cart && typeof d.cart === 'object') return { orderId, data: item.data } as OrderEntry;
+            if (d.cart && typeof d.cart === 'object')
+              return { orderId, data: item.data } as OrderEntry;
             d.cart = {
               cartItems: (d.cartItems as Record<string, unknown>[]) ?? [],
               allocatedLineIds: (d.allocatedLineIds as string[]) ?? [],
@@ -307,13 +395,15 @@ export const useOrderDataStore = create<OrderState>()(
           return {
             orderId,
             data: {
-              customerSelect: (item.customerSelect as Record<string, unknown>) ?? {},
+              customerSelect:
+                (item.customerSelect as Record<string, unknown>) ?? {},
               customerNotes: (item.customerNotes as CustomerNoteItem[]) ?? [],
               cart: {
                 cartItems: (item.cartItems as Record<string, unknown>[]) ?? [],
                 allocatedLineIds: (item.allocatedLineIds as string[]) ?? [],
                 chargesDoneLineIds: (item.chargesDoneLineIds as string[]) ?? [],
-                discountsDoneLineIds: (item.discountsDoneLineIds as string[]) ?? [],
+                discountsDoneLineIds:
+                  (item.discountsDoneLineIds as string[]) ?? [],
               },
               headerTasksDone: (item.headerTasksDone as string[]) ?? [],
             },

@@ -315,10 +315,14 @@ const Allocation = () => {
     setAllocationLine,
     markLineAllocatedForOrder,
   } = useOrderDataStore();
-  const customerSelect = currentOrderId ? getCustomerSelect(currentOrderId) : undefined;
-  const addressData = customerSelect?.address as {
-    shipToAddress?: { state?: string };
-  } | undefined;
+  const customerSelect = currentOrderId
+    ? getCustomerSelect(currentOrderId)
+    : undefined;
+  const addressData = customerSelect?.address as
+    | {
+        shipToAddress?: { state?: string };
+      }
+    | undefined;
   const orderHeaderKey = currentOrderId ?? '';
   const { getAllocationState, setAllocationState, clearAllocationState } =
     useAllocationStore();

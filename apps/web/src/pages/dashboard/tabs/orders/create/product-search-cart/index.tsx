@@ -15,8 +15,12 @@ import { getTabContent } from '@/utils/tabContentMap';
 const ProductSearchCart = () => {
   const { activeTabId, updateTabContent } = useTabsStore();
   const { currentOrderId, getCustomerSelect } = useOrderDataStore();
-  const customerSelect = currentOrderId ? getCustomerSelect(currentOrderId) : undefined;
-  const customerData = customerSelect?.customer as { customerId?: string } | undefined;
+  const customerSelect = currentOrderId
+    ? getCustomerSelect(currentOrderId)
+    : undefined;
+  const customerData = customerSelect?.customer as
+    | { customerId?: string }
+    | undefined;
   const hasCustomer = Boolean(customerData?.customerId);
   const [productList, setProductList] = useState<ProductSearchItem[]>([]);
 

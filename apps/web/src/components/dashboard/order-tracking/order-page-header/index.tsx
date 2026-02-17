@@ -31,28 +31,36 @@ const OrderPageHeader = ({
     addCustomerNoteForOrder,
   } = useOrderDataStore();
 
-  const customerSelect = currentOrderId ? getCustomerSelect(currentOrderId) : undefined;
-  const customerData = customerSelect?.customer as {
-    customerName?: string;
-    customerTags?: Array<{ label: string; variant: string }>;
-    contactDetails?: Array<{ label: string; value: string }>;
-    customerNotes?: Array<{ label: string; value: string }>;
-  } | undefined;
-  const addressData = customerSelect?.address as {
-    shipToAddress?: {
-      addressLine1?: string;
-      addressLine2?: string;
-      city?: string;
-      state?: string;
-      zipCode?: string;
-      country?: string;
-    };
-  } | undefined;
+  const customerSelect = currentOrderId
+    ? getCustomerSelect(currentOrderId)
+    : undefined;
+  const customerData = customerSelect?.customer as
+    | {
+        customerName?: string;
+        customerTags?: Array<{ label: string; variant: string }>;
+        contactDetails?: Array<{ label: string; value: string }>;
+        customerNotes?: Array<{ label: string; value: string }>;
+      }
+    | undefined;
+  const addressData = customerSelect?.address as
+    | {
+        shipToAddress?: {
+          addressLine1?: string;
+          addressLine2?: string;
+          city?: string;
+          state?: string;
+          zipCode?: string;
+          country?: string;
+        };
+      }
+    | undefined;
   const orderNo = customerSelect?.orderNo as string | undefined;
   const orderDateStr = customerSelect?.orderDate as string | undefined;
 
   const notesFromCustomerSelect = customerData?.customerNotes ?? [];
-  const notesFromHeader = currentOrderId ? getCustomerNotesForOrder(currentOrderId) : [];
+  const notesFromHeader = currentOrderId
+    ? getCustomerNotesForOrder(currentOrderId)
+    : [];
   const baseNotes = [...notesFromCustomerSelect, ...notesFromHeader];
   const customerNotesWithAddMore = [
     ...baseNotes,

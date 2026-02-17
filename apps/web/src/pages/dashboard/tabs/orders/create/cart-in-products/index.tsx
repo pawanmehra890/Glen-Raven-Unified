@@ -213,30 +213,34 @@ const CartInProducts = () => {
   };
 
   // Transform cart items from new store to CartInProductItem format
-  const displayCartItems: CartInProductItem[] = cartItems.map((item: Record<string, unknown>) => {
-    const c = item as unknown as CartItemShape;
-    return {
-      id: c.lineId,
-      title: c.itemName,
-      sku: c.sku,
-      color: c.color || 'N/A',
-      yardage: formatQuantityUS(c.quantity),
-      unitLabel: c.unitOfMeasure,
-      imageUrl: c.imageUrl || 'https://via.placeholder.com/400x300',
-      discountLabel: undefined,
-      originalPrice: `$${c.listPrice}`,
-      currentPrice: `$${c.currentPrice}`,
-      status: 'In Stock',
-      sidemarks: [
-        { label: c.sku },
-        { label: c.color || 'N/A' },
-        { label: 'Sidemarks', icon: <DocumentAddIcon className="w-4 h-4" /> },
-        { label: 'Line Notes', icon: <DocumentAddIcon className="w-4 h-4" /> },
-      ],
-      actionChips: ['Allocation', 'Charge', 'Discounts'],
-    };
-  });
-  
+  const displayCartItems: CartInProductItem[] = cartItems.map(
+    (item: Record<string, unknown>) => {
+      const c = item as unknown as CartItemShape;
+      return {
+        id: c.lineId,
+        title: c.itemName,
+        sku: c.sku,
+        color: c.color || 'N/A',
+        yardage: formatQuantityUS(c.quantity),
+        unitLabel: c.unitOfMeasure,
+        imageUrl: c.imageUrl || 'https://via.placeholder.com/400x300',
+        discountLabel: undefined,
+        originalPrice: `$${c.listPrice}`,
+        currentPrice: `$${c.currentPrice}`,
+        status: 'In Stock',
+        sidemarks: [
+          { label: c.sku },
+          { label: c.color || 'N/A' },
+          { label: 'Sidemarks', icon: <DocumentAddIcon className="w-4 h-4" /> },
+          {
+            label: 'Line Notes',
+            icon: <DocumentAddIcon className="w-4 h-4" />,
+          },
+        ],
+        actionChips: ['Allocation', 'Charge', 'Discounts'],
+      };
+    }
+  );
 
   // Calculate order summary from cart items
   const subtotal = cartItems.reduce(
@@ -278,8 +282,7 @@ const CartInProducts = () => {
     }
   );
   return (
-
-<>
+    <>
       <div className="w-full min-h-screen bg-splashbg flex flex-col">
         <OrderPageHeader />
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] h-[calc(100vh-120px)]">
@@ -356,7 +359,9 @@ const CartInProducts = () => {
                         const raw = cartItems.find(
                           (c: Record<string, unknown>) => c.lineId === item.id
                         );
-                        const cartLine = raw as unknown as CartItemShape | undefined;
+                        const cartLine = raw as unknown as
+                          | CartItemShape
+                          | undefined;
                         if (cartLine) {
                           setAllocationLine({
                             orderLineKey:
@@ -437,7 +442,9 @@ const CartInProducts = () => {
             open={showHeaderCharges}
             onClose={() => setShowHeaderCharges(false)}
             orderHeaderKey={orderKey || undefined}
-            onSaveSuccess={() => markHeaderTaskDoneForOrder(orderKey, 'charges')}
+            onSaveSuccess={() =>
+              markHeaderTaskDoneForOrder(orderKey, 'charges')
+            }
           />
         )}
         {showHeaderDiscounts && (
@@ -445,7 +452,9 @@ const CartInProducts = () => {
             open={showHeaderDiscounts}
             onClose={() => setShowHeaderDiscounts(false)}
             orderHeaderKey={orderKey || undefined}
-            onSaveSuccess={() => markHeaderTaskDoneForOrder(orderKey, 'discounts')}
+            onSaveSuccess={() =>
+              markHeaderTaskDoneForOrder(orderKey, 'discounts')
+            }
           />
         )}
         {showLineCharges && (
@@ -472,7 +481,10 @@ const CartInProducts = () => {
             }}
             onSaveSuccess={() => {
               if (lineIdForDiscountsModal)
-                markLineDiscountsDoneForOrder(orderKey, lineIdForDiscountsModal);
+                markLineDiscountsDoneForOrder(
+                  orderKey,
+                  lineIdForDiscountsModal
+                );
               setShowLineDiscounts(false);
               setLineIdForDiscountsModal(null);
             }}

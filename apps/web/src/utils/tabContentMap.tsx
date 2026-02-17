@@ -24,14 +24,16 @@ const CustomerOrder = React.lazy(
   () => import('@/pages/dashboard/tabs/orders/create/customer-orders')
 );
 const BusinessContact = React.lazy(
-  () => import('@/pages/dashboard/tabs/orders/order-business-details/business-details')
+  () =>
+    import('@/pages/dashboard/tabs/orders/order-business-details/business-details')
 );
 
 const ProductSearchCart = React.lazy(
   () => import('@/pages/dashboard/tabs/orders/create/product-search-cart')
 );
 const BusinessDetails = React.lazy(
-  () => import('@/pages/dashboard/tabs/orders/order-business-details/business-details')
+  () =>
+    import('@/pages/dashboard/tabs/orders/order-business-details/business-details')
 );
 const ProductCartDetails = React.lazy(
   () => import('@/pages/dashboard/tabs/orders/create/product-cart-details')

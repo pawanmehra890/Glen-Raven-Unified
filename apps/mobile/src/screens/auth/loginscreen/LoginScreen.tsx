@@ -17,7 +17,7 @@ import {
 } from '@glen-raven/shared';
 import type { MobileLoginResponse } from '@glen-raven/shared';
 import { borderRadius, type ResponsiveTokens } from '@glen-raven/ui';
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   Keyboard,

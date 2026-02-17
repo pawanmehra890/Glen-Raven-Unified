@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { OrderPageHeader } from '@/components/dashboard/order-tracking';
+import RightSideBarWithBottomBarLayout from '@/layouts/right-sidebar-with-bottom-bar';
 import SearchCommand from '@/components/dashboard/search/search-command';
 import {
   ProductSearchCommandCard,
@@ -283,119 +284,23 @@ const CartInProducts = () => {
   );
   return (
     <>
-      <div className="w-full min-h-screen bg-splashbg flex flex-col">
+      <div className="flex flex-col h-full">
         <OrderPageHeader />
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] h-[calc(100vh-120px)]">
-          {/* Left column: content + sticky footer */}
-          <div className="flex flex-col overflow-hidden">
-            <div className="flex-1 overflow-y-auto">
-              {/* Search command + popover results */}
-              <div className="px-[24px] py-4 flex bg-white">
-                <div className="w-full max-w-[550px]">
-                  <SearchCommand<ProductSearchItem>
-                    items={products}
-                    CardComponent={ProductSearchCommandCard}
-                    onSelect={item => {
-                      console.log('Selected product', item);
-                      // When a product is selected, open product-cart-details
-                      // in the SAME tab (draft order), keeping the tab title.
-                      const tabId = activeTabId || 'product-search-cart';
-                      const content = getTabContent('product-cart-details');
 
-                      if (content && tabId) {
-                        updateTabContent(tabId, content);
-                      }
-                    }}
-                    filterFn={(item, query) => {
-                      const q = query.toLowerCase();
-                      return (
-                        item.productName.toLowerCase().includes(q) ||
-                        item.productId.toLowerCase().includes(q) ||
-                        item.size.toLowerCase().includes(q) ||
-                        item.colour.toLowerCase().includes(q)
-                      );
-                    }}
-                    placeholder="Search Product"
-                    title=""
-                    emptyMessage="Start typing to search products..."
-                    contentWidth={550}
-                    buttonInside={true}
-                  />
-                </div>
-              </div>
-
-              {/* Cart line items */}
-              <div className="px-[24px] pb-6 space-y-4 bg-[#F9FAFB]">
-                <div className="">
-                  <p className="text-[13px] pt-[12px] font-medium text-[#52525B] font-semibold">
-                    Add to Cart
-                  </p>
-                </div>
-                {displayCartItems.map(item => (
-                  <CartInProduct
-                    key={item.id}
-                    item={item}
-                    allocationDone={allocatedLineIds.includes(item.id)}
-                    chargesDone={chargesDoneLineIds.includes(item.id)}
-                    discountsDone={discountsDoneLineIds.includes(item.id)}
-                    onDelete={i => removeCartItemFromOrder(orderKey, i.id)}
-                    onEdit={i => setEditingLineId(i.id)}
-                    isEditing={editingLineId === item.id}
-                    onSaveQuantity={(lineId, newQty) => {
-                      updateCartItemQuantityInOrder(orderKey, lineId, newQty);
-                      setEditingLineId(null);
-                    }}
-                    onCancelEdit={() => setEditingLineId(null)}
-                    onTitleClick={() => {
-                      const tabId = activeTabId;
-                      const content = getTabContent('product-cart-details');
-
-                      if (content && tabId) {
-                        updateTabContent(tabId, content);
-                      }
-                    }}
-                    onChipClick={label => {
-                      if (label === 'Allocation') {
-                        const raw = cartItems.find(
-                          (c: Record<string, unknown>) => c.lineId === item.id
-                        );
-                        const cartLine = raw as unknown as
-                          | CartItemShape
-                          | undefined;
-                        if (cartLine) {
-                          setAllocationLine({
-                            orderLineKey:
-                              cartLine.orderLineKey ?? cartLine.lineId,
-                            lineId: cartLine.lineId,
-                            itemId: cartLine.itemId,
-                            quantity: cartLine.quantity,
-                            shipNode: cartLine.shipNode || 'TE',
-                            unitOfMeasure: cartLine.unitOfMeasure || 'YD',
-                            orderedQty: cartLine.quantity,
-                          });
-                          const tabId = activeTabId;
-                          const content = getTabContent('allocation');
-                          if (tabId && content) {
-                            updateTabContent(tabId, content);
-                          }
-                        }
-                      }
-                      if (label === 'Charge') {
-                        setLineIdForChargesModal(item.id);
-                        setShowLineCharges(true);
-                      }
-                      if (label === 'Discounts') {
-                        setLineIdForDiscountsModal(item.id);
-                        setShowLineDiscounts(true);
-                      }
-                    }}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {/* Bottom fixed footer for left section */}
-            <div className="border-t border-[#E5E7EB] bg-white px-[24px] py-3 flex justify-end gap-3">
+        <RightSideBarWithBottomBarLayout
+          rightSidebar={
+            <CreateOrderRightBar
+              summaryItems={orderSummaryItems}
+              summaryTotal="$300.56"
+              tasks={createOrderTasks}
+              orderDetails={{
+                payment: 'Net 30',
+                paymentAccount: 'Corporate Gear',
+              }}
+            />
+          }
+          bottomBar={
+            <>
               <Button variant="outline" className="h-9 px-4 text-sm">
                 Cancel
               </Button>
@@ -411,20 +316,116 @@ const CartInProducts = () => {
               >
                 Next
               </Button>
+            </>
+          }
+          mainContentContainerClassName="p-0"
+          wrapperContainerClassName=""
+        >
+          <div className="space-y-4 pb-4">
+            {/* Search command + popover results */}
+            <div className="flex bg-white px-6 py-4">
+              <div className="w-full max-w-md">
+                <SearchCommand<ProductSearchItem>
+                  items={products}
+                  CardComponent={ProductSearchCommandCard}
+                  onSelect={item => {
+                    // console.log('Selected product', item);
+                    // When a product is selected, open product-cart-details
+                    // in the SAME tab (draft order), keeping the tab title.
+                    const tabId = activeTabId || 'product-search-cart';
+                    const content = getTabContent('product-cart-details');
+
+                    if (content && tabId) {
+                      updateTabContent(tabId, content);
+                    }
+                  }}
+                  filterFn={(item, query) => {
+                    const q = query.toLowerCase();
+                    return (
+                      item.productName.toLowerCase().includes(q) ||
+                      item.productId.toLowerCase().includes(q) ||
+                      item.size.toLowerCase().includes(q) ||
+                      item.colour.toLowerCase().includes(q)
+                    );
+                  }}
+                  placeholder="Search Product"
+                  emptyMessage="Start typing to search products..."
+                  contentWidth={550}
+                  buttonInside={true}
+                />
+              </div>
+            </div>
+
+            {/* Cart line items */}
+            <div className="space-y-4 px-6">
+              <div className="">
+                <p className="text-[13px] text-[#52525B] font-semibold">
+                  Add to Cart
+                </p>
+              </div>
+              {displayCartItems.map(item => (
+                <CartInProduct
+                  key={item.id}
+                  item={item}
+                  allocationDone={allocatedLineIds.includes(item.id)}
+                  chargesDone={chargesDoneLineIds.includes(item.id)}
+                  discountsDone={discountsDoneLineIds.includes(item.id)}
+                  onDelete={i => removeCartItemFromOrder(orderKey, i.id)}
+                  onEdit={i => setEditingLineId(i.id)}
+                  isEditing={editingLineId === item.id}
+                  onSaveQuantity={(lineId, newQty) => {
+                    updateCartItemQuantityInOrder(orderKey, lineId, newQty);
+                    setEditingLineId(null);
+                  }}
+                  onCancelEdit={() => setEditingLineId(null)}
+                  onTitleClick={() => {
+                    const tabId = activeTabId;
+                    const content = getTabContent('product-cart-details');
+
+                    if (content && tabId) {
+                      updateTabContent(tabId, content);
+                    }
+                  }}
+                  onChipClick={label => {
+                    if (label === 'Allocation') {
+                      const raw = cartItems.find(
+                        (c: Record<string, unknown>) => c.lineId === item.id
+                      );
+                      const cartLine = raw as unknown as
+                        | CartItemShape
+                        | undefined;
+                      if (cartLine) {
+                        setAllocationLine({
+                          orderLineKey:
+                            cartLine.orderLineKey ?? cartLine.lineId,
+                          lineId: cartLine.lineId,
+                          itemId: cartLine.itemId,
+                          quantity: cartLine.quantity,
+                          shipNode: cartLine.shipNode || 'TE',
+                          unitOfMeasure: cartLine.unitOfMeasure || 'YD',
+                          orderedQty: cartLine.quantity,
+                        });
+                        const tabId = activeTabId;
+                        const content = getTabContent('allocation');
+                        if (tabId && content) {
+                          updateTabContent(tabId, content);
+                        }
+                      }
+                    }
+                    if (label === 'Charge') {
+                      setLineIdForChargesModal(item.id);
+                      setShowLineCharges(true);
+                    }
+                    if (label === 'Discounts') {
+                      setLineIdForDiscountsModal(item.id);
+                      setShowLineDiscounts(true);
+                    }
+                  }}
+                />
+              ))}
             </div>
           </div>
-
-          {/* Right side: Order summary + tasks */}
-          <CreateOrderRightBar
-            summaryItems={orderSummaryItems}
-            summaryTotal="$300.56"
-            tasks={createOrderTasks}
-            orderDetails={{
-              payment: 'Net 30',
-              paymentAccount: 'Corporate Gear',
-            }}
-          />
-        </div>
+        </RightSideBarWithBottomBarLayout>
 
         {/* Modals triggered from right-bar tasks */}
         {showSpecialServices && (

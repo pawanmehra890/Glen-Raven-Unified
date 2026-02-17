@@ -28,7 +28,7 @@ export function useWebLogin(options?: UseWebLoginOptions) {
     setValue,
     reset,
   } = useForm<WebLoginFormData>({
-    resolver: zodResolver(webLoginSchema) as any,
+    resolver: zodResolver(webLoginSchema as any) as any,
     defaultValues: {
       LoginID: '',
       Password: '',

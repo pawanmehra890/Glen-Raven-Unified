@@ -22,7 +22,7 @@ export function useMobileLogin(options?: UseMobileLoginOptions) {
     setValue,
     reset,
   } = useForm<MobileLoginFormData>({
-    resolver: zodResolver(mobileLoginSchema) as any,
+    resolver: zodResolver(mobileLoginSchema as any) as any,
     defaultValues: {
       logonId: '',
       logonPassword: '',

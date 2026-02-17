@@ -1,10 +1,11 @@
 import { typography, padding, margin } from '@glen-raven/ui';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '@glen-raven/ui/themes';
+import { useTheme, useResponsive, useIconSize } from '@glen-raven/ui/themes';
 import React from 'react';
 import {
   View,
   Text,
+  PixelRatio,
   StyleSheet,
   ImageBackground,
   TouchableOpacity,
@@ -17,9 +18,15 @@ type Props = {
 
 const { fontSize, fontWeight, lineHeight } = typography;
 
+function rs(value: number, scale: number): number {
+  return PixelRatio.roundToNearestPixel(value * scale);
+}
+
 const WideBannerCard: React.FC<Props> = ({ title, image }) => {
-  const { colors } = useTheme();
-  const dynamicStyles = styles(colors);
+  const { colors, responsive } = useTheme();
+  const { isTablet } = useResponsive();
+  const iconSize = useIconSize('lg');
+  const dynamicStyles = styles(colors, responsive, isTablet);
 
   return (
     <TouchableOpacity activeOpacity={0.9} style={dynamicStyles.container}>
@@ -34,7 +41,7 @@ const WideBannerCard: React.FC<Props> = ({ title, image }) => {
         <View style={dynamicStyles.iconCircle}>
           <Ionicons
             name="arrow-forward"
-            size={25}
+            size={iconSize}
             color="#fff"
             style={{ transform: [{ rotate: '-45deg' }] }}
           />
@@ -46,12 +53,15 @@ const WideBannerCard: React.FC<Props> = ({ title, image }) => {
 
 export default WideBannerCard;
 
-const styles = (colors: any) =>
-  StyleSheet.create({
+const styles = (colors: any, r: any, isTablet?: boolean) => {
+  const scale = r?.scaleFactor ?? 1;
+  const bannerHeight = isTablet ? rs(170, scale) : rs(120, scale);
+  const iconCircleSize = isTablet ? rs(44, scale) : rs(36, scale);
+  return StyleSheet.create({
     container: {
-      height: 120,
-      marginRight: margin.xl,
-      marginBottom: margin.lg,
+      height: bannerHeight,
+      marginRight: r?.margin?.xl ?? margin.xl,
+      marginBottom: r?.margin?.lg ?? margin.lg,
     },
     image: {
       flex: 1,
@@ -68,19 +78,20 @@ const styles = (colors: any) =>
     },
     title: {
       color: '#fff',
-      fontSize: fontSize.xl,
+      fontSize: isTablet ? r?.typography?.fontSize?.['2xl'] ?? 24 : fontSize.xl,
       fontWeight: fontWeight.bold,
     },
     iconCircle: {
       position: 'absolute',
       right: 12,
       bottom: 12,
-      width: '19%',
-      height: '70%',
-      borderRadius: 100,
+      width: iconCircleSize,
+      height: iconCircleSize,
+      borderRadius: iconCircleSize / 2,
       borderWidth: 1,
       borderColor: '#fff',
       alignItems: 'center',
       justifyContent: 'center',
     },
   });
+};

@@ -1,8 +1,13 @@
 import { useTheme } from '@glen-raven/ui/themes';
 import { Image } from 'expo-image';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
+import { PixelRatio, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { borderRadius } from '@glen-raven/ui';
+import type { ResponsiveTokens } from '@glen-raven/ui';
+
+function rs(value: number, scale: number): number {
+  return PixelRatio.roundToNearestPixel(value * scale);
+}
 
 interface CategoryCardProps {
   title: string;
@@ -13,7 +18,6 @@ interface CategoryCardProps {
   subscriptionFlag?: boolean;
   onPress?: () => void;
 }
-const { fontSize, fontWeight } = typography;
 
 const CategoryCard: React.FC<CategoryCardProps> = ({
   title,
@@ -24,8 +28,8 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
   subscriptionFlag,
   onPress,
 }) => {
-  const { colors } = useTheme();
-  const dynamicStyles = styles(colors);
+  const { colors, responsive } = useTheme();
+  const dynamicStyles = styles(colors, responsive);
   return (
     <View
       style={[dynamicStyles.container, isSmall && dynamicStyles.smallContainer]}
@@ -52,11 +56,12 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
   );
 };
 
-const styles = (colors: any) =>
-  StyleSheet.create({
+const styles = (colors: any, r: ResponsiveTokens) => {
+  const scale = r.scaleFactor;
+  return StyleSheet.create({
     container: {
-      height: 110,
-      borderRadius: borderRadius.md,
+      height: rs(130, scale),
+      borderRadius: rs(16, scale),
       overflow: 'hidden',
       flex: 1,
     },
@@ -71,46 +76,47 @@ const styles = (colors: any) =>
     overlay: {
       flex: 1,
       backgroundColor: 'rgba(0, 0, 0, 0.3)',
-      padding: 12,
+      padding: r.padding.md,
       justifyContent: 'flex-start',
     },
     title: {
       color: colors['app-bg'],
-      fontSize: fontSize.base,
-      fontWeight: fontWeight.bold,
+      fontSize: r.typography.fontSize.base,
+      fontWeight: r.typography.fontWeight.bold,
     },
     subtitle: {
       color: colors['app-bg'],
-      fontSize: fontSize.xs,
-      marginTop: margin.sm,
-      marginBottom: margin.lg,
+      fontSize: r.typography.fontSize.xs,
+      marginTop: r.margin.sm,
+      marginBottom: r.margin.lg,
     },
     badge: {
       backgroundColor: colors['app-bg'],
-      paddingHorizontal: padding.md,
-      paddingVertical: padding.sm,
-      marginVertical: margin.xs,
-      borderRadius: borderRadius.xxl,
+      paddingHorizontal: r.padding.md,
+      paddingVertical: r.padding.sm,
+      marginVertical: r.margin.xs,
+      borderRadius: rs(20, scale),
       alignSelf: 'flex-start',
     },
     subscriptionBadge: {
       backgroundColor: colors['trivantage-bg'],
-      paddingHorizontal: padding.md,
-      paddingVertical: padding.sm,
-      marginVertical: margin.xs,
-      borderRadius: borderRadius.xxl,
+      paddingHorizontal: r.padding.md,
+      paddingVertical: r.padding.sm,
+      marginVertical: r.margin.xs,
+      borderRadius: rs(20, scale),
       alignSelf: 'flex-start',
     },
     badgeText: {
       color: '#D1204E',
-      fontSize: fontSize.sm,
-      fontWeight: fontWeight.medium,
+      fontSize: r.typography.fontSize.sm,
+      fontWeight: r.typography.fontWeight.medium,
     },
     subscriptionBadgeText: {
       color: colors['primary-foreground'],
-      fontSize: fontSize.sm,
-      fontWeight: fontWeight.medium,
+      fontSize: r.typography.fontSize.sm,
+      fontWeight: r.typography.fontWeight.medium,
     },
   });
+};
 
 export default CategoryCard;

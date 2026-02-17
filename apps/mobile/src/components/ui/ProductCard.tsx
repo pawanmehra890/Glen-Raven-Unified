@@ -1,12 +1,15 @@
 import { AsslistIcon, Wishlist } from '@/assets/icons';
-import { useTheme } from '@glen-raven/ui/themes';
+import { useTheme, useIconSize } from '@glen-raven/ui/themes';
 import { Image } from 'expo-image';
-import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
+import { borderRadius } from '@glen-raven/ui';
 import { useAuthStore } from '@glen-raven/shared';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { PixelRatio, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import type { ResponsiveTokens } from '@glen-raven/ui';
 
-const { fontSize, fontWeight } = typography;
+function rs(value: number, scale: number): number {
+  return PixelRatio.roundToNearestPixel(value * scale);
+}
 
 interface ProductCardProps {
   id: string;
@@ -26,14 +29,15 @@ const ProductCard: React.FC<ProductCardProps> = ({
   hasPlusBadge,
   flag,
 }) => {
-  const { colors } = useTheme();
+  const { colors, responsive } = useTheme();
   const { isGuest } = useAuthStore();
-  const dynamicStyles = styles(colors);
+  const iconSize = useIconSize('md');
+  const dynamicStyles = styles(colors, responsive);
   return (
     <View
       style={[
         dynamicStyles.container,
-        flag ? { width: '12%' } : { width: '95%' },
+        flag ? dynamicStyles.containerHorizontal : null,
       ]}
     >
       <View style={dynamicStyles.imageContainer}>
@@ -47,10 +51,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
 
         <View style={dynamicStyles.overlayButtonsContainer}>
           <TouchableOpacity style={dynamicStyles.overlayButton}>
-            <Wishlist width={20} height={20} />
+            <Wishlist width={iconSize} height={iconSize} />
           </TouchableOpacity>
           <TouchableOpacity style={dynamicStyles.overlayButton}>
-            <AsslistIcon width={20} height={20} />
+            <AsslistIcon width={iconSize} height={iconSize} />
           </TouchableOpacity>
         </View>
       </View>
@@ -74,24 +78,30 @@ const ProductCard: React.FC<ProductCardProps> = ({
   );
 };
 
-const styles = (colors: any) =>
-  StyleSheet.create({
+const styles = (colors: any, r: ResponsiveTokens) => {
+  const scale = r.scaleFactor;
+  return StyleSheet.create({
     container: {
       backgroundColor: colors['app-bg'],
-      borderRadius: borderRadius.xxl,
-      marginRight: margin.md,
+      borderRadius: rs(20, scale),
+      marginRight: r.margin.md,
       overflow: 'hidden',
       borderWidth: 1,
       borderColor: '#F0F2F5',
-      padding: padding.sm,
-      marginBottom: margin.md,
+      padding: r.padding.sm,
+      marginBottom: r.margin.md,
+    },
+    containerHorizontal: {
+      width: '48%',
+      minWidth: rs(160, scale),
+      maxWidth: rs(280, scale),
     },
     imageContainer: {
-      height: 150,
+      height: rs(150, scale),
       width: '100%',
       position: 'relative',
       backgroundColor: '#F0F2F5',
-      borderRadius: borderRadius.xxl,
+      borderRadius: rs(20, scale),
       overflow: 'hidden',
     },
     image: {
@@ -100,78 +110,77 @@ const styles = (colors: any) =>
     },
     plusBadge: {
       position: 'absolute',
-      top: 20,
+      top: r.padding.xl,
       left: 0,
       backgroundColor: colors['destructive-foreground'],
-      paddingHorizontal: padding.md,
-      paddingVertical: padding.xs,
+      paddingHorizontal: r.padding.md,
+      paddingVertical: r.padding.xs,
       borderTopRightRadius: borderRadius.md,
       borderBottomRightRadius: borderRadius.md,
     },
     plusBadgeText: {
       color: colors['app-bg'],
-      fontSize: fontSize.xs,
-      fontWeight: fontWeight.bold,
+      fontSize: r.typography.fontSize.xs,
+      fontWeight: r.typography.fontWeight.bold,
     },
-    newArrivalBadge: {},
     overlayButtonsContainer: {
       position: 'absolute',
       bottom: 0,
       right: 0,
       flexDirection: 'row',
       backgroundColor: colors['app-bg'],
-      borderRadius: borderRadius.xl,
-      padding: padding.xs,
-      paddingHorizontal: padding.sm,
-      paddingVertical: padding.sm,
-      shadowColor: colors['app-bg'],
+      borderRadius: rs(16, scale),
+      padding: r.padding.xs,
+      paddingHorizontal: r.padding.sm,
+      paddingVertical: r.padding.sm,
+      shadowColor: '#000',
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.1,
-      shadowRadius: 4,
+      shadowRadius: rs(4, scale),
       elevation: 3,
     },
     overlayButton: {
-      width: 25,
-      height: 25,
+      width: rs(28, scale),
+      height: rs(28, scale),
       borderRadius: borderRadius.md,
       justifyContent: 'center',
       alignItems: 'center',
       backgroundColor: '#E5E7EB',
-      marginLeft: margin.xs,
+      marginLeft: r.margin.xs,
     },
     infoContainer: {
       width: '100%',
-      paddingVertical: padding.md,
-      paddingHorizontal: padding.md,
+      paddingVertical: r.padding.md,
+      paddingHorizontal: r.padding.md,
     },
     productId: {
-      fontSize: fontSize.sm,
-      fontWeight: fontWeight.semibold,
+      fontSize: r.typography.fontSize.sm,
+      fontWeight: r.typography.fontWeight.semibold,
       color: colors['app-button-primary-dark'],
     },
     productTitle: {
-      width: '85%',
-      fontSize: fontSize.sm,
+      width: '100%',
+      fontSize: r.typography.fontSize.sm,
       color: colors['app-button-primary-dark'],
-      fontWeight: fontWeight.semibold,
-      marginBottom: margin.sm,
+      fontWeight: r.typography.fontWeight.semibold,
+      marginBottom: r.margin.sm,
     },
     priceContainer: {
-      marginBottom: margin.md,
+      marginBottom: r.margin.md,
     },
     productPrice: {
-      fontSize: fontSize.sm,
-      fontWeight: fontWeight.bold,
+      fontSize: r.typography.fontSize.sm,
+      fontWeight: r.typography.fontWeight.bold,
       color: '#000',
     },
     uomText: {
-      fontSize: fontSize.xs,
-      fontWeight: fontWeight.normal,
+      fontSize: r.typography.fontSize.xs,
+      fontWeight: r.typography.fontWeight.normal,
       color: colors['text-muted'] || '#666',
     },
     addToCartButton: {
       backgroundColor: colors['app-button-primary-dark'],
-      height: 35,
+      height: rs(35, scale),
       borderRadius: borderRadius.lg,
       justifyContent: 'center',
       alignItems: 'center',
@@ -179,9 +188,10 @@ const styles = (colors: any) =>
     },
     addToCartText: {
       color: colors['app-bg'],
-      fontSize: fontSize.sm,
-      fontWeight: fontWeight.semibold,
+      fontSize: r.typography.fontSize.sm,
+      fontWeight: r.typography.fontWeight.semibold,
     },
   });
+};
 
 export default ProductCard;

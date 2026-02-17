@@ -1,6 +1,9 @@
 import { useTheme } from '@glen-raven/ui/themes';
 import { useRef, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
+import { typography } from '@glen-raven/ui';
+
+const { fontSize } = typography;
 
 interface Props {
   value: string;
@@ -66,7 +69,7 @@ export default function OtpInput({ value, onChange, length = 4 }: Props) {
 
 const styles = (colors: any) =>
   StyleSheet.create({
-    row: { flexDirection: 'row', justifyContent: 'center', marginBottom: 16 },
+    row: { flexDirection: 'row', justifyContent: 'center', marginBottom: 16 ,height: '35%',width: '100%'},
     input: {
       width: '16%',
       height: '100%',
@@ -74,7 +77,7 @@ const styles = (colors: any) =>
       borderWidth: 1.5,
       borderColor: colors['app-input-border'],
       backgroundColor: colors.textInputBgColor,
-      fontSize: 22,
+      fontSize: fontSize.lg,
       marginHorizontal: 8,
       color: colors['app-text'],
     },

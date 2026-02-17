@@ -47,7 +47,7 @@ export interface TermsAndConditionsResponse {
 }
 
 export interface CustomerCareDetailsResponse {
-  updatedAt: string; // ISO string like "2026-02-11T10:00:00Z"
+  updatedAt: string; 
   title: string;
 
   supportHours: Array<{
@@ -61,10 +61,35 @@ export interface CustomerCareDetailsResponse {
     value: string;
     ctaText: string;
     action: {
-      type: string; // "DEEPLINK"
+      type: string; 
       deeplink?: string;
     };
   }>;
 
+  footerNote?: string;
+}
+
+
+export interface PrivacyPoliciesAttachment {
+  type: string; 
+  label?: string; 
+  url?: string;
+}
+
+export interface PrivacyPoliciesItem {
+  id: string;
+  title: string;
+  icon?: string;
+  summary?: string;
+  expandedContent?: string;
+  attachments?: PrivacyPoliciesAttachment[];
+}
+
+export interface PrivacyPoliciesResponse {
+  docType: string;
+  title: string;
+  lastUpdated: string; 
+  searchEnabled?: boolean;
+  items: PrivacyPoliciesItem[];
   footerNote?: string;
 }

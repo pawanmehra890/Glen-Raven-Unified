@@ -5,7 +5,7 @@ import {
   padding,
   margin,
 } from '@glen-raven/ui/themes/tokens';
-import { useTheme } from '@glen-raven/ui/themes';
+import { useTheme, useIconSize } from '@glen-raven/ui/themes';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
@@ -29,13 +29,14 @@ export const Header: React.FC<HeaderProps> = ({
   rightIconColor,
 }) => {
   const { colors } = useTheme();
+  const iconSize = useIconSize('lg');
   const hasRight = !!rightIcon && !!onRightPress;
   const effectiveRightIconColor = rightIconColor || colors['app-primary-dark'];
 
   const renderRightIcon = () => {
     if (!rightIcon) return null;
     if (typeof rightIcon === 'function') {
-      return rightIcon({ size: 24, color: effectiveRightIconColor });
+      return rightIcon({ size: iconSize, color: effectiveRightIconColor });
     }
     return rightIcon;
   };
@@ -51,8 +52,8 @@ export const Header: React.FC<HeaderProps> = ({
           activeOpacity={0.7}
         >
           <BackArrowIcon
-            height={24}
-            width={24}
+            height={iconSize}
+            width={iconSize}
             color={colors['app-primary-dark']}
           />
         </TouchableOpacity>

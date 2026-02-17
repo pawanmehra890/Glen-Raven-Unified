@@ -217,3 +217,138 @@ export const mob_login = async (
     );
   }
 };
+
+
+export const mob_login_with_guest_user = async (
+): Promise<AuthTypes.MobileLoginResponse> => {
+  try {
+    const { data } = await apiClient.post<AuthTypes.MobileLoginResponse>(
+      API_ENDPOINTS.MOBILE_AUTH.MOB_LOGIN_WITH_GUEST_USER,
+      {}
+    );
+    console.log('Mobile login with guest user successful:', data);
+    return data;
+  } catch (error: any) {
+    const responseData = error.response?.data;
+    const serverMessage =
+      typeof responseData === 'object'
+        ? responseData?.message ?? responseData?.error ?? JSON.stringify(responseData)
+        : String(responseData ?? '');
+    console.error('Mobile login with guest failed:', error.response?.status, serverMessage);
+    throw new Error(
+      serverMessage || error.message || 'Guest login failed. Please try again.'
+    );
+  }
+};
+
+export const forgotPasswordMobile = async (
+  payload: AuthTypes.ForgotPasswordMobilePayload
+): Promise<AuthTypes.ForgotPasswordMobileResponse> => {
+  try {
+    const { data } =
+      await apiClient.post<AuthTypes.ForgotPasswordMobileResponse>(
+        API_ENDPOINTS.MOBILE_AUTH.FORGOT_PASSWORD_MOBILE,
+        payload
+      );
+    return data;
+  } catch (error: any) {
+    const responseData = error.response?.data;
+    const serverMessage =
+      typeof responseData === 'object'
+        ? responseData?.message ?? responseData?.error ?? JSON.stringify(responseData)
+        : String(responseData ?? '');
+    console.error('ForgotPasswordMobile failed:', error.response?.status, serverMessage);
+    throw new Error(
+      serverMessage || error.message || 'Forgot password failed. Please try again.'
+    );
+  }
+};
+
+/**
+ * Mobile logout (authenticated user)
+ * POST /mobile/LogoutPage
+ * Requires: Authorization Bearer (env token), Body: { WCTrustedToken }
+ */
+export const mob_logout = async (
+  payload: AuthTypes.LogoutRequest
+): Promise<AuthTypes.LogoutResponse> => {
+  try {
+    const { data } = await apiClient.post<AuthTypes.LogoutResponse>(
+      API_ENDPOINTS.MOBILE_AUTH.MOB_LOGOUT,
+      payload
+    );
+    console.log('Mobile logout successful');
+    return data ?? {};
+  } catch (error: any) {
+    const responseData = error.response?.data;
+    const serverMessage =
+      typeof responseData === 'object'
+        ? responseData?.message ?? responseData?.error ?? JSON.stringify(responseData)
+        : String(responseData ?? '');
+    console.error('Mobile logout failed:', error.response?.status, serverMessage);
+    throw new Error(
+      serverMessage || error.message || 'Logout failed. Please try again.'
+    );
+  }
+};
+
+/**
+ * Mobile logout (guest user)
+ * POST /mobile/LogoutPage/guest
+ * Requires: Authorization Bearer (env token), Body: { WCTrustedToken }
+ */
+export const mob_logout_guest = async (
+  payload: AuthTypes.LogoutRequest
+): Promise<AuthTypes.LogoutResponse> => {
+  try {
+    const { data } = await apiClient.post<AuthTypes.LogoutResponse>(
+      API_ENDPOINTS.MOBILE_AUTH.MOB_LOGOUT_WITH_GUEST_USER,
+      payload
+    );
+    console.log('Mobile logout guest successful');
+    return data ?? {};
+  } catch (error: any) {
+    const responseData = error.response?.data;
+    const serverMessage =
+      typeof responseData === 'object'
+        ? responseData?.message ?? responseData?.error ?? JSON.stringify(responseData)
+        : String(responseData ?? '');
+    console.error(
+      'Mobile logout guest failed:',
+      error.response?.status,
+      serverMessage
+    );
+    throw new Error(
+      serverMessage || error.message || 'Guest logout failed. Please try again.'
+    );
+  }
+};
+
+
+
+
+export const resetPasswordMobile = async (
+  payload: AuthTypes.ResetPasswordMobilePayload
+): Promise<AuthTypes.ResetPasswordMobileResponse> => {
+  try {
+    const { data } = await apiClient.post<AuthTypes.ResetPasswordMobileResponse>(
+      API_ENDPOINTS.MOBILE_AUTH.RESET_PASSWORD,
+      payload
+    );
+    return data;
+  } catch (error: any) {
+    const responseData = error.response?.data;
+    const serverMessage =
+      typeof responseData === 'object'
+        ? responseData?.message ?? responseData?.error ?? JSON.stringify(responseData)
+        : String(responseData ?? '');
+    console.error(
+      'ResetPasswordMobile failed:',
+      error.response?.status,
+      serverMessage
+    );
+    throw new Error(
+      serverMessage || error.message || 'Reset password failed. Please try again.'
+    );
+  }
+};

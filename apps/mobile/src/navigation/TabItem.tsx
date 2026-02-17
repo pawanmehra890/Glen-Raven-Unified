@@ -1,4 +1,4 @@
-import { useTheme } from '@glen-raven/ui/themes';
+import { useTheme, useIconSize } from '@glen-raven/ui/themes';
 import React from 'react';
 import {
   Dimensions,
@@ -39,6 +39,7 @@ const TabItem: React.FC<TabItemProps> = ({
   badgeCount,
 }) => {
   const { colors } = useTheme();
+  const tabIconSize = useIconSize(22);
   const animatedSpotlightStyle = useAnimatedStyle(() => {
     return {
       opacity: withTiming(isFocused ? 1 : 0, { duration: 500 }),
@@ -84,8 +85,8 @@ const TabItem: React.FC<TabItemProps> = ({
       <View style={dynamicStyles.content}>
         <View style={dynamicStyles.iconWrapper}>
           <Icon
-            width={22}
-            height={22}
+            width={tabIconSize}
+            height={tabIconSize}
             // fill={isFocused ? COLORS.white : 'rgba(255, 255, 255, 0.4)'}
             stroke={isFocused ? colors['app-bg'] : 'rgba(255, 255, 255, 0.4)'}
             color={isFocused ? colors['app-bg'] : 'rgba(255, 255, 255, 0.4)'}

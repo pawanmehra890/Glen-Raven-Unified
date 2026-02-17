@@ -1,6 +1,5 @@
 import React from 'react';
 import { CartIcon } from '@/assets/icons';
-import { format } from 'date-fns';
 import DropdownMenu, {
   type DropdownOption,
 } from '@/components/ui/DropdownMenu';

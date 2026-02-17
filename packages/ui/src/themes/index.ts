@@ -15,6 +15,10 @@ export * from './tokens';
 // Export mobile theme utilities
 export { ThemeProvider } from './native/ThemeProvider.native';
 export { useTheme } from './native/useTheme.native';
+export { useResponsive } from './native/useResponsive.native';
+export { useIconSize } from './native/useIconSize.native';
+export type { UseResponsiveReturn } from './native/useResponsive.native';
+export type { UseIconSizeReturn, IconSizeKey } from './native/useIconSize.native';
 
 // Re-export specific types for convenience
 export type { ColorPalette, ThemeMode } from './tokens/colors';

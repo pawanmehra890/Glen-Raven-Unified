@@ -29,6 +29,7 @@ export const STORAGE_KEYS = {
   REFRESH_TOKEN: 'glen_raven_refresh_token',
   USER: 'glen_raven_user',
   THEME: 'glen_raven_theme',
+  MOBILE_AUTH_RESPONSE: 'MOBILE_AUTH_RESPONSE',
 } as const;
 
 /**
@@ -94,8 +95,14 @@ export const API_ENDPOINTS = {
 
   // MOBILE AUTH END POINTS
 
+// MOBILE AUTH END POINTS
   MOBILE_AUTH: {
     MOB_LOGIN: '/mobile/LoginPage',
+    MOB_LOGIN_WITH_GUEST_USER: '/mobile/LoginPage/guest',
+    MOB_LOGOUT: '/mobile/LogoutPage',
+    MOB_LOGOUT_WITH_GUEST_USER: '/mobile/LogoutPage/guest',
+    FORGOT_PASSWORD_MOBILE: '/mobile/ForgetPassword',
+    RESET_PASSWORD: '/mobile/ResetPassword'
   },
 
   DASHBOARD: {

@@ -2,7 +2,7 @@ import { API_ENDPOINTS } from '../constants';
 import type {
   TermsAndConditionsResponse,
   CustomerCareDetailsResponse,
-  // PrivacyPoliciesResponse,
+  PrivacyPoliciesResponse,
 } from '../types/profile';
 
 import { apiTokenforapplicationClient } from './axios.config';
@@ -37,16 +37,18 @@ export const getCustomerCareDetails = async (
   }
 };
 
-// export const getPrivacyPolicies = async (
-//   payload: {} = {}
-// ): Promise<PrivacyPoliciesResponse> => {
-//   try {
-//     const { data } = await apiTokenforapplicationClient.post<PrivacyPoliciesResponse>(
-//       API_ENDPOINTS.PROFILE.PRIVACY_POLICIES,
-//       payload
-//     );
-//     return data;
-//   } catch (error: any) {
-//     throw error;
-//   }
-// };
+
+export const getPrivacyPolicies = async (
+  payload: {} = {}
+): Promise<PrivacyPoliciesResponse> => {
+  try {
+    const { data } =
+      await apiTokenforapplicationClient.post<PrivacyPoliciesResponse>(
+        API_ENDPOINTS.PROFILE.PRIVACY_POLICIES,
+        payload
+      );
+    return data;
+  } catch (error: any) {
+    throw error;
+  }
+};

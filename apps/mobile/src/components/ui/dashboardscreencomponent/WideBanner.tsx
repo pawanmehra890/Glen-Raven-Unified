@@ -1,8 +1,13 @@
-import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
+import { borderRadius } from '@glen-raven/ui';
 import { useTheme } from '@glen-raven/ui/themes';
 import { Image } from 'expo-image';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { PixelRatio, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import type { ResponsiveTokens } from '@glen-raven/ui';
+
+function rs(value: number, scale: number): number {
+  return PixelRatio.roundToNearestPixel(value * scale);
+}
 
 interface WideBannerProps {
   title: string;
@@ -11,7 +16,6 @@ interface WideBannerProps {
   image: any;
   onPress: () => void;
 }
-const { fontSize, fontWeight } = typography;
 
 const WideBanner: React.FC<WideBannerProps> = ({
   title,
@@ -20,8 +24,8 @@ const WideBanner: React.FC<WideBannerProps> = ({
   image,
   onPress,
 }) => {
-  const { colors } = useTheme();
-  const dynamicStyles = styles(colors);
+  const { colors, responsive } = useTheme();
+  const dynamicStyles = styles(colors, responsive);
   return (
     <View style={dynamicStyles.container}>
       <Image source={image} style={dynamicStyles.bgImage} contentFit="cover" />
@@ -36,14 +40,15 @@ const WideBanner: React.FC<WideBannerProps> = ({
   );
 };
 
-const styles = (colors: any) =>
-  StyleSheet.create({
+const styles = (colors: any, r: ResponsiveTokens) => {
+  const scale = r.scaleFactor;
+  return StyleSheet.create({
     container: {
-      height: 120,
-      marginHorizontal: margin['2xl'],
-      borderRadius: borderRadius.xl,
+      height: rs(140, scale),
+      marginHorizontal: r.margin['2xl'],
+      borderRadius: rs(16, scale),
       overflow: 'hidden',
-      marginTop: margin['2xl'],
+      marginTop: r.margin['2xl'],
     },
     bgImage: {
       width: '100%',
@@ -53,32 +58,33 @@ const styles = (colors: any) =>
     overlay: {
       flex: 1,
       backgroundColor: 'rgba(0, 31, 63, 0.4)',
-      padding: padding.lg,
+      padding: r.padding.lg,
     },
     title: {
       color: colors['app-bg'],
-      fontSize: fontSize.lg,
-      fontWeight: fontWeight.semibold,
+      fontSize: r.typography.fontSize.lg,
+      fontWeight: r.typography.fontWeight.semibold,
     },
     subtitle: {
       color: colors['app-bg'],
-      fontSize: fontSize.sm,
-      paddingTop: padding.md,
-      fontWeight: fontWeight.normal,
+      fontSize: r.typography.fontSize.sm,
+      paddingTop: r.padding.md,
+      fontWeight: r.typography.fontWeight.normal,
     },
     button: {
       backgroundColor: colors['app-bg'],
-      paddingHorizontal: padding.lg,
-      paddingVertical: padding.sm,
-      borderRadius: borderRadius.xxl,
+      paddingHorizontal: r.padding.lg,
+      paddingVertical: r.padding.sm,
+      borderRadius: rs(20, scale),
       alignSelf: 'flex-start',
-      marginTop: padding.lg,
+      marginTop: r.padding.lg,
     },
     buttonText: {
       color: colors['text-primary'],
-      fontSize: fontSize.sm,
-      fontWeight: fontWeight.normal,
+      fontSize: r.typography.fontSize.sm,
+      fontWeight: r.typography.fontWeight.normal,
     },
   });
+};
 
 export default WideBanner;

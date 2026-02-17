@@ -94,6 +94,20 @@ export const API_ENDPOINTS = {
 
   // MOBILE AUTH END POINTS
 
+// MOBILE AUTH END POINTS
+  
+MOBILE_AUTH:{
+  MOB_LOGIN: '/mobile/LoginPage',
+  FORGOT_PASSWORD_MOBILE: '/mobile/ForgetPassword',
+  RESET_PASSWORD: '/mobile/ResetPassword'
+},
+
+
+DASHBOARD:{ 
+  GET_PROMO_BANNERS: '/mobile/homescreen/promobanners',
+},
+
+
   MOBILE_AUTH: {
     MOB_LOGIN: '/mobile/LoginPage',
   },

@@ -20,6 +20,10 @@ interface Props {
   setConfirmPassword: (v: string) => void;
   passwordError: string;
   passwordStrength: 'weak' | 'medium' | 'strong';
+
+  // ✅ NEW (controller will pass these)
+  onSubmit: () => void;
+  isSubmitting?: boolean;
 }
 
 export default function ForgotPasswordReset({
@@ -29,9 +33,14 @@ export default function ForgotPasswordReset({
   setConfirmPassword,
   passwordError,
   passwordStrength,
+  onSubmit,
+  isSubmitting = false,
 }: Props) {
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
+
+  const isDisabled =
+    isSubmitting || !password || !confirmPassword || password !== confirmPassword;
 
   return (
     <View style={dynamicStyles.cardContainer}>
@@ -70,14 +79,10 @@ export default function ForgotPasswordReset({
         />
 
         <Button
-          title="Change Password"
-          onPress={() => {
-            alert('Password changed successfully!');
-          }}
+          title={isSubmitting ? 'Changing...' : 'Change Password'}
+          onPress={onSubmit}
           fullWidth
-          disabled={
-            !password || !confirmPassword || password !== confirmPassword
-          }
+          disabled={isDisabled}
           size="large"
           containerStyle={dynamicStyles.button}
         />

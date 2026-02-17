@@ -30,6 +30,7 @@ export default function ProfileController() {
     <ProfileView
       profile={profile}
       onGoToAppPreference={() => router.push('/apppreference')}
+      onGoToDownloadCatalog={() => router.push('/forgotpassword')}
       onGoToCompanyDetails={() => router.push('/companydetails')}
       onGoToShippingAddresses={() => router.push('/shippingaddresses')}
       onGoToMyList={() => router.push('/mylist')}

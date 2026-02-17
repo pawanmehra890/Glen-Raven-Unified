@@ -39,7 +39,7 @@ export default function CustomerCareController() {
   const [error, setError] = useState<Error | null>(null);
 
   const handleBack = () => {
-    router.replace('/profile');
+    router.back();
   };
 
   const fetchCustomerCare = async () => {

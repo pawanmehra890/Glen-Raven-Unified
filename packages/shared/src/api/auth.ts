@@ -226,30 +226,18 @@ export const mob_login_with_guest_user = async (
       API_ENDPOINTS.MOBILE_AUTH.MOB_LOGIN_WITH_GUEST_USER,
       {}
     );
-    console.log('Mobile login with guest user successful:', data);
-
-export const forgotPasswordMobile = async (
-  payload: AuthTypes.ForgotPasswordMobilePayload
-): Promise<AuthTypes.ForgotPasswordMobileResponse> => {
-  try {
-    const { data } =
-      await apiClient.post<AuthTypes.ForgotPasswordMobileResponse>(
-        API_ENDPOINTS.MOBILE_AUTH.FORGOT_PASSWORD_MOBILE,
-        payload
-      );
     return data;
-  } catch (error: any) {
-    const responseData = error.response?.data;
-    const serverMessage =
-      typeof responseData === 'object'
-        ? responseData?.message ?? responseData?.error ?? JSON.stringify(responseData)
-        : String(responseData ?? '');
-    console.error('Mobile login failed:', error.response?.status, serverMessage);
-    throw new Error(
-      serverMessage || error.message || 'Guest login failed. Please try again.'
-    );
   }
-};
+    catch (error: any) {
+  const responseData = error.response?.data;
+  const serverMessage =
+    typeof responseData === 'object'
+      ? responseData?.message ?? responseData?.error ?? JSON.stringify(responseData)
+      : String(responseData ?? '');
+  console.error('Mobile login with guest user failed:', error.response?.status, serverMessage);
+  throw new Error(serverMessage || error.message || 'Guest login failed. Please try again.');
+} } 
+
 
 /**
  * Mobile logout (authenticated user)
@@ -292,22 +280,15 @@ export const mob_logout_guest = async (
       API_ENDPOINTS.MOBILE_AUTH.MOB_LOGOUT_WITH_GUEST_USER,
       payload
     );
-    console.log('Mobile logout guest successful');
     return data ?? {};
-        ? (responseData?.message ??
-          responseData?.error ??
-          JSON.stringify(responseData))
+  } catch (error: any) {
+    const responseData = error.response?.data;
+    const serverMessage =
+      typeof responseData === 'object'
+        ? responseData?.message ?? responseData?.error ?? JSON.stringify(responseData)
         : String(responseData ?? '');
-    console.error(
-      'ForgotPasswordMobile failed:',
-      error.response?.status,
-      serverMessage
-    );
-    throw new Error(
-      serverMessage ||
-        error.message ||
-        'Forgot password failed. Please try again.'
-    );
+    console.error('Mobile logout guest failed:', error.response?.status, serverMessage);
+    throw new Error(serverMessage || error.message || 'Guest logout failed. Please try again.');
   }
 };
 
@@ -339,18 +320,6 @@ export const resetPasswordMobile = async (
         ? (responseData?.message ??
           responseData?.error ??
           JSON.stringify(responseData))
-        : String(responseData ?? '');
-
-    console.error(
-      'ResetPasswordMobile failed:',
-      error.response?.status,
-      serverMessage
-    );
-
-    throw new Error(
-      serverMessage ||
-        error.message ||
-        'Reset password failed. Please try again.'
-    );
+        : String(responseData ?? ''))
   }
 };

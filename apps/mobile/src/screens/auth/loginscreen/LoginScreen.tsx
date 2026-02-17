@@ -22,7 +22,7 @@ import {
 } from '@glen-raven/shared';
 import type { MobileLoginResponse } from '@glen-raven/shared';
 import { borderRadius, type ResponsiveTokens } from '@glen-raven/ui';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   Keyboard,
@@ -231,7 +231,7 @@ export const LoginScreen: React.FC = () => {
             />
             <Button
               icon={FaceIcon}
-              onPress={handleBiometricPress}
+              onPress={handleBiometricAuthentication}
               loading={isSubmitting}
               variant="circular"
               size="medium"

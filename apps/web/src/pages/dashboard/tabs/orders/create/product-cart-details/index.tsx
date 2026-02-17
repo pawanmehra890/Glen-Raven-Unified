@@ -320,24 +320,27 @@ const productAccordionData: AccordionItemType[] = [
 const SearchProduct = () => {
   const { activeTabId, updateTabContent } = useTabsStore();
   // All order, customer, and address data from new order store (order.ts) – persisted
-  const {
-    currentOrderId,
-    getCustomerSelect,
-    addCartItemToOrder,
-  } = useOrderDataStore();
-  const customerSelect = currentOrderId ? getCustomerSelect(currentOrderId) : undefined;
-  const customerData = customerSelect?.customer as { customerId?: string } | undefined;
-  const addressData = customerSelect?.address as {
-    shipToAddress?: {
-      addressLine1?: string;
-      addressLine2?: string;
-      city?: string;
-      state?: string;
-      zipCode?: string;
-      country?: string;
-      personInfoKey?: string;
-    };
-  } | undefined;
+  const { currentOrderId, getCustomerSelect, addCartItemToOrder } =
+    useOrderDataStore();
+  const customerSelect = currentOrderId
+    ? getCustomerSelect(currentOrderId)
+    : undefined;
+  const customerData = customerSelect?.customer as
+    | { customerId?: string }
+    | undefined;
+  const addressData = customerSelect?.address as
+    | {
+        shipToAddress?: {
+          addressLine1?: string;
+          addressLine2?: string;
+          city?: string;
+          state?: string;
+          zipCode?: string;
+          country?: string;
+          personInfoKey?: string;
+        };
+      }
+    | undefined;
   const orderHeaderKey = currentOrderId ?? '';
   const [productList, setProductList] = useState<ProductSearchItem[]>([]);
   // const [isLoadingProducts, setIsLoadingProducts] = useState(false);
@@ -573,34 +576,21 @@ const SearchProduct = () => {
           productName: item.name,
           size: item.size || item.packSize || 'Standard pack',
           colour: item.color || 'N/A',
-          currentPriceRange: `$${item.currentPrice.toFixed(2)}`,
+          currentPriceRange: {
+            from: item.currentPrice.toFixed(2),
+            to: item.currentPrice.toFixed(2),
+          },
           originalPriceRange:
             item.originalPrice > 0
-              ? Math.round((savings / item.originalPrice) * 100)
-              : 0;
-
-          return {
-            id: item.id,
-            productId: item.itemId,
-            productName: item.name,
-            size: item.size || item.packSize || 'Standard pack',
-            colour: item.color || 'N/A',
-            currentPriceRange: {
-              from: item.currentPrice.toFixed(2),
-              to: item.currentPrice.toFixed(2),
-            },
-            originalPriceRange:
-              item.originalPrice > 0
-                ? {
-                    from: item.originalPrice.toFixed(2),
-                    to: item.originalPrice.toFixed(2),
-                  }
-                : undefined,
-            saveAmount: savingsPercent > 0 ? savings.toFixed(2) : undefined,
-            savePercentage:
-              savingsPercent > 0 ? savingsPercent.toString() : undefined,
-            unitLabel: item.unitLabel || item.uom,
-          },
+              ? {
+                  from: item.originalPrice.toFixed(2),
+                  to: item.originalPrice.toFixed(2),
+                }
+              : undefined,
+          saveAmount: savingsPercent > 0 ? savings.toFixed(2) : undefined,
+          savePercentage:
+            savingsPercent > 0 ? savingsPercent.toString() : undefined,
+          unitLabel: item.unitLabel || item.uom,
         };
       });
       console.log('Products fetched:', response, products);

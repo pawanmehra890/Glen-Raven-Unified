@@ -328,10 +328,8 @@ const CartInProducts = () => {
                 <SearchCommand<ProductSearchItem>
                   items={products}
                   CardComponent={ProductSearchCommandCard}
-                  onSelect={item => {
-                    // console.log('Selected product', item);
-                    // When a product is selected, open product-cart-details
-                    // in the SAME tab (draft order), keeping the tab title.
+                  onSelect={() => {
+                    // When a product is selected, open product-cart-details in the SAME tab (draft order).
                     const tabId = activeTabId || 'product-search-cart';
                     const content = getTabContent('product-cart-details');
 

@@ -227,6 +227,19 @@ export const mob_login_with_guest_user = async (
       {}
     );
     console.log('Mobile login with guest user successful:', data);
+    return data;
+  } catch (error: any) {
+    const responseData = error.response?.data;
+    const serverMessage =
+      typeof responseData === 'object'
+        ? responseData?.message ?? responseData?.error ?? JSON.stringify(responseData)
+        : String(responseData ?? '');
+    console.error('Mobile login with guest failed:', error.response?.status, serverMessage);
+    throw new Error(
+      serverMessage || error.message || 'Guest login failed. Please try again.'
+    );
+  }
+};
 
 export const forgotPasswordMobile = async (
   payload: AuthTypes.ForgotPasswordMobilePayload
@@ -244,9 +257,9 @@ export const forgotPasswordMobile = async (
       typeof responseData === 'object'
         ? responseData?.message ?? responseData?.error ?? JSON.stringify(responseData)
         : String(responseData ?? '');
-    console.error('Mobile login failed:', error.response?.status, serverMessage);
+    console.error('ForgotPasswordMobile failed:', error.response?.status, serverMessage);
     throw new Error(
-      serverMessage || error.message || 'Guest login failed. Please try again.'
+      serverMessage || error.message || 'Forgot password failed. Please try again.'
     );
   }
 };
@@ -294,19 +307,19 @@ export const mob_logout_guest = async (
     );
     console.log('Mobile logout guest successful');
     return data ?? {};
-        ? (responseData?.message ??
-          responseData?.error ??
-          JSON.stringify(responseData))
+  } catch (error: any) {
+    const responseData = error.response?.data;
+    const serverMessage =
+      typeof responseData === 'object'
+        ? responseData?.message ?? responseData?.error ?? JSON.stringify(responseData)
         : String(responseData ?? '');
     console.error(
-      'ForgotPasswordMobile failed:',
+      'Mobile logout guest failed:',
       error.response?.status,
       serverMessage
     );
     throw new Error(
-      serverMessage ||
-        error.message ||
-        'Forgot password failed. Please try again.'
+      serverMessage || error.message || 'Guest logout failed. Please try again.'
     );
   }
 };
@@ -330,27 +343,12 @@ export const resetPasswordMobile = async (
         ? responseData?.message ?? responseData?.error ?? JSON.stringify(responseData)
         : String(responseData ?? '');
     console.error(
-      'Mobile logout guest failed:',
-      error.response?.status,
-      serverMessage
-    );
-    throw new Error(
-      serverMessage || error.message || 'Guest logout failed. Please try again.'
-        ? (responseData?.message ??
-          responseData?.error ??
-          JSON.stringify(responseData))
-        : String(responseData ?? '');
-
-    console.error(
       'ResetPasswordMobile failed:',
       error.response?.status,
       serverMessage
     );
-
     throw new Error(
-      serverMessage ||
-        error.message ||
-        'Reset password failed. Please try again.'
+      serverMessage || error.message || 'Reset password failed. Please try again.'
     );
   }
 };

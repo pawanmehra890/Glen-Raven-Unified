@@ -109,15 +109,6 @@ export const API_ENDPOINTS = {
     GET_PROMO_BANNERS: '/mobile/homescreen/promobanners',
   },
 
-
-  MOBILE_AUTH: {
-    MOB_LOGIN: '/mobile/LoginPage',
-  },
-
-  DASHBOARD: {
-    GET_PROMO_BANNERS: '/mobile/homescreen/promobanners',
-  },
-
   SAVED_SEARCHES: {
     CREATE: '/BFF/landingpage/savedsearches/create',
     GET_LIST: '/BFF/landingpage/savedsearches/getlist',

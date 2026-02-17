@@ -83,4 +83,15 @@ export interface ForgotPasswordMobileResponse {
 }
 
 
- 
+// TODO: change the resonse when we have it 
+export interface ResetPasswordMobilePayload {
+  resetPassword: string; // "true"
+  challengeAnswer: string; // "-"
+  logonId: string; // email
+  logonPassword: string; // new password
+  xcred_logonPasswordVerify: string; // confirm password
+  xcred_validationCode: string; // hardcoded for now
+}
+
+// API response shape may vary; keep flexible for integration
+export type ResetPasswordMobileResponse = Record<string, any>;

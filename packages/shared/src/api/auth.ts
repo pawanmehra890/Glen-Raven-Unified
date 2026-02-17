@@ -250,3 +250,38 @@ export const forgotPasswordMobile = async (
     );
   }
 };
+
+
+
+
+export const resetPasswordMobile = async (
+  payload: AuthTypes.ResetPasswordMobilePayload
+): Promise<AuthTypes.ResetPasswordMobileResponse> => {
+  try {
+    const { data } = await apiClient.post<AuthTypes.ResetPasswordMobileResponse>(
+      API_ENDPOINTS.MOBILE_AUTH.RESET_PASSWORD,
+      payload
+    );
+    return data;
+  } catch (error: any) {
+    const responseData = error.response?.data;
+    const serverMessage =
+      typeof responseData === 'object'
+        ? (responseData?.message ??
+          responseData?.error ??
+          JSON.stringify(responseData))
+        : String(responseData ?? '');
+
+    console.error(
+      'ResetPasswordMobile failed:',
+      error.response?.status,
+      serverMessage
+    );
+
+    throw new Error(
+      serverMessage ||
+        error.message ||
+        'Reset password failed. Please try again.'
+    );
+  }
+};

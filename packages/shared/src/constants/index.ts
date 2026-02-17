@@ -99,6 +99,7 @@ export const API_ENDPOINTS = {
 MOBILE_AUTH:{
   MOB_LOGIN: '/mobile/LoginPage',
   FORGOT_PASSWORD_MOBILE: '/mobile/ForgetPassword',
+  RESET_PASSWORD: '/mobile/ResetPassword'
 },
 
 

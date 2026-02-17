@@ -5,8 +5,10 @@ import DeliverToDetails, {
   type DeliverToDetailsData,
 } from '@/components/dashboard/customer-select/deliver-to-details';
 import FulfillMethod, {
-  type FulfillmentMethodData,
+  defaultFulfillmentMethodData,
 } from '@/components/dashboard/customer-select/fullfill-method';
+import { useTabsStore } from '@glen-raven/shared';
+import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 
 const defaultDeliverToData: DeliverToDetailsData = {
   label: 'Deliver To',
@@ -29,29 +31,15 @@ const defaultDeliverToData: DeliverToDetailsData = {
   ],
 };
 
-const defaultFulfillmentMethodData: FulfillmentMethodData = {
-  label: 'Update Fulfillment Method',
-  options: [
-    {
-      value: 'shipping',
-      title: 'Shipping',
-      description: 'Ship directly to the customer’s saved address',
-    },
-    {
-      value: 'pickup',
-      title: 'Pickup',
-      description: 'Customer will pickup from a local store',
-    },
-    {
-      value: 'dropship',
-      title: 'Request Dropship from Vendor',
-      description: 'Ship directly from vendor to customer',
-    },
-  ],
-};
-const fulfillMethodData: FulfillmentMethodData = defaultFulfillmentMethodData;
-
 const CreateOrder = () => {
+  const { activeTabId, getTabData } = useTabsStore();
+  const {
+    currentOrderId,
+    getFulfillmentMethodForOrder,
+    setFulfillmentMethodForOrder,
+  } = useOrderDataStore();
+  const orderKey = getTabData(activeTabId ?? '')?.OrderHeaderKey ?? currentOrderId ?? '';
+
   return (
     <>
       <div className="bg-splashbg min-h-screen flex flex-col">
@@ -64,7 +52,12 @@ const CreateOrder = () => {
         {/* Second row: deliver to + fulfillment method */}
         <div className="py-[9px] px-[24px] flex items-center justify-between border-b border-border">
           <DeliverToDetails data={defaultDeliverToData} defaultValue="main" />
-          <FulfillMethod data={fulfillMethodData} />
+          <FulfillMethod
+            data={defaultFulfillmentMethodData}
+            value={orderKey ? (getFulfillmentMethodForOrder(orderKey) as 'shipping' | 'pickup' | 'dropship') : undefined}
+            defaultValue="shipping"
+            onChange={v => orderKey && setFulfillmentMethodForOrder(orderKey, v)}
+          />
         </div>
 
         {/* Centered empty state */}

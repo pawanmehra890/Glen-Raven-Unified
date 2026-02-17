@@ -8,6 +8,7 @@ import {
   useBreadcrumbStore,
   useWebLogout,
 } from '@glen-raven/shared';
+import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 import Breadcrumb from '@/components/layouts/dashboard/breadcrumb';
 
 import {
@@ -24,6 +25,7 @@ const Header = () => {
   const clearEnvToken = useAuthStore(state => state.clearEnvToken);
   const clearTabs = useTabsStore(state => state.clearTabs);
   const clearBreadcrumb = useBreadcrumbStore(state => state.setBreadcrumb);
+  const clearAllOrderData = useOrderDataStore(state => state.clearAllOrderData);
   const navigate = useNavigate();
 
   const { mutate: logoutUser, isSubmitting: isLoggingOut } = useWebLogout({
@@ -32,6 +34,7 @@ const Header = () => {
       clearAuth();
       clearEnvToken();
       clearTabs();
+      clearAllOrderData();
       clearBreadcrumb([{ label: 'Home', tabId: null }]);
 
       // Navigate to login page

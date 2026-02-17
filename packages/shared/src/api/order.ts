@@ -37,8 +37,9 @@ export const createDraftOrder = async (
   // Simulate API delay for testing (50ms)
   await new Promise(resolve => setTimeout(resolve, 50));
 
-  // Dynamic IDs per draft so each Create Order gets its own cart/data
+  // Dynamic IDs per draft: use same id for OrderHeaderKey and OrderNo (Y + last 9 digits)
   const ts = Date.now();
+  const orderId = `Y${ts.toString().slice(-9)}`;
   return {
     Order: {
       CustomerPONo: '1234567890',
@@ -48,9 +49,9 @@ export const createDraftOrder = async (
       EntryType: 'Call Center',
       MaxOrderStatusDesc: 'Draft Order Created',
       OrderDate: new Date().toISOString(),
-      OrderHeaderKey: `DRAFT-${ts}`,
+      OrderHeaderKey: orderId,
       OrderName: 'Test Order',
-      OrderNo: `Y${ts.toString().slice(-9)}`,
+      OrderNo: orderId,
       SellerOrganizationCode: 'TV',
       TaxExemptFlag: 'N',
       TaxExemptionCertificate: 'Text Tax Exemption Certificate',

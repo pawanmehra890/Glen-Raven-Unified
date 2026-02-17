@@ -13,14 +13,19 @@ import {
 } from '@/src/utils/biometric';
 import { useTheme } from '@glen-raven/ui/themes';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useMobileLogin, useAuthStore } from '@glen-raven/shared';
+import {
+  useMobileLogin,
+  useAuthStore,
+  mob_login_with_guest_user,
+  fetchEnvTokens,
+  STORAGE_KEYS,
+} from '@glen-raven/shared';
 import type { MobileLoginResponse } from '@glen-raven/shared';
-import type { MobileLoginFormData } from '@glen-raven/shared';
-import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
-import React, { useCallback, useEffect, useState } from 'react';
+import { borderRadius, type ResponsiveTokens } from '@glen-raven/ui';
+import React, { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  Alert,
+  Keyboard,
   ScrollView,
   StyleSheet,
   Text,
@@ -31,10 +36,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Controller, useWatch } from 'react-hook-form';
 import { useRouter } from 'expo-router';
 
-const { fontSize, fontWeight } = typography;
-
 export const LoginScreen: React.FC = () => {
-  const { colors } = useTheme();
+  const { colors, responsive } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [biometricEnabled, setBiometricEnabled] = useState(false);
@@ -45,6 +48,9 @@ export const LoginScreen: React.FC = () => {
     });
   }, []);
 
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [guestError, setGuestError] = useState<string | null>(null);
+
   const {
     control,
     handleSubmit,
@@ -53,14 +59,12 @@ export const LoginScreen: React.FC = () => {
     setValue,
     rememberMeValue,
   } = useMobileLogin({
-    onSuccess: async (
-      response: MobileLoginResponse,
-      variables: MobileLoginFormData
-    ) => {
+    onSuccess: async (response: MobileLoginResponse) => {
+      setLoginError(null);
       console.log('Login Success:', response);
       await AsyncStorage.setItem(
-        'MOBILE_AUTH_RESPONSE',
-        JSON.stringify(response)
+        STORAGE_KEYS.MOBILE_AUTH_RESPONSE,
+        JSON.stringify(response),
       );
       useAuthStore.getState().setGuest(false);
       await AsyncStorage.setItem(
@@ -79,7 +83,7 @@ export const LoginScreen: React.FC = () => {
         error instanceof Error
           ? error.message
           : 'Login failed. Please try again.';
-
+      setLoginError(errorMessage);
       console.error('Login errorMessage:', errorMessage);
     },
   });
@@ -92,70 +96,46 @@ export const LoginScreen: React.FC = () => {
     (logonId?.trim()?.length ?? 0) > 0 &&
     (passwordFieldValue?.trim()?.length ?? 0) > 0;
 
+  const [isGuestLoading, setIsGuestLoading] = useState(false);
+
   const handleBrowseAsGuest = async () => {
-    useAuthStore.getState().setGuest(true);
-    router.replace({ pathname: '/(tabs)/home' as any });
+    Keyboard.dismiss();
+    setLoginError(null);
+    setGuestError(null);
+    try {
+      setIsGuestLoading(true);
+      await fetchEnvTokens();
+      const response = await mob_login_with_guest_user();
+      await AsyncStorage.setItem(
+        STORAGE_KEYS.MOBILE_AUTH_RESPONSE,
+        JSON.stringify(response),
+      );
+      useAuthStore.getState().setGuest(true);
+      router.replace({ pathname: '/(tabs)/home' as any });
+    } catch (error) {
+      console.error('Guest login error:', error);
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : 'Guest login failed. Please try again.';
+      setGuestError(errorMessage);
+    } finally {
+      setIsGuestLoading(false);
+    }
   };
 
   const handleForgotPassword = () => {
     router.push('/forgotpassword');
   };
 
-  const handleBiometricPress = useCallback(async () => {
-    console.log(
-      '[Login] Biometric button pressed, biometricEnabled:',
-      biometricEnabled
-    );
-    if (!biometricEnabled) {
-      console.log('[Login] Biometric not enabled — showing alert');
-      Alert.alert(
-        'Biometric authentication',
-        'Please login first to enable biometric authentication.'
-      );
-      return;
-    }
-    console.log('[Login] Running biometric authentication...');
-    const authenticated = await handleBiometricAuthentication();
-    if (!authenticated) {
-      console.log('[Login] Biometric authentication failed or cancelled');
-      return;
-    }
-    console.log('[Login] Biometric success — loading saved credentials');
-    const raw = await AsyncStorage.getItem(BIOMETRIC_CREDENTIALS_KEY);
-    if (!raw) {
-      console.log('[Login] No saved credentials found');
-      Alert.alert(
-        'Biometric login',
-        'Saved credentials not found. Please sign in with username and password.'
-      );
-      return;
-    }
-    let credentials: BiometricStoredCredentials;
-    try {
-      credentials = JSON.parse(raw) as BiometricStoredCredentials;
-    } catch {
-      console.log('[Login] Saved credentials invalid JSON');
-      Alert.alert(
-        'Biometric login',
-        'Saved credentials are invalid. Please sign in with username and password.'
-      );
-      return;
-    }
-    if (!credentials.logonId || !credentials.logonPassword) {
-      console.log('[Login] Saved credentials incomplete');
-      Alert.alert(
-        'Biometric login',
-        'Saved credentials are incomplete. Please sign in with username and password.'
-      );
-      return;
-    }
-    console.log('[Login] Filling form and submitting login');
-    setValue('logonId', credentials.logonId);
-    setValue('logonPassword', credentials.logonPassword);
+  const onContinuePress = () => {
+    Keyboard.dismiss();
+    setLoginError(null);
+    setGuestError(null);
     handleSubmit();
-  }, [biometricEnabled, setValue, handleSubmit]);
+  };
 
-  const dynamicStyles = styles(colors);
+  const dynamicStyles = styles(colors, responsive);
 
   return (
     <SafeAreaView style={dynamicStyles.safeArea}>
@@ -164,7 +144,7 @@ export const LoginScreen: React.FC = () => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           dynamicStyles.contentContainer,
-          { paddingTop: Math.max(insets.top, 16) },
+          { paddingTop: Math.max(insets.top, responsive.padding.lg) },
         ]}
       >
         <View style={dynamicStyles.id_passwordcontainer}>
@@ -230,10 +210,18 @@ export const LoginScreen: React.FC = () => {
             />
           </View>
 
+          {(loginError || guestError) ? (
+            <View style={dynamicStyles.errorBanner}>
+              <Text style={dynamicStyles.errorBannerText}>
+                {loginError || guestError}
+              </Text>
+            </View>
+          ) : null}
+
           <View style={dynamicStyles.continueButtonContainer}>
             <Button
               title="Continue"
-              onPress={handleSubmit}
+              onPress={onContinuePress}
               loading={isSubmitting}
               disabled={!isFormValid}
               fullWidth
@@ -271,6 +259,8 @@ export const LoginScreen: React.FC = () => {
           <Button
             title="Browse as a Guest"
             onPress={handleBrowseAsGuest}
+            loading={isGuestLoading}
+            disabled={isGuestLoading}
             variant="secondary"
             fullWidth
             size="large"
@@ -280,20 +270,28 @@ export const LoginScreen: React.FC = () => {
 
         <View style={dynamicStyles.termsContainer}>
           <Text style={dynamicStyles.termsText}>
-            By clicking the "Continue", i have read and agree with the
+            By clicking the "Continue", I have read and agree with the
           </Text>
+          <View style={{flexDirection: 'row', justifyContent: 'center'}}>
           <TouchableOpacity>
             <Text style={dynamicStyles.termsLink}>
-              Terms sheet, Privacy Policy
+              Terms sheet,
             </Text>
           </TouchableOpacity>
+          <TouchableOpacity>
+            <Text style={dynamicStyles.termsLink}>
+               Privacy Policy
+            </Text>
+          </TouchableOpacity>
+          </View>
+          
         </View>
       </ScrollView>
     </SafeAreaView>
   );
 };
 
-const styles = (colors: any) =>
+const styles = (colors: any, r: ResponsiveTokens) =>
   StyleSheet.create({
     safeArea: {
       flex: 1,
@@ -304,14 +302,14 @@ const styles = (colors: any) =>
       backgroundColor: colors['app-bg'],
     },
     contentContainer: {
-      paddingHorizontal: padding.xl,
-      paddingBottom: padding.full,
+      paddingHorizontal: r.padding.xl,
+      paddingBottom: r.padding.full,
     },
     id_passwordcontainer: {
-      marginTop: margin.xl,
-      paddingHorizontal: padding.xl,
-      paddingTop: padding.full,
-      marginBottom: margin.full,
+      marginTop: r.margin.xl,
+      paddingHorizontal: r.padding.xl,
+      paddingTop: r.padding.full,
+      marginBottom: r.margin.full,
       borderColor: colors['app-input-border'],
       borderRadius: borderRadius['2xl'],
       backgroundColor: colors['app-bg'],
@@ -325,103 +323,108 @@ const styles = (colors: any) =>
       alignItems: 'center',
     },
     logo: {
-      width: 140,
-      height: 100,
+      width: Math.round(140 * r.scaleFactor),
+      height: Math.round(100 * r.scaleFactor),
     },
     headingContainer: {
       marginTop: '10%',
       marginBottom: '10%',
     },
     title: {
-      fontSize: fontSize['2xl'],
-      fontWeight: fontWeight.bold,
+      fontSize: r.typography.fontSize['2xl'],
+      fontWeight: r.typography.fontWeight.bold,
       color: colors['app-login-title'],
-      marginBottom: 12,
+      marginBottom: r.padding.md,
       textAlign: 'center',
     },
     subtitle: {
-      fontSize: fontSize.base,
+      fontSize: r.typography.fontSize.base,
       color: colors['app-login-subtitle'],
       textAlign: 'center',
     },
     requiredLabel: {
-      fontSize: fontSize.xs,
+      fontSize: r.typography.fontSize.xs,
       color: colors['app-input-border-error'],
       marginBottom: 4,
-      fontWeight: fontWeight.bold,
+      fontWeight: r.typography.fontWeight.bold,
     },
     inputContainer: {
-      marginBottom: 16,
+      marginBottom: r.padding.lg,
     },
     passwordContainer: {
-      marginBottom: 16,
+      marginBottom: r.padding.lg,
       shadowColor: '#000',
-      // shadowOffset: {
-      //   width: 0,
-      //   height: 2,
-      // },
-      // shadowOpacity: 0.12,
-      // shadowRadius: 6,
-      // elevation: 4,
     },
     optionsContainer: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      marginBottom: 20,
+      marginBottom: r.padding.xl,
     },
     forgotPasswordText: {
-      fontSize: fontSize.sm,
+      fontSize: r.typography.fontSize.sm,
       color: colors.primary,
-      fontWeight: fontWeight.semibold,
+      fontWeight: r.typography.fontWeight.semibold,
       textDecorationLine: 'underline',
+    },
+    errorBanner: {
+      backgroundColor: colors['app-input-bg-error'] || '#FEE2E2',
+      paddingVertical: r.padding.sm,
+      paddingHorizontal: r.padding.md,
+      borderRadius: borderRadius.md,
+      marginBottom: r.padding.md,
+    },
+    errorBannerText: {
+      fontSize: r.typography.fontSize.sm,
+      color: colors['app-input-border-error'] || '#B91C1C',
+      textAlign: 'center',
     },
     continueButtonContainer: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      marginBottom: 24,
-      gap: 12,
+      marginBottom: r.padding['2xl'],
+      gap: r.padding.md,
     },
     continueButton: {
       flex: 1,
     },
     circularButton: {
-      width: 45,
-      height: 45,
+      width: Math.round(45 * r.scaleFactor),
+      height: Math.round(45 * r.scaleFactor),
     },
     signUpContainer: {
       width: '100%',
       alignItems: 'center',
-      marginBottom: 12,
+      marginBottom: r.padding.md,
       flexDirection: 'row',
       justifyContent: 'center',
     },
     signUpText: {
-      fontSize: fontSize.sm,
+      fontSize: r.typography.fontSize.sm,
       color: colors.accountyet,
-      paddingHorizontal: padding.sm,
+      paddingHorizontal: r.padding.sm,
     },
     becomeCustomerButton: {
-      marginBottom: 12,
+      marginBottom: r.padding.md,
       width: '100%',
     },
     guestButton: {
-      marginBottom: 28,
+      marginBottom: r.padding['3xl'],
       width: '100%',
     },
     termsContainer: {
       alignItems: 'center',
-      marginTop: 8,
+      marginTop: r.padding.sm,
     },
     termsText: {
-      fontSize: fontSize.sm,
+      fontSize: r.typography.fontSize.sm,
       color: colors['term-Condition-txt-Color'],
     },
     termsLink: {
-      fontSize: fontSize.xs,
+      fontSize: r.typography.fontSize.xs,
       color: colors['term-Condition-txt-Color'],
-      fontWeight: fontWeight.semibold,
+      fontWeight: r.typography.fontWeight.semibold,
       textDecorationLine: 'underline',
     },
     line: {
@@ -433,10 +436,10 @@ const styles = (colors: any) =>
       borderRadius: borderRadius.full,
     },
     bottomBtns: {
-      marginTop: margin.sm,
-      paddingHorizontal: padding.xl,
-      paddingTop: padding.full,
-      marginBottom: margin.full,
+      marginTop: r.margin.sm,
+      paddingHorizontal: r.padding.xl,
+      paddingTop: r.padding.full,
+      marginBottom: r.margin.full,
       borderColor: colors['app-input-border'],
       borderRadius: borderRadius['2xl'],
       backgroundColor: colors['app-bg'],

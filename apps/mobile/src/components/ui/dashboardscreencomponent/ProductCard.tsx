@@ -1,10 +1,11 @@
 import { AsslistIcon } from '@/assets/icons';
-import { useTheme } from '@glen-raven/ui/themes';
+import { useTheme, useIconSize, useResponsive } from '@glen-raven/ui/themes';
 import { Image } from 'expo-image';
-import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
+import { borderRadius } from '@glen-raven/ui';
 import { useAuthStore } from '@glen-raven/shared';
 import React, { useState } from 'react';
 import {
+  PixelRatio,
   Platform,
   Pressable,
   StyleSheet,
@@ -16,8 +17,11 @@ import { useRouter } from 'expo-router';
 
 import BottomSheet from '../BottomSheet';
 import MyListView from '../MyListView';
+import type { ResponsiveTokens } from '@glen-raven/ui';
 
-const { fontSize, fontWeight } = typography;
+function rs(value: number, scale: number): number {
+  return PixelRatio.roundToNearestPixel(value * scale);
+}
 
 interface ProductCardProps {
   id: string;
@@ -47,12 +51,11 @@ const ProductCard: React.FC<ProductCardProps> = ({
   handleAddToMyList,
   onPress,
 }) => {
-  const router = useRouter();
-  const { colors } = useTheme();
+  const { colors, responsive } = useTheme();
   const { isGuest } = useAuthStore();
-  const dynamicStyles = styles(colors);
-
-  // logic section
+  const { isTablet } = useResponsive();
+  const iconSize = useIconSize('md');
+  const dynamicStyles = styles(colors, responsive, isTablet);
   const [isAddressSheetOpen, setIsAddressSheetOpen] = useState(false);
 
   const onCloseAddressSheet = () => {
@@ -85,9 +88,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
     <View
       style={[
         dynamicStyles.container,
-        flag
-          ? { width: Platform.OS === 'ios' ? '9%' : '12%' }
-          : { width: '100%' },
+        flag ? dynamicStyles.containerHorizontal : dynamicStyles.containerGrid,
       ]}
     >
       {/* Card pressable area */}
@@ -146,14 +147,51 @@ const ProductCard: React.FC<ProductCardProps> = ({
             style={dynamicStyles.addToCartButton}
             activeOpacity={0.85}
           >
-            <Text style={dynamicStyles.addToCartText}>
-              {isGuest ? 'Login for Price' : 'ADD TO CART +'}
-            </Text>
+            <AsslistIcon width={iconSize} height={iconSize} />
           </TouchableOpacity>
         </View>
       </Pressable>
 
-      {/* BottomSheet should NOT be inside the Pressable */}
+      <View style={dynamicStyles.infoContainer}>
+        <View style={dynamicStyles.infoContent}>
+          <Text style={dynamicStyles.productId}>{id}</Text>
+          <Text
+            style={dynamicStyles.productTitle}
+            numberOfLines={3}
+            ellipsizeMode="tail"
+          >
+            {title}
+          </Text>
+          <View style={dynamicStyles.priceContainer}>
+            <Text
+              style={dynamicStyles.productPrice}
+              numberOfLines={2}
+              ellipsizeMode="tail"
+            >
+              {price} <Text style={dynamicStyles.uomText}>/yard</Text>
+            </Text>
+            <View style={{ height: rs(10, responsive.scaleFactor) }}>
+              {offer ? (
+                <Text
+                  style={dynamicStyles.offerText}
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                >
+                  {offer} <Text style={dynamicStyles.pricecut}>$12,340</Text>
+                </Text>
+              ) : null}
+            </View>
+          </View>
+        </View>
+        <TouchableOpacity
+          onPress={onPress}
+          style={dynamicStyles.addToCartButton}
+        >
+          <Text style={dynamicStyles.addToCartText} numberOfLines={1}>
+            {isGuest ? 'Login for Price' : 'ADD TO CART +'}
+          </Text>
+        </TouchableOpacity>
+      </View>
       <BottomSheet
         visible={isAddressSheetOpen}
         onClose={onCloseAddressSheet}
@@ -174,28 +212,39 @@ const ProductCard: React.FC<ProductCardProps> = ({
   );
 };
 
-const styles = (colors: any) =>
-  StyleSheet.create({
+const styles = (colors: any, r: ResponsiveTokens, isTablet?: boolean) => {
+  const scale = r.scaleFactor;
+  const imageHeight = isTablet ? rs(200, scale) : rs(150, scale);
+  const cardHeight = isTablet ? rs(420, scale) : rs(350, scale);
+  return StyleSheet.create({
     container: {
       backgroundColor: colors['app-bg'],
-      borderRadius: borderRadius.xxl,
-      marginRight: margin.md,
+      borderRadius: rs(20, scale),
+      marginRight: r.margin.md,
       overflow: 'hidden',
       borderWidth: 1,
       borderColor: '#F0F2F5',
-      padding: padding.sm,
-      marginBottom: margin.md,
-      // minHeight: 320
+      padding: r.padding.sm,
+      marginBottom: r.margin.md,
+    },
+    containerHorizontal: {
+      width: '48%',
+      minWidth: rs(160, scale),
+      maxWidth: rs(280, scale),
+    },
+    containerGrid: {
+      width: '100%',
+      height: cardHeight,
     },
     pressed: {
       opacity: 0.92,
     },
     imageContainer: {
-      height: 150,
+      height: imageHeight,
       width: '100%',
       position: 'relative',
       backgroundColor: '#F0F2F5',
-      borderRadius: borderRadius.xxl,
+      borderRadius: rs(20, scale),
       overflow: 'hidden',
     },
     image: {
@@ -204,26 +253,26 @@ const styles = (colors: any) =>
     },
     plusBadge: {
       position: 'absolute',
-      top: 20,
+      top: r.padding.xl,
       left: 0,
       backgroundColor: colors['trivantage-bg'],
-      paddingHorizontal: padding.md,
-      paddingVertical: padding.xs,
+      paddingHorizontal: r.padding.md,
+      paddingVertical: r.padding.xs,
       borderTopRightRadius: borderRadius.md,
       borderBottomRightRadius: borderRadius.md,
     },
     plusBadgeText: {
       color: colors['app-bg'],
-      fontSize: fontSize.xs,
-      fontWeight: fontWeight.bold,
+      fontSize: r.typography.fontSize.xs,
+      fontWeight: r.typography.fontWeight.bold,
     },
     newArrivalBadge: {
       position: 'absolute',
-      top: 20,
+      top: r.padding.xl,
       left: 0,
       backgroundColor: colors['new-arrival-bg'],
-      paddingHorizontal: padding.md,
-      paddingVertical: padding.xs,
+      paddingHorizontal: r.padding.md,
+      paddingVertical: r.padding.xs,
       borderTopRightRadius: borderRadius.md,
       borderBottomRightRadius: borderRadius.md,
     },
@@ -233,59 +282,64 @@ const styles = (colors: any) =>
       right: 0,
       flexDirection: 'row',
       backgroundColor: colors['app-bg'],
-      borderTopLeftRadius: borderRadius.xl,
-      padding: padding.xs,
-      paddingHorizontal: padding.sm,
-      paddingVertical: padding.sm,
-      shadowColor: colors['app-bg'],
+      borderTopLeftRadius: rs(16, scale),
+      padding: r.padding.xs,
+      paddingHorizontal: r.padding.sm,
+      paddingVertical: r.padding.sm,
+      shadowColor: '#000',
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.1,
-      shadowRadius: 4,
+      shadowRadius: rs(4, scale),
       elevation: 3,
     },
     overlayButton: {
-      width: 30,
-      height: 30,
+      width: rs(30, scale),
+      height: rs(30, scale),
       borderRadius: borderRadius.md,
       justifyContent: 'center',
       alignItems: 'center',
       backgroundColor: '#E5E7EB',
-      marginLeft: margin.xs,
-      marginRight: margin.xs,
+      marginLeft: r.margin.xs,
+      marginRight: r.margin.xs,
     },
     infoContainer: {
       width: '100%',
-      paddingVertical: padding.md,
-      paddingHorizontal: padding.md,
+      flex: 1,
+      paddingVertical: r.padding.md,
+      paddingHorizontal: r.padding.md,
+      justifyContent: 'space-between',
+    },
+    infoContent: {
+      flex: 1,
     },
     productId: {
-      fontSize: fontSize.sm,
-      fontWeight: fontWeight.semibold,
+      fontSize: isTablet ? r.typography.fontSize.base : r.typography.fontSize.sm,
+      fontWeight: r.typography.fontWeight.semibold,
       color: colors['app-button-primary-dark'],
     },
     productTitle: {
       width: '100%',
-      fontSize: fontSize.sm,
+      fontSize: isTablet ? r.typography.fontSize.base : r.typography.fontSize.sm,
       color: colors['app-button-primary-dark'],
-      fontWeight: fontWeight.semibold,
-      marginBottom: margin.sm,
+      fontWeight: r.typography.fontWeight.semibold,
+      marginBottom: r.margin.sm,
     },
     priceContainer: {
-      marginBottom: margin.md,
+      marginBottom: r.margin.md,
     },
     productPrice: {
-      fontSize: fontSize.sm,
-      fontWeight: fontWeight.bold,
+      fontSize: isTablet ? r.typography.fontSize.base : r.typography.fontSize.sm,
+      fontWeight: r.typography.fontWeight.bold,
       color: '#000',
     },
     uomText: {
-      fontSize: fontSize.xs,
-      fontWeight: fontWeight.normal,
+      fontSize: r.typography.fontSize.xs,
+      fontWeight: r.typography.fontWeight.normal,
       color: colors['text-muted'] || '#666',
     },
     addToCartButton: {
       backgroundColor: colors['app-button-primary-dark'],
-      height: 35,
+      height: isTablet ? rs(42, scale) : rs(35, scale),
       borderRadius: borderRadius.lg,
       justifyContent: 'center',
       alignItems: 'center',
@@ -293,22 +347,23 @@ const styles = (colors: any) =>
     },
     addToCartText: {
       color: colors['app-bg'],
-      fontSize: fontSize.sm,
-      fontWeight: fontWeight.semibold,
+      fontSize: isTablet ? r.typography.fontSize.base : r.typography.fontSize.sm,
+      fontWeight: r.typography.fontWeight.semibold,
     },
     offerText: {
-      fontSize: fontSize.xs,
-      fontWeight: fontWeight.bold,
+      fontSize: isTablet ? r.typography.fontSize.sm : r.typography.fontSize.xs,
+      fontWeight: r.typography.fontWeight.bold,
       color: colors['new-arrival-bg'],
-      marginRight: margin.xs,
-      height: 20,
+      marginRight: r.margin.xs,
+      height: rs(20, scale),
     },
     pricecut: {
-      fontSize: fontSize.sm,
-      fontWeight: fontWeight.normal,
+      fontSize: r.typography.fontSize.sm,
+      fontWeight: r.typography.fontWeight.normal,
       color: colors['text-muted'] || '#666',
       textDecorationLine: 'line-through',
     },
   });
+};
 
 export default ProductCard;

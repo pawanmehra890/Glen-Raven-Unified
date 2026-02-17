@@ -1,5 +1,5 @@
 import { Header } from '@/src/components/ui/Header';
-import { typography, margin, padding, useTheme } from '@glen-raven/ui/themes';
+import { useTheme, useResponsive } from '@glen-raven/ui/themes';
 import { Filter } from '@/assets/icons';
 import {
   View,
@@ -8,14 +8,17 @@ import {
   TouchableOpacity,
   FlatList,
   Image,
-  Dimensions,
   ScrollView,
+  PixelRatio,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ProductCard from '@/src/components/ui/dashboardscreencomponent/ProductCard';
-const { width } = Dimensions.get('window');
+
+function rs(value: number, scale: number): number {
+  return PixelRatio.roundToNearestPixel(value * scale);
+}
 
 interface CategoryItem {
   title: string;
@@ -27,15 +30,16 @@ interface Props {
   onPressItem?: (item: CategoryItem) => void;
 }
 
-const { fontSize, fontWeight, lineHeight } = typography;
-const ITEM_SIZE = 65;
-const SPACING = 16;
-
 export default function MaterialProductScreen() {
   const item = useLocalSearchParams();
   const router = useRouter();
-  const { colors } = useTheme();
-  const dynamicStyles = styles(colors);
+  const { colors, responsive } = useTheme();
+  const { isTablet, suggestedColumns } = useResponsive();
+  const scale = responsive?.scaleFactor ?? 1;
+  const itemSize = isTablet ? rs(90, scale) : 65;
+  const spacing = isTablet ? rs(20, scale) : 16;
+  const gridItemWidthPercent = 100 / suggestedColumns;
+  const dynamicStyles = styles(colors, responsive, { itemSize, spacing });
   const categories = [
     {
       title: `${item.title} Fabric`,
@@ -112,15 +116,15 @@ export default function MaterialProductScreen() {
     },
   ];
 
-  const renderItem = ({ item }: { item: CategoryItem }) => (
+  const renderItem = ({ item: catItem }: { item: CategoryItem }) => (
     <TouchableOpacity
       style={dynamicStyles.itemContainer}
       activeOpacity={0.8}
-      //   onPress={() => onPressItem?.(item)}
+      //   onPress={() => onPressItem?.(catItem)}
     >
-      <Image source={item.image} style={dynamicStyles.image} />
+      <Image source={catItem.image} style={dynamicStyles.image} />
       <Text style={dynamicStyles.title} numberOfLines={2}>
-        {item.title}
+        {catItem.title}
       </Text>
     </TouchableOpacity>
   );
@@ -145,9 +149,9 @@ export default function MaterialProductScreen() {
             keyExtractor={(_, index) => index.toString()}
             renderItem={renderItem}
             contentContainerStyle={dynamicStyles.listContent}
-            snapToInterval={ITEM_SIZE + SPACING}
+            snapToInterval={itemSize + spacing}
             decelerationRate="fast"
-            style={{ marginRight: margin.xl }}
+            style={{ marginRight: responsive?.margin?.xl ?? 20 }}
           />
           <View style={dynamicStyles.shopbytext}>
             <Text style={dynamicStyles.sectionTitle}>Shop {item.title}</Text>
@@ -156,9 +160,15 @@ export default function MaterialProductScreen() {
           {/* <View></View> */}
 
           <View style={dynamicStyles.recommendedGrid}>
-            {recommendedData.map((item, index) => (
-              <View key={index} style={dynamicStyles.gridItem}>
-                <ProductCard {...item} flag={false} />
+            {recommendedData.map((recItem, index) => (
+              <View
+                key={index}
+                style={[
+                  dynamicStyles.gridItem,
+                  { width: `${gridItemWidthPercent}%` },
+                ]}
+              >
+                <ProductCard {...recItem} flag={false} />
               </View>
             ))}
           </View>
@@ -169,74 +179,77 @@ export default function MaterialProductScreen() {
   );
 }
 
-const styles = (colors: any) =>
-  StyleSheet.create({
+const styles = (
+  colors: any,
+  r: any,
+  dims?: { itemSize: number; spacing: number }
+) => {
+  const itemSize = dims?.itemSize ?? 65;
+  const spacing = dims?.spacing ?? 16;
+  return StyleSheet.create({
     safeArea: {
       flex: 1,
       backgroundColor: colors['app-bg'],
-      marginBottom: margin.xl,
+      marginBottom: r?.margin?.xl ?? 24,
     },
     container: {
       flex: 1,
       backgroundColor: colors.background,
     },
     header: {
-      fontSize: fontSize.xl,
-      fontWeight: fontWeight.medium,
+      fontSize: r?.typography?.fontSize?.['2xl'] ?? 20,
+      fontWeight: r?.typography?.fontWeight?.medium ?? '500',
       textAlign: 'center',
-      marginBottom: margin.lg,
-      marginTop: margin.lg,
+      marginBottom: r?.margin?.lg ?? 16,
+      marginTop: r?.margin?.lg ?? 16,
     },
     sectionTitle: {
-      fontSize: fontSize.lg,
-      fontWeight: fontWeight.medium,
-      marginBottom: margin.lg,
-      marginTop: margin['2xl'],
-      // marginHorizontal: margin.xl,
+      fontSize: r?.typography?.fontSize?.lg ?? 18,
+      fontWeight: r?.typography?.fontWeight?.medium ?? '500',
+      marginBottom: r?.margin?.lg ?? 16,
+      marginTop: r?.margin?.['2xl'] ?? 24,
     },
     productsHeaderRow: {
-      paddingLeft: padding.xl,
+      paddingLeft: r?.padding?.xl ?? 20,
     },
     shopbytext: {
       flexDirection: 'row',
       justifyContent: 'space-between',
-      marginRight: margin.xl,
+      marginRight: r?.margin?.xl ?? 20,
       alignItems: 'center',
     },
     recommendedGrid: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      paddingRight: padding.md,
+      paddingRight: r?.padding?.md ?? 12,
+      paddingHorizontal: r?.padding?.xs ?? 4,
       justifyContent: 'space-between',
-      // marginTop: margin.xl,
     },
     gridItem: {
-      width: '50%',
+      paddingHorizontal: r?.padding?.xs ?? 4,
     },
-
     wrapper: {
       marginTop: 16,
     },
-    listContent: {
-      // paddingHorizontal: 16,
-    },
+    listContent: {},
     itemContainer: {
-      width: ITEM_SIZE,
+      width: itemSize,
       alignItems: 'center',
-      marginRight: SPACING,
+      marginRight: spacing,
     },
     image: {
-      width: ITEM_SIZE,
-      height: ITEM_SIZE,
-      borderRadius: ITEM_SIZE / 2, // makes it circular
+      width: itemSize,
+      height: itemSize,
+      borderRadius: itemSize / 2,
       resizeMode: 'cover',
       backgroundColor: '#eee',
     },
     title: {
       marginTop: 8,
-      fontSize: fontSize.sm,
+      fontSize: r?.typography?.fontSize?.base ?? 16,
       textAlign: 'center',
-      color: '#0B1C48', // dark navy like in UI
-      fontWeight: fontWeight.medium,
+      color: '#0B1C48',
+      fontWeight: r?.typography?.fontWeight?.medium ?? '500',
     },
   });
+};

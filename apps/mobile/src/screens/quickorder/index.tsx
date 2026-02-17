@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 
 import QuickOrderView from './QuickOrderView';
+import { useAuthStore } from '@glen-raven/shared';
 
 export type QuickOrderRow = {
   id: string;
@@ -51,6 +52,7 @@ const normalizeDigitsToAscii = (input: string) => {
 
 export default function QuickOrderScreen() {
   const router = useRouter();
+  const { isGuest } = useAuthStore();
   const [rows, setRows] = useState<QuickOrderRow[]>([]);
 
   const catalog: Record<string, QuickOrderProduct> = useMemo(() => {
@@ -138,6 +140,10 @@ export default function QuickOrderScreen() {
   }, [validRowsForAction, rows]);
 
   const onAddToCart = useCallback(() => {
+    if (isGuest) {
+      router.push('/login');
+      return;
+    }
     if (!validRowsForAction.length) {
       console.log(
         '[QuickOrder] No valid items for cart. Need 6-digit Item # + Quantity > 0.'

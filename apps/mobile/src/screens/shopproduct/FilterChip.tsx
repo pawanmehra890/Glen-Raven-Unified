@@ -8,8 +8,8 @@ type Props = {
 };
 
 const FilterChip: React.FC<Props> = ({ label, active }) => {
-  const { colors } = useTheme();
-  const dynamicStyles = styles(colors);
+  const { colors, responsive } = useTheme();
+  const dynamicStyles = styles(colors, responsive);
   return (
     <TouchableOpacity
       style={[dynamicStyles.chip, active && dynamicStyles.activeChip]}
@@ -28,21 +28,21 @@ const FilterChip: React.FC<Props> = ({ label, active }) => {
 
 export default FilterChip;
 
-const styles = (colors: any) =>
+const styles = (colors: any, r: any) =>
   StyleSheet.create({
     chip: {
-      paddingHorizontal: 14,
-      paddingVertical: 8,
+      paddingHorizontal: r?.padding?.md ?? 14,
+      paddingVertical: r?.padding?.sm ?? 8,
       borderRadius: 10,
       backgroundColor: colors['app-secondary'],
-      marginRight: 8,
+      marginRight: r?.margin?.sm ?? 8,
     },
     activeChip: {
       backgroundColor: colors['app-button-primary-dark'],
     },
     text: {
-      fontSize: 13,
-      fontWeight: '500',
+      fontSize: r?.typography?.fontSize?.sm ?? 14,
+      fontWeight: r?.typography?.fontWeight?.medium ?? '500',
       color: colors.foreground,
     },
     activeText: {

@@ -1,7 +1,7 @@
 import { useTheme } from '@glen-raven/ui/themes';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import React, { useState } from 'react';
-import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
+import { borderRadius } from '@glen-raven/ui';
 import {
   TextInput as RNTextInput,
   StyleSheet,
@@ -11,6 +11,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import type { ResponsiveTokens } from '@glen-raven/ui';
 
 export type TextInputAppearance = 'default' | 'filled' | 'underlined';
 
@@ -39,8 +40,6 @@ export interface TextInputProps {
   borderRadius?: number;
 }
 
-const { fontSize } = typography;
-
 const FILLED_BACKGROUND = '#F2F3F7';
 
 export const TextInput: React.FC<TextInputProps> = ({
@@ -62,9 +61,13 @@ export const TextInput: React.FC<TextInputProps> = ({
   backgroundColor,
   borderRadius,
 }) => {
-  const { colors } = useTheme();
+  const { colors, responsive } = useTheme();
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
+  const dynamicStyles = styles(colors, responsive);
+  const scale = responsive.scaleFactor;
+  const eyeIconSize = Math.round(16 * scale);
+  const errorIconSize = Math.round(12 * scale);
 
   const handleFocus = () => {
     setIsFocused(true);
@@ -105,8 +108,6 @@ export const TextInput: React.FC<TextInputProps> = ({
   const getBorderBottomWidth = () => (isUnderlined ? 1 : 0);
   const getBorderLeftWidth = () => (isUnderlined ? 1 : 0);
   const getBorderRightWidth = () => (isUnderlined ? 1 : 0);
-
-  const dynamicStyles = styles(colors);
 
   return (
     <View style={containerStyle}>
@@ -151,7 +152,7 @@ export const TextInput: React.FC<TextInputProps> = ({
           >
             <FontAwesome
               name={isPasswordVisible ? 'eye' : 'eye-slash'}
-              size={16}
+              size={eyeIconSize}
               color={eyeIconColor ?? colors['app-input-placeholder']}
             />
           </TouchableOpacity>
@@ -161,7 +162,7 @@ export const TextInput: React.FC<TextInputProps> = ({
         <View style={dynamicStyles.errorContainer}>
           <FontAwesome
             name="exclamation-circle"
-            size={12}
+            size={errorIconSize}
             color={colors['app-input-border-error']}
           />
           <Text style={dynamicStyles.errorText}>{error}</Text>
@@ -171,41 +172,43 @@ export const TextInput: React.FC<TextInputProps> = ({
   );
 };
 
-const styles = (colors: any) =>
-  StyleSheet.create({
+const styles = (colors: any, r: ResponsiveTokens) => {
+  const scale = r.scaleFactor;
+  return StyleSheet.create({
     container: {
       flexDirection: 'row',
       alignItems: 'center',
-      borderRadius: borderRadius.xl,
-      paddingHorizontal: padding.xl,
-      height: 50,
+      borderRadius: Math.round(16 * scale),
+      paddingHorizontal: r.padding.xl,
+      height: Math.round(50 * scale),
       borderWidth: 1,
     },
     icon: {
-      marginRight: margin.md,
+      marginRight: r.margin.md,
     },
     input: {
       flex: 1,
-      fontSize: fontSize.lg,
+      fontSize: r.typography.fontSize.lg,
       color: colors['app-input-text'],
       fontFamily: 'System',
     },
     eyeIcon: {
-      padding: padding.sm,
-      marginRight: -8,
+      padding: r.padding.sm,
+      marginRight: Math.round(-8 * scale),
     },
     errorContainer: {
       flexDirection: 'row',
       alignItems: 'center',
-      marginTop: margin.xs,
-      paddingHorizontal: padding.xs,
+      marginTop: r.margin.xs,
+      paddingHorizontal: r.padding.xs,
     },
     errorText: {
       color: colors['app-input-border-error'],
-      fontSize: fontSize.sm,
-      marginLeft: margin.sm,
-      marginTop: margin.xs,
+      fontSize: r.typography.fontSize.sm,
+      marginLeft: r.margin.sm,
+      marginTop: r.margin.xs,
     },
   });
+};
 
 export default TextInput;

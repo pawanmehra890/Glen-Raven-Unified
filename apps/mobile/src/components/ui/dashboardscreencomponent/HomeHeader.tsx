@@ -1,24 +1,30 @@
 import { ChatBox } from '@/assets/icons';
-import { useTheme } from '@glen-raven/ui/themes';
+import { useTheme, useIconSize } from '@glen-raven/ui/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
+import { borderRadius } from '@glen-raven/ui';
 import {
+  PixelRatio,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import type { ResponsiveTokens } from '@glen-raven/ui';
 
-const { fontSize, fontWeight } = typography;
+function rs(value: number, scale: number): number {
+  return PixelRatio.roundToNearestPixel(value * scale);
+}
+
 interface HomeHeaderProps {
   searchbtn: () => void;
 }
 
 const HomeHeader = ({ searchbtn }: HomeHeaderProps) => {
-  const { colors } = useTheme();
-  const dynamicStyles = styles(colors);
+  const { colors, responsive } = useTheme();
+  const searchIconSize = useIconSize('md');
+  const dynamicStyles = styles(colors, responsive);
   return (
     <View style={dynamicStyles.container}>
       <View style={dynamicStyles.topRow}>
@@ -43,7 +49,7 @@ const HomeHeader = ({ searchbtn }: HomeHeaderProps) => {
         >
           <Ionicons
             name="search-outline"
-            size={20}
+            size={searchIconSize}
             color={colors['app-button-text-dark']}
             style={dynamicStyles.searchIcon}
           />
@@ -55,89 +61,91 @@ const HomeHeader = ({ searchbtn }: HomeHeaderProps) => {
           />
         </TouchableOpacity>
         <TouchableOpacity style={dynamicStyles.filterButton}>
-          <ChatBox />
+          <ChatBox width={searchIconSize} height={searchIconSize} />
         </TouchableOpacity>
       </View>
     </View>
   );
 };
 
-const styles = (colors: any) =>
-  StyleSheet.create({
+const styles = (colors: any, r: ResponsiveTokens) => {
+  const scale = r.scaleFactor;
+  return StyleSheet.create({
     container: {
-      marginHorizontal: margin.md,
-      paddingTop: padding.md,
-      paddingHorizontal: padding.md,
-      marginBottom: margin.sm,
+      marginHorizontal: r.margin.md,
+      paddingTop: r.padding.md,
+      paddingHorizontal: r.padding.md,
+      marginBottom: r.margin.sm,
     },
     topRow: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      marginBottom: margin.xl,
+      marginBottom: r.margin.xl,
     },
     locationContainer: {
       flexDirection: 'column',
     },
     deliverToText: {
-      fontSize: fontSize.sm,
+      fontSize: r.typography.fontSize.sm,
       color: colors['app-primary'],
     },
     locationText: {
-      fontSize: fontSize.sm,
-      fontWeight: fontWeight.medium,
+      fontSize: r.typography.fontSize.sm,
+      fontWeight: r.typography.fontWeight.medium,
       color: colors['app-primary'],
     },
     plusBadge: {
-      paddingHorizontal: padding.md,
-      paddingVertical: padding.sm,
-      borderRadius: borderRadius.xxl,
+      paddingHorizontal: r.padding.md,
+      paddingVertical: r.padding.sm,
+      borderRadius: rs(20, scale),
     },
     plusBadgeText: {
       color: colors['app-bg'],
-      fontSize: fontSize.sm,
-      fontWeight: fontWeight.medium,
+      fontSize: r.typography.fontSize.sm,
+      fontWeight: r.typography.fontWeight.medium,
     },
     searchRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 10,
+      gap: rs(10, scale),
     },
     searchContainer: {
       flex: 1,
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: colors['app-button-text-light'],
-      borderTopLeftRadius: borderRadius['2xl'],
-      borderBottomLeftRadius: borderRadius['2xl'],
+      borderTopLeftRadius: rs(24, scale),
+      borderBottomLeftRadius: rs(24, scale),
       borderTopRightRadius: borderRadius.md,
       borderBottomRightRadius: borderRadius.md,
-      paddingHorizontal: padding.md,
-      height: 44,
-      borderWidth: borderRadius.xss,
+      paddingHorizontal: r.padding.md,
+      height: rs(44, scale),
+      borderWidth: 1,
       borderColor: colors['app-divider'],
     },
     searchIcon: {
-      marginRight: margin.md,
+      marginRight: r.margin.md,
     },
     searchInput: {
       flex: 1,
-      fontSize: fontSize.sm,
+      fontSize: r.typography.fontSize.sm,
       color: colors['app-button-text-dark'],
     },
     filterButton: {
-      width: 44,
-      height: 44,
+      width: rs(44, scale),
+      height: rs(44, scale),
       justifyContent: 'center',
       alignItems: 'center',
       borderTopLeftRadius: borderRadius.md,
       borderBottomLeftRadius: borderRadius.md,
-      borderTopRightRadius: borderRadius['2xl'],
-      borderBottomRightRadius: borderRadius['2xl'],
+      borderTopRightRadius: rs(24, scale),
+      borderBottomRightRadius: rs(24, scale),
       backgroundColor: colors['app-bg-paper'],
-      borderWidth: borderRadius.xss,
+      borderWidth: 1,
       borderColor: colors['app-divider'],
     },
   });
+};
 
 export default HomeHeader;

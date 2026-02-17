@@ -43,7 +43,7 @@ const SearchCommand = <T extends SearchItem>({
   onSelect,
   filterFn,
   placeholder = 'Search...',
-  title = 'Search',
+  title,
   emptyMessage = 'Start typing to search...',
   groupHeading = '',
   contentWidth,
@@ -96,7 +96,6 @@ const SearchCommand = <T extends SearchItem>({
               console.log('Search submitted:', value);
             }}
             buttonInside={buttonInside}
-
           />
         </div>
       </PopoverTrigger>

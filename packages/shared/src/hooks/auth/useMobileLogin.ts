@@ -4,8 +4,6 @@ import { useMutation } from '@tanstack/react-query';
 import { mobileLoginSchema, type MobileLoginFormData } from '../../schemas';
 import { mob_login } from '../../api/auth';
 import type { MobileLoginResponse } from '../../types';
-import { useAuthStore } from '../../stores';
-import { useFetchEnvTokens } from '../environment';
 
 interface UseMobileLoginOptions {
   onSuccess?: (
@@ -16,8 +14,6 @@ interface UseMobileLoginOptions {
 }
 
 export function useMobileLogin(options?: UseMobileLoginOptions) {
-  const setEnvToken = useAuthStore(state => state.setEnvToken);
-
   const {
     handleSubmit,
     control,
@@ -36,16 +32,6 @@ export function useMobileLogin(options?: UseMobileLoginOptions) {
 
   const rememberMeValue = watch('rememberMe');
 
-  const { mutate: fetchEnvToken, isSubmitting: isFetchingToken } =
-    useFetchEnvTokens({
-      onSuccess: envTokenResponse => {
-        setEnvToken(envTokenResponse);
-      },
-      onError: error => {
-        console.error('Failed to fetch environment token:', error);
-      },
-    });
-
   const mutation = useMutation({
     mutationFn: (data: MobileLoginFormData) =>
       mob_login({ logonId: data.logonId, logonPassword: data.logonPassword }),
@@ -56,18 +42,15 @@ export function useMobileLogin(options?: UseMobileLoginOptions) {
     onError: error => options?.onError?.(error as Error),
   });
 
-  const onSubmit = async (data: MobileLoginFormData) => {
-    fetchEnvToken(undefined, {
-      onSuccess: () => mutation.mutate(data),
-      onError: error => options?.onError?.(error as Error),
-    });
+  const onSubmit = (data: MobileLoginFormData) => {
+    mutation.mutate(data);
   };
 
   return {
     handleSubmit: handleSubmit(onSubmit),
     control,
     errors,
-    isSubmitting: mutation.isPending || isFetchingToken,
+    isSubmitting: mutation.isPending,
     isSuccess: mutation.isSuccess,
     isError: mutation.isError,
     error: mutation.error,

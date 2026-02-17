@@ -63,7 +63,6 @@ export const API_ENDPOINTS = {
     PRIVACY_POLICIES: '/mobile/homescreen/privacypolicies',
   },
 
-
   ORDERS: {
     CREATE_DRAFT_ORDER: '/BFF/GRBFFCreateDraftOrder/DraftOrder',
     GET_COMPLETE_CUSTOMER_LIST:
@@ -93,6 +92,7 @@ export const API_ENDPOINTS = {
     ADD_LINE_ITEM: '/BFF/orders/add-line-item',
   },
 
+  // MOBILE AUTH END POINTS
 
 // MOBILE AUTH END POINTS
   
@@ -107,6 +107,14 @@ DASHBOARD:{
   GET_PROMO_BANNERS: '/mobile/homescreen/promobanners',
 },
 
+
+  MOBILE_AUTH: {
+    MOB_LOGIN: '/mobile/LoginPage',
+  },
+
+  DASHBOARD: {
+    GET_PROMO_BANNERS: '/mobile/homescreen/promobanners',
+  },
 
   SAVED_SEARCHES: {
     CREATE: '/BFF/landingpage/savedsearches/create',

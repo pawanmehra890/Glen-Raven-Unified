@@ -2,6 +2,12 @@ import { useState, useEffect, useRef } from 'react';
 import Modal from '@/components/dashboard/Modal';
 import Select from '@/components/input/select';
 import type { SelectOption } from '@/components/input/select';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { Input } from '@/components/ui/input';
 import { useTabsStore, useBreadcrumbStore } from '@glen-raven/shared';
 import { buildFlow } from '@glen-raven/shared/utils';
 import {
@@ -9,7 +15,7 @@ import {
   useModifyFulfillmentOptions,
 } from '@glen-raven/shared/hooks/orders';
 import { getTabContent } from '@/utils/tabContentMap';
-import { useOrderStore } from '@glen-raven/shared/stores/order.store';
+import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 
 export type CustomerContactValue = string;
 
@@ -38,17 +44,22 @@ const CustomerSelectModal = ({
   title = 'Select Contact',
   onAttach,
 }: Props) => {
-  const { activeTabId, updateTabContent, updateTabData, addTab } = useTabsStore();
+  const { activeTabId, updateTabContent, updateTabData, addTab } =
+    useTabsStore();
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
   const {
-    currentOrder,
-    setCurrentOrder: storeCurrentOrder,
-    setCustomerData: storeCustomerData,
-    setAddressData: storeAddressData,
-  } = useOrderStore();
+    currentOrderId,
+    getCustomerSelect,
+    addOrder,
+    setCustomerSelectForOrder,
+    setCurrentOrderId,
+  } = useOrderDataStore();
 
   /** Order keys used for this attach so onSuccess can use them if API doesn't return */
-  const attachedOrderRef = useRef<{ orderHeaderKey: string; orderNo: string } | null>(null);
+  const attachedOrderRef = useRef<{
+    orderHeaderKey: string;
+    orderNo: string;
+  } | null>(null);
 
   const [customerData, setCustomerData] = useState<any[]>([]);
   const [customersList, setCustomersList] = useState<SelectOption[]>([]);
@@ -57,6 +68,10 @@ const CustomerSelectModal = ({
     useState<SelectedCustomer | null>(null);
   const [selectedContact, setSelectedContact] =
     useState<SelectedContact | null>(null);
+  const [customerSearchOpen, setCustomerSearchOpen] = useState(false);
+  const [customerSearchText, setCustomerSearchText] = useState('');
+  const customerInputRef = useRef<HTMLDivElement>(null);
+  const [popoverWidth, setPopoverWidth] = useState<number>(0);
 
   // Hook to fetch customer list
   const { mutate: fetchCustomers, isSubmitting: isLoadingCustomers } =
@@ -105,30 +120,16 @@ const CustomerSelectModal = ({
 
         // Use order key from API or the one we sent (attach uses same draft – bifurcated data per order)
         const orderHeaderKey =
-          response.OrderHeaderKey ?? attachedOrderRef.current?.orderHeaderKey ?? `DRAFT-${Date.now()}`;
+          response.OrderHeaderKey ??
+          attachedOrderRef.current?.orderHeaderKey ??
+          `DRAFT-${Date.now()}`;
         const orderNo =
-          (response as { OrderNo?: string }).OrderNo ?? attachedOrderRef.current?.orderNo ?? `Y${Date.now().toString().slice(-9)}`;
+          (response as { OrderNo?: string }).OrderNo ??
+          attachedOrderRef.current?.orderNo ??
+          `Y${Date.now().toString().slice(-9)}`;
         const orderDate = new Date();
 
-        storeCurrentOrder({
-          ...(currentOrder ?? {
-            orderHeaderKey,
-            orderNo,
-            orderDate,
-            orderStatus: 'draft',
-            poNumber: '',
-            paymentTerms: 'Net 30',
-            fulfillmentMethod: 'shipping',
-            documentType: '0001',
-            enterpriseCode: 'TV',
-          }),
-          orderHeaderKey,
-          orderNo,
-          orderDate,
-        });
-
-        // Store customer data
-        storeCustomerData({
+        const customerPayload = {
           customerName:
             `${contact.FirstName || ''} ${contact.LastName || ''}`.trim() ||
             customer.OrganizationName,
@@ -164,40 +165,58 @@ const CustomerSelectModal = ({
               onClick: () => console.log('Add note'),
             },
           ],
-        });
+        };
 
-        // Store address data
-        if (billToAddress && shipToAddress && soldToAddress) {
-          storeAddressData({
-            billToAddress: {
-              addressLine1: billToAddress.AddressLine1,
-              addressLine2: billToAddress.AddressLine2,
-              city: billToAddress.City,
-              state: billToAddress.State,
-              zipCode: billToAddress.ZipCode,
-              country: billToAddress.Country,
-              personInfoKey: billToAddress.PersonInfoKey,
-            },
-            shipToAddress: {
-              addressLine1: shipToAddress.AddressLine1,
-              addressLine2: shipToAddress.AddressLine2,
-              city: shipToAddress.City,
-              state: shipToAddress.State,
-              zipCode: shipToAddress.ZipCode,
-              country: shipToAddress.Country,
-              personInfoKey: shipToAddress.PersonInfoKey,
-            },
-            soldToAddress: {
-              addressLine1: soldToAddress.AddressLine1,
-              addressLine2: soldToAddress.AddressLine2,
-              city: soldToAddress.City,
-              state: soldToAddress.State,
-              zipCode: soldToAddress.ZipCode,
-              country: soldToAddress.Country,
-              personInfoKey: soldToAddress.PersonInfoKey,
-            },
-          });
-        }
+        const addressPayload =
+          billToAddress && shipToAddress && soldToAddress
+            ? {
+                billToAddress: {
+                  addressLine1: billToAddress.AddressLine1,
+                  addressLine2: billToAddress.AddressLine2,
+                  city: billToAddress.City,
+                  state: billToAddress.State,
+                  zipCode: billToAddress.ZipCode,
+                  country: billToAddress.Country,
+                  personInfoKey: billToAddress.PersonInfoKey,
+                },
+                shipToAddress: {
+                  addressLine1: shipToAddress.AddressLine1,
+                  addressLine2: shipToAddress.AddressLine2,
+                  city: shipToAddress.City,
+                  state: shipToAddress.State,
+                  zipCode: shipToAddress.ZipCode,
+                  country: shipToAddress.Country,
+                  personInfoKey: shipToAddress.PersonInfoKey,
+                },
+                soldToAddress: {
+                  addressLine1: soldToAddress.AddressLine1,
+                  addressLine2: soldToAddress.AddressLine2,
+                  city: soldToAddress.City,
+                  state: soldToAddress.State,
+                  zipCode: soldToAddress.ZipCode,
+                  country: soldToAddress.Country,
+                  personInfoKey: soldToAddress.PersonInfoKey,
+                },
+              }
+            : null;
+
+        // New order store only: persist customer-select data and set current order
+        addOrder(orderHeaderKey);
+        setCurrentOrderId(orderHeaderKey);
+        setCustomerSelectForOrder(orderHeaderKey, {
+          customer: customerPayload,
+          address: addressPayload,
+          orderNo,
+          orderDate: orderDate.toISOString(),
+          selectedCustomer: {
+            id: selectedCustomer.id,
+            name: selectedCustomer.name,
+          },
+          selectedContact: {
+            id: selectedContact.id,
+            name: selectedContact.name,
+          },
+        });
 
         const tabTitle = `Draft Order #${orderNo}`;
         const content = getTabContent('product-search-cart');
@@ -270,9 +289,14 @@ const CustomerSelectModal = ({
     const soldToAddress =
       contact.DefaultSoldToAddress || customer.DefaultSoldToAddress;
 
-    // Use existing draft from Create Order so cart/data stay with that order (bifurcated per order)
-    const orderHeaderKey = currentOrder?.orderHeaderKey ?? `DRAFT-${Date.now()}`;
-    const orderNo = currentOrder?.orderNo ?? `Y${Date.now().toString().slice(-9)}`;
+    // Use current order from new order store, or fallback for new draft
+    const existingSelect = currentOrderId
+      ? getCustomerSelect(currentOrderId)
+      : undefined;
+    const orderHeaderKey = currentOrderId ?? `DRAFT-${Date.now()}`;
+    const orderNo =
+      (existingSelect?.orderNo as string) ??
+      `Y${Date.now().toString().slice(-9)}`;
     attachedOrderRef.current = { orderHeaderKey, orderNo };
 
     const payload = {
@@ -446,12 +470,37 @@ const CustomerSelectModal = ({
     }
   }, [open, customersList.length, fetchCustomers]);
 
+  // Measure the input width for popover
+  useEffect(() => {
+    if (open && customerInputRef.current) {
+      setPopoverWidth(customerInputRef.current.offsetWidth);
+    }
+
+    const handleResize = () => {
+      if (customerInputRef.current) {
+        setPopoverWidth(customerInputRef.current.offsetWidth);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [open]);
+
+  // Update width when popover opens
+  useEffect(() => {
+    if (customerSearchOpen && customerInputRef.current) {
+      setPopoverWidth(customerInputRef.current.offsetWidth);
+    }
+  }, [customerSearchOpen]);
+
   // Reset state when modal opens
   useEffect(() => {
     if (open) {
       setSelectedCustomer(null);
       setSelectedContact(null);
       setContactsList([]);
+      setCustomerSearchText('');
+      setCustomerSearchOpen(false);
     }
   }, [open]);
 
@@ -474,29 +523,88 @@ const CustomerSelectModal = ({
           <label className="block text-sm font-medium text-destructive-text-color">
             Customer Name
           </label>
-          <Select
-            options={customersList}
-            value={selectedCustomer?.id || ''}
-            onChange={v => {
-              const customer = customersList.find(c => c.value === v);
-              if (customer) {
-                setSelectedCustomer({
-                  id: customer.value,
-                  name: customer.label,
-                });
-              } else {
-                setSelectedCustomer(null);
-              }
-            }}
-            placeholder={
-              isLoadingCustomers
-                ? 'Loading customers...'
-                : 'Search and select customer...'
-            }
-            showSearch={true}
-            showClear={true}
-            disabled={isLoadingCustomers}
-          />
+          <Popover
+            open={customerSearchOpen}
+            onOpenChange={setCustomerSearchOpen}
+          >
+            <PopoverTrigger asChild>
+              <div ref={customerInputRef} className="w-full">
+                <Input
+                  placeholder={
+                    isLoadingCustomers
+                      ? 'Loading customers...'
+                      : 'Search and select customer...'
+                  }
+                  value={selectedCustomer?.name || customerSearchText}
+                  onChange={e => {
+                    setCustomerSearchText(e.target.value);
+                    if (selectedCustomer) {
+                      setSelectedCustomer(null);
+                    }
+                  }}
+                  disabled={isLoadingCustomers}
+                  className="w-full cursor-pointer"
+                />
+              </div>
+            </PopoverTrigger>
+            <PopoverContent
+              className="p-0 border-0 shadow-lg bg-white"
+              style={{ width: popoverWidth ? `${popoverWidth}px` : '100%' }}
+              align="start"
+              sideOffset={8}
+              onOpenAutoFocus={e => e.preventDefault()}
+            >
+              <div className="bg-white border border-[#E0E0E0] rounded-md shadow-lg">
+                <div className={`max-h-64 overflow-y-auto`}>
+                  {selectedCustomer?.name || customerSearchText.trim() ? (
+                    (() => {
+                      const searchTerm =
+                        selectedCustomer?.name || customerSearchText;
+                      const filtered = customersList.filter(c => {
+                        const lowerSearch = searchTerm.toLowerCase();
+                        return (
+                          c.label.toLowerCase().includes(lowerSearch) ||
+                          c.value.toLowerCase().includes(lowerSearch)
+                        );
+                      });
+
+                      return filtered.length > 0 ? (
+                        filtered.map(customer => (
+                          <button
+                            key={customer.value}
+                            type="button"
+                            onClick={() => {
+                              setSelectedCustomer({
+                                id: customer.value,
+                                name: customer.label,
+                              });
+                              setCustomerSearchText('');
+                              setCustomerSearchOpen(false);
+                            }}
+                            className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-50 ${
+                              selectedCustomer?.id === customer.value
+                                ? 'bg-blue-50 text-blue-600 font-medium'
+                                : 'text-gray-700'
+                            }`}
+                          >
+                            {customer.label}
+                          </button>
+                        ))
+                      ) : (
+                        <div className="px-3 py-8 text-center text-sm text-gray-500">
+                          No results found.
+                        </div>
+                      );
+                    })()
+                  ) : (
+                    <div className="px-3 py-8 text-center text-sm text-gray-500">
+                      Start typing to search customers...
+                    </div>
+                  )}
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
         </div>
         <div className="space-y-2">
           <label className="block text-sm font-medium text-destructive-text-color">

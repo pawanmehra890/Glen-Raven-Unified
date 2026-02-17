@@ -1,5 +1,3 @@
-import { useEffect } from 'react';
-
 import { ChevronDownIcon } from '@/assets/icons';
 import Logo from '@/assets/images/logo.png';
 import { Link, useNavigate } from 'react-router';
@@ -9,11 +7,8 @@ import {
   useTabsStore,
   useBreadcrumbStore,
   useWebLogout,
-  type ITab,
 } from '@glen-raven/shared';
-import { BASE_BREADCRUMBS } from '@glen-raven/shared/utils';
 import Breadcrumb from '@/components/layouts/dashboard/breadcrumb';
-import { getTabContent } from '@/utils/tabContentMap';
 
 import {
   Popover,

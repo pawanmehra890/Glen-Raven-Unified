@@ -3,7 +3,7 @@ import DeliverToDetails from '@/components/dashboard/customer-select/deliver-to-
 import FulfillMethod, {
   defaultFulfillmentMethodData,
 } from '@/components/dashboard/customer-select/fullfill-method';
-import { useOrderStore } from '@glen-raven/shared';
+import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 
 export type OrderPageHeaderProps = {
   /** When false, only the order header is shown (e.g. allocation page). Default true. */
@@ -16,18 +16,52 @@ export type OrderPageHeaderProps = {
 
 /**
  * Shared header for business order pages (product-search-cart, product-cart-details,
- * cart-in-products, allocation). Reads order, customer, and address from the order
- * store once and renders OrderHeader + optional Deliver To / Fulfill Method row.
+ * cart-in-products, allocation). Reads order, customer, and address from the new
+ * order store (order.ts) and renders OrderHeader + optional Deliver To / Fulfill Method row.
  */
 const OrderPageHeader = ({
   showDeliverToRow = true,
   className,
   deliverToRowClassName,
 }: OrderPageHeaderProps) => {
-  const { currentOrder, customerData, addressData, addCustomerNote } =
-    useOrderStore();
+  const {
+    currentOrderId,
+    getCustomerSelect,
+    getCustomerNotesForOrder,
+    addCustomerNoteForOrder,
+  } = useOrderDataStore();
 
-  const baseNotes = customerData?.customerNotes ?? [];
+  const customerSelect = currentOrderId
+    ? getCustomerSelect(currentOrderId)
+    : undefined;
+  const customerData = customerSelect?.customer as
+    | {
+        customerName?: string;
+        customerTags?: Array<{ label: string; variant: string }>;
+        contactDetails?: Array<{ label: string; value: string }>;
+        customerNotes?: Array<{ label: string; value: string }>;
+      }
+    | undefined;
+  const addressData = customerSelect?.address as
+    | {
+        shipToAddress?: {
+          addressLine1?: string;
+          addressLine2?: string;
+          city?: string;
+          state?: string;
+          zipCode?: string;
+          country?: string;
+        };
+      }
+    | undefined;
+  const orderNo = customerSelect?.orderNo as string | undefined;
+  const orderDateStr = customerSelect?.orderDate as string | undefined;
+
+  const notesFromCustomerSelect = customerData?.customerNotes ?? [];
+  const notesFromHeader = currentOrderId
+    ? getCustomerNotesForOrder(currentOrderId)
+    : [];
+  const baseNotes = [...notesFromCustomerSelect, ...notesFromHeader];
   const customerNotesWithAddMore = [
     ...baseNotes,
     { label: '+ Add More', value: '', onClick: () => {} },
@@ -38,11 +72,11 @@ const OrderPageHeader = ({
     customerTags: customerData?.customerTags ?? [
       { label: 'Active', variant: 'active' as const },
     ],
-    paymentTerms: currentOrder?.paymentTerms ?? 'Net 30',
-    orderNumber: currentOrder?.orderNo ?? 'Draft',
-    poNumber: currentOrder?.poNumber ?? 'N/A',
-    orderStatus: currentOrder?.orderStatus ?? 'draft',
-    orderDate: currentOrder?.orderDate ?? new Date(),
+    paymentTerms: 'Net 30',
+    orderNumber: orderNo ?? 'Draft',
+    poNumber: 'N/A',
+    orderStatus: 'draft' as const,
+    orderDate: orderDateStr ? new Date(orderDateStr) : new Date(),
     contactDetails: customerData?.contactDetails ?? [],
     customerNotes: customerNotesWithAddMore,
     orderNotes: customerData?.contactDetails ?? [],
@@ -54,7 +88,9 @@ const OrderPageHeader = ({
       day: '2-digit',
       year: 'numeric',
     });
-    addCustomerNote({ label, value: dateStr });
+    if (currentOrderId) {
+      addCustomerNoteForOrder(currentOrderId, { label, value: dateStr });
+    }
   };
 
   const fullAddress = addressData?.shipToAddress
@@ -88,7 +124,7 @@ const OrderPageHeader = ({
       <div className={className}>
         <OrderHeader
           customerName={orderHeaderData.customerName}
-          customerTags={orderHeaderData.customerTags}
+          customerTags={orderHeaderData.customerTags as any}
           poNumber={orderHeaderData.poNumber}
           paymentTerms={orderHeaderData.paymentTerms}
           contactDetails={orderHeaderData.contactDetails as any}

@@ -26,7 +26,7 @@ import {
 } from '@/assets/icons';
 import { DoubleTickIcon } from '@/assets/icons/DoubleTick';
 import { useCreateDraftOrder } from '@glen-raven/shared/hooks/orders';
-import { useOrderStore } from '@glen-raven/shared';
+import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 import { getTabContent } from '@/utils/tabContentMap';
 
 // Lazy load tab components
@@ -34,13 +34,13 @@ const CreateBusiness = lazy(
   () => import('@/pages/dashboard/tabs/business/create')
 );
 const AllOrders = lazy(
-  () => import('@/pages/dashboard/tabs/orders/order-table')
+  () => import('@/pages/dashboard/tabs/orders/create/order-table')
 );
 const AllBusiness = lazy(
   () => import('@/pages/dashboard/tabs/business/all-list')
 );
 const SearchProduct = lazy(
-  () => import('@/pages/dashboard/tabs/business/product-search-cart')
+  () => import('@/pages/dashboard/tabs/orders/create/product-search-cart')
 );
 
 /**
@@ -55,7 +55,7 @@ const SearchProduct = lazy(
 export const useCreateOrderItem = (asChild = false): INavigationItem => {
   const { mutateAsync: createDraftOrder, isSubmitting: isCreatingOrder } =
     useCreateDraftOrder();
-  const { setCurrentOrder } = useOrderStore();
+  const addOrder = useOrderDataStore(s => s.addOrder);
 
   return {
     id: 'create-order',
@@ -69,20 +69,7 @@ export const useCreateOrderItem = (asChild = false): INavigationItem => {
         const tabId = `draft-order-${response.Order.OrderNo}`;
         const tabContent = getTabContent(tabId);
 
-        // Sync current order in global store so business tabs see same Order ID
-        setCurrentOrder({
-          orderHeaderKey: response.Order.OrderHeaderKey,
-          orderNo: response.Order.OrderNo,
-          orderDate: response.Order.OrderDate
-            ? new Date(response.Order.OrderDate)
-            : new Date(),
-          orderStatus: 'draft',
-          poNumber: response.Order.CustomerPONo || '',
-          paymentTerms: 'Net 30',
-          fulfillmentMethod: 'shipping',
-          documentType: response.Order.DocumentType,
-          enterpriseCode: response.Order.EnterpriseCode,
-        });
+        addOrder(response.Order.OrderHeaderKey);
 
         addTab({
           id: tabId,

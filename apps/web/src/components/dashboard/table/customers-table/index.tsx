@@ -19,12 +19,12 @@ const colDefs: ColDef[] = [
     field: 'Customer ID' as const,
     filter: true,
     cellClass: 'text-tertiary',
-    flex: 1,
+    width: 200,
   },
-  { field: 'Organization' as const, filter: true, flex: 1 },
-  { field: 'Phone' as const, filter: true, flex: 1 },
-  { field: 'Email ID' as const, filter: true, flex: 1 },
-  { field: 'Address' as const, filter: true, flex: 1 },
+  { field: 'Organization' as const, filter: true, width: 300 },
+  { field: 'Phone' as const, filter: true, width: 200 },
+  { field: 'Email ID' as const, filter: true, width: 300 },
+  { field: 'Address' as const, filter: true, width: 300 },
 ];
 
 const CustomersTable = ({

@@ -23,10 +23,7 @@ const getBadgeVariant = (exceptionType: string) => {
   ) {
     return 'error';
   }
-  if (
-    exceptionType.includes('EXCEPTION') ||
-    exceptionType.includes('ALERT')
-  ) {
+  if (exceptionType.includes('EXCEPTION') || exceptionType.includes('ALERT')) {
     return 'warning';
   }
   return 'default';

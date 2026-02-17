@@ -5,7 +5,8 @@ import {
   QuantityAndActions,
 } from '@/components/dashboard/product-cards/product-cart-details';
 import { cn } from '@/lib/utils';
-import { useTabsStore, useOrderStore } from '@glen-raven/shared';
+import { useOrderDataStore } from '@glen-raven/shared/stores/order';
+import { useTabsStore, formatCurrency } from '@glen-raven/shared';
 import {
   useGetFulfillmentOptionsWrapperService,
   useReserveAvailableInventoryEx,
@@ -53,9 +54,16 @@ export interface ProductSearchCardProps {
   productName: string;
   size: string;
   colour: string;
-  currentPriceRange: string;
-  originalPriceRange?: string;
-  saveText?: string; // e.g. "Save upto $90 (56%)"
+  currentPriceRange: {
+    from: string;
+    to: string;
+  };
+  originalPriceRange?: {
+    from: string;
+    to: string;
+  };
+  saveAmount?: string;
+  savePercentage?: string;
   unitLabel?: string;
   /** Full detail used inside the popover */
   detail: OrderProductDetailProps;
@@ -69,14 +77,39 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   colour,
   currentPriceRange,
   originalPriceRange,
-  saveText,
+  saveAmount,
+  savePercentage,
   unitLabel = 'Yard',
   detail,
   className,
 }) => {
   const { activeTabId, updateTabContent } = useTabsStore();
-  const { currentOrder, customerData, addressData, addCartItem } =
-    useOrderStore();
+  const { currentOrderId, getCustomerSelect, addCartItemToOrder } =
+    useOrderDataStore();
+  const customerSelect = currentOrderId
+    ? getCustomerSelect(currentOrderId)
+    : undefined;
+  const customerData = customerSelect?.customer as
+    | {
+        customerId?: string;
+        customerName?: string;
+        customerPhone?: string;
+      }
+    | undefined;
+  const addressData = customerSelect?.address as
+    | {
+        shipToAddress?: {
+          addressLine1?: string;
+          addressLine2?: string;
+          city?: string;
+          state?: string;
+          zipCode?: string;
+          country?: string;
+          personInfoKey?: string;
+        };
+      }
+    | undefined;
+  const orderHeaderKey = currentOrderId ?? '';
 
   // State to store user-entered quantity
   const [userQuantity, setUserQuantity] = useState<string>('2');
@@ -130,7 +163,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             OrganizationCode: 'TV',
             ReservationParameters: {
               AllowPartialReservation: 'N',
-              ReservationID: `${currentOrder?.orderHeaderKey}_${Date.now()}`,
+              ReservationID: `${orderHeaderKey}_${Date.now()}`,
             },
             ShipToAddress: {
               State: addressData?.shipToAddress?.state || 'MO',
@@ -170,7 +203,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
         console.log('✅ [SEARCH CARD] STEP 4.3 SUCCESS: Inventory reserved');
 
         addLineItem({
-          OrderHeaderKey: currentOrder?.orderHeaderKey || '',
+          OrderHeaderKey: orderHeaderKey || '',
           EnterpriseCode: 'TV',
           DocumentType: '0001',
           OrderLines: {
@@ -184,7 +217,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                   UnitOfMeasure: unitLabel,
                 },
                 LinePriceInfo: {
-                  ListPrice: currentPriceRange.replace('$', ''),
+                  ListPrice: currentPriceRange.from,
                 },
                 OrderLineReservations: {
                   OrderLineReservation: [
@@ -211,8 +244,8 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
         console.log('✅ [SEARCH CARD] STEP 4.4 SUCCESS: Line item added');
 
         // Add item to cart store
-        if (currentProductData) {
-          addCartItem({
+        if (currentProductData && orderHeaderKey) {
+          addCartItemToOrder(orderHeaderKey, {
             lineId: Date.now().toString(),
             itemId: productId,
             itemName: productName,
@@ -220,22 +253,21 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             description: detail.description,
             quantity: currentProductData.quantity,
             unitOfMeasure: unitLabel,
-            listPrice: currentPriceRange.replace('$', ''),
-            currentPrice: currentPriceRange.replace('$', ''),
+            listPrice: currentPriceRange.from,
+            currentPrice: currentPriceRange.to,
             lineTotal: (
-              parseFloat(currentPriceRange.replace('$', '')) *
+              parseFloat(currentPriceRange.to) *
               parseFloat(currentProductData.quantity)
             ).toFixed(2),
             deliveryMethod: 'SHP',
             shipNode: currentProductData.shipNode || 'TE',
             tagNumber: currentProductData.tagNumber,
             batchNo: currentProductData.batchNo,
-            reservationId: `${currentOrder?.orderHeaderKey}_${Date.now()}`,
+            reservationId: `${orderHeaderKey}_${Date.now()}`,
             imageUrl: detail.mainImage,
             color: colour,
             size: size,
           });
-
           console.log('🛒 [SEARCH CARD] Item added to cart store');
         }
 
@@ -259,23 +291,18 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       '🛒 [SEARCH CARD] ADD TO CART CLICKED with quantity:',
       quantity
     );
-    console.log('📋 Current Order:', currentOrder);
+    console.log('📋 Order ID:', orderHeaderKey);
     console.log('👤 Customer Data:', customerData);
 
     // Store the user-entered quantity
     setUserQuantity(quantity);
 
-    if (!currentOrder?.orderHeaderKey) {
+    if (!orderHeaderKey) {
       console.error('❌ No order found!');
       return;
     }
 
-    if (!customerData?.customerId) {
-      console.error('❌ No customer selected!');
-      return;
-    }
-
-    // Start API chain
+    // Start API chain (customer from new store – use defaults if not selected yet)
     getFulfillmentOptions({
       AggregateSupplyOfNonRequestedTag: 'N',
       DemandType: 'OPEN_ORDER',
@@ -285,7 +312,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       OrganizationCode: 'TV',
       SourcingClassification: 'TE',
       EvaluateOrder: {
-        OrderHeaderKey: currentOrder.orderHeaderKey,
+        OrderHeaderKey: orderHeaderKey,
       },
       PromiseLines: {
         PromiseLine: [
@@ -363,17 +390,20 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       <div className="flex justify-between items-end gap-2 mt-3">
         <div className="mt-2">
           <p className="text-[12px] font-semibold text-[#111827]">
-            {currentPriceRange}{' '}
+            {formatCurrency(Number(currentPriceRange.from))} –{' '}
+            {formatCurrency(Number(currentPriceRange.to))}{' '}
             <span className="text-[13px]">/{unitLabel}</span>
           </p>
-          {saveText && (
+          {saveAmount && savePercentage && (
             <p className="text-[12px] text-[#16A34A] font-semibold mt-1">
-              {saveText}
+              Save up to {formatCurrency(Number(saveAmount))} ({savePercentage}
+              %)
             </p>
           )}
           {originalPriceRange && (
             <p className="text-[12px] text-[#DC2626] line-through mt-0.5">
-              {originalPriceRange}
+              {formatCurrency(Number(originalPriceRange.from))} –{' '}
+              {formatCurrency(Number(originalPriceRange.to))}
             </p>
           )}
         </div>
@@ -396,9 +426,16 @@ export type ProductSearchItem = {
   productName: string;
   size: string;
   colour: string;
-  currentPriceRange: string;
-  originalPriceRange?: string;
-  saveText?: string;
+  currentPriceRange: {
+    from: string;
+    to: string;
+  };
+  originalPriceRange?: {
+    from: string;
+    to: string;
+  };
+  saveAmount?: string;
+  savePercentage?: string;
   unitLabel?: string;
   detail: OrderProductDetailProps;
 };
@@ -416,7 +453,8 @@ export const ProductSearchCommandCard: React.FC<{
       colour={item.colour}
       currentPriceRange={item.currentPriceRange}
       originalPriceRange={item.originalPriceRange}
-      saveText={item.saveText}
+      saveAmount={item.saveAmount}
+      savePercentage={item.savePercentage}
       unitLabel={item.unitLabel}
       detail={item.detail}
     />

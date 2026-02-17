@@ -57,6 +57,7 @@ type GeneralRowProps = {
 interface Props {
   profile: ProfileData | null;
   onGoToAppPreference?: () => void;
+  onGoToDownloadCatalog?: () => void;
   onGoToCompanyDetails: () => void;
   onGoToShippingAddresses: () => void;
   onGoToMyList: () => void;
@@ -77,6 +78,7 @@ export default function ProfileView({
   profile,
   onGoToAppPreference,
   onGoToCompanyDetails,
+  onGoToDownloadCatalog,
   onGoToShippingAddresses,
   onGoToMyList,
   onGoToQuickOrder,

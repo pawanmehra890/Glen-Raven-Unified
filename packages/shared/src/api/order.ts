@@ -34,10 +34,11 @@ export const createDraftOrder = async (
   // Ignore payload for static response
   void payload;
 
-  // Simulate API delay for testing (2 seconds)
-  await new Promise(resolve => setTimeout(resolve, 2000));
+  // Simulate API delay for testing (50ms)
+  await new Promise(resolve => setTimeout(resolve, 50));
 
-  // Static response for testing
+  // Dynamic IDs per draft so each Create Order gets its own cart/data
+  const ts = Date.now();
   return {
     Order: {
       CustomerPONo: '1234567890',
@@ -47,10 +48,9 @@ export const createDraftOrder = async (
       EntryType: 'Call Center',
       MaxOrderStatusDesc: 'Draft Order Created',
       OrderDate: new Date().toISOString(),
-      OrderHeaderKey: '202601271233086557266055',
+      OrderHeaderKey: `DRAFT-${ts}`,
       OrderName: 'Test Order',
-      // Mocked OrderNo format similar to real system (e.g. Y105224646)
-      OrderNo: `Y${Date.now().toString().slice(-9)}`,
+      OrderNo: `Y${ts.toString().slice(-9)}`,
       SellerOrganizationCode: 'TV',
       TaxExemptFlag: 'N',
       TaxExemptionCertificate: 'Text Tax Exemption Certificate',
@@ -81,8 +81,8 @@ export const getCompleteCustomerList = async (
   // Ignore payload for static response
   void payload;
 
-  // Simulate API delay for testing (2 seconds)
-  await new Promise(resolve => setTimeout(resolve, 2000));
+  // Simulate API delay for testing (50ms)
+  await new Promise(resolve => setTimeout(resolve, 50));
 
   // MOCK DATA - As per documentation structure with proper addresses
   return {
@@ -216,7 +216,7 @@ export const getCompleteCustomerList = async (
               {
                 CustomerContactID: '1',
                 FirstName: '',
-                LastName: 'DAVID HALL',
+                LastName: 'John HALL',
                 EmailID: '',
                 DayPhone: '270-439-9475',
                 Status: '10',
@@ -246,8 +246,8 @@ export const modifyFulfillmentOptions = async (
   //   );
   // return data;
 
-  // Simulate API delay for testing (1 second)
-  await new Promise(resolve => setTimeout(resolve, 1000));
+  // Simulate API delay for testing (50ms)
+  await new Promise(resolve => setTimeout(resolve, 50));
 
   console.log('🔄 GRBFFModifyFulfillmentOptions called with payload:', payload);
 
@@ -465,7 +465,7 @@ export const getCompleteItemList = async (
         ],
       };
       resolve(mockData);
-    }, 800); // Simulate API delay
+    }, 50); // Simulate API delay
   });
 };
 
@@ -659,7 +659,7 @@ export const getFulfillmentOptionsWrapperService = async (
           SourcingClassification: 'TE',
         };
       resolve(mockResponse);
-    }, 500); // Simulate API delay
+    }, 50); // Simulate API delay
   });
 };
 
@@ -736,7 +736,7 @@ export const reserveAvailableInventoryEx = async (
 
       console.log('ReserveAvailableInventoryEx response:', mockResponse);
       resolve(mockResponse);
-    }, 700); // Simulate API delay
+    }, 50); // Simulate API delay
   });
 };
 
@@ -888,7 +888,6 @@ export const addReservations = async (
     return data;
   } catch {
     // Mock: return success-shaped response when API unavailable
-    const promiseLine = payload.PromiseLines?.PromiseLine?.[0];
     return {
       AggregateSupplyOfNonRequestedTag:
         payload.AggregateSupplyOfNonRequestedTag,
@@ -953,7 +952,7 @@ export const getCommonCodeList = async (
   level: OrderLevel = 'line'
 ): Promise<OrderTypes.CommonCodeListResponse> => {
   if (USE_LINE_LEVEL_MOCK) {
-    await new Promise(resolve => setTimeout(resolve, 300));
+    await new Promise(resolve => setTimeout(resolve, 50));
     return getMockCommonCodeListResponse();
   }
   const endpoint =
@@ -978,7 +977,7 @@ export const getChargeCategoryList = async (
   level: OrderLevel = 'line'
 ): Promise<OrderTypes.ChargeCategoryListResponse> => {
   if (USE_LINE_LEVEL_MOCK) {
-    await new Promise(resolve => setTimeout(resolve, 300));
+    await new Promise(resolve => setTimeout(resolve, 50));
     const isDiscount = payload?.IsDiscount ?? 'N';
     return getMockChargeCategoryListResponse(isDiscount);
   }
@@ -1004,7 +1003,7 @@ export const getChargeNameList = async (
   level: OrderLevel = 'line'
 ): Promise<OrderTypes.ChargeNameListResponse> => {
   if (USE_LINE_LEVEL_MOCK) {
-    await new Promise(resolve => setTimeout(resolve, 300));
+    await new Promise(resolve => setTimeout(resolve, 50));
     const chargeCategory = payload?.ChargeCategory;
     return getMockChargeNameListResponse(chargeCategory);
   }
@@ -1030,7 +1029,7 @@ export const changeOrder = async (
   level: OrderLevel = 'line'
 ): Promise<OrderTypes.ChangeOrderResponse> => {
   if (USE_LINE_LEVEL_MOCK) {
-    await new Promise(resolve => setTimeout(resolve, 400));
+    await new Promise(resolve => setTimeout(resolve, 50));
     return { ...payload };
   }
   const endpoint =
@@ -1053,7 +1052,7 @@ export const getSpecialServicesList = async (
   payload: OrderTypes.SpecialServicesListPayload
 ): Promise<OrderTypes.SpecialServicesListResponse> => {
   if (USE_LINE_LEVEL_MOCK) {
-    await new Promise(resolve => setTimeout(resolve, 300));
+    await new Promise(resolve => setTimeout(resolve, 50));
     return getMockSpecialServicesListResponse();
   }
   const { data } = await apiClient.post<OrderTypes.SpecialServicesListResponse>(
@@ -1072,7 +1071,7 @@ export const getCarrierServiceList = async (
   payload: OrderTypes.CarrierServiceListPayload
 ): Promise<OrderTypes.CarrierServiceListResponse> => {
   if (USE_LINE_LEVEL_MOCK) {
-    await new Promise(resolve => setTimeout(resolve, 300));
+    await new Promise(resolve => setTimeout(resolve, 50));
     return getMockCarrierServiceListResponse();
   }
   const { data } = await apiClient.post<OrderTypes.CarrierServiceListResponse>(
@@ -1091,7 +1090,7 @@ export const getFreightTermsList = async (
   payload: OrderTypes.FreightTermsListPayload
 ): Promise<OrderTypes.FreightTermsListResponse> => {
   if (USE_LINE_LEVEL_MOCK) {
-    await new Promise(resolve => setTimeout(resolve, 300));
+    await new Promise(resolve => setTimeout(resolve, 50));
     return getMockFreightTermsListResponse();
   }
   const { data } = await apiClient.post<OrderTypes.FreightTermsListResponse>(
@@ -1110,7 +1109,7 @@ export const getOrderList = async (
   payload: OrderTypes.OrderListPayload
 ): Promise<OrderTypes.OrderListResponse> => {
   if (USE_LINE_LEVEL_MOCK) {
-    await new Promise(resolve => setTimeout(resolve, 300));
+    await new Promise(resolve => setTimeout(resolve, 50));
     return getMockOrderListResponse(
       payload?.OrderHeaderKey ?? payload?.FirstOrderHeaderKey
     );

@@ -58,7 +58,11 @@ export const API_ENDPOINTS = {
     FORGOT_PASSWORD: '/BFF/auth/forgot-password',
     RESET_PASSWORD: '/BFF/auth/reset-password',
   },
-
+  PROFILE: {
+    TERMS_AND_CONDITIONS: '/mobile/homescreen/termsconditions',
+    CUSTOMER_CARE_DETAILS: '/mobile/homescreen/customercaredetails',
+    PRIVACY_POLICIES: '/mobile/homescreen/privacypolicies',
+  },
 
   ORDERS: {
     CREATE_DRAFT_ORDER: '/BFF/GRBFFCreateDraftOrder/DraftOrder',
@@ -89,6 +93,7 @@ export const API_ENDPOINTS = {
     ADD_LINE_ITEM: '/BFF/orders/add-line-item',
   },
 
+  // MOBILE AUTH END POINTS
 
 // MOBILE AUTH END POINTS
   MOBILE_AUTH: {
@@ -96,14 +101,22 @@ export const API_ENDPOINTS = {
     MOB_LOGIN_WITH_GUEST_USER: '/mobile/LoginPage/guest',
     MOB_LOGOUT: '/mobile/LogoutPage',
     MOB_LOGOUT_WITH_GUEST_USER: '/mobile/LogoutPage/guest',
+    FORGOT_PASSWORD_MOBILE: '/mobile/ForgetPassword',
+    RESET_PASSWORD: '/mobile/ResetPassword'
   },
-
 
   DASHBOARD: {
     GET_PROMO_BANNERS: '/mobile/homescreen/promobanners',
   },
 
 
+  MOBILE_AUTH: {
+    MOB_LOGIN: '/mobile/LoginPage',
+  },
+
+  DASHBOARD: {
+    GET_PROMO_BANNERS: '/mobile/homescreen/promobanners',
+  },
 
   SAVED_SEARCHES: {
     CREATE: '/BFF/landingpage/savedsearches/create',

@@ -74,8 +74,9 @@ export function useCreateSavedSearchMutation() {
   const queryClient = useQueryClient();
   const { addSearch, setSearches } = useSavedSearchesStore();
 
-  const loginId =
-    useAuthStore(state => state.user?.email ?? state.user?.id ?? '') as string;
+  const loginId = useAuthStore(
+    state => state.user?.email ?? state.user?.id ?? ''
+  ) as string;
 
   const listKeyWithLogin = (tableType?: string) =>
     [...savedSearchesKeys.list(tableType), loginId] as const;
@@ -88,8 +89,7 @@ export function useCreateSavedSearchMutation() {
 
       await queryClient.cancelQueries({ queryKey: listKey });
 
-      const previousSearches =
-        queryClient.getQueryData<SavedSearch[]>(listKey);
+      const previousSearches = queryClient.getQueryData<SavedSearch[]>(listKey);
 
       const optimisticSearch: SavedSearch = {
         id: `temp-${Date.now()}`,
@@ -112,8 +112,7 @@ export function useCreateSavedSearchMutation() {
     },
     onSuccess: (data, variables) => {
       const listKey = listKeyWithLogin(variables.tableType);
-      const old =
-        queryClient.getQueryData<SavedSearch[]>(listKey) ?? [];
+      const old = queryClient.getQueryData<SavedSearch[]>(listKey) ?? [];
       // Replace optimistic (temp) entry with real data
       const updatedList = [
         ...old.filter(s => !s.id.startsWith('temp-') && s.id !== data.id),
@@ -178,7 +177,9 @@ export function useUpdateSavedSearchMutation() {
     onMutate: async ({ id, dto, tableType }) => {
       const listKey = tableType ? listKeyWithLogin(tableType) : undefined;
 
-      await queryClient.cancelQueries({ queryKey: savedSearchesKeys.detail(id) });
+      await queryClient.cancelQueries({
+        queryKey: savedSearchesKeys.detail(id),
+      });
       if (listKey) {
         await queryClient.cancelQueries({ queryKey: listKey });
       }
@@ -186,20 +187,31 @@ export function useUpdateSavedSearchMutation() {
       const previousSearch = queryClient.getQueryData<SavedSearch>(
         savedSearchesKeys.detail(id)
       );
-      const previousSearches =
-        listKey ? queryClient.getQueryData<SavedSearch[]>(listKey) : undefined;
+      const previousSearches = listKey
+        ? queryClient.getQueryData<SavedSearch[]>(listKey)
+        : undefined;
 
       if (previousSearch || (tableType && previousSearches)) {
         const base = previousSearch ?? previousSearches?.find(s => s.id === id);
         const optimisticSearch: SavedSearch = base
           ? { ...base, ...dto, updatedAt: Date.now() }
-          : { id, name: '', tableType: tableType!, filters: {}, createdAt: 0, updatedAt: Date.now(), ...dto };
+          : {
+              id,
+              name: '',
+              tableType: tableType!,
+              filters: {},
+              createdAt: 0,
+              updatedAt: Date.now(),
+              ...dto,
+            };
 
-        queryClient.setQueryData(savedSearchesKeys.detail(id), optimisticSearch);
+        queryClient.setQueryData(
+          savedSearchesKeys.detail(id),
+          optimisticSearch
+        );
         if (listKey && previousSearches) {
-          queryClient.setQueryData<SavedSearch[]>(
-            listKey,
-            (old = []) => old.map(s => (s.id === id ? optimisticSearch : s))
+          queryClient.setQueryData<SavedSearch[]>(listKey, (old = []) =>
+            old.map(s => (s.id === id ? optimisticSearch : s))
           );
         }
         updateSearchInStore(id, optimisticSearch);
@@ -232,10 +244,7 @@ export function useUpdateSavedSearchMutation() {
           context.previousSearch
         );
       }
-      if (
-        context?.previousSearches &&
-        variables.tableType !== undefined
-      ) {
+      if (context?.previousSearches && variables.tableType !== undefined) {
         queryClient.setQueryData(
           listKeyWithLogin(variables.tableType),
           context.previousSearches
@@ -287,9 +296,8 @@ export function useDeleteSavedSearchMutation() {
 
       // Optimistically remove from the correct table-specific query
       if (listKey) {
-        queryClient.setQueryData<SavedSearch[]>(
-          listKey,
-          (old = []) => old.filter(s => s.id !== id)
+        queryClient.setQueryData<SavedSearch[]>(listKey, (old = []) =>
+          old.filter(s => s.id !== id)
         );
       }
 

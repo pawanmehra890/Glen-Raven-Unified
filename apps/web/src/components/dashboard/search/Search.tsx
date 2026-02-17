@@ -30,9 +30,11 @@ const Search = ({
 
   return (
     <div className="w-full">
-      <h3 className="text-lg font-bold leading-7 text-grey-600 mb-3">
-        {title}
-      </h3>
+      {title && (
+        <h3 className="text-lg font-bold leading-7 text-grey-600 mb-3">
+          {title}
+        </h3>
+      )}
       <form
         onSubmit={e => {
           e.preventDefault();
@@ -56,6 +58,7 @@ const Search = ({
           onChange={handleInputChange}
           placeholder={placeholder}
           className={buttonInside ? 'h-12 pl-20' : 'flex-1 h-12'}
+          autoComplete="off"
         />
         {!buttonInside && (
           <Button

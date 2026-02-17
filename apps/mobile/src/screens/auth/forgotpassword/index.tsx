@@ -13,6 +13,13 @@ import ForgotPasswordOtp from './ForgotPasswordOtp';
 import ForgotPasswordReset from './ForgotPasswordReset';
 import { StepIndicator } from '@/src/components/ui/StepIndicator';
 
+// ✅ ForgotPasswordMobile stays as-is (your current integration)
+import { forgotPasswordMobile } from '@glen-raven/shared/api/auth';
+import { forgotPasswordMobileSchema } from '@glen-raven/shared/schemas';
+
+// ✅ NEW: hook for reset password
+import { useResetPasswordMobile } from '@glen-raven/shared/hooks/auth';
+
 export type ForgotPasswordStep = 'email' | 'otp' | 'verifying' | 'reset';
 
 export default function ForgotPasswordController() {
@@ -33,6 +40,34 @@ export default function ForgotPasswordController() {
   const [passwordStrength, setPasswordStrength] = useState<
     'weak' | 'medium' | 'strong'
   >('weak');
+
+  // keep API response for other dev later
+  const [forgotPasswordApiResponse, setForgotPasswordApiResponse] =
+    useState<any>(null);
+
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
+
+  // ✅ NEW: store reset response
+  const [resetPasswordApiResponse, setResetPasswordApiResponse] =
+    useState<any>(null);
+
+  // ✅ Hardcoded validation code
+  const HARDCODED_VALIDATION_CODE =
+    'zT6UrJRlNZvqXCKUNjkDIJlMuUn60HEqg3nKv4FDcxyd3RtX263ogzaBSpIZW1nAqQFYI1LMt5f56MB0F1x.rnqtuKIX.pRrUtZ.yqWvHmJq3k1TQZkw8GrjCsGUXZ0hURxpygH_OQQs_WDxScKToA--';
+
+  // ✅ Hook usage (logs + stores response)
+  const {
+    submit: submitResetPassword,
+    isSubmitting: isResettingPassword,
+  } = useResetPasswordMobile({
+    onSuccess: response => {
+      console.log('✅ ResetPasswordMobile response:', response);
+      setResetPasswordApiResponse(response);
+    },
+    onError: error => {
+      console.log('❌ ResetPasswordMobile error:', error);
+    },
+  });
 
   const handleBack = () => {
     if (step === 'otp') {
@@ -63,15 +98,55 @@ export default function ForgotPasswordController() {
     }
   }, [otpTimer, step]);
 
-  const handleSendOtp = () => {
-    setOtp('');
-    setOtpError('');
-    setOtpTimer(30);
-    setStep('otp');
+  // Get OTP (ForgotPasswordMobile) - unchanged
+  const handleSendOtp = async () => {
+    setEmailError('');
+
+    const parsed = forgotPasswordMobileSchema.safeParse({
+      resetPassword: 'true',
+      challengeAnswer: '-',
+      logonId: email,
+    });
+
+    if (!parsed.success) {
+      const firstMsg =
+        parsed.error?.errors?.[0]?.message || 'Invalid email / payload';
+      setEmailError(firstMsg);
+      return;
+    }
+
+    try {
+      setIsSendingOtp(true);
+      const response = await forgotPasswordMobile(parsed.data);
+      console.log('✅ ForgotPasswordMobile response:', response);
+      setForgotPasswordApiResponse(response);
+
+      setOtp('');
+      setOtpError('');
+      setOtpTimer(30);
+      setStep('otp');
+    } catch (err: any) {
+      console.log('❌ ForgotPasswordMobile error:', err);
+      setEmailError(err?.message || 'Forgot password failed. Please try again.');
+    } finally {
+      setIsSendingOtp(false);
+    }
   };
 
   const handleVerifyOtp = () => {
     setStep('reset');
+  };
+
+  // ✅ NEW: called from Reset screen button (uses hook)
+  const handleChangePassword = () => {
+    submitResetPassword({
+      resetPassword: 'true',
+      challengeAnswer: '-',
+      logonId: email,
+      logonPassword: password,
+      xcred_logonPasswordVerify: confirmPassword,
+      xcred_validationCode: HARDCODED_VALIDATION_CODE,
+    });
   };
 
   const renderStep = () => {
@@ -84,6 +159,7 @@ export default function ForgotPasswordController() {
             emailError={emailError}
             setEmailError={setEmailError}
             onNext={handleSendOtp}
+            isSubmitting={isSendingOtp}
           />
         );
       case 'otp':
@@ -113,6 +189,8 @@ export default function ForgotPasswordController() {
             setConfirmPassword={setConfirmPassword}
             passwordError={passwordError}
             passwordStrength={passwordStrength}
+            onSubmit={handleChangePassword}
+            isSubmitting={isResettingPassword}
           />
         );
       default:
@@ -133,15 +211,12 @@ export default function ForgotPasswordController() {
         return 1;
     }
   };
+
   const dynamicStyles = styles(colors);
+
   return (
     <SafeAreaView style={dynamicStyles.safeArea}>
-      <Header
-        title="Forgot Password?"
-        onBack={handleBack}
-        // rightIcon={<View style={{ width: 40 }} />}
-        onRightPress={() => {}}
-      />
+      <Header title="Forgot Password?" onBack={handleBack} onRightPress={() => {}} />
       <ScrollView
         style={dynamicStyles.container}
         contentContainerStyle={[

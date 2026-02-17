@@ -2,48 +2,51 @@ import React from 'react';
 
 // Lazy load all tab components
 const AllOrders = React.lazy(
-  () => import('@/pages/dashboard/tabs/orders/order-table')
+  () => import('@/pages/dashboard/tabs/orders/create/order-table')
 );
 const OrderTracking = React.lazy(
-  () => import('@/pages/dashboard/tabs/order-tracking')
+  () => import('@/pages/dashboard/tabs/orders/create/order-tracking')
 );
 const AllBusiness = React.lazy(
   () => import('@/pages/dashboard/tabs/business/all-list')
 );
 const OrderLines = React.lazy(
-  () => import('@/pages/dashboard/tabs/order-lines')
+  () => import('@/pages/dashboard/tabs/orders/create/order-lines')
 );
 const SearchProduct = React.lazy(
-  () => import('@/pages/dashboard/tabs/business/product-search-cart')
+  () => import('@/pages/dashboard/tabs/orders/create/product-search-cart')
 );
 const CreateBusiness = React.lazy(
   () => import('@/pages/dashboard/tabs/business/create')
 );
 
 const CustomerOrder = React.lazy(
-  () => import('@/pages/dashboard/tabs/customer-details')
+  () => import('@/pages/dashboard/tabs/orders/create/customer-orders')
 );
 const BusinessContact = React.lazy(
-  () => import('@/pages/dashboard/tabs/business/business-contact')
+  () =>
+    import('@/pages/dashboard/tabs/orders/order-business-details/business-details')
 );
 
 const ProductSearchCart = React.lazy(
-  () => import('@/pages/dashboard/tabs/business/product-search-cart')
+  () => import('@/pages/dashboard/tabs/orders/create/product-search-cart')
 );
 const BusinessDetails = React.lazy(
-  () => import('@/pages/dashboard/tabs/business/business-details')
+  () =>
+    import('@/pages/dashboard/tabs/orders/order-business-details/business-details')
 );
 const ProductCartDetails = React.lazy(
-  () => import('@/pages/dashboard/tabs/business/product-cart-details')
+  () => import('@/pages/dashboard/tabs/orders/create/product-cart-details')
 );
 const CartInProducts = React.lazy(
-  () => import('@/pages/dashboard/tabs/business/cart-in-products')
+  () => import('@/pages/dashboard/tabs/orders/create/cart-in-products')
 );
+
 const Allocation = React.lazy(
-  () => import('@/pages/dashboard/tabs/business/allocation')
+  () => import('@/pages/dashboard/tabs/orders/create/allocation')
 );
 const CustomerSelection = React.lazy(
-  () => import('@/pages/dashboard/tabs/order-customer-selection')
+  () => import('@/pages/dashboard/tabs/orders/create/order-customer-selection')
 );
 /**
  * Map of tab IDs to their content components

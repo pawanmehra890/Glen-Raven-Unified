@@ -17,8 +17,7 @@ export const alertsAndExceptionsKeys = {
 export function useAlertsAndExceptions(maximumRecords = 10) {
   return useQuery({
     queryKey: alertsAndExceptionsKeys.list(maximumRecords),
-    queryFn: () =>
-      getAlertsAndExceptions({ maximumRecords }),
+    queryFn: () => getAlertsAndExceptions({ maximumRecords }),
     staleTime: 2 * 60 * 1000, // 2 minutes
   });
 }

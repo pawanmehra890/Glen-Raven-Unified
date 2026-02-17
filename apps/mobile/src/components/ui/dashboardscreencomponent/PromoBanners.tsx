@@ -115,7 +115,11 @@ const PromoBanners: React.FC<PromoBannersProps> = ({ onGridData }) => {
 
       if (section.type === 'grid') {
         foundGrid = true;
-        const gridSection = section as { type: 'grid'; id: string; items: GridItem[] };
+        const gridSection = section as {
+          type: 'grid';
+          id: string;
+          items: GridItem[];
+        };
         let wb: GridItem | null = null;
         let sh: GridItem | null = null;
         let mv: GridItem | null = null;

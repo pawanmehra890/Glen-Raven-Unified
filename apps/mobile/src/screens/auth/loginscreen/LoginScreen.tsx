@@ -1,7 +1,16 @@
 import { FaceIcon, LogoIcon, Profile, Password } from '@/assets/icons';
+import {
+  BIOMETRIC_CREDENTIALS_KEY,
+  BIOMETRIC_ENABLED_KEY,
+  type BiometricStoredCredentials,
+} from '@/src/constants/biometric';
 import { Button } from '@/src/components/ui/Button';
 import { CheckBox } from '@/src/components/ui/CheckBox';
 import { TextInput } from '@/src/components/ui/TextInput';
+import {
+  getBiometricButtonLabel,
+  handleBiometricAuthentication,
+} from '@/src/utils/biometric';
 import { useTheme } from '@glen-raven/ui/themes';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -31,6 +40,13 @@ export const LoginScreen: React.FC = () => {
   const { colors, responsive } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const [biometricEnabled, setBiometricEnabled] = useState(false);
+
+  useEffect(() => {
+    AsyncStorage.getItem(BIOMETRIC_ENABLED_KEY).then((value: string | null) => {
+      setBiometricEnabled(value === 'true');
+    });
+  }, []);
 
   const [loginError, setLoginError] = useState<string | null>(null);
   const [guestError, setGuestError] = useState<string | null>(null);
@@ -51,6 +67,14 @@ export const LoginScreen: React.FC = () => {
         JSON.stringify(response),
       );
       useAuthStore.getState().setGuest(false);
+      await AsyncStorage.setItem(
+        BIOMETRIC_CREDENTIALS_KEY,
+        JSON.stringify({
+          logonId: variables.logonId,
+          logonPassword: variables.logonPassword,
+        } as BiometricStoredCredentials)
+      );
+      await AsyncStorage.setItem(BIOMETRIC_ENABLED_KEY, 'true');
       router.replace({ pathname: '/(tabs)/home' as any });
     },
     onError: error => {
@@ -207,13 +231,12 @@ export const LoginScreen: React.FC = () => {
             />
             <Button
               icon={FaceIcon}
-              onPress={() => {
-                router.push('/productdetails');
-              }}
+              onPress={handleBiometricPress}
               loading={isSubmitting}
               variant="circular"
               size="medium"
               containerStyle={dynamicStyles.circularButton}
+              accessibilityLabel={getBiometricButtonLabel()}
             />
           </View>
         </View>

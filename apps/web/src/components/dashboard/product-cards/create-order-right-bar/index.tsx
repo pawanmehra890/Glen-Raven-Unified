@@ -131,7 +131,7 @@ const CreateOrderRightBar = ({
   orderDetails,
 }: CreateOrderRightBarProps) => {
   return (
-    <div className="bg-[#FFFFFF] border-l border-[#E4E4E7] p-[20px] overflow-y-auto space-y-6">
+    <div className="bg-[#FFFFFF] overflow-y-auto space-y-6">
       {orderDetails && (
         <OrderDetailsCard
           payment={orderDetails.payment}

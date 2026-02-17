@@ -1,5 +1,5 @@
-import {API_ENDPOINTS } from '../constants';
-import {apiTokenforapplicationClient } from './axios.config';
+import { API_ENDPOINTS } from '../constants';
+import { apiTokenforapplicationClient } from './axios.config';
 import type { PromoBanner } from '../types/dashboard';
 const PROMO_BANNERS_ENDPOINT = API_ENDPOINTS.DASHBOARD.GET_PROMO_BANNERS;
 
@@ -10,8 +10,9 @@ const PROMO_BANNERS_ENDPOINT = API_ENDPOINTS.DASHBOARD.GET_PROMO_BANNERS;
  */
 /** Header name for WCToken (backend may reject Authorization: Bearer for this token) */
 
-
-export const getPromoBanners = async (payload:{}): Promise<PromoBanner> => {
+export const getPromoBanners = async (
+  payload: {} | undefined
+): Promise<PromoBanner> => {
   try {
 
     const {data} = await apiTokenforapplicationClient.post<PromoBanner>(PROMO_BANNERS_ENDPOINT,payload);
@@ -19,4 +20,4 @@ export const getPromoBanners = async (payload:{}): Promise<PromoBanner> => {
   } catch (err) {
     throw err;
   }
-}
+};

@@ -541,7 +541,63 @@ export default function ProductDetailsView(props: Props) {
           </View>
         </View>
 
-        {/* ...keep rest of your code as-is... */}
+        <View style={styles.deliveryCard}>
+          <View style={styles.deliveryTopRow}>
+            <Text style={styles.deliveryLeft}>{DELIVERY_LABEL}</Text>
+            <Text style={styles.deliveryRight}>{IN_STOCK}</Text>
+          </View>
+
+          <View style={styles.deliveryBottomRow}>
+            <View style={styles.locationLeft}>
+              <LocationIcon width={20} height={20} />
+              <Text style={styles.locationText} numberOfLines={1}>
+                {locationLabel}
+              </Text>
+            </View>
+
+            {hasAddress ? (
+              <Pressable
+                onPress={onOpenAddressSheet}
+                hitSlop={10}
+                style={({ pressed }) => pressed && styles.pressed}
+              >
+                <EditLocationIcon width={14} height={14} />
+              </Pressable>
+            ) : (
+              <Pressable
+                onPress={onAddAddress}
+                hitSlop={10}
+                style={({ pressed }) => pressed && styles.pressed}
+              >
+                <AddAddressIcon width={18} height={18} />
+              </Pressable>
+            )}
+          </View>
+
+          <View style={styles.estRow}>
+            <View style={styles.estLeft}>
+              <TruckSmallIcon width={20} height={20} />
+              <Text style={styles.estLabel}>{EST_DELIVERY_LABEL} </Text>
+              <Text style={styles.estValue}>{estDeliveryValue}</Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.deliveryCard}>
+          <View style={styles.deliveryTopRow}>
+            <Text style={styles.deliveryLeft}>{PICKUP_LABEL}</Text>
+            <Text style={styles.deliveryRight}>{IN_STOCK}</Text>
+          </View>
+
+          <View style={styles.pickupRow}>
+            <View style={styles.pickupLeft}>
+              <BoxIcon width={20} height={20} />
+              <Text style={styles.estLabel}>{PICKUP_AT_LABEL} </Text>
+              <Text style={styles.estValue}>{pickupAtValue}</Text>
+            </View>
+          </View>
+        </View>
+
 
         <Text style={styles.sectionTitle}>You may also be interested In</Text>
 

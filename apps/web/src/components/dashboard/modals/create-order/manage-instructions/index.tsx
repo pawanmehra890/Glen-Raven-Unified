@@ -80,7 +80,7 @@ const ManageInstructionsModal = () => {
     reset();
   };
 
-  const handleRemoveInstruction = (id: string) => {
+  const handleRemoveInstruction = (id: string | number) => {
     setAddedInstructions(addedInstructions.filter(inst => inst.id !== id));
   };
 

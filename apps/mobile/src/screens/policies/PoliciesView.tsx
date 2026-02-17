@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   Linking,
   Platform,
   Pressable,
@@ -24,95 +25,115 @@ import {
 } from '@glen-raven/ui';
 import { useTheme } from '@glen-raven/ui/themes';
 
-const LAST_UPDATED = 'October 24, 2023';
-
-export type PolicyItem = {
-  id: string;
-  title: string;
-  icon: 'shield' | 'reply' | 'lock' | 'file-alt';
-  description: string;
-  pdfUrl?: string;
-};
-
-const POLICIES: PolicyItem[] = [
-  {
-    id: 'privacy',
-    title: 'Privacy Policy',
-    icon: 'shield',
-    description:
-      'We are committed to protecting your personal information. This policy describes how we collect, use, and safeguard your data when you use our application. We do not sell your information to third parties and we use industry-standard security measures to keep your data safe.',
-    pdfUrl: 'https://example.com/policies/privacy.pdf',
-  },
-  {
-    id: 'refund',
-    title: 'Refund Policy',
-    icon: 'reply',
-    description:
-      'You may request a full refund within 30 days of purchase if you are not satisfied with our services. Refunds are processed within 5–10 business days to your original payment method. Contact support for assistance.',
-    pdfUrl: 'https://example.com/policies/refund.pdf',
-  },
-  {
-    id: 'security',
-    title: 'Security Policy',
-    icon: 'lock',
-    description:
-      'We implement technical and organizational measures to protect your data against unauthorized access, alteration, or destruction. This includes encryption, access controls, and regular security assessments.',
-    pdfUrl: 'https://example.com/policies/security.pdf',
-  },
-  {
-    id: 'terms',
-    title: 'Terms of Service',
-    icon: 'file-alt',
-    description:
-      'By using our application you agree to these terms. We reserve the right to update them and will notify you of material changes. Continued use after changes constitutes acceptance.',
-    pdfUrl: 'https://example.com/policies/terms.pdf',
-  },
-];
+import type {
+  PrivacyPoliciesResponse,
+  PrivacyPoliciesItem,
+  PrivacyPoliciesAttachment,
+} from '@glen-raven/shared/types/profile';
 
 interface Props {
   onBack: () => void;
-  onDownloadPdf?: (policy: PolicyItem) => void;
+  data: PrivacyPoliciesResponse | null;
+  isLoading: boolean;
+  error: string | null;
+  onRetry?: () => void;
+  onDownloadPdf?: (attachment: PrivacyPoliciesAttachment, item: PrivacyPoliciesItem) => void;
 }
 
-const ICON_MAP: Record<PolicyItem['icon'], string> = {
-  shield: 'shield',
-  reply: 'reply',
-  lock: 'lock',
-  'file-alt': 'file-alt',
-};
+function formatLastUpdated(lastUpdated?: string) {
+  if (!lastUpdated) return '';
+  const d = new Date(lastUpdated);
+  if (Number.isNaN(d.getTime())) return lastUpdated;
+  return d.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: '2-digit',
+  });
+}
 
-export default function PoliciesView({ onBack, onDownloadPdf }: Props) {
+/**
+ * Backend icon values: "shield" | "receipt" | "lock" | "file"
+ * Expo FontAwesome is FA4 -> "receipt" not available, map safely.
+ */
+function mapIconToFA(icon?: string) {
+  const key = (icon ?? '').toLowerCase();
+  switch (key) {
+    case 'shield':
+      return 'shield';
+    case 'receipt':
+      return 'reply'; // closest match used in your old mock
+    case 'lock':
+      return 'lock';
+    case 'file':
+      return 'file-text-o';
+    default:
+      return 'file-text-o';
+  }
+}
+
+function pickPdfAttachment(item: PrivacyPoliciesItem) {
+  const list = item.attachments ?? [];
+  const pdf = list.find(a => (a.type ?? '').toUpperCase() === 'PDF' && a.url);
+  return pdf ?? list[0];
+}
+
+export default function PoliciesView({
+  onBack,
+  data,
+  isLoading,
+  error,
+  onRetry,
+  onDownloadPdf,
+}: Props) {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const dynamicStyles = styles(colors);
 
   const [search, setSearch] = useState('');
-  const [expandedId, setExpandedId] = useState<string | null>('privacy');
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  const accentBlue = colors['tertiary'] ?? colors['app-primary'] ?? '#036FED';
+  useEffect(() => {
+    if (!expandedId && data?.items?.length) {
+      setExpandedId(data.items[0].id);
+    }
+  }, [data?.items, expandedId]);
 
-  const filteredPolicies = useMemo(() => {
-    if (!search.trim()) return POLICIES;
+  const lastUpdatedLabel = useMemo(
+    () => formatLastUpdated(data?.lastUpdated),
+    [data?.lastUpdated]
+  );
+
+  const searchEnabled = Boolean(data?.searchEnabled);
+
+  const filteredItems = useMemo(() => {
+    const items = data?.items ?? [];
+    if (!searchEnabled) return items;
+
     const q = search.trim().toLowerCase();
-    return POLICIES.filter(
-      p =>
-        p.title.toLowerCase().includes(q) ||
-        p.description.toLowerCase().includes(q)
-    );
-  }, [search]);
+    if (!q) return items;
+
+    return items.filter(it => {
+      const t = (it.title ?? '').toLowerCase();
+      const s = (it.summary ?? '').toLowerCase();
+      const e = (it.expandedContent ?? '').toLowerCase();
+      return t.includes(q) || s.includes(q) || e.includes(q);
+    });
+  }, [data?.items, search, searchEnabled]);
 
   const toggleExpanded = (id: string) => {
     setExpandedId(prev => (prev === id ? null : id));
   };
 
-  const handleDownloadPdf = (policy: PolicyItem) => {
+  const handleDownloadPdf = (item: PrivacyPoliciesItem) => {
+    const attachment = pickPdfAttachment(item);
+    if (!attachment?.url) return;
+
     if (onDownloadPdf) {
-      onDownloadPdf(policy);
+      onDownloadPdf(attachment, item);
       return;
     }
-    if (policy.pdfUrl) {
-      Linking.openURL(policy.pdfUrl).catch(() => {});
-    }
+
+    Linking.openURL(attachment.url).catch(() => {});
   };
 
   const searchIcon = <FontAwesome name="search" size={18} color="#000000" />;
@@ -122,89 +143,146 @@ export default function PoliciesView({ onBack, onDownloadPdf }: Props) {
       style={dynamicStyles.safeArea}
       edges={['top', 'left', 'right']}
     >
-      <Header title="Policies" onBack={onBack} />
+      <Header title={data?.title ?? 'Policies'} onBack={onBack} />
 
-      <ScrollView
-        style={dynamicStyles.scroll}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={[
-          dynamicStyles.content,
-          { paddingBottom: insets.bottom + paddingTokens.xl },
-        ]}
-        keyboardShouldPersistTaps="handled"
-      >
-        <Text style={dynamicStyles.lastUpdated}>
-          Last updated: {LAST_UPDATED}
-        </Text>
+      {isLoading ? (
+        <View style={dynamicStyles.centerWrap}>
+          <ActivityIndicator size="large" />
+        </View>
+      ) : error ? (
+        <View style={dynamicStyles.centerWrap}>
+          <Text style={dynamicStyles.errorTitle}>Something went wrong</Text>
+          <Text style={dynamicStyles.errorText}>{error}</Text>
 
-        <TextInput
-          value={search}
-          onChangeText={setSearch}
-          placeholder="Search policies"
-          appearance="underlined"
-          icon={searchIcon}
-          containerStyle={dynamicStyles.searchWrap}
-        />
+          {onRetry ? (
+            <Pressable
+              onPress={onRetry}
+              style={({ pressed }) => [
+                dynamicStyles.retryBtn,
+                pressed && dynamicStyles.pressed,
+              ]}
+            >
+              <Text style={dynamicStyles.retryBtnText}>Retry</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : (
+        <ScrollView
+          style={dynamicStyles.scroll}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[
+            dynamicStyles.content,
+            { paddingBottom: insets.bottom + paddingTokens.xl },
+          ]}
+          keyboardShouldPersistTaps="handled"
+        >
+          {!!lastUpdatedLabel && (
+            <Text style={dynamicStyles.lastUpdated}>
+              Last updated: {lastUpdatedLabel}
+            </Text>
+          )}
 
-        {filteredPolicies.map(policy => {
-          const isExpanded = expandedId === policy.id;
-          const iconName = ICON_MAP[policy.icon];
-          return (
-            <View key={policy.id} style={dynamicStyles.card}>
-              <Pressable
-                onPress={() => toggleExpanded(policy.id)}
-                style={({ pressed }) => [
-                  dynamicStyles.cardHeader,
-                  pressed && dynamicStyles.pressed,
-                ]}
-              >
-                <View style={dynamicStyles.cardHeaderLeft}>
-                  <View style={dynamicStyles.iconBox}>
-                    <FontAwesome
-                      name={iconName as any}
-                      size={20}
-                      color="#135BEC"
-                    />
+          {searchEnabled ? (
+            <TextInput
+              value={search}
+              onChangeText={setSearch}
+              placeholder="Search policies"
+              appearance="underlined"
+              icon={searchIcon}
+              containerStyle={dynamicStyles.searchWrap}
+            />
+          ) : null}
+
+          {filteredItems.map(item => {
+            const isExpanded = expandedId === item.id;
+            const iconName = mapIconToFA(item.icon);
+            const attachment = pickPdfAttachment(item);
+            const downloadLabel = attachment?.label ?? 'DOWNLOAD PDF';
+
+            return (
+              <View key={item.id} style={dynamicStyles.card}>
+                <Pressable
+                  onPress={() => toggleExpanded(item.id)}
+                  style={({ pressed }) => [
+                    dynamicStyles.cardHeader,
+                    pressed && dynamicStyles.pressed,
+                  ]}
+                >
+                  <View style={dynamicStyles.cardHeaderLeft}>
+                    <View style={dynamicStyles.iconBox}>
+                      <FontAwesome
+                        name={iconName as any}
+                        size={20}
+                        color="#135BEC"
+                      />
+                    </View>
+
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={dynamicStyles.cardTitle} numberOfLines={1}>
+                        {item.title}
+                      </Text>
+
+                      {!!item.summary && !isExpanded ? (
+                        <Text
+                          style={dynamicStyles.cardSummary}
+                          numberOfLines={2}
+                        >
+                          {item.summary}
+                        </Text>
+                      ) : null}
+                    </View>
                   </View>
-                  <Text style={dynamicStyles.cardTitle} numberOfLines={1}>
-                    {policy.title}
-                  </Text>
-                </View>
-                <FontAwesome
-                  name={isExpanded ? 'chevron-up' : 'chevron-down'}
-                  size={14}
-                  color="#9CA3AF"
-                />
-              </Pressable>
-              {isExpanded && (
-                <View style={dynamicStyles.cardBody}>
-                  <Text style={dynamicStyles.cardDescription}>
-                    {policy.description}
-                  </Text>
-                  <Pressable
-                    onPress={() => handleDownloadPdf(policy)}
-                    style={({ pressed }) => [
-                      dynamicStyles.downloadLinkWrap,
-                      pressed && dynamicStyles.pressed,
-                    ]}
-                  >
-                    <Text
-                      style={[dynamicStyles.downloadLink, { color: '#135BEC' }]}
-                    >
-                      DOWNLOAD PDF
-                    </Text>
-                  </Pressable>
-                </View>
-              )}
-            </View>
-          );
-        })}
 
-        <Text style={dynamicStyles.footer}>
-          These policies are subject to change. We will notify you of any
-          significant updates via email or app notification.
-        </Text>
-      </ScrollView>
+                  <FontAwesome
+                    name={isExpanded ? 'chevron-up' : 'chevron-down'}
+                    size={14}
+                    color="#9CA3AF"
+                  />
+                </Pressable>
+
+                {isExpanded ? (
+                  <View style={dynamicStyles.cardBody}>
+                    {!!item.summary ? (
+                      <Text style={dynamicStyles.cardDescription}>
+                        {item.summary}
+                      </Text>
+                    ) : null}
+
+                    {!!item.expandedContent ? (
+                      <Text style={dynamicStyles.cardDescription}>
+                        {item.expandedContent}
+                      </Text>
+                    ) : null}
+
+                    {attachment?.url ? (
+                      <Pressable
+                        onPress={() => handleDownloadPdf(item)}
+                        style={({ pressed }) => [
+                          dynamicStyles.downloadLinkWrap,
+                          pressed && dynamicStyles.pressed,
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            dynamicStyles.downloadLink,
+                            { color: '#135BEC' },
+                          ]}
+                        >
+                          {downloadLabel}
+                        </Text>
+                      </Pressable>
+                    ) : null}
+                  </View>
+                ) : null}
+              </View>
+            );
+          })}
+
+          {!!data?.footerNote ? (
+            <Text style={dynamicStyles.footer}>{data.footerNote}</Text>
+          ) : null}
+        </ScrollView>
+      )}
     </SafeAreaView>
   );
 }
@@ -219,6 +297,37 @@ const styles = (colors: Record<string, string>) =>
     content: {
       paddingHorizontal: paddingTokens.xl,
       paddingTop: margin.sm,
+    },
+    centerWrap: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: paddingTokens.xl,
+    },
+    errorTitle: {
+      fontSize: typography.fontSize.lg,
+      fontWeight: typography.fontWeight.bold,
+      color: colors['app-text-primary'] ?? colors['app-login-title'],
+      marginBottom: margin.sm,
+    },
+    errorText: {
+      fontSize: typography.fontSize.sm,
+      fontWeight: typography.fontWeight.normal,
+      color: colors['app-text-muted'] ?? colors['app-login-subtitle'],
+      textAlign: 'center',
+      lineHeight: 20,
+      marginBottom: margin.lg,
+    },
+    retryBtn: {
+      paddingVertical: paddingTokens.sm,
+      paddingHorizontal: paddingTokens.xl,
+      borderRadius: borderRadius.lg,
+      backgroundColor: colors['app-button-primary-dark'] ?? '#001A4D',
+    },
+    retryBtnText: {
+      fontSize: typography.fontSize.sm,
+      fontWeight: typography.fontWeight.semibold,
+      color: colors['app-button-text-light'] ?? '#FFFFFF',
     },
     lastUpdated: {
       fontSize: typography.fontSize.sm,
@@ -265,10 +374,16 @@ const styles = (colors: Record<string, string>) =>
       marginRight: margin.md,
     },
     cardTitle: {
-      flex: 1,
       fontSize: typography.fontSize.base,
       fontWeight: typography.fontWeight.semibold,
       color: colors['app-text-primary'] ?? colors['app-login-title'],
+    },
+    cardSummary: {
+      marginTop: 4,
+      fontSize: typography.fontSize.sm,
+      fontWeight: typography.fontWeight.normal,
+      color: colors['app-text-muted'] ?? colors['app-login-subtitle'],
+      lineHeight: 20,
     },
     cardBody: {
       marginTop: margin.md,

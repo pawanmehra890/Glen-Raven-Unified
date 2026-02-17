@@ -73,6 +73,7 @@ const TabBar = () => {
   const { tabs, activeTabId, setActiveTabId, closeTab, reorderTabs } =
     useTabsStore();
   const setCurrentOrderId = useOrderDataStore(s => s.setCurrentOrderId);
+  const removeOrder = useOrderDataStore(s => s.removeOrder);
   const tabRefs = useRef<{ [key: string]: HTMLButtonElement | null }>({});
   const draggedIndexRef = useRef<number | null>(null);
   const [draggingTabId, setDraggingTabId] = React.useState<string | null>(null);
@@ -87,6 +88,10 @@ const TabBar = () => {
 
   const handleCloseTab = (tabId: string, e: React.MouseEvent) => {
     e.stopPropagation();
+    const tab = tabs.find(t => t.id === tabId);
+    if (tab?.data?.OrderHeaderKey) {
+      removeOrder(tab.data.OrderHeaderKey);
+    }
     closeTab(tabId);
   };
 

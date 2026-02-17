@@ -1,61 +1,42 @@
 import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
+import { persist } from 'zustand/middleware';
 
 /**
- * Order store shape (persisted):
- * orderdata: [
- *   {
- *     orderId: string,
- *     data: {
- *       customerSelect: {},
- *       customerNotes: [],
- *       cart: {
- *         cartItems: [],
- *         allocatedLineIds: [],
- *         chargesDoneLineIds: [],
- *         discountsDoneLineIds: [],
- *       },
- *       headerTasksDone: [],
- *     }
- *   }
- * ]
- * currentOrderId is not persisted (UI-only, for now).
+ * Order store. Persisted: orderdata only (in localStorage as { orderdata }).
+ * UI-only (not persisted): currentOrderId, allocationLine.
  */
-
-/** Customer note added from header (persisted in localStorage under order) */
 export interface CustomerNoteItem {
   label: string;
   value: string;
 }
 
-/** Cart data for an order: items + line-level task state */
 export interface CartData {
-  cartItems: Record<string, unknown>[];
-  allocatedLineIds: string[];
+  cartItems: Record<string, unknown>[]; // each item may have allocated, allocatedIds (string[]), lineLevelCharges, lineLevelDiscounts
   chargesDoneLineIds: string[];
   discountsDoneLineIds: string[];
 }
 
-/** Per-order data (nested under each order entry) */
 export interface OrderItemData {
   customerSelect: Record<string, unknown>;
   customerNotes: CustomerNoteItem[];
   cart: CartData;
   headerTasksDone: string[];
+  /** Header-level modal data (persisted). */
+  headerSpecialServices?: Record<string, unknown>;
+  headerCharges?: Record<string, unknown>[];
+  headerDiscounts?: Record<string, unknown>[];
+  carrierSelection?: Record<string, unknown>;
+  /** Fulfillment method: 'shipping' | 'pickup' | 'dropship'. Default 'shipping'. */
+  fulfillmentMethod?: string;
 }
 
-/** Single order entry: orderId + data */
 export interface OrderEntry {
   orderId: string;
   data: OrderItemData;
 }
 
-/** @deprecated Use OrderEntry + OrderItemData */
-export type OrderItem = OrderEntry;
-
 const defaultCartData = (): CartData => ({
   cartItems: [],
-  allocatedLineIds: [],
   chargesDoneLineIds: [],
   discountsDoneLineIds: [],
 });
@@ -69,53 +50,7 @@ const defaultOrderData = (): OrderItemData => ({
 
 interface OrderState {
   orderdata: OrderEntry[];
-  /** Currently active order id (UI only; not persisted for now) */
   currentOrderId: string | null;
-
-  /** Create Order: add new order with this id. Call when user clicks Create Order. */
-  addOrder: (orderId: string) => void;
-  /** Customer/Contact select: store data for this order. Persisted. */
-  setCustomerSelectForOrder: (
-    orderId: string,
-    data: Record<string, unknown>
-  ) => void;
-  /** Get customerSelect for an order */
-  getCustomerSelect: (orderId: string) => Record<string, unknown> | undefined;
-  /** Append a note (from header input) for this order. Stored in customerNotes key, persisted. */
-  addCustomerNoteForOrder: (
-    orderId: string,
-    note: { label: string; value: string }
-  ) => void;
-  /** Get notes added via header for this order */
-  getCustomerNotesForOrder: (orderId: string) => CustomerNoteItem[];
-  /** Add to cart: set full cart items for this order. Persisted. */
-  setCartForOrder: (orderId: string, items: Record<string, unknown>[]) => void;
-  /** Add one item to cart for this order (appends to cartItems). Persisted. */
-  addCartItemToOrder: (orderId: string, item: Record<string, unknown>) => void;
-  /** Get cart items for an order */
-  getCartForOrder: (orderId: string) => Record<string, unknown>[] | undefined;
-  /** Remove one cart line from this order. Persisted. */
-  removeCartItemFromOrder: (orderId: string, lineId: string) => void;
-  /** Update quantity for one cart line. Persisted. */
-  updateCartItemQuantityInOrder: (
-    orderId: string,
-    lineId: string,
-    quantity: string
-  ) => void;
-  /** Mark line as allocated for this order. Persisted. */
-  markLineAllocatedForOrder: (orderId: string, lineId: string) => void;
-  /** Mark line charges done for this order. Persisted. */
-  markLineChargesDoneForOrder: (orderId: string, lineId: string) => void;
-  /** Mark line discounts done for this order. Persisted. */
-  markLineDiscountsDoneForOrder: (orderId: string, lineId: string) => void;
-  /** Mark header task done for this order. Persisted. */
-  markHeaderTaskDoneForOrder: (orderId: string, taskId: string) => void;
-  /** Get allocated/charges/discounts/header task state for this order */
-  getAllocatedLineIds: (orderId: string) => string[];
-  getChargesDoneLineIds: (orderId: string) => string[];
-  getDiscountsDoneLineIds: (orderId: string) => string[];
-  getHeaderTasksDone: (orderId: string) => string[];
-  /** Current allocation line context (for allocation page). Not persisted. */
   allocationLine: {
     orderLineKey: string;
     lineId: string;
@@ -125,9 +60,44 @@ interface OrderState {
     unitOfMeasure: string;
     orderedQty: string;
   } | null;
+
+  addOrder: (orderId: string) => void;
+  setCustomerSelectForOrder: (orderId: string, data: Record<string, unknown>) => void;
+  getCustomerSelect: (orderId: string) => Record<string, unknown> | undefined;
+  addCustomerNoteForOrder: (orderId: string, note: { label: string; value: string }) => void;
+  getCustomerNotesForOrder: (orderId: string) => CustomerNoteItem[];
+  setCartForOrder: (orderId: string, items: Record<string, unknown>[]) => void;
+  addCartItemToOrder: (orderId: string, item: Record<string, unknown>) => void;
+  getCartForOrder: (orderId: string) => Record<string, unknown>[] | undefined;
+  removeCartItemFromOrder: (orderId: string, lineId: string) => void;
+  updateCartItemQuantityInOrder: (orderId: string, lineId: string, quantity: string) => void;
+  markLineAllocatedForOrder: (orderId: string, lineId: string, allocationIds?: string[]) => void;
+  getLineAllocationIdsForOrder: (orderId: string, lineId: string) => string[];
+  markLineChargesDoneForOrder: (orderId: string, lineId: string) => void;
+  markLineDiscountsDoneForOrder: (orderId: string, lineId: string) => void;
+  markHeaderTaskDoneForOrder: (orderId: string, taskId: string) => void;
+  getAllocatedLineIds: (orderId: string) => string[];
+  getChargesDoneLineIds: (orderId: string) => string[];
+  getDiscountsDoneLineIds: (orderId: string) => string[];
+  getHeaderTasksDone: (orderId: string) => string[];
+  setLineChargesForOrder: (orderId: string, lineId: string, charges: Record<string, unknown>[]) => void;
+  setLineDiscountsForOrder: (orderId: string, lineId: string, discounts: Record<string, unknown>[]) => void;
+  getLineChargesForOrder: (orderId: string, lineId: string) => Record<string, unknown>[];
+  getLineDiscountsForOrder: (orderId: string, lineId: string) => Record<string, unknown>[];
+  setHeaderSpecialServicesForOrder: (orderId: string, data: Record<string, unknown>) => void;
+  getHeaderSpecialServicesForOrder: (orderId: string) => Record<string, unknown>;
+  setHeaderChargesForOrder: (orderId: string, charges: Record<string, unknown>[]) => void;
+  getHeaderChargesForOrder: (orderId: string) => Record<string, unknown>[];
+  setHeaderDiscountsForOrder: (orderId: string, discounts: Record<string, unknown>[]) => void;
+  getHeaderDiscountsForOrder: (orderId: string) => Record<string, unknown>[];
+  setCarrierSelectionForOrder: (orderId: string, data: Record<string, unknown>) => void;
+  getCarrierSelectionForOrder: (orderId: string) => Record<string, unknown>;
+  setFulfillmentMethodForOrder: (orderId: string, value: string) => void;
+  getFulfillmentMethodForOrder: (orderId: string) => string;
   setAllocationLine: (line: OrderState['allocationLine']) => void;
-  /** Set which order is current (e.g. when switching tabs) */
   setCurrentOrderId: (orderId: string | null) => void;
+  removeOrder: (orderId: string) => void;
+  clearAllOrderData: () => void;
 }
 
 export const useOrderDataStore = create<OrderState>()(
@@ -225,15 +195,8 @@ export const useOrderDataStore = create<OrderState>()(
                   cartItems: c.cartItems.filter(
                     (item: Record<string, unknown>) => item.lineId !== lineId
                   ),
-                  allocatedLineIds: c.allocatedLineIds.filter(
-                    id => id !== lineId
-                  ),
-                  chargesDoneLineIds: c.chargesDoneLineIds.filter(
-                    id => id !== lineId
-                  ),
-                  discountsDoneLineIds: c.discountsDoneLineIds.filter(
-                    id => id !== lineId
-                  ),
+                  chargesDoneLineIds: c.chargesDoneLineIds.filter(id => id !== lineId),
+                  discountsDoneLineIds: c.discountsDoneLineIds.filter(id => id !== lineId),
                 },
               },
             };
@@ -267,25 +230,30 @@ export const useOrderDataStore = create<OrderState>()(
           }),
         })),
 
-      markLineAllocatedForOrder: (orderId, lineId) =>
+      markLineAllocatedForOrder: (orderId, lineId, allocationIds) =>
         set(state => ({
           orderdata: state.orderdata.map(o => {
             if (o.orderId !== orderId) return o;
-            const list = o.data.cart.allocatedLineIds;
+            const c = o.data.cart;
+            const ids = Array.isArray(allocationIds) && allocationIds.length > 0 ? allocationIds : [lineId];
+            const cartItems = c.cartItems.map((item: Record<string, unknown>) =>
+              item.lineId === lineId ? { ...item, allocated: true, allocatedIds: ids } : item
+            );
             return {
               ...o,
               data: {
                 ...o.data,
-                cart: {
-                  ...o.data.cart,
-                  allocatedLineIds: list.includes(lineId)
-                    ? list
-                    : [...list, lineId],
-                },
+                cart: { ...c, cartItems },
               },
             };
           }),
         })),
+      getLineAllocationIdsForOrder: (orderId, lineId) => {
+        const cart = get().orderdata.find(o => o.orderId === orderId)?.data.cart;
+        const item = cart?.cartItems?.find((i: Record<string, unknown>) => i.lineId === lineId) as Record<string, unknown> | undefined;
+        const ids = item?.allocatedIds;
+        return Array.isArray(ids) ? ids : [];
+      },
 
       markLineChargesDoneForOrder: (orderId, lineId) =>
         set(state => ({
@@ -344,9 +312,17 @@ export const useOrderDataStore = create<OrderState>()(
           }),
         })),
 
-      getAllocatedLineIds: orderId =>
-        get().orderdata.find(o => o.orderId === orderId)?.data.cart
-          .allocatedLineIds ?? [],
+      getAllocatedLineIds: orderId => {
+        if (!orderId) return [];
+        const cart = get().orderdata.find(o => o.orderId === orderId)?.data.cart;
+        const items = cart?.cartItems ?? [];
+        return (items as Record<string, unknown>[])
+          .filter(
+            (i: Record<string, unknown>) =>
+              (Array.isArray(i.allocatedIds) && i.allocatedIds.length > 0) || i.allocated === true
+          )
+          .map((i: Record<string, unknown>) => i.lineId as string);
+      },
       getChargesDoneLineIds: orderId =>
         get().orderdata.find(o => o.orderId === orderId)?.data.cart
           .chargesDoneLineIds ?? [],
@@ -357,32 +333,178 @@ export const useOrderDataStore = create<OrderState>()(
         get().orderdata.find(o => o.orderId === orderId)?.data
           .headerTasksDone ?? [],
 
+      setLineChargesForOrder: (orderId, lineId, charges) =>
+        set(state => ({
+          orderdata: state.orderdata.map(o => {
+            if (o.orderId !== orderId) return o;
+            const c = o.data.cart;
+            const cartItems = c.cartItems.map((item: Record<string, unknown>) =>
+              item.lineId === lineId ? { ...item, lineLevelCharges: charges } : item
+            );
+            return {
+              ...o,
+              data: {
+                ...o.data,
+                cart: { ...c, cartItems },
+              },
+            };
+          }),
+        })),
+      setLineDiscountsForOrder: (orderId, lineId, discounts) =>
+        set(state => ({
+          orderdata: state.orderdata.map(o => {
+            if (o.orderId !== orderId) return o;
+            const c = o.data.cart;
+            const cartItems = c.cartItems.map((item: Record<string, unknown>) =>
+              item.lineId === lineId ? { ...item, lineLevelDiscounts: discounts } : item
+            );
+            return {
+              ...o,
+              data: {
+                ...o.data,
+                cart: { ...c, cartItems },
+              },
+            };
+          }),
+        })),
+      getLineChargesForOrder: (orderId, lineId) => {
+        const cart = get().orderdata.find(o => o.orderId === orderId)?.data.cart;
+        const item = cart?.cartItems?.find((i: Record<string, unknown>) => i.lineId === lineId) as Record<string, unknown> | undefined;
+        return (item?.lineLevelCharges as Record<string, unknown>[] | undefined) ?? [];
+      },
+      getLineDiscountsForOrder: (orderId, lineId) => {
+        const cart = get().orderdata.find(o => o.orderId === orderId)?.data.cart;
+        const item = cart?.cartItems?.find((i: Record<string, unknown>) => i.lineId === lineId) as Record<string, unknown> | undefined;
+        return (item?.lineLevelDiscounts as Record<string, unknown>[] | undefined) ?? [];
+      },
+
+      setHeaderSpecialServicesForOrder: (orderId, data) =>
+        set(state => ({
+          orderdata: state.orderdata.map(o =>
+            o.orderId === orderId ? { ...o, data: { ...o.data, headerSpecialServices: data } } : o
+          ),
+        })),
+      getHeaderSpecialServicesForOrder: orderId =>
+        get().orderdata.find(o => o.orderId === orderId)?.data.headerSpecialServices ?? {},
+      setHeaderChargesForOrder: (orderId, charges) =>
+        set(state => ({
+          orderdata: state.orderdata.map(o =>
+            o.orderId === orderId ? { ...o, data: { ...o.data, headerCharges: charges } } : o
+          ),
+        })),
+      getHeaderChargesForOrder: orderId =>
+        get().orderdata.find(o => o.orderId === orderId)?.data.headerCharges ?? [],
+      setHeaderDiscountsForOrder: (orderId, discounts) =>
+        set(state => ({
+          orderdata: state.orderdata.map(o =>
+            o.orderId === orderId ? { ...o, data: { ...o.data, headerDiscounts: discounts } } : o
+          ),
+        })),
+      getHeaderDiscountsForOrder: orderId =>
+        get().orderdata.find(o => o.orderId === orderId)?.data.headerDiscounts ?? [],
+      setCarrierSelectionForOrder: (orderId, data) =>
+        set(state => ({
+          orderdata: state.orderdata.map(o =>
+            o.orderId === orderId ? { ...o, data: { ...o.data, carrierSelection: data } } : o
+          ),
+        })),
+      getCarrierSelectionForOrder: orderId =>
+        get().orderdata.find(o => o.orderId === orderId)?.data.carrierSelection ?? {},
+
+      setFulfillmentMethodForOrder: (orderId, value) =>
+        set(state => ({
+          orderdata: state.orderdata.map(o =>
+            o.orderId === orderId ? { ...o, data: { ...o.data, fulfillmentMethod: value } } : o
+          ),
+        })),
+      getFulfillmentMethodForOrder: orderId =>
+        get().orderdata.find(o => o.orderId === orderId)?.data.fulfillmentMethod ?? 'shipping',
+
       allocationLine: null,
       setAllocationLine: line => set({ allocationLine: line }),
 
       setCurrentOrderId: orderId => set({ currentOrderId: orderId }),
+
+      removeOrder: orderId =>
+        set(state => {
+          const id = String(orderId ?? '').replace(/^(Order\s*#?|#)/i, '').trim();
+          const next = state.orderdata.filter(o => (o.orderId ?? '').replace(/^(Order\s*#?|#)/i, '').trim() !== id);
+          const nextCurrent = (state.currentOrderId ?? '').replace(/^(Order\s*#?|#)/i, '').trim() === id
+            ? (next[0]?.orderId ?? null)
+            : state.currentOrderId;
+          return { orderdata: next, currentOrderId: nextCurrent };
+        }),
+
+      clearAllOrderData: () =>
+        set({ orderdata: [], currentOrderId: null }),
     }),
     {
       name: 'order-data-store',
-      storage: createJSONStorage(() => localStorage),
-      partialize: state => ({
-        orderdata: state.orderdata,
-        // currentOrderId not persisted (UI-only for now)
+      storage: {
+        getItem: (name: string) => {
+          const str = localStorage.getItem(name);
+          if (str == null) return null;
+          try {
+            const p = JSON.parse(str) as { orderdata?: OrderEntry[] };
+            const orderdata = Array.isArray(p?.orderdata) ? p.orderdata : [];
+            return { state: orderdata, version: 0 };
+          } catch {
+            return null;
+          }
+        },
+        setItem: (name: string, value: { state: OrderEntry[] }) => {
+          try {
+            localStorage.setItem(name, JSON.stringify({ orderdata: value.state }));
+          } catch {}
+        },
+        removeItem: (name: string) => localStorage.removeItem(name),
+      },
+      partialize: state => state.orderdata,
+      merge: (persisted, current) => ({
+        ...current,
+        orderdata: Array.isArray(persisted) ? (persisted as OrderEntry[]) : current.orderdata,
       }),
-      migrate: (persisted: unknown, _version: number) => {
-        const raw = persisted as { orderdata?: unknown[] };
-        if (!raw?.orderdata || !Array.isArray(raw.orderdata))
-          return persisted as OrderState;
-        const orderdata: OrderEntry[] = raw.orderdata.map((o: unknown) => {
+      migrate: (persisted: unknown): OrderEntry[] => {
+        const arr = Array.isArray(persisted)
+          ? persisted
+          : (persisted as { orderdata?: unknown[] })?.orderdata;
+        if (!arr || !Array.isArray(arr)) return [];
+        return arr.map((o: unknown) => {
           const item = o as Record<string, unknown>;
           const orderId = item.orderId as string;
           if (item.data && typeof item.data === 'object') {
             const d = item.data as Record<string, unknown>;
-            if (d.cart && typeof d.cart === 'object')
+            if (d.cart && typeof d.cart === 'object') {
+              const cart = d.cart as Record<string, unknown>;
+              const chargesMap = (cart.lineLevelCharges as Record<string, unknown[]> | undefined) ?? {};
+              const discountsMap = (cart.lineLevelDiscounts as Record<string, unknown[]> | undefined) ?? {};
+              const allocatedIds = (cart.allocatedLineIds as string[] | undefined) ?? [];
+              const items = (cart.cartItems as Record<string, unknown>[]) ?? [];
+              cart.cartItems = items.map((it: Record<string, unknown>) => {
+                const lineId = it.lineId as string;
+                const allocated = it.allocated === true || allocatedIds.includes(lineId);
+                const allocatedIdsList = Array.isArray(it.allocatedIds) ? it.allocatedIds : (allocated ? [lineId] : []);
+                return {
+                  ...it,
+                  allocated,
+                  allocatedIds: allocatedIdsList,
+                  lineLevelCharges: it.lineLevelCharges ?? (chargesMap[lineId] ?? []),
+                  lineLevelDiscounts: it.lineLevelDiscounts ?? (discountsMap[lineId] ?? []),
+                };
+              });
+              delete cart.lineLevelCharges;
+              delete cart.lineLevelDiscounts;
+              delete cart.allocatedLineIds;
               return { orderId, data: item.data } as OrderEntry;
+            }
+            const flatAllocated = (d.allocatedLineIds as string[]) ?? [];
+            const flatItems = ((d.cartItems as Record<string, unknown>[]) ?? []).map((it: Record<string, unknown>) => {
+              const lineId = it.lineId as string;
+              const allocated = flatAllocated.includes(lineId);
+              return { ...it, allocated, allocatedIds: allocated ? [lineId] : [] };
+            });
             d.cart = {
-              cartItems: (d.cartItems as Record<string, unknown>[]) ?? [],
-              allocatedLineIds: (d.allocatedLineIds as string[]) ?? [],
+              cartItems: flatItems,
               chargesDoneLineIds: (d.chargesDoneLineIds as string[]) ?? [],
               discountsDoneLineIds: (d.discountsDoneLineIds as string[]) ?? [],
             };
@@ -392,6 +514,13 @@ export const useOrderDataStore = create<OrderState>()(
             delete d.discountsDoneLineIds;
             return { orderId, data: d } as unknown as OrderEntry;
           }
+          
+          const topAllocated = (item.allocatedLineIds as string[]) ?? [];
+          const topItems = ((item.cartItems as Record<string, unknown>[]) ?? []).map((it: Record<string, unknown>) => {
+            const lineId = it.lineId as string;
+            const allocated = topAllocated.includes(lineId);
+            return { ...it, allocated, allocatedIds: allocated ? [lineId] : [] };
+          });
           return {
             orderId,
             data: {
@@ -399,8 +528,7 @@ export const useOrderDataStore = create<OrderState>()(
                 (item.customerSelect as Record<string, unknown>) ?? {},
               customerNotes: (item.customerNotes as CustomerNoteItem[]) ?? [],
               cart: {
-                cartItems: (item.cartItems as Record<string, unknown>[]) ?? [],
-                allocatedLineIds: (item.allocatedLineIds as string[]) ?? [],
+                cartItems: topItems,
                 chargesDoneLineIds: (item.chargesDoneLineIds as string[]) ?? [],
                 discountsDoneLineIds:
                   (item.discountsDoneLineIds as string[]) ?? [],
@@ -409,9 +537,7 @@ export const useOrderDataStore = create<OrderState>()(
             },
           };
         });
-        return { ...raw, orderdata } as OrderState;
       },
-      version: 2,
     }
   )
 );

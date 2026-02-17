@@ -129,29 +129,26 @@ const CallCenterPersona = () => {
       onSuccess: response => {
         console.log('Draft order created:', response);
 
-        const serverOrderKey = response.Order.OrderHeaderKey;
-        const orderNo = response.Order.OrderNo;
-        console.log('orderNo', orderNo);
-        // Use OrderHeaderKey in tab id so this tab is never confused with a local DRAFT-xxx tab
-        const tabId = `draft-order-${orderNo}`;
+        const orderId = response.Order.OrderHeaderKey;
+        const tabId = `draft-order-${orderId}`;
         const tabContent = getTabContent(tabId);
 
-        addOrder(serverOrderKey);
+        addOrder(orderId);
 
         addTab({
           id: tabId,
-          title: `Draft Order #${orderNo}`,
+          title: `Draft Order #${orderId}`,
           content: tabContent || undefined,
           data: {
             DraftOrderFlag: response.Order.DraftOrderFlag,
             OrderDate: response.Order.OrderDate,
-            OrderHeaderKey: serverOrderKey,
-            OrderNo: orderNo,
+            OrderHeaderKey: orderId,
+            OrderNo: orderId,
             DocumentType: response.Order.DocumentType,
             EnterpriseCode: response.Order.EnterpriseCode,
           },
         });
-        setCurrentOrderId(serverOrderKey);
+        setCurrentOrderId(orderId);
       },
       onError: error => {
         console.error('Error creating draft order:', error);

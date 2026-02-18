@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Modal,
   StyleSheet,
@@ -9,12 +9,7 @@ import {
   ScrollView,
 } from 'react-native';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
-import {
-  borderRadius,
-  typography,
-  padding as paddingTokens,
-  margin as marginTokens,
-} from '@glen-raven/ui';
+import { borderRadius, typography, padding, margin } from '@glen-raven/ui';
 import { useTheme } from '@glen-raven/ui/themes';
 
 export interface DropdownOption {
@@ -36,20 +31,16 @@ export const Dropdown: React.FC<DropdownProps> = ({
   placeholder = 'Select',
   value,
   onSelect,
-  options,
+  options = [], // ✅ minimal fix: prevents crash if caller passes undefined
   icon,
   containerStyle,
   error,
 }) => {
   const { colors } = useTheme();
-  const dynamicStyles = useMemo(() => styles(colors), [colors]);
   const [open, setOpen] = useState(false);
+  const dynamicStyles = styles(colors);
 
-  const selectedOption = useMemo(
-    () => options.find(o => o.value === value),
-    [options, value]
-  );
-
+  const selectedOption = options.find(o => o.value === value);
   const displayText = selectedOption?.label ?? (value || '');
   const showPlaceholder = !displayText;
 
@@ -63,9 +54,6 @@ export const Dropdown: React.FC<DropdownProps> = ({
     colors['app-input-placeholder'] ??
     colors.placeHolderColor;
 
-  const placeholderColor =
-    colors['app-input-placeholder'] ?? colors.placeHolderColor;
-
   return (
     <View style={containerStyle}>
       <TouchableOpacity
@@ -74,7 +62,6 @@ export const Dropdown: React.FC<DropdownProps> = ({
         style={[dynamicStyles.container, error && dynamicStyles.containerError]}
       >
         {icon && <View style={dynamicStyles.icon}>{icon}</View>}
-
         <Text
           style={[
             dynamicStyles.text,
@@ -84,7 +71,6 @@ export const Dropdown: React.FC<DropdownProps> = ({
         >
           {showPlaceholder ? placeholder : displayText}
         </Text>
-
         <View style={dynamicStyles.chevron}>
           <FontAwesome name="chevron-down" size={16} color={chevronColor} />
         </View>
@@ -125,7 +111,6 @@ export const Dropdown: React.FC<DropdownProps> = ({
                   activeOpacity={0.7}
                 >
                   <Text style={dynamicStyles.optionText}>{option.label}</Text>
-
                   {option.value === value && (
                     <FontAwesome
                       name="check"
@@ -149,8 +134,9 @@ const styles = (colors: Record<string, string>) =>
       flexDirection: 'row',
       alignItems: 'center',
       borderRadius: borderRadius.xl,
-      paddingHorizontal: paddingTokens.xl,
+      paddingHorizontal: padding.xl,
       height: 50,
+      // ✅ token-based background (replaces hardcoded #F2F3F7)
       backgroundColor:
         colors.textInputBgColor ??
         colors['app-input-bg'] ??
@@ -160,39 +146,38 @@ const styles = (colors: Record<string, string>) =>
       backgroundColor: colors['app-input-bg-error'],
     },
     icon: {
-      marginRight: marginTokens.md,
+      marginRight: margin.md,
     },
     text: {
       flex: 1,
       fontSize: typography.fontSize.lg,
       color: colors['app-input-text'],
-      // remove hardcoded fontFamily; let app typography/global font decide
     },
     placeholder: {
-      // replaced hardcoded fallback colors
+      // ✅ token-based placeholder (replaces hardcoded '#999999')
       color: colors['app-input-placeholder'] ?? colors.placeHolderColor,
     },
     chevron: {
-      marginLeft: marginTokens.sm,
+      marginLeft: margin.sm,
     },
     errorContainer: {
       flexDirection: 'row',
       alignItems: 'center',
-      marginTop: marginTokens.xs,
-      paddingHorizontal: paddingTokens.xs,
+      marginTop: margin.xs,
+      paddingHorizontal: padding.xs,
     },
     errorText: {
       color: colors['app-input-border-error'],
       fontSize: typography.fontSize.sm,
-      marginLeft: marginTokens.sm,
-      marginTop: marginTokens.xs,
+      marginLeft: margin.sm,
+      marginTop: margin.xs,
     },
     modalOverlay: {
       flex: 1,
-      // replaced hardcoded rgba(0,0,0,0.4)
-      backgroundColor: colors.overlay ?? '#00000033',
+      // ✅ token-based overlay (replaces hardcoded rgba(0,0,0,0.4))
+      backgroundColor: colors.overlay,
       justifyContent: 'center',
-      paddingHorizontal: marginTokens.lg,
+      paddingHorizontal: margin.lg,
     },
     modalContent: {
       backgroundColor: colors['app-bg'],
@@ -206,11 +191,10 @@ const styles = (colors: Record<string, string>) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingVertical: paddingTokens.lg,
-      paddingHorizontal: paddingTokens.xl,
+      paddingVertical: padding.lg,
+      paddingHorizontal: padding.xl,
       borderBottomWidth: StyleSheet.hairlineWidth,
-      borderBottomColor:
-        colors['app-border-subtle'] ?? colors['app-input-border'],
+      borderBottomColor: colors['app-input-border'],
     },
     optionText: {
       fontSize: typography.fontSize.base,

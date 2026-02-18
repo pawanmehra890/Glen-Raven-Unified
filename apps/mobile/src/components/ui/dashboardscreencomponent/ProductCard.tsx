@@ -81,7 +81,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
     e?.stopPropagation?.();
     onPress?.();
   };
-  // logic section
+
+  const displayId = typeof id === 'string' && id.trim() ? (id.startsWith('#') ? id : `#${id}`) : '—';
+  const displayTitle = typeof title === 'string' && title.trim() ? title : '—';
+  const displayPrice = typeof price === 'string' && price.trim() ? price : '—';
 
   return (
     <View
@@ -93,7 +96,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
       {/* Card pressable area */}
       <Pressable
         onPress={handleCardPress}
-        style={({ pressed }) => [pressed && dynamicStyles.pressed]}
+        style={({ pressed }) => [
+          !flag && dynamicStyles.pressableFill,
+          pressed && dynamicStyles.pressed,
+        ]}
       >
         <View style={dynamicStyles.imageContainer}>
           <Image
@@ -125,13 +131,13 @@ const ProductCard: React.FC<ProductCardProps> = ({
 
         <View style={dynamicStyles.infoContainer}>
         <View style={dynamicStyles.infoContent}>
-          <Text style={dynamicStyles.productId}>{id}</Text>
+          <Text style={dynamicStyles.productId}>{displayId}</Text>
           <Text
             style={dynamicStyles.productTitle}
             numberOfLines={3}
             ellipsizeMode="tail"
           >
-            {title}
+            {displayTitle}
           </Text>
           <View style={dynamicStyles.priceContainer}>
             <Text
@@ -139,7 +145,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
               numberOfLines={2}
               ellipsizeMode="tail"
             >
-              {price} <Text style={dynamicStyles.uomText}>/yard</Text>
+              {displayPrice} <Text style={dynamicStyles.uomText}>/yard</Text>
             </Text>
             <View style={{ height: rs(10, responsive.scaleFactor) }}>
               {offer ? (
@@ -203,11 +209,14 @@ const styles = (colors: any, r: ResponsiveTokens, isTablet?: boolean) => {
     containerHorizontal: {
       width: '48%',
       minWidth: rs(160, scale),
-      maxWidth: rs(280, scale),
+      maxWidth: rs(180, scale),
     },
     containerGrid: {
       width: '100%',
       height: cardHeight,
+    },
+    pressableFill: {
+      flex: 1,
     },
     pressed: {
       opacity: 0.92,

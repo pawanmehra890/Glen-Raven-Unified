@@ -155,7 +155,7 @@ export default function BottomSheet({
         <Animated.View
           style={[
             styles.sheet,
-            { maxHeight: sheetMaxHeight, transform: [{ translateY }] },
+            { height: sheetMaxHeight, transform: [{ translateY }] },
             sheetStyle,
           ]}
         >
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 18,
     borderTopRightRadius: 18,
     paddingTop: 8,
-    paddingHorizontal: 20,
+    // paddingHorizontal: 20,
     paddingBottom: 16,
     ...Platform.select({
       ios: {
@@ -239,6 +239,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingBottom: 14,
+    paddingHorizontal: 20,
   },
 
   leftText: {
@@ -277,7 +278,11 @@ const styles = StyleSheet.create({
     color: '#000000',
   },
 
-  contentContainer: { paddingTop: 6 },
+  contentContainer: {
+    flex: 1,
+    paddingTop: 6,
+    minHeight: 0,
+  },
 
   pressed: { opacity: 0.85 },
 });

@@ -15,7 +15,8 @@ function rs(value: number, scale: number): number {
 }
 import { useTheme, useResponsive } from '@glen-raven/ui/themes';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, usePathname } from 'expo-router';
+import { captureGuestContextAndNavigateToLogin } from '@/src/services/guestContext';
 import { Ionicons } from '@expo/vector-icons';
 import type { ResponsiveTokens } from '@glen-raven/ui';
 
@@ -27,6 +28,7 @@ const HomeView: React.FC<HomeViewProps> = () => {
   const { suggestedColumns } = useResponsive();
   const dynamicStyles = styles(colors, responsive);
   const router = useRouter();
+  const pathname = usePathname();
   const gridItemWidthPercent = 100 / suggestedColumns;
 
   const [isAddressSheetOpen, setIsAddressSheetOpen] = useState(false);
@@ -144,7 +146,10 @@ const HomeView: React.FC<HomeViewProps> = () => {
 
   const handleProductCardPress = () => {
     if (isGuest) {
-      router.push('/login');
+      captureGuestContextAndNavigateToLogin(
+        { pathname: pathname ?? '/(tabs)/home' },
+        () => router.push('/login')
+      );
       return;
     }
     Logger.debug('HomeView', 'handleProductCardPress called');
@@ -284,6 +289,7 @@ const HomeView: React.FC<HomeViewProps> = () => {
               ]}
             >
               <ProductCard
+               key={index}
                 {...item}
                 flag={false}
                 mockLists={MOCK_LISTS}

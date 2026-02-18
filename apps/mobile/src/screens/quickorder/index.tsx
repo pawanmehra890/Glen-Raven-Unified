@@ -1,4 +1,5 @@
-import { useRouter } from 'expo-router';
+import { useRouter, usePathname } from 'expo-router';
+import { captureGuestContextAndNavigateToLogin } from '@/src/services/guestContext';
 import { useCallback, useMemo, useState } from 'react';
 
 import QuickOrderView from './QuickOrderView';
@@ -52,6 +53,7 @@ const normalizeDigitsToAscii = (input: string) => {
 
 export default function QuickOrderScreen() {
   const router = useRouter();
+  const pathname = usePathname();
   const { isGuest } = useAuthStore();
   const [rows, setRows] = useState<QuickOrderRow[]>([]);
 
@@ -142,7 +144,13 @@ export default function QuickOrderScreen() {
 
   const onAddToCart = useCallback(() => {
     if (isGuest) {
-      router.push('/login');
+      captureGuestContextAndNavigateToLogin(
+        {
+          pathname: pathname ?? '/quickorder',
+          formData: { rows: rows.map(r => ({ itemNo: r.itemNo, qty: r.qty })) },
+        },
+        () => router.push('/login')
+      );
       return;
     }
     if (!validRowsForAction.length) {
@@ -154,7 +162,7 @@ export default function QuickOrderScreen() {
       return;
     }
     Logger.debug('QuickOrder', 'Add to Cart (valid)', validRowsForAction);
-  }, [validRowsForAction, rows]);
+  }, [validRowsForAction, rows, pathname, router, isGuest]);
 
   return (
     <QuickOrderView

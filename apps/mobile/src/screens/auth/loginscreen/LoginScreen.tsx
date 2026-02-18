@@ -5,6 +5,7 @@ import { CheckBox } from '@/src/components/ui/CheckBox';
 import { TextInput } from '@/src/components/ui/TextInput';
 import { getBiometricButtonLabel, handleBiometricAuthentication} from '@/src/utils/biometric';
 import { setLocalValue } from '@/src/services/storage';
+import { getAndClearGuestContext } from '@/src/services/guestContext';
 import { useTheme } from '@glen-raven/ui/themes';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -76,7 +77,19 @@ export const LoginScreen: React.FC = () => {
         } as BiometricStoredCredentials)
       );
       await AsyncStorage.setItem(BIOMETRIC_ENABLED_KEY, 'true');
-      router.replace({ pathname: '/(tabs)/home' as any });
+      const guestContext = await getAndClearGuestContext();
+      if (guestContext?.pathname) {
+        const params = { ...(guestContext.params ?? {}) };
+        if (guestContext.search != null && guestContext.search !== '') {
+          params.q = guestContext.search;
+        }
+        router.replace({
+          pathname: guestContext.pathname as any,
+          params,
+        });
+      } else {
+        router.replace({ pathname: '/(tabs)/home' as any });
+      }
     },
     onError: error => {
       Logger.error('LoginScreen', 'Login Error', error);

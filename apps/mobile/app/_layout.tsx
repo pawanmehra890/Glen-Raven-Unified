@@ -1,8 +1,10 @@
+import { SessionInvalidHandler } from '@/src/components/SessionInvalidHandler';
 import { useEffect } from 'react';
 import { ThemeProvider, useTheme } from '@glen-raven/ui/themes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { Logger } from '@glen-raven/shared';
 import { fetchEnvTokens } from '@glen-raven/shared/api';
 
 const queryClient = new QueryClient();
@@ -15,7 +17,7 @@ export const unstable_settings = {
 function EnvTokenFetcher({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     fetchEnvTokens().catch(err => {
-      console.warn('[App] Failed to fetch env token at startup:', err);
+      Logger.warn('App', 'Failed to fetch env token at startup', err);
     });
   }, []);
   return <>{children}</>;
@@ -38,6 +40,7 @@ function RootLayoutNav() {
 
   return (
     <>
+      <SessionInvalidHandler />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="splash" />
         <Stack.Screen name="login" />

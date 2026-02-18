@@ -70,6 +70,25 @@ apiTokenforapplicationClient.interceptors.request.use(
 );
 
 /**
+ * Response interceptor for app token client: on 401/403, clear auth and set sessionInvalid.
+ */
+apiTokenforapplicationClient.interceptors.response.use(
+  response => response,
+  (error: AxiosError) => {
+    const status = error.response?.status;
+    if (status === 401 || status === 403) {
+      const { clearMobileAuth, clearAuth, setGuest, setSessionInvalid } =
+        useAuthStore.getState();
+      clearMobileAuth();
+      clearAuth();
+      setGuest(false);
+      setSessionInvalid(true);
+    }
+    return Promise.reject(error);
+  }
+);
+
+/**
  * Get stored access token
  * Note: Implementation differs between web (localStorage) and mobile (EncryptedSP)
  * This is a placeholder - override in platform-specific code
@@ -108,11 +127,21 @@ apiClient.interceptors.request.use(
 );
 
 /**
- * Response interceptor to handle errors
+ * Response interceptor to handle errors.
+ * On 401/403, clears auth state and sets sessionInvalid so the app can clear storage and redirect to login.
  */
 apiClient.interceptors.response.use(
   response => response,
   (error: AxiosError) => {
+    const status = error.response?.status;
+    if (status === 401 || status === 403) {
+      const { clearMobileAuth, clearAuth, setGuest, setSessionInvalid } =
+        useAuthStore.getState();
+      clearMobileAuth();
+      clearAuth();
+      setGuest(false);
+      setSessionInvalid(true);
+    }
     const message =
       (error.response?.data as any)?.message ||
       error.message ||

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { Logger } from '@glen-raven/shared';
 
 import AddAddressView from './AddAddressView';
 import ProductDetailsView, {
@@ -173,7 +174,7 @@ export default function ProductDetailsScreen() {
   const onSelectImage = useCallback((idx: number) => setSelectedIndex(idx), []);
 
   const onShare = useCallback(() => {
-    console.log('Share pressed');
+    Logger.debug('ProductDetails', 'Share pressed');
   }, []);
 
   const onChangeMode = useCallback((next: PurchaseMode) => setMode(next), []);
@@ -291,8 +292,8 @@ export default function ProductDetailsScreen() {
     return data?.locationLabel ?? 'Add delivery address';
   }, [selectedAddress, data?.locationLabel]);
 
-  const onAddToList = useCallback(() => console.log('Add to list pressed'), []);
-  const onAddToCart = useCallback(() => console.log('Add to cart pressed'), []);
+  const onAddToList = useCallback(() => Logger.debug('ProductDetails', 'Add to list pressed'), []);
+  const onAddToCart = useCallback(() => Logger.debug('ProductDetails', 'Add to cart pressed'), []);
 
   const viewProps = useMemo(() => {
     return {

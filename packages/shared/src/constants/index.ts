@@ -1,5 +1,16 @@
 // Shared constants
 
+declare const process: { env: Record<string, string | undefined> } | undefined;
+
+/**
+ * API base URL - override via EXPO_PUBLIC_API_URL (mobile/tablet) or VITE_API_URL (web)
+ * so different builds can point to the correct API.
+ */
+const _baseUrl =
+  (typeof process !== 'undefined' && process?.env?.EXPO_PUBLIC_API_URL) ||
+  (typeof process !== 'undefined' && process?.env?.VITE_API_URL) ||
+  'https://aekyam-gr-qa-api-gw.acuverinnovation.com/grdev';
+
 /**
  * API Configuration
  * In web (Vite), use import.meta.env.VITE_API_URL
@@ -8,6 +19,7 @@
  */
 export const API_CONFIG = {
   BASE_URL: 'https://aekyam-gr-qa-api-gw.acuverinnovation.com/grdev',
+  // BASE_URL: _baseUrl,
   TIMEOUT: 30000,
   VERSION: '',
 } as const;

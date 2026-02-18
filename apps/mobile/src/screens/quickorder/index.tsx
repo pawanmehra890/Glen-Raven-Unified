@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 
 import QuickOrderView from './QuickOrderView';
-import { useAuthStore } from '@glen-raven/shared';
+import { useAuthStore, Logger } from '@glen-raven/shared';
 
 export type QuickOrderRow = {
   id: string;
@@ -130,13 +130,14 @@ export default function QuickOrderScreen() {
 
   const onAddToList = useCallback(() => {
     if (!validRowsForAction.length) {
-      console.log(
-        '[QuickOrder] No valid items for list. Need 6-digit Item # + Quantity > 0.'
+      Logger.debug(
+        'QuickOrder',
+        'No valid items for list. Need 6-digit Item # + Quantity > 0.',
+        { rows }
       );
-      console.log('[QuickOrder] Current rows:', rows);
       return;
     }
-    console.log('[QuickOrder] Add to List (valid):', validRowsForAction);
+    Logger.debug('QuickOrder', 'Add to List (valid)', validRowsForAction);
   }, [validRowsForAction, rows]);
 
   const onAddToCart = useCallback(() => {
@@ -145,13 +146,14 @@ export default function QuickOrderScreen() {
       return;
     }
     if (!validRowsForAction.length) {
-      console.log(
-        '[QuickOrder] No valid items for cart. Need 6-digit Item # + Quantity > 0.'
+      Logger.debug(
+        'QuickOrder',
+        'No valid items for cart. Need 6-digit Item # + Quantity > 0.',
+        { rows }
       );
-      console.log('[QuickOrder] Current rows:', rows);
       return;
     }
-    console.log('[QuickOrder] Add to Cart (valid):', validRowsForAction);
+    Logger.debug('QuickOrder', 'Add to Cart (valid)', validRowsForAction);
   }, [validRowsForAction, rows]);
 
   return (

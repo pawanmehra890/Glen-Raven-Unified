@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { usePromoBannersQuery, STORAGE_KEYS } from '@glen-raven/shared';
+import { useAuthStore, usePromoBannersQuery } from '@glen-raven/shared';
 import type {
   PromoBanner,
   PromoBannerSection,
@@ -45,7 +44,9 @@ interface PromoBannersProps {
  */
 const PromoBanners: React.FC<PromoBannersProps> = ({ onGridData }) => {
   const { colors, responsive } = useTheme();
-  const [wcToken, setWcToken] = useState<string | null | undefined>(undefined);
+  const wcToken = useAuthStore(
+    state => state.mobileAuthResponse?.WCToken ?? null
+  );
   const loadingStyles = {
     loadingContainer: {
       paddingVertical: responsive.padding.xl,
@@ -66,26 +67,9 @@ const PromoBanners: React.FC<PromoBannersProps> = ({ onGridData }) => {
 
   const [carouselData, setCarouselData] = useState<CarouselListItem[]>([]);
 
-  useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEYS.MOBILE_AUTH_RESPONSE)
-      .then(raw => {
-        if (!raw) {
-          setWcToken(null);
-          return;
-        }
-        try {
-          const data = JSON.parse(raw) as { WCToken?: string };
-          setWcToken(data?.WCToken ?? null);
-        } catch {
-          setWcToken(null);
-        }
-      })
-      .catch(() => setWcToken(null));
-  }, []);
-
   const { data, isLoading, isError, error } = usePromoBannersQuery({
     logResponse: true,
-    wcToken: wcToken === undefined ? undefined : wcToken,
+    wcToken: wcToken ?? undefined,
   });
 
   // Extract and populate state from API response

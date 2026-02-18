@@ -4,6 +4,7 @@ import { Button } from '@/src/components/ui/Button';
 import { CheckBox } from '@/src/components/ui/CheckBox';
 import { TextInput } from '@/src/components/ui/TextInput';
 import { getBiometricButtonLabel, handleBiometricAuthentication} from '@/src/utils/biometric';
+import { setLocalValue } from '@/src/services/storage';
 import { useTheme } from '@glen-raven/ui/themes';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -11,9 +12,9 @@ import {
   useAuthStore,
   mob_login_with_guest_user,
   fetchEnvTokens,
-  STORAGE_KEYS,
   useTermsAndConditions,
   usePrivacyPolicies,
+  Logger,
 } from '@glen-raven/shared';
 import type { MobileLoginResponse } from '@glen-raven/shared';
 import { borderRadius, type ResponsiveTokens } from '@glen-raven/ui';
@@ -57,14 +58,16 @@ export const LoginScreen: React.FC = () => {
     setValue,
     rememberMeValue,
   } = useMobileLogin({
-    onSuccess: async (response: MobileLoginResponse) => {
+    onSuccess: async (response: MobileLoginResponse, variables) => {
       setLoginError(null);
-      console.log('Login Success:', response);
-      await AsyncStorage.setItem(
-        STORAGE_KEYS.MOBILE_AUTH_RESPONSE,
-        JSON.stringify(response),
-      );
+      useAuthStore.getState().setMobileAuth(response);
       useAuthStore.getState().setGuest(false);
+      if (variables.rememberMe) {
+        await setLocalValue(
+          'mobileAuthResponse',
+          JSON.stringify(response)
+        );
+      }
       await AsyncStorage.setItem(
         BIOMETRIC_CREDENTIALS_KEY,
         JSON.stringify({
@@ -76,13 +79,12 @@ export const LoginScreen: React.FC = () => {
       router.replace({ pathname: '/(tabs)/home' as any });
     },
     onError: error => {
-      console.error('Login Error:', error);
+      Logger.error('LoginScreen', 'Login Error', error);
       const errorMessage =
         error instanceof Error
           ? error.message
           : 'Login failed. Please try again.';
       setLoginError(errorMessage);
-      console.error('Login errorMessage:', errorMessage);
     },
   });
 
@@ -104,14 +106,11 @@ export const LoginScreen: React.FC = () => {
       setIsGuestLoading(true);
       await fetchEnvTokens();
       const response = await mob_login_with_guest_user();
-      await AsyncStorage.setItem(
-        STORAGE_KEYS.MOBILE_AUTH_RESPONSE,
-        JSON.stringify(response),
-      );
+      useAuthStore.getState().setMobileAuth(response);
       useAuthStore.getState().setGuest(true);
       router.replace({ pathname: '/(tabs)/home' as any });
     } catch (error) {
-      console.error('Guest login error:', error);
+      Logger.error('LoginScreen', 'Guest login error', error);
       const errorMessage =
         error instanceof Error
           ? error.message

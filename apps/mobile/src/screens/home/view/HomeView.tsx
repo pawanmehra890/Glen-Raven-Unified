@@ -9,7 +9,7 @@ import AddQuantityPopup from '@/src/components/ui/AddQuantityPopup';
 import BottomSheet from '@/src/components/ui/BottomSheet';
 import React, { useState, useCallback } from 'react';
 import { PixelRatio, ScrollView, StyleSheet, View, Text, TouchableOpacity} from 'react-native';
-import { useAuthStore } from '@glen-raven/shared';
+import { useAuthStore, Logger } from '@glen-raven/shared';
 function rs(value: number, scale: number): number {
   return PixelRatio.roundToNearestPixel(value * scale);
 }
@@ -147,11 +147,7 @@ const HomeView: React.FC<HomeViewProps> = () => {
       router.push('/login');
       return;
     }
-    console.log('handleProductCardPress called');
-
-    console.log('Current isAddressSheetOpen:', isAddressSheetOpen);
-
-    console.log('Setting isAddressSheetOpen to true');
+    Logger.debug('HomeView', 'handleProductCardPress called');
     setShowSuccessPopup(false);
     setIsAddressSheetOpen(true);
   };
@@ -159,7 +155,7 @@ const HomeView: React.FC<HomeViewProps> = () => {
     router.push('/addaddress');
   };
   const handleAddToMyList = (listId: string) => {
-    console.log('Add to list:', listId);
+    Logger.debug('HomeView', 'Add to list', listId);
     setShowSuccessPopup(true);
     setTimeout(() => {
       onCloseAddressSheet();

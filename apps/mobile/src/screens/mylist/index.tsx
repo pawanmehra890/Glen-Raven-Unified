@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Logger } from '@glen-raven/shared';
 import MyListView from './MyListView';
 
 export type MyListItem = {
@@ -81,7 +82,7 @@ export default function MyListController() {
   };
 
   const addToCart = (listId: string) => {
-    console.log('[MyList] Add to cart:', listId);
+    Logger.info('MyList', 'Add to cart', listId);
   };
 
   const addNewList = () => {

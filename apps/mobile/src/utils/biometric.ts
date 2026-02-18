@@ -1,3 +1,4 @@
+import { Logger } from '@glen-raven/shared';
 import { Platform } from 'react-native';
 
 export interface HandleBiometricOptions {
@@ -16,39 +17,36 @@ export async function handleBiometricAuthentication(
   options?: HandleBiometricOptions
 ): Promise<boolean> {
   try {
-    console.log('[Biometric] Loading native module...');
+    Logger.debug('Biometric', 'Loading native module');
     const LocalAuthentication = await import('expo-local-authentication');
 
     const hasHardware = await LocalAuthentication.hasHardwareAsync();
-    console.log('[Biometric] hasHardware:', hasHardware);
+    Logger.debug('Biometric', 'hasHardware', hasHardware);
     if (!hasHardware) {
-      console.log(
-        '[Biometric] No biometric hardware available (e.g. emulator)'
-      );
+      Logger.debug('Biometric', 'No biometric hardware available (e.g. emulator)');
       return false;
     }
 
     const isEnrolled = await LocalAuthentication.isEnrolledAsync();
-    console.log('[Biometric] isEnrolled:', isEnrolled);
+    Logger.debug('Biometric', 'isEnrolled', isEnrolled);
     if (!isEnrolled) {
-      console.log('[Biometric] No biometrics enrolled on device');
+      Logger.debug('Biometric', 'No biometrics enrolled on device');
       return false;
     }
 
     const promptMessage = options?.promptMessage ?? 'Authenticate to sign in';
-    console.log('[Biometric] Starting authenticateAsync...');
+    Logger.debug('Biometric', 'Starting authenticateAsync');
     const result = await LocalAuthentication.authenticateAsync({
       promptMessage,
     });
 
-    console.log(
-      '[Biometric] authenticateAsync result:',
-      result.success,
-      result
-    );
+    Logger.debug('Biometric', 'authenticateAsync result', {
+      success: result.success,
+      result,
+    });
     return result.success;
   } catch (err) {
-    console.warn('[Biometric] Error:', err);
+    Logger.warn('Biometric', 'Error', err);
     return false;
   }
 }

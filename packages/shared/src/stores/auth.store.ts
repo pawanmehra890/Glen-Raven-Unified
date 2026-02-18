@@ -1,6 +1,11 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage, devtools } from 'zustand/middleware';
-import type { User, LoginResponse, EnvTokenResponse } from '../types';
+import type {
+  User,
+  LoginResponse,
+  EnvTokenResponse,
+  MobileLoginResponse,
+} from '../types';
 
 /** No-op storage for environments without localStorage (e.g. React Native) */
 const noopStorage = {
@@ -23,6 +28,12 @@ interface AuthState {
   // Environment token data (access token is at envTokenData.access_token)
   envTokenData: EnvTokenResponse | null;
 
+  // Mobile session (in-memory; persisted only when Remember Me via storageService in app)
+  mobileAuthResponse: MobileLoginResponse | null;
+
+  // Set when API returns 401/403 so the app can clear storage and redirect to login
+  sessionInvalid: boolean;
+
   // Actions
   setAuth: (data: LoginResponse) => void;
   clearAuth: () => void;
@@ -30,6 +41,9 @@ interface AuthState {
   setGuest: (isGuest: boolean) => void;
   setEnvToken: (data: EnvTokenResponse) => void;
   clearEnvToken: () => void;
+  setMobileAuth: (response: MobileLoginResponse | null) => void;
+  clearMobileAuth: () => void;
+  setSessionInvalid: (value: boolean) => void;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -42,6 +56,8 @@ export const useAuthStore = create<AuthState>()(
         isAuthenticated: false,
         isGuest: false,
         envTokenData: null,
+        mobileAuthResponse: null,
+        sessionInvalid: false,
 
         setAuth: (data: LoginResponse) => {
           set({
@@ -58,6 +74,7 @@ export const useAuthStore = create<AuthState>()(
             accessToken: null,
             refreshToken: null,
             isAuthenticated: false,
+            mobileAuthResponse: null,
           });
         },
 
@@ -84,6 +101,18 @@ export const useAuthStore = create<AuthState>()(
           set({
             envTokenData: null,
           });
+        },
+
+        setMobileAuth: (response: MobileLoginResponse | null) => {
+          set({ mobileAuthResponse: response });
+        },
+
+        clearMobileAuth: () => {
+          set({ mobileAuthResponse: null });
+        },
+
+        setSessionInvalid: (value: boolean) => {
+          set({ sessionInvalid: value });
         },
       }),
       {

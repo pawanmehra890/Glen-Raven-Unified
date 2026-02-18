@@ -6,6 +6,7 @@ import WideBannerCard from './WideBannerCard';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ProductCard from '@/src/components/ui/dashboardscreencomponent/ProductCard';
 import { useRouter } from 'expo-router';
+import { Logger } from '@glen-raven/shared';
 import FilterChip from './FilterChip';
 import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
@@ -106,11 +107,7 @@ export default function ShopScreen({}: ShopScreenProps) {
   };
 
   const handleProductCardPress = () => {
-    console.log('handleProductCardPress called');
-
-    console.log('Current isAddressSheetOpen:', isAddressSheetOpen);
-
-    console.log('Setting isAddressSheetOpen to true');
+    Logger.debug('ShopProduct', 'handleProductCardPress called');
     setShowSuccessPopup(false);
     setIsAddressSheetOpen(true);
   };
@@ -120,7 +117,7 @@ export default function ShopScreen({}: ShopScreenProps) {
   };
 
   const handleAddToMyList = (listId: string) => {
-    console.log('Add to list:', listId);
+    Logger.debug('ShopProduct', 'Add to list', listId);
     setShowSuccessPopup(true);
     setTimeout(() => {
       onCloseAddressSheet();

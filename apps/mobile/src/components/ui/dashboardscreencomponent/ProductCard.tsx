@@ -1,12 +1,11 @@
 import { AsslistIcon } from '@/assets/icons';
-import { useTheme, useIconSize, useResponsive } from '@glen-raven/ui/themes';
+import { useTheme, useResponsive } from '@glen-raven/ui/themes';
 import { Image } from 'expo-image';
 import { borderRadius } from '@glen-raven/ui';
 import { useAuthStore } from '@glen-raven/shared';
 import React, { useState } from 'react';
 import {
   PixelRatio,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -54,9 +53,9 @@ const ProductCard: React.FC<ProductCardProps> = ({
   const { colors, responsive } = useTheme();
   const { isGuest } = useAuthStore();
   const { isTablet } = useResponsive();
-  const iconSize = useIconSize('md');
   const dynamicStyles = styles(colors, responsive, isTablet);
   const [isAddressSheetOpen, setIsAddressSheetOpen] = useState(false);
+  const router = useRouter();
 
   const onCloseAddressSheet = () => {
     setIsAddressSheetOpen(false);
@@ -125,34 +124,6 @@ const ProductCard: React.FC<ProductCardProps> = ({
         </View>
 
         <View style={dynamicStyles.infoContainer}>
-          <Text style={dynamicStyles.productId}>{id}</Text>
-          <Text style={dynamicStyles.productTitle}>{title}</Text>
-
-          <View style={dynamicStyles.priceContainer}>
-            <Text style={dynamicStyles.productPrice}>
-              {price} <Text style={dynamicStyles.uomText}>/yard</Text>
-            </Text>
-
-            <View style={{ height: 10 }}>
-              {offer ? (
-                <Text style={dynamicStyles.offerText}>
-                  {offer} <Text style={dynamicStyles.pricecut}>$12,340</Text>
-                </Text>
-              ) : null}
-            </View>
-          </View>
-
-          <TouchableOpacity
-            onPress={handleAddToCartPress}
-            style={dynamicStyles.addToCartButton}
-            activeOpacity={0.85}
-          >
-            <AsslistIcon width={iconSize} height={iconSize} />
-          </TouchableOpacity>
-        </View>
-      </Pressable>
-
-      <View style={dynamicStyles.infoContainer}>
         <View style={dynamicStyles.infoContent}>
           <Text style={dynamicStyles.productId}>{id}</Text>
           <Text
@@ -184,14 +155,16 @@ const ProductCard: React.FC<ProductCardProps> = ({
           </View>
         </View>
         <TouchableOpacity
-          onPress={onPress}
+          onPress={handleAddToCartPress}
           style={dynamicStyles.addToCartButton}
+          activeOpacity={0.85}
         >
           <Text style={dynamicStyles.addToCartText} numberOfLines={1}>
             {isGuest ? 'Login for Price' : 'ADD TO CART +'}
           </Text>
         </TouchableOpacity>
       </View>
+      </Pressable>
       <BottomSheet
         visible={isAddressSheetOpen}
         onClose={onCloseAddressSheet}

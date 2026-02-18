@@ -9,6 +9,7 @@ import {
 import type { OrderProductDetailProps } from '@/components/dashboard/product-cards/product-cart-details';
 import CartInProduct, {
   type CartInProductItem,
+  type CartLineRaw,
 } from '@/components/dashboard/product-cards/cart-in-product';
 import CreateOrderRightBar, {
   type CreateOrderTaskItem,
@@ -29,8 +30,6 @@ import { cn } from '@/lib/utils';
 import SpecialServicesModalBase from '@/components/dashboard/modals/create-order/special-services';
 import AddHeaderLevelChargesModal from '@/components/dashboard/modals/create-order/add-header-level-charges';
 import AddHeaderLevelDiscountsModal from '@/components/dashboard/modals/create-order/add-header-level-discounts';
-import AddLineLevelChargesModal from '@/components/dashboard/modals/create-order/add-line-level-charges';
-import AddLineLevelDiscountsModal from '@/components/dashboard/modals/create-order/add-line-level-discounts';
 import SelectCarrierModal from '@/components/dashboard/modals/create-order/select-carrier';
 import SummaryModal from '@/components/dashboard/modals/create-order/summary';
 
@@ -158,16 +157,14 @@ const CartInProducts = () => {
     getChargesDoneLineIds,
     getDiscountsDoneLineIds,
     getHeaderTasksDone,
-    setAllocationLine,
-    markLineChargesDoneForOrder,
-    markLineDiscountsDoneForOrder,
     markHeaderTaskDoneForOrder,
   } = useOrderDataStore();
 
+  // Strict: use only this tab's order so each project has its own cart and allocation state
   const tabOrderKey = getTabData(activeTabId ?? '')?.OrderHeaderKey;
   const orderKey = tabOrderKey ?? currentOrderId ?? '';
   const cartItems = getCartForOrder(orderKey) ?? [];
-  const allocatedLineIds = getAllocatedLineIds(orderKey);
+  const allocatedLineIds = orderKey ? getAllocatedLineIds(orderKey) : [];
   const chargesDoneLineIds = getChargesDoneLineIds(orderKey);
   const discountsDoneLineIds = getDiscountsDoneLineIds(orderKey);
   const headerTasksDone = getHeaderTasksDone(orderKey);
@@ -183,17 +180,9 @@ const CartInProducts = () => {
   );
 
   const [editingLineId, setEditingLineId] = useState<string | null>(null);
-  const [lineIdForChargesModal, setLineIdForChargesModal] = useState<
-    string | null
-  >(null);
-  const [lineIdForDiscountsModal, setLineIdForDiscountsModal] = useState<
-    string | null
-  >(null);
   const [showSpecialServices, setShowSpecialServices] = useState(false);
   const [showHeaderCharges, setShowHeaderCharges] = useState(false);
   const [showHeaderDiscounts, setShowHeaderDiscounts] = useState(false);
-  const [showLineCharges, setShowLineCharges] = useState(false);
-  const [showLineDiscounts, setShowLineDiscounts] = useState(false);
   const [showCarrierSelection, setShowCarrierSelection] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
 
@@ -243,6 +232,19 @@ const CartInProducts = () => {
     }
   );
 
+  const rawLinesByLineId = new Map<string, CartLineRaw>();
+  cartItems.forEach((item: Record<string, unknown>) => {
+    const c = item as unknown as CartItemShape;
+    rawLinesByLineId.set(c.lineId, {
+      lineId: c.lineId,
+      itemId: c.itemId,
+      orderLineKey: c.orderLineKey,
+      quantity: c.quantity,
+      shipNode: c.shipNode,
+      unitOfMeasure: c.unitOfMeasure,
+    });
+  });
+
   // Calculate order summary from cart items
   const subtotal = cartItems.reduce(
     (sum, item: Record<string, unknown>) =>
@@ -287,20 +289,64 @@ const CartInProducts = () => {
       <div className="flex flex-col h-full">
         <OrderPageHeader />
 
-        <RightSideBarWithBottomBarLayout
-          rightSidebar={
-            <CreateOrderRightBar
-              summaryItems={orderSummaryItems}
-              summaryTotal="$300.56"
-              tasks={createOrderTasks}
-              orderDetails={{
-                payment: 'Net 30',
-                paymentAccount: 'Corporate Gear',
-              }}
-            />
-          }
-          bottomBar={
-            <>
+                      if (content && tabId) {
+                        updateTabContent(tabId, content);
+                      }
+                    }}
+                    filterFn={(item, query) => {
+                      const q = query.toLowerCase();
+                      return (
+                        item.productName.toLowerCase().includes(q) ||
+                        item.productId.toLowerCase().includes(q) ||
+                        item.size.toLowerCase().includes(q) ||
+                        item.colour.toLowerCase().includes(q)
+                      );
+                    }}
+                    placeholder="Search Product"
+                    title=""
+                    emptyMessage="Start typing to search products..."
+                    contentWidth={550}
+                    buttonInside={true}
+                  />
+                </div>
+              </div>
+
+              {/* Cart line items */}
+              <div className="px-[24px] pb-6 space-y-4 bg-[#F9FAFB]">
+                <div className="">
+                  <p className="text-[13px] pt-[12px] font-medium text-[#52525B] font-semibold">
+                    Add to Cart
+                  </p>
+                </div>
+                {displayCartItems.map(item => (
+                  <CartInProduct
+                    key={item.id}
+                    item={item}
+                    orderKey={orderKey}
+                    rawLine={rawLinesByLineId.get(item.id)}
+                    allocationDone={allocatedLineIds.includes(item.id)}
+                    chargesDone={chargesDoneLineIds.includes(item.id)}
+                    discountsDone={discountsDoneLineIds.includes(item.id)}
+                    onDelete={i => removeCartItemFromOrder(orderKey, i.id)}
+                    onEdit={i => setEditingLineId(i.id)}
+                    isEditing={editingLineId === item.id}
+                    onSaveQuantity={(lineId, newQty) => {
+                      updateCartItemQuantityInOrder(orderKey, lineId, newQty);
+                      setEditingLineId(null);
+                    }}
+                    onCancelEdit={() => setEditingLineId(null)}
+                    onTitleClick={() => {
+                      const tabId = activeTabId;
+                      const content = getTabContent('product-cart-details');
+                      if (content && tabId) updateTabContent(tabId, content);
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* Bottom fixed footer for left section */}
+            <div className="border-t border-[#E5E7EB] bg-white px-[24px] py-3 flex justify-end gap-3">
               <Button variant="outline" className="h-9 px-4 text-sm">
                 Cancel
               </Button>
@@ -328,10 +374,8 @@ const CartInProducts = () => {
                 <SearchCommand<ProductSearchItem>
                   items={products}
                   CardComponent={ProductSearchCommandCard}
-                  onSelect={item => {
-                    // console.log('Selected product', item);
-                    // When a product is selected, open product-cart-details
-                    // in the SAME tab (draft order), keeping the tab title.
+                  onSelect={() => {
+                    // When a product is selected, open product-cart-details in the SAME tab (draft order).
                     const tabId = activeTabId || 'product-search-cart';
                     const content = getTabContent('product-cart-details');
 
@@ -456,39 +500,6 @@ const CartInProducts = () => {
             onSaveSuccess={() =>
               markHeaderTaskDoneForOrder(orderKey, 'discounts')
             }
-          />
-        )}
-        {showLineCharges && (
-          <AddLineLevelChargesModal
-            open={showLineCharges}
-            onClose={() => {
-              setShowLineCharges(false);
-              setLineIdForChargesModal(null);
-            }}
-            onSaveSuccess={() => {
-              if (lineIdForChargesModal)
-                markLineChargesDoneForOrder(orderKey, lineIdForChargesModal);
-              setShowLineCharges(false);
-              setLineIdForChargesModal(null);
-            }}
-          />
-        )}
-        {showLineDiscounts && (
-          <AddLineLevelDiscountsModal
-            open={showLineDiscounts}
-            onClose={() => {
-              setShowLineDiscounts(false);
-              setLineIdForDiscountsModal(null);
-            }}
-            onSaveSuccess={() => {
-              if (lineIdForDiscountsModal)
-                markLineDiscountsDoneForOrder(
-                  orderKey,
-                  lineIdForDiscountsModal
-                );
-              setShowLineDiscounts(false);
-              setLineIdForDiscountsModal(null);
-            }}
           />
         )}
         {showCarrierSelection && (

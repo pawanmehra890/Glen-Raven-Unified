@@ -18,6 +18,10 @@ export type SpecialServicesModalBaseProps = {
   orderHeaderKey?: string;
   /** Called after Apply succeeds (before onClose). Use to e.g. show "Added" on the task. */
   onSaveSuccess?: () => void;
+  /** Persist to order store (e.g. setHeaderSpecialServicesForOrder). */
+  onSave?: (data: Record<string, unknown>) => void;
+  /** Initial data from order store (e.g. getHeaderSpecialServicesForOrder). */
+  initialData?: Record<string, unknown>;
 };
 
 const SpecialServicesModalBase = ({
@@ -25,6 +29,8 @@ const SpecialServicesModalBase = ({
   onClose,
   orderHeaderKey = mockOrderHeaderKey,
   onSaveSuccess,
+  onSave,
+  initialData = {},
 }: SpecialServicesModalBaseProps) => {
   const [selectedServiceCode, setSelectedServiceCode] = useState('');
 
@@ -54,6 +60,12 @@ const SpecialServicesModalBase = ({
     }
   }, [open, fetchSpecialServices]);
 
+  useEffect(() => {
+    if (open && initialData?.specialServicesCode != null) {
+      setSelectedServiceCode(String(initialData.specialServicesCode));
+    }
+  }, [open, initialData?.specialServicesCode]);
+
   const handleApply = async () => {
     if (!selectedServiceCode || isChangeOrderSubmitting) return;
     const payload = buildChangeOrderSpecialServicesPayload({
@@ -63,6 +75,7 @@ const SpecialServicesModalBase = ({
       ],
     });
     await changeOrderMutateAsync(payload);
+    onSave?.({ specialServicesCode: selectedServiceCode });
     setSelectedServiceCode('');
     onSaveSuccess?.();
     onClose();

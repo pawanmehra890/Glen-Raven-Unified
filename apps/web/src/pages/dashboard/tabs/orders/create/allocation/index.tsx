@@ -10,7 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import RightSideBarWithBottomBarLayout from '@/layouts/right-sidebar-with-bottom-bar';
 import { Check, Pencil, X } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   useTabsStore,
   useGetOrderLineDetailsforReservedQuantity,
@@ -307,7 +307,7 @@ const RollAllocationTable = ({
 };
 
 const Allocation = () => {
-  const { activeTabId, updateTabContent } = useTabsStore();
+  const { activeTabId, updateTabContent, getTabData } = useTabsStore();
   const {
     currentOrderId,
     getCustomerSelect,
@@ -315,15 +315,15 @@ const Allocation = () => {
     setAllocationLine,
     markLineAllocatedForOrder,
   } = useOrderDataStore();
-  const customerSelect = currentOrderId
-    ? getCustomerSelect(currentOrderId)
+  const orderHeaderKey = getTabData(activeTabId ?? '')?.OrderHeaderKey ?? currentOrderId ?? '';
+  const customerSelect = orderHeaderKey
+    ? getCustomerSelect(orderHeaderKey)
     : undefined;
   const addressData = customerSelect?.address as
     | {
         shipToAddress?: { state?: string };
       }
     | undefined;
-  const orderHeaderKey = currentOrderId ?? '';
   const { getAllocationState, setAllocationState, clearAllocationState } =
     useAllocationStore();
 
@@ -331,6 +331,8 @@ const Allocation = () => {
   const [activeAccordion, setActiveAccordion] = useState<string>('');
   const [selectedRolls, setSelectedRolls] = useState<SelectedRoll[]>([]);
   const [overrideOrderedQuantity, setOverrideOrderedQuantity] = useState(false);
+  const selectedRollsRef = useRef<SelectedRoll[]>([]);
+  selectedRollsRef.current = selectedRolls;
 
   const lineCacheKey = allocationLine?.lineId ?? '';
 
@@ -362,9 +364,13 @@ const Allocation = () => {
   const { mutate: addReservations, isSubmitting: confirming } =
     useAddReservations({
       onSuccess: () => {
-        if (allocationLine && orderHeaderKey) {
-          markLineAllocatedForOrder(orderHeaderKey, allocationLine.lineId);
-          clearAllocationState(allocationLine.lineId);
+        const tabsState = useTabsStore.getState();
+        const orderKey = tabsState.getTabData(tabsState.activeTabId ?? '')?.OrderHeaderKey ?? useOrderDataStore.getState().currentOrderId ?? '';
+        const line = useOrderDataStore.getState().allocationLine;
+        if (line && orderKey) {
+          const allocationIds = selectedRollsRef.current.map(r => r.rollId ?? r.tagNumber ?? '').filter(Boolean);
+          markLineAllocatedForOrder(orderKey, line.lineId, allocationIds);
+          clearAllocationState(line.lineId);
         }
         setAllocationLine(null);
         goBackToCart();
@@ -512,9 +518,8 @@ const Allocation = () => {
     checked: boolean,
     nodeName: string
   ) => {
-    // Update nodes state
-    setNodes(prevNodes =>
-      prevNodes.map(node =>
+    setNodes(prevNodes => {
+      const nextNodes = prevNodes.map(node =>
         node.name === nodeName
           ? {
               ...node,
@@ -523,21 +528,21 @@ const Allocation = () => {
               ),
             }
           : node
-      )
-    );
-
-    // Update selected rolls
-    setSelectedRolls(prev => {
+      );
       if (checked) {
-        const node = nodes.find(n => n.name === nodeName);
-        const roll = node?.rolls.find(r => r.rollId === rollId);
-        if (roll && !prev.some(r => r.rollId === rollId)) {
-          return [...prev, { ...roll, allocate: checked, nodeName }];
+        const roll = nextNodes
+          .find(n => n.name === nodeName)
+          ?.rolls.find(r => r.rollId === rollId);
+        if (roll) {
+          setSelectedRolls(prev => {
+            if (prev.some(r => r.rollId === rollId)) return prev;
+            return [...prev, { ...roll, allocate: true, nodeName }];
+          });
         }
       } else {
-        return prev.filter(r => r.rollId !== rollId);
+        setSelectedRolls(prev => prev.filter(r => r.rollId !== rollId));
       }
-      return prev;
+      return nextNodes;
     });
   };
 

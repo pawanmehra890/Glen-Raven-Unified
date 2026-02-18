@@ -5,7 +5,6 @@ import {
   ProductSearchCommandCard,
   type ProductSearchItem,
 } from '@/components/dashboard/product-cards/product-search-card';
-import CustomerContact from '@/components/dashboard/customer-select/customer-contact';
 import { ArchiveIcon } from '@/assets/icons';
 import { useTabsStore } from '@glen-raven/shared';
 import { useOrderDataStore } from '@glen-raven/shared/stores/order';
@@ -21,7 +20,6 @@ const ProductSearchCart = () => {
   const customerData = customerSelect?.customer as
     | { customerId?: string }
     | undefined;
-  const hasCustomer = Boolean(customerData?.customerId);
   const [productList, setProductList] = useState<ProductSearchItem[]>([]);
 
   // API hook for fetching products

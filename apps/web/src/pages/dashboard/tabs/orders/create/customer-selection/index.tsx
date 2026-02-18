@@ -180,8 +180,8 @@ const BusinessContact = () => {
                   DocumentType: newOrder.documentType,
                   EnterpriseCode: newOrder.enterpriseCode,
                 });
-                console.log('newOrder', newOrder.orderHeaderKey);
-                const tabTitle = `Draft Order #${newOrder.orderHeaderKey}`;
+                const displayOrderId = newOrder.orderHeaderKey.startsWith('DRAFT-') ? newOrder.orderHeaderKey.slice(6) : newOrder.orderHeaderKey;
+                const tabTitle = `Draft Order #${displayOrderId}`;
                 const activeTab = tabs.find(t => t.id === tabId);
                 const baseBreadcrumb = activeTab?.breadcrumb || [];
                 const breadcrumb = buildFlow(

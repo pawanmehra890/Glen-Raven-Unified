@@ -14,7 +14,6 @@ import InventoryTable, {
   type InventoryColumn,
   type InventoryRow,
 } from '@/components/dashboard/table/inventory-table';
-import { type ProductSearchItem } from '@/components/dashboard/product-cards/product-search-card';
 import { DocumentAddIcon } from '@/assets/icons';
 import {
   useTabsStore,
@@ -228,48 +227,6 @@ const relatedProductsData: RelatedProductItem[] = [
     unitLabel: 'Yard',
   },
 ];
-const products: ProductSearchItem[] = [
-  {
-    id: '877355',
-    productId: '877355',
-    productName: 'Sunbrella® Fusion Upholstery',
-    size: 'Standard pack of 43.745 yd',
-    colour: 'Black',
-    currentPriceRange: { from: '110.56', to: '129.99' },
-    originalPriceRange: { from: '229.99', to: '320.01' },
-    saveAmount: '90',
-    savePercentage: '56',
-    unitLabel: 'Yard',
-    detail: productDetail,
-  },
-  // For now, same data repeated 2 more times to match design
-  {
-    id: '877355-2',
-    productId: '877355',
-    productName: 'Sunbrella® Fusion Upholstery',
-    size: 'Standard pack of 43.745 yd',
-    colour: 'Black',
-    currentPriceRange: { from: '110.56', to: '129.99' },
-    originalPriceRange: { from: '229.99', to: '320.01' },
-    saveAmount: '90',
-    savePercentage: '56',
-    unitLabel: 'Yard',
-    detail: productDetail,
-  },
-  {
-    id: '877355-3',
-    productId: '877355',
-    productName: 'Sunbrella® Fusion Upholstery',
-    size: 'Standard pack of 43.745 yd',
-    colour: 'Black',
-    currentPriceRange: { from: '110.56', to: '129.99' },
-    originalPriceRange: { from: '229.99', to: '320.01' },
-    saveAmount: '90',
-    savePercentage: '56',
-    unitLabel: 'Yard',
-    detail: productDetail,
-  },
-];
 
 // Accordion data for product details
 const productAccordionData: AccordionItemType[] = [
@@ -342,7 +299,6 @@ const SearchProduct = () => {
       }
     | undefined;
   const orderHeaderKey = currentOrderId ?? '';
-  const [productList, setProductList] = useState<ProductSearchItem[]>([]);
   // const [isLoadingProducts, setIsLoadingProducts] = useState(false);
 
   // State to store user-entered quantity

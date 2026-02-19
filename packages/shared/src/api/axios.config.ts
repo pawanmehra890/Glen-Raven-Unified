@@ -170,6 +170,10 @@ apiClient.interceptors.response.use(
         try {
           await fetchEnvTokens();
           config.__retriedDueTo401 = true;
+          // Remove old Authorization so request interceptor sets the new token from store
+          if (config.headers) {
+            delete config.headers.Authorization;
+          }
           return apiClient.request(config);
         } catch {
           // Env token refetch failed – do not redirect to login; clear env token and reject
@@ -190,12 +194,13 @@ apiClient.interceptors.response.use(
       onUnauthorized?.();
     }
 
+    const responseData = error.response?.data as Record<string, unknown> | undefined;
     const message =
-      (data as any)?.message ||
-      (data as any)?.error_description ||
+      responseData?.message ||
+      responseData?.error_description ||
       error.message ||
       'API request failed';
-    return Promise.reject(new Error(message));
+    return Promise.reject(new Error(String(message)));
   }
 );
 

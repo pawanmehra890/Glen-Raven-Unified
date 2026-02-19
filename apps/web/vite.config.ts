@@ -36,6 +36,18 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
           secure: true,
         },
+        '/api': {
+          target: 'https://aekyam-gr-qa-api-gw.acuverinnovation.com',
+          changeOrigin: true,
+          secure: true,
+          rewrite: (path) => path.replace(/^\/api/, '/grdev'),
+          configure: (proxy) => {
+            proxy.on('proxyReq', (proxyReq) => {
+              proxyReq.removeHeader('origin');
+              proxyReq.removeHeader('referer');
+            });
+          },
+        },
         '/grdev': {
           target: 'https://aekyam-gr-qa-api-gw.acuverinnovation.com',
           changeOrigin: true,

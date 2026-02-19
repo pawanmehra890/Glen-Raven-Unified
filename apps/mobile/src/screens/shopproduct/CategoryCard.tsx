@@ -13,12 +13,14 @@ type Props = {
   title: string;
   image: any;
   onPress?: () => void;
+  height?: number;
 };
 function rs(value: number, scale: number): number {
   return PixelRatio.roundToNearestPixel(value * scale);
 }
 
-const CategoryCard: React.FC<Props> = ({ title, image, onPress }) => {
+
+const CategoryCard: React.FC<Props> = ({ title, image, onPress, }) => {
   const { colors, responsive } = useTheme();
   const { isTablet } = useResponsive();
   const iconSize = useIconSize('lg');
@@ -67,7 +69,7 @@ const styles = (colors: any, r: any, isTablet?: boolean) => {
     image: {
       flex: 1,
       justifyContent: 'flex-end',
-      width: '97%',
+      width: '100%',
       height: '100%',
     },
     imageRadius: {

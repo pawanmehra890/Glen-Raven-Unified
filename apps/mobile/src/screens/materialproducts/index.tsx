@@ -14,7 +14,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import ProductCard from '@/src/components/ui/ProductCard';
 import FeaturedDealWideBanner from '@/src/screens/shopproduct/FeaturedDealWideBanner';
-import React, { useState, useCallback } from 'react';
+import FilterBySheet from '@/src/screens/shopproduct/FilterBySheet';
+import { useState, useCallback } from 'react';
+import { Logger } from '@glen-raven/shared';
 import type { ResponsiveTokens } from '@glen-raven/ui';
 
 function rs(value: number, scale: number): number {
@@ -96,6 +98,7 @@ export default function MaterialProductScreen() {
 
   const screenTitle = params?.title ?? 'Fabric';
   const [categoriesExpanded, setCategoriesExpanded] = useState(true);
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
 
   const numColumns = Math.max(2, suggestedColumns);
   const gridItemWidthPercent = (100 - 2) / numColumns;
@@ -106,7 +109,19 @@ export default function MaterialProductScreen() {
   }, [router]);
 
   const handleProductCardPress = useCallback(() => {}, []);
-  const handleFilterPress = useCallback(() => {}, []);
+
+  const handleFilterPress = useCallback(() => {
+    setFilterSheetOpen(true);
+  }, []);
+
+  const handleFilterApply = useCallback((filters: Record<string, unknown>) => {
+    Logger.debug('MaterialProduct', 'Filters applied', filters);
+    setFilterSheetOpen(false);
+  }, []);
+
+  const handleFilterClose = useCallback(() => {
+    setFilterSheetOpen(false);
+  }, []);
 
   return (
     <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
@@ -131,7 +146,7 @@ export default function MaterialProductScreen() {
               <Ionicons
                 name={categoriesExpanded ? 'chevron-up' : 'chevron-down'}
                 size={rs(22, scale)}
-                color={colors['app-text-primary'] ?? '#1a1a1a'}
+                color={colors['app-primary'] ?? '#1a1a1a'}
               />
             </View>
             {categoriesExpanded && (
@@ -213,6 +228,12 @@ export default function MaterialProductScreen() {
 
         <View style={{ height: isTablet ? rs(48, scale) : rs(40, scale) }} />
       </ScrollView>
+
+      <FilterBySheet
+        visible={filterSheetOpen}
+        onClose={handleFilterClose}
+        onApply={handleFilterApply}
+      />
     </SafeAreaView>
   );
 }
@@ -258,7 +279,7 @@ const styles = (
     categoriesTitle: {
       fontSize: isTablet ? r.typography.fontSize.lg : r.typography.fontSize.base,
       fontWeight: r.typography.fontWeight.bold,
-      color: colors['app-text-primary'] ?? colors['app-primary'] ?? '#1a1a1a',
+      color: colors['app-primary'] ?? '#1a1a1a',
     },
     categoriesList: {
       maxHeight: rs(220, s),
@@ -271,13 +292,13 @@ const styles = (
     },
     categoryName: {
       fontSize: r.typography.fontSize.sm,
-      color: colors['app-text-primary'] ?? '#1a1a1a',
+      color: colors['app-primary'] ?? '#1a1a1a',
       fontWeight: r.typography.fontWeight.normal,
     },
     sectionTitle: {
       fontSize: isTablet ? rs(18, s) : r.typography.fontSize.lg,
       fontWeight: r.typography.fontWeight.medium,
-      color: colors['app-text-primary'] ?? '#1a1a1a',
+      color: colors['app-primary'] ?? '#1a1a1a',
       marginBottom: rs(12, s),
     },
     featuredHeader: {

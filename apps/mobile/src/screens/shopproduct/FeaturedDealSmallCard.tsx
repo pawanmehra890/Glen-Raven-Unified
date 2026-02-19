@@ -14,29 +14,36 @@ function rs(value: number, scale: number): number {
   return PixelRatio.roundToNearestPixel(value * scale);
 }
 
+/** CTA button background: light pink/salmon for deals like "Upto 30% OFF", dark red for "Trivantage Plus" */
 export interface FeaturedDealSmallCardProps {
   title: string;
   subtitle?: string;
+  /** Shown as the CTA button label (e.g. "Upto 30% OFF", "Trivantage Plus") */
   badgeText: string;
   image: ImageSourcePropType;
+  /** CTA button background color (e.g. '#e07a7a' for salmon, '#8b2942' for maroon) */
+  ctaBackgroundColor?: string;
   onPress?: () => void;
 }
+
+const DEFAULT_CTA_BG = '#8b2942';
 
 const FeaturedDealSmallCard: React.FC<FeaturedDealSmallCardProps> = ({
   title,
   subtitle,
   badgeText,
   image,
+  ctaBackgroundColor = DEFAULT_CTA_BG,
   onPress,
 }) => {
-  const { colors, responsive } = useTheme();
+  const { responsive } = useTheme();
   const { isTablet } = useResponsive();
   const scale = responsive?.scaleFactor ?? 1;
-  const cardHeight = isTablet ? rs(140, scale) : rs(120, scale);
-  const titleSize = isTablet ? rs(15, scale) : rs(14, scale);
-  const badgeTop = rs(8, scale);
-  const badgePaddingH = rs(8, scale);
-  const badgePaddingV = rs(4, scale);
+  const cardHeight = isTablet ? rs(160, scale) : rs(125, scale);
+  const titleSize = isTablet ? rs(16, scale) : rs(15, scale);
+  const subtitleSize = titleSize - 2;
+  const ctaHeight = rs(35, scale);
+  const padding = rs(12, scale);
 
   return (
     <TouchableOpacity
@@ -50,24 +57,40 @@ const FeaturedDealSmallCard: React.FC<FeaturedDealSmallCardProps> = ({
         imageStyle={styles.radius}
       >
         <View style={[styles.overlay, { borderRadius: styles.radius.borderRadius }]} />
-        <View style={[styles.badge, { top: badgeTop, paddingHorizontal: badgePaddingH, paddingVertical: badgePaddingV }]}>
-          <Text style={styles.badgeText} numberOfLines={1}>{badgeText}</Text>
-        </View>
-        <View style={styles.content}>
-          <Text
-            style={[styles.title, { fontSize: titleSize }]}
-            numberOfLines={1}
-          >
-            {title}
-          </Text>
-          {subtitle ? (
+        <View style={[styles.content, { padding }]}>
+          <View style={{flex: 1}}>
             <Text
-              style={[styles.subtitle, { fontSize: titleSize - 2 }]}
+              style={[styles.title, { fontSize: titleSize }]}
               numberOfLines={1}
             >
-              {subtitle}
+              {title}
             </Text>
-          ) : null}
+            {subtitle ? (
+              <Text
+                style={[styles.subtitle, { fontSize: subtitleSize }]}
+                numberOfLines={1}
+              >
+                {subtitle}
+              </Text>
+            ) : null}
+          </View>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={onPress}
+            style={[
+              styles.ctaButton,
+              {
+                height: ctaHeight,
+                paddingHorizontal: rs(14, scale),
+                borderRadius: ctaHeight / 2,
+                backgroundColor: ctaBackgroundColor,
+              },
+            ]}
+          >
+            <Text style={styles.ctaText} numberOfLines={1}>
+              {badgeText}
+            </Text>
+          </TouchableOpacity>
         </View>
       </ImageBackground>
     </TouchableOpacity>
@@ -85,37 +108,42 @@ const styles = StyleSheet.create({
   },
   image: {
     flex: 1,
-    justifyContent: 'flex-end',
-    padding: 10,
+    justifyContent: 'space-between',
   },
   radius: {
-    borderRadius: 16,
+    borderRadius: 18,
   },
   overlay: {
+    flex: 1,
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.3)',
-  },
-  badge: {
-    position: 'absolute',
-    left: 10,
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    borderRadius: 6,
-    zIndex: 1,
-  },
-  badgeText: {
-    color: '#fff',
-    fontSize: 11,
-    fontWeight: '600',
+    backgroundColor: 'rgba(0,0,0,0.32)',
   },
   content: {
     zIndex: 1,
+    height: '100%',
+    justifyContent: 'space-between',
   },
   title: {
     color: '#fff',
-    fontWeight: '600',
+    fontWeight: '700',
   },
   subtitle: {
-    color: 'rgba(255,255,255,0.9)',
-    marginTop: 2,
+    color: 'rgba(255,255,255,0.92)',
+    marginTop: 5,
+  },
+  ctaButton: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 3,
+    elevation: 3,
+  },
+  ctaText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '700',
   },
 });

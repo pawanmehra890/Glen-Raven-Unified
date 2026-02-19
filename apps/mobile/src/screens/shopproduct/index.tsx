@@ -57,15 +57,15 @@ export default function ShopScreen() {
   const [activeFilterId, setActiveFilterId] = useState<string>('all');
 
   const numColumns = Math.max(2, suggestedColumns);
-  const gridItemWidthPercent = (96-1) / numColumns; // ~49% for 2 cols, leaves gap
+  const gridItemWidthPercent = (96 - 1) / numColumns; // ~49% for 2 cols, leaves gap
   const horizontalPadding = isTablet ? rs(24, scale) : rs(20, scale);
   const gap = isTablet ? rs(16, scale) : rs(3, scale);
 
   const movetoMaterialProduct = useCallback(
-    (item: ShopCategory) => {
+    (item: string) => {
       router.push({
-        pathname: (item.route as any) ?? '/materialproduct',
-        params: { title: item.title, id: item.id },
+        pathname: '/materialproduct',
+        params: { title: item },
       });
     },
     [router]
@@ -131,27 +131,43 @@ export default function ShopScreen() {
         {/* Main categories 2x2 */}
         <View style={[dynamicStyles.section, { paddingHorizontal: horizontalPadding }]}>
           <View style={dynamicStyles.categoriesGrid}>
-            {MOCK_SHOP_CATEGORIES.map(item => (
-              <View key={item.id} style={dynamicStyles.categoryCell}>
-                <CategoryCard
-                  title={item.title}
-                  image={item.image}
-                  onPress={() => movetoMaterialProduct(item)}
-                />
-              </View>
-            ))}
+            <View style={[dynamicStyles.categoryCell, { paddingRight: 10 }]}>
+              <CategoryCard
+                title={"Fabric"}
+                image={require('@/assets/images/shop_product_01img.jpg')}
+                onPress={() => movetoMaterialProduct('fabric')}
+
+              />
+            </View>
+            <View style={[dynamicStyles.categoryCell, { paddingLeft: 5 }]}>
+              <CategoryCard
+                title={"Trim and Cord"}
+                image={require('@/assets/images/shop_product_02img.jpg')}
+                onPress={() => movetoMaterialProduct('trim-cord')}
+
+              />
+              <CategoryCard
+                title={"Hardware"}
+                image={require('@/assets/images/shop_product_03img.jpg')}
+                onPress={() => movetoMaterialProduct('hardware')}
+
+              />
+            </View>
+          </View>
+          <View style={dynamicStyles.categoriesGrid}>
+            <CategoryCard
+              title={"Clean, Protect, Adhere"}
+              image={require('@/assets/images/shop_product_04img.jpg')}
+              onPress={() => movetoMaterialProduct('fabric')}
+
+            />
           </View>
         </View>
 
-        <View style={[dynamicStyles.shopByRow,{paddingHorizontal: horizontalPadding}]}>
-            <Text style={dynamicStyles.sectionTitle}>Featured Deals</Text>
-            <TouchableOpacity
-              onPress={() => setFilterSheetOpen(true)}
-              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-            >
-              <Filter width={24} height={24} />
-            </TouchableOpacity>
-          </View>
+        {/* Featured Deals: header */}
+        <View style={[dynamicStyles.featuredDealsHeader, { paddingHorizontal: horizontalPadding }]}>
+          <Text style={dynamicStyles.featuredDealsTitle}>Featured Deals</Text>
+        </View>
 
         {/* Featured Deals: wide banner */}
         <View style={[dynamicStyles.section, { paddingHorizontal: horizontalPadding }]}>
@@ -173,6 +189,7 @@ export default function ShopScreen() {
                 title={deal.title}
                 subtitle={deal.subtitle}
                 badgeText={deal.badgeText}
+                ctaBackgroundColor={deal.ctaBackgroundColor}
                 image={deal.image}
                 onPress={() =>
                   router.push({
@@ -227,52 +244,7 @@ export default function ShopScreen() {
               <Filter width={24} height={24} />
             </TouchableOpacity>
           </View>
-          {/* <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={dynamicStyles.chipsScroll}
-            contentContainerStyle={dynamicStyles.chipsContent}
-          >
-            {MOCK_FILTER_CHIPS.map(chip => (
-              <FilterChip
-                key={chip.id}
-                label={chip.label}
-                active={activeFilterId === chip.id}
-                onPress={() => setActiveFilterId(chip.id)}
-              />
-            ))}
-          </ScrollView> */}
 
-          {/* <View style={[dynamicStyles.productsGrid, { gap }]}>
-            {MOCK_FEATURED_PRODUCTS.map((item: ShopProductCard) => (
-              <View
-                key={item.id}
-                style={[
-                  dynamicStyles.gridItem,
-                  { width: `${gridItemWidthPercent}%` },
-                ]}
-              >
-                <ProductCard
-                  id={item.id}
-                  title={item.title}
-                  price={item.price}
-                  image={item.image}
-                  hasPlusBadge={item.hasPlusBadge}
-                  hasNewArrivalBadge={item.hasNewBadge}
-                  offer={item.offer}
-                  flag={false}
-                  inGrid
-                  onPress={handleProductCardPress}
-                  onCardPress={() =>
-                    router.push({
-                      pathname: '/productdetails',
-                      params: { productId: item.id },
-                    })
-                  }
-                />
-              </View>
-            ))}
-          </View> */}
         </View>
 
         <View style={{ height: isTablet ? rs(48, scale) : rs(40, scale) }} />
@@ -332,7 +304,7 @@ const styles = (
       paddingBottom: r?.margin?.xl ?? 24,
     },
     section: {
-      marginBottom: isTablet ? rs(24, scale) : rs(20, scale),
+      marginBottom: isTablet ? rs(24, scale) : rs(5, scale),
     },
     sectionTitle: {
       fontSize: isTablet ? rs(18, scale) : rs(16, scale),
@@ -347,12 +319,19 @@ const styles = (
     },
     categoryCell: {
       width: '50%',
-      paddingHorizontal: rs(6, scale),
+      height: rs(250, scale),
+    },
+    featuredDealsHeader: {
       marginBottom: rs(12, scale),
+    },
+    featuredDealsTitle: {
+      fontSize: isTablet ? rs(20, scale) : rs(18, scale),
+      fontWeight: (r?.typography?.fontWeight?.bold as any) ?? '700',
+      color: colors.foreground ?? '#1a1a1a',
     },
     smallDealsRow: {
       flexDirection: 'row',
-      marginHorizontal: -6,
+      marginHorizontal: -rs(6, scale),
     },
     horizontalScroll: {
       paddingVertical: rs(8, scale),
@@ -362,6 +341,7 @@ const styles = (
       justifyContent: 'space-between',
       alignItems: 'center',
       marginBottom: rs(12, scale),
+      marginTop: rs(12, scale),
     },
     chipsScroll: {
       marginHorizontal: -rs(4, scale),
@@ -377,7 +357,7 @@ const styles = (
       flexWrap: 'wrap',
       justifyContent: 'space-between',
       width: '100%',
-    
+
     },
     gridItem: {
       width: '100%',

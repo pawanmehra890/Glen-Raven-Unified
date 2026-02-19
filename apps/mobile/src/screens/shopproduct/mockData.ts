@@ -23,6 +23,8 @@ export interface FeaturedDealSmall {
   title: string;
   subtitle?: string;
   badgeText: string;
+  /** CTA button background (e.g. '#e07a7a' salmon, '#8b2942' maroon) */
+  ctaBackgroundColor?: string;
   image: number | { uri: string };
 }
 
@@ -91,13 +93,15 @@ export const MOCK_FEATURED_DEALS_SMALL: FeaturedDealSmall[] = [
     title: 'Select Hardware',
     subtitle: 'Great Deals',
     badgeText: 'Upto 30% OFF',
+    ctaBackgroundColor: '#d9706e',
     image: require('@/assets/images/shop_product_03img.jpg'),
   },
   {
     id: 'deal-2',
     title: 'Marine Vinyls',
-    subtitle: 'Explore the vibrant colors...',
+    subtitle: 'Find the best here',
     badgeText: 'Trivantage Plus',
+    ctaBackgroundColor: '#8b2942',
     image: require('@/assets/images/shop_product_04img.jpg'),
   },
 ];

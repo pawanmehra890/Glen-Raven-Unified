@@ -95,6 +95,8 @@ interface OrderState {
   getFulfillmentMethodForOrder: (orderId: string) => string;
   setDraftOrderResponseForOrder: (orderId: string, response: Record<string, unknown>) => void;
   getDraftOrderResponseForOrder: (orderId: string) => Record<string, unknown> | undefined;
+  setModifyFulfillmentResponseForOrder: (orderId: string, response: Record<string, unknown>) => void;
+  getModifyFulfillmentResponseForOrder: (orderId: string) => Record<string, unknown> | undefined;
   setAllocationLine: (line: OrderState['allocationLine']) => void;
   setCurrentOrderId: (orderId: string | null) => void;
   removeOrder: (orderId: string) => void;
@@ -379,6 +381,7 @@ export const useOrderDataStore = create<OrderState>()(
             o.orderId === orderId ? { ...o, data: { ...o.data, draftOrderApiResponse: response } } : o
           ),
         })),
+        
       getDraftOrderResponseForOrder: orderId =>
         get().orderdata.find(o => o.orderId === orderId)?.data.draftOrderApiResponse,
 

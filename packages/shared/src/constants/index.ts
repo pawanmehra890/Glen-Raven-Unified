@@ -65,7 +65,7 @@ export const API_ENDPOINTS = {
   },
 
   ORDERS: {
-    CREATE_DRAFT_ORDER: '/BFF/GRBFFCreateDraftOrder/DraftOrder',
+    CREATE_DRAFT_ORDER: '/BFF/GRBFFCreateDraftOrder',
     GET_COMPLETE_CUSTOMER_LIST:
       '/BFF/GRBFFGetCompleteCustomerList/ContactScreen',
     MODIFY_FULFILLMENT_OPTIONS: '/BFF/GRBFFModifyFulfillmentOptions',

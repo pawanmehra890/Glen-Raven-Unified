@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { OrderPageHeader } from '@/components/dashboard/order-tracking';
-import RightSideBarWithBottomBarLayout from '@/layouts/right-sidebar-with-bottom-bar';
 import SearchCommand from '@/components/dashboard/search/search-command';
 import {
   ProductSearchCommandCard,
@@ -9,7 +8,6 @@ import {
 import type { OrderProductDetailProps } from '@/components/dashboard/product-cards/product-cart-details';
 import CartInProduct, {
   type CartInProductItem,
-  type CartLineRaw,
 } from '@/components/dashboard/product-cards/cart-in-product';
 import CreateOrderRightBar, {
   type CreateOrderTaskItem,
@@ -17,7 +15,9 @@ import CreateOrderRightBar, {
 import type { OrderSummaryItem } from '@/components/dashboard/order-tracking/order-summary';
 import { useTabsStore, formatQuantityUS } from '@glen-raven/shared';
 import { useOrderDataStore } from '@glen-raven/shared/stores/order';
+
 import { getTabContent } from '@/utils/tabContentMap';
+
 import {
   DocumentAddIcon,
   GridIcon,
@@ -154,20 +154,30 @@ const CartInProducts = () => {
     removeCartItemFromOrder,
     updateCartItemQuantityInOrder,
     getAllocatedLineIds,
-    getChargesDoneLineIds,
-    getDiscountsDoneLineIds,
     getHeaderTasksDone,
+    setAllocationLine,
     markHeaderTaskDoneForOrder,
+    getLineChargesForOrder,
+    getLineDiscountsForOrder,
+    getHeaderSpecialServicesForOrder,
+    setHeaderSpecialServicesForOrder,
+    getHeaderChargesForOrder,
+    setHeaderChargesForOrder,
+    getHeaderDiscountsForOrder,
+    setHeaderDiscountsForOrder,
+    getCarrierSelectionForOrder,
+    setCarrierSelectionForOrder,
   } = useOrderDataStore();
 
-  // Strict: use only this tab's order so each project has its own cart and allocation state
   const tabOrderKey = getTabData(activeTabId ?? '')?.OrderHeaderKey;
   const orderKey = tabOrderKey ?? currentOrderId ?? '';
   const cartItems = getCartForOrder(orderKey) ?? [];
-  const allocatedLineIds = orderKey ? getAllocatedLineIds(orderKey) : [];
-  const chargesDoneLineIds = getChargesDoneLineIds(orderKey);
-  const discountsDoneLineIds = getDiscountsDoneLineIds(orderKey);
+  const allocatedLineIds = getAllocatedLineIds(orderKey);
   const headerTasksDone = getHeaderTasksDone(orderKey);
+  const hasLineCharges = (lineId: string) =>
+    (getLineChargesForOrder(orderKey, lineId)?.length ?? 0) > 0;
+  const hasLineDiscounts = (lineId: string) =>
+    (getLineDiscountsForOrder(orderKey, lineId)?.length ?? 0) > 0;
 
   const HEADER_TASK_IDS = [
     'special-services',
@@ -232,19 +242,6 @@ const CartInProducts = () => {
     }
   );
 
-  const rawLinesByLineId = new Map<string, CartLineRaw>();
-  cartItems.forEach((item: Record<string, unknown>) => {
-    const c = item as unknown as CartItemShape;
-    rawLinesByLineId.set(c.lineId, {
-      lineId: c.lineId,
-      itemId: c.itemId,
-      orderLineKey: c.orderLineKey,
-      quantity: c.quantity,
-      shipNode: c.shipNode,
-      unitOfMeasure: c.unitOfMeasure,
-    });
-  });
-
   // Calculate order summary from cart items
   const subtotal = cartItems.reduce(
     (sum, item: Record<string, unknown>) =>
@@ -286,8 +283,24 @@ const CartInProducts = () => {
   );
   return (
     <>
-      <div className="flex flex-col h-full">
+      <div className="w-full min-h-screen bg-splashbg flex flex-col">
         <OrderPageHeader />
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] h-[calc(100vh-120px)]">
+          {/* Left column: content + sticky footer */}
+          <div className="flex flex-col overflow-hidden">
+            <div className="flex-1 overflow-y-auto">
+              {/* Search command + popover results */}
+              <div className="px-[24px] py-4 flex bg-white">
+                <div className="w-full max-w-[550px]">
+                  <SearchCommand<ProductSearchItem>
+                    items={products}
+                    CardComponent={ProductSearchCommandCard}
+                    onSelect={item => {
+                      console.log('Selected product', item);
+                      // When a product is selected, open product-cart-details
+                      // in the SAME tab (draft order), keeping the tab title.
+                      const tabId = activeTabId || 'product-search-cart';
+                      const content = getTabContent('product-cart-details');
 
                       if (content && tabId) {
                         updateTabContent(tabId, content);
@@ -318,30 +331,72 @@ const CartInProducts = () => {
                     Add to Cart
                   </p>
                 </div>
-                {displayCartItems.map(item => (
-                  <CartInProduct
-                    key={item.id}
-                    item={item}
-                    orderKey={orderKey}
-                    rawLine={rawLinesByLineId.get(item.id)}
-                    allocationDone={allocatedLineIds.includes(item.id)}
-                    chargesDone={chargesDoneLineIds.includes(item.id)}
-                    discountsDone={discountsDoneLineIds.includes(item.id)}
-                    onDelete={i => removeCartItemFromOrder(orderKey, i.id)}
-                    onEdit={i => setEditingLineId(i.id)}
-                    isEditing={editingLineId === item.id}
-                    onSaveQuantity={(lineId, newQty) => {
-                      updateCartItemQuantityInOrder(orderKey, lineId, newQty);
-                      setEditingLineId(null);
-                    }}
-                    onCancelEdit={() => setEditingLineId(null)}
-                    onTitleClick={() => {
-                      const tabId = activeTabId;
-                      const content = getTabContent('product-cart-details');
-                      if (content && tabId) updateTabContent(tabId, content);
-                    }}
-                  />
-                ))}
+                {displayCartItems.map(item => {
+                  const rawCartLine = cartItems.find(
+                    (c: Record<string, unknown>) => c.lineId === item.id
+                  ) as CartItemShape | undefined;
+                  const rawLine = rawCartLine
+                    ? {
+                        lineId: rawCartLine.lineId,
+                        itemId: rawCartLine.itemId,
+                        orderLineKey: rawCartLine.orderLineKey,
+                        quantity: rawCartLine.quantity,
+                        shipNode: rawCartLine.shipNode,
+                        unitOfMeasure: rawCartLine.unitOfMeasure,
+                      }
+                    : undefined;
+                  return (
+                    <CartInProduct
+                      key={item.id}
+                      item={item}
+                      orderKey={orderKey}
+                      rawLine={rawLine}
+                      allocationDone={allocatedLineIds.includes(item.id)}
+                      chargesDone={hasLineCharges(item.id)}
+                      discountsDone={hasLineDiscounts(item.id)}
+                      onDelete={i =>
+                        removeCartItemFromOrder(
+                          orderKey,
+                          rawCartLine?.lineId ?? i.id
+                        )
+                      }
+                      onEdit={i => setEditingLineId(i.id)}
+                      isEditing={editingLineId === item.id}
+                      onSaveQuantity={(lineId, newQty) => {
+                        updateCartItemQuantityInOrder(orderKey, lineId, newQty);
+                        setEditingLineId(null);
+                      }}
+                      onCancelEdit={() => setEditingLineId(null)}
+                      onTitleClick={() => {
+                        const tabId = activeTabId;
+                        const content = getTabContent('product-cart-details');
+
+                        if (content && tabId) {
+                          updateTabContent(tabId, content);
+                        }
+                      }}
+                      onChipClick={(label, _item) => {
+                        if (label === 'Allocation' && rawCartLine) {
+                          setAllocationLine({
+                            orderLineKey:
+                              rawCartLine.orderLineKey ?? rawCartLine.lineId,
+                            lineId: rawCartLine.lineId,
+                            itemId: rawCartLine.itemId,
+                            quantity: rawCartLine.quantity,
+                            shipNode: rawCartLine.shipNode || 'TE',
+                            unitOfMeasure: rawCartLine.unitOfMeasure || 'YD',
+                            orderedQty: rawCartLine.quantity,
+                          });
+                          const tabId = activeTabId;
+                          const content = getTabContent('allocation');
+                          if (tabId && content) {
+                            updateTabContent(tabId, content);
+                          }
+                        }
+                      }}
+                    />
+                  );
+                })}
               </div>
             </div>
 
@@ -362,114 +417,20 @@ const CartInProducts = () => {
               >
                 Next
               </Button>
-            </>
-          }
-          mainContentContainerClassName="p-0"
-          wrapperContainerClassName=""
-        >
-          <div className="space-y-4 pb-4">
-            {/* Search command + popover results */}
-            <div className="flex bg-white px-6 py-4">
-              <div className="w-full max-w-md">
-                <SearchCommand<ProductSearchItem>
-                  items={products}
-                  CardComponent={ProductSearchCommandCard}
-                  onSelect={() => {
-                    // When a product is selected, open product-cart-details in the SAME tab (draft order).
-                    const tabId = activeTabId || 'product-search-cart';
-                    const content = getTabContent('product-cart-details');
-
-                    if (content && tabId) {
-                      updateTabContent(tabId, content);
-                    }
-                  }}
-                  filterFn={(item, query) => {
-                    const q = query.toLowerCase();
-                    return (
-                      item.productName.toLowerCase().includes(q) ||
-                      item.productId.toLowerCase().includes(q) ||
-                      item.size.toLowerCase().includes(q) ||
-                      item.colour.toLowerCase().includes(q)
-                    );
-                  }}
-                  placeholder="Search Product"
-                  emptyMessage="Start typing to search products..."
-                  contentWidth={550}
-                  buttonInside={true}
-                />
-              </div>
-            </div>
-
-            {/* Cart line items */}
-            <div className="space-y-4 px-6">
-              <div className="">
-                <p className="text-[13px] text-[#52525B] font-semibold">
-                  Add to Cart
-                </p>
-              </div>
-              {displayCartItems.map(item => (
-                <CartInProduct
-                  key={item.id}
-                  item={item}
-                  allocationDone={allocatedLineIds.includes(item.id)}
-                  chargesDone={chargesDoneLineIds.includes(item.id)}
-                  discountsDone={discountsDoneLineIds.includes(item.id)}
-                  onDelete={i => removeCartItemFromOrder(orderKey, i.id)}
-                  onEdit={i => setEditingLineId(i.id)}
-                  isEditing={editingLineId === item.id}
-                  onSaveQuantity={(lineId, newQty) => {
-                    updateCartItemQuantityInOrder(orderKey, lineId, newQty);
-                    setEditingLineId(null);
-                  }}
-                  onCancelEdit={() => setEditingLineId(null)}
-                  onTitleClick={() => {
-                    const tabId = activeTabId;
-                    const content = getTabContent('product-cart-details');
-
-                    if (content && tabId) {
-                      updateTabContent(tabId, content);
-                    }
-                  }}
-                  onChipClick={label => {
-                    if (label === 'Allocation') {
-                      const raw = cartItems.find(
-                        (c: Record<string, unknown>) => c.lineId === item.id
-                      );
-                      const cartLine = raw as unknown as
-                        | CartItemShape
-                        | undefined;
-                      if (cartLine) {
-                        setAllocationLine({
-                          orderLineKey:
-                            cartLine.orderLineKey ?? cartLine.lineId,
-                          lineId: cartLine.lineId,
-                          itemId: cartLine.itemId,
-                          quantity: cartLine.quantity,
-                          shipNode: cartLine.shipNode || 'TE',
-                          unitOfMeasure: cartLine.unitOfMeasure || 'YD',
-                          orderedQty: cartLine.quantity,
-                        });
-                        const tabId = activeTabId;
-                        const content = getTabContent('allocation');
-                        if (tabId && content) {
-                          updateTabContent(tabId, content);
-                        }
-                      }
-                    }
-                    if (label === 'Charge') {
-                      setLineIdForChargesModal(item.id);
-                      setShowLineCharges(true);
-                    }
-                    if (label === 'Discounts') {
-                      setLineIdForDiscountsModal(item.id);
-                      setShowLineDiscounts(true);
-                    }
-                  }}
-                />
-              ))}
             </div>
           </div>
-        </RightSideBarWithBottomBarLayout>
+
+          {/* Right side: Order summary + tasks */}
+          <CreateOrderRightBar
+            summaryItems={orderSummaryItems}
+            summaryTotal="$300.56"
+            tasks={createOrderTasks}
+            orderDetails={{
+              payment: 'Net 30',
+              paymentAccount: 'Corporate Gear',
+            }}
+          />
+        </div>
 
         {/* Modals triggered from right-bar tasks */}
         {showSpecialServices && (
@@ -477,6 +438,10 @@ const CartInProducts = () => {
             open={showSpecialServices}
             onClose={() => setShowSpecialServices(false)}
             orderHeaderKey={orderKey || undefined}
+            initialData={getHeaderSpecialServicesForOrder(orderKey)}
+            onSave={data =>
+              setHeaderSpecialServicesForOrder(orderKey, data)
+            }
             onSaveSuccess={() =>
               markHeaderTaskDoneForOrder(orderKey, 'special-services')
             }
@@ -487,6 +452,11 @@ const CartInProducts = () => {
             open={showHeaderCharges}
             onClose={() => setShowHeaderCharges(false)}
             orderHeaderKey={orderKey || undefined}
+            initialCharges={
+              (getHeaderChargesForOrder(orderKey) as { charges?: Record<string, unknown>[] })
+                ?.charges ?? []
+            }
+            onSave={data => setHeaderChargesForOrder(orderKey, data)}
             onSaveSuccess={() =>
               markHeaderTaskDoneForOrder(orderKey, 'charges')
             }
@@ -497,6 +467,11 @@ const CartInProducts = () => {
             open={showHeaderDiscounts}
             onClose={() => setShowHeaderDiscounts(false)}
             orderHeaderKey={orderKey || undefined}
+            initialDiscounts={
+              (getHeaderDiscountsForOrder(orderKey) as { charges?: Record<string, unknown>[] })
+                ?.charges ?? []
+            }
+            onSave={data => setHeaderDiscountsForOrder(orderKey, data)}
             onSaveSuccess={() =>
               markHeaderTaskDoneForOrder(orderKey, 'discounts')
             }
@@ -507,6 +482,12 @@ const CartInProducts = () => {
             open={showCarrierSelection}
             onClose={() => setShowCarrierSelection(false)}
             orderHeaderKey={orderKey || undefined}
+            initialCarriers={
+              (getCarrierSelectionForOrder(orderKey)?.carriers as any[]) ?? []
+            }
+            onApply={(carriers, deliveryInfo) =>
+              setCarrierSelectionForOrder(orderKey, { carriers, deliveryInfo })
+            }
             onSaveSuccess={() =>
               markHeaderTaskDoneForOrder(orderKey, 'carrier-selection')
             }

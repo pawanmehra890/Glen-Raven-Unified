@@ -39,9 +39,9 @@ type AddHeaderLevelDiscountsModalProps = {
   orderHeaderKey?: string;
   /** Called after Apply succeeds (before onClose). Use to e.g. show "Added" on the task. */
   onSaveSuccess?: () => void;
-  /** Persist to order store (e.g. setHeaderDiscountsForOrder). */
-  onSave?: (discounts: Record<string, unknown>[]) => void;
-  /** Initial data from order store (e.g. getHeaderDiscountsForOrder). */
+  /** Persist to order store (e.g. setHeaderDiscountsForOrder). Payload object from Apply. */
+  onSave?: (data: { charges: Record<string, unknown>[]; contactInfo?: Record<string, unknown> }) => void;
+  /** Initial discounts from order store (e.g. getHeaderDiscountsForOrder().charges). */
   initialDiscounts?: Record<string, unknown>[];
 };
 
@@ -104,7 +104,7 @@ const AddHeaderLevelDiscountsModal = ({
       highPriority: c.highPriority,
       internal: c.internal,
     }));
-    onSave?.(toStore);
+    onSave?.({ charges: toStore, contactInfo });
     onSaveSuccess?.();
     onClose();
   };

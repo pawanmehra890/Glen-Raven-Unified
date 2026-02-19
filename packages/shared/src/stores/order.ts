@@ -12,22 +12,25 @@ export interface CustomerNoteItem {
 
 export interface CartData {
   cartItems: Record<string, unknown>[]; // each item may have allocated, allocatedIds (string[]), lineLevelCharges, lineLevelDiscounts
-  chargesDoneLineIds: string[];
-  discountsDoneLineIds: string[];
 }
 
 export interface OrderItemData {
+  draftOrderApiResponse?: Record<string, unknown>;
   customerSelect: Record<string, unknown>;
   customerNotes: CustomerNoteItem[];
   cart: CartData;
   headerTasksDone: string[];
-  /** Header-level modal data (persisted). */
+  /** Header-level modal data (persisted). Object format from form/apply. */
   headerSpecialServices?: Record<string, unknown>;
-  headerCharges?: Record<string, unknown>[];
-  headerDiscounts?: Record<string, unknown>[];
+  /** { charges: [], contactInfo?: {} } from Apply */
+  headerCharges?: Record<string, unknown>;
+  /** { charges: [], contactInfo?: {} } from Apply (discounts list) */
+  headerDiscounts?: Record<string, unknown>;
+  /** { carriers: [], deliveryInfo?: {} } from Confirm */
   carrierSelection?: Record<string, unknown>;
   /** Fulfillment method: 'shipping' | 'pickup' | 'dropship'. Default 'shipping'. */
   fulfillmentMethod?: string;
+  /** Full create-draft-order API response (API.Output.Order, etc.) */
 }
 
 export interface OrderEntry {
@@ -37,8 +40,6 @@ export interface OrderEntry {
 
 const defaultCartData = (): CartData => ({
   cartItems: [],
-  chargesDoneLineIds: [],
-  discountsDoneLineIds: [],
 });
 
 const defaultOrderData = (): OrderItemData => ({
@@ -73,12 +74,8 @@ interface OrderState {
   updateCartItemQuantityInOrder: (orderId: string, lineId: string, quantity: string) => void;
   markLineAllocatedForOrder: (orderId: string, lineId: string, allocationIds?: string[]) => void;
   getLineAllocationIdsForOrder: (orderId: string, lineId: string) => string[];
-  markLineChargesDoneForOrder: (orderId: string, lineId: string) => void;
-  markLineDiscountsDoneForOrder: (orderId: string, lineId: string) => void;
   markHeaderTaskDoneForOrder: (orderId: string, taskId: string) => void;
   getAllocatedLineIds: (orderId: string) => string[];
-  getChargesDoneLineIds: (orderId: string) => string[];
-  getDiscountsDoneLineIds: (orderId: string) => string[];
   getHeaderTasksDone: (orderId: string) => string[];
   setLineChargesForOrder: (orderId: string, lineId: string, charges: Record<string, unknown>[]) => void;
   setLineDiscountsForOrder: (orderId: string, lineId: string, discounts: Record<string, unknown>[]) => void;
@@ -86,14 +83,16 @@ interface OrderState {
   getLineDiscountsForOrder: (orderId: string, lineId: string) => Record<string, unknown>[];
   setHeaderSpecialServicesForOrder: (orderId: string, data: Record<string, unknown>) => void;
   getHeaderSpecialServicesForOrder: (orderId: string) => Record<string, unknown>;
-  setHeaderChargesForOrder: (orderId: string, charges: Record<string, unknown>[]) => void;
-  getHeaderChargesForOrder: (orderId: string) => Record<string, unknown>[];
-  setHeaderDiscountsForOrder: (orderId: string, discounts: Record<string, unknown>[]) => void;
-  getHeaderDiscountsForOrder: (orderId: string) => Record<string, unknown>[];
+  setHeaderChargesForOrder: (orderId: string, data: Record<string, unknown>) => void;
+  getHeaderChargesForOrder: (orderId: string) => Record<string, unknown>;
+  setHeaderDiscountsForOrder: (orderId: string, data: Record<string, unknown>) => void;
+  getHeaderDiscountsForOrder: (orderId: string) => Record<string, unknown>;
   setCarrierSelectionForOrder: (orderId: string, data: Record<string, unknown>) => void;
   getCarrierSelectionForOrder: (orderId: string) => Record<string, unknown>;
   setFulfillmentMethodForOrder: (orderId: string, value: string) => void;
   getFulfillmentMethodForOrder: (orderId: string) => string;
+  setDraftOrderResponseForOrder: (orderId: string, response: Record<string, unknown>) => void;
+  getDraftOrderResponseForOrder: (orderId: string) => Record<string, unknown> | undefined;
   setAllocationLine: (line: OrderState['allocationLine']) => void;
   setCurrentOrderId: (orderId: string | null) => void;
   removeOrder: (orderId: string) => void;
@@ -195,8 +194,6 @@ export const useOrderDataStore = create<OrderState>()(
                   cartItems: c.cartItems.filter(
                     (item: Record<string, unknown>) => item.lineId !== lineId
                   ),
-                  chargesDoneLineIds: c.chargesDoneLineIds.filter(id => id !== lineId),
-                  discountsDoneLineIds: c.discountsDoneLineIds.filter(id => id !== lineId),
                 },
               },
             };
@@ -255,46 +252,6 @@ export const useOrderDataStore = create<OrderState>()(
         return Array.isArray(ids) ? ids : [];
       },
 
-      markLineChargesDoneForOrder: (orderId, lineId) =>
-        set(state => ({
-          orderdata: state.orderdata.map(o => {
-            if (o.orderId !== orderId) return o;
-            const list = o.data.cart.chargesDoneLineIds;
-            return {
-              ...o,
-              data: {
-                ...o.data,
-                cart: {
-                  ...o.data.cart,
-                  chargesDoneLineIds: list.includes(lineId)
-                    ? list
-                    : [...list, lineId],
-                },
-              },
-            };
-          }),
-        })),
-
-      markLineDiscountsDoneForOrder: (orderId, lineId) =>
-        set(state => ({
-          orderdata: state.orderdata.map(o => {
-            if (o.orderId !== orderId) return o;
-            const list = o.data.cart.discountsDoneLineIds;
-            return {
-              ...o,
-              data: {
-                ...o.data,
-                cart: {
-                  ...o.data.cart,
-                  discountsDoneLineIds: list.includes(lineId)
-                    ? list
-                    : [...list, lineId],
-                },
-              },
-            };
-          }),
-        })),
-
       markHeaderTaskDoneForOrder: (orderId, taskId) =>
         set(state => ({
           orderdata: state.orderdata.map(o => {
@@ -323,12 +280,6 @@ export const useOrderDataStore = create<OrderState>()(
           )
           .map((i: Record<string, unknown>) => i.lineId as string);
       },
-      getChargesDoneLineIds: orderId =>
-        get().orderdata.find(o => o.orderId === orderId)?.data.cart
-          .chargesDoneLineIds ?? [],
-      getDiscountsDoneLineIds: orderId =>
-        get().orderdata.find(o => o.orderId === orderId)?.data.cart
-          .discountsDoneLineIds ?? [],
       getHeaderTasksDone: orderId =>
         get().orderdata.find(o => o.orderId === orderId)?.data
           .headerTasksDone ?? [],
@@ -386,22 +337,22 @@ export const useOrderDataStore = create<OrderState>()(
         })),
       getHeaderSpecialServicesForOrder: orderId =>
         get().orderdata.find(o => o.orderId === orderId)?.data.headerSpecialServices ?? {},
-      setHeaderChargesForOrder: (orderId, charges) =>
+      setHeaderChargesForOrder: (orderId, data) =>
         set(state => ({
           orderdata: state.orderdata.map(o =>
-            o.orderId === orderId ? { ...o, data: { ...o.data, headerCharges: charges } } : o
+            o.orderId === orderId ? { ...o, data: { ...o.data, headerCharges: data } } : o
           ),
         })),
       getHeaderChargesForOrder: orderId =>
-        get().orderdata.find(o => o.orderId === orderId)?.data.headerCharges ?? [],
-      setHeaderDiscountsForOrder: (orderId, discounts) =>
+        get().orderdata.find(o => o.orderId === orderId)?.data.headerCharges ?? {},
+      setHeaderDiscountsForOrder: (orderId, data) =>
         set(state => ({
           orderdata: state.orderdata.map(o =>
-            o.orderId === orderId ? { ...o, data: { ...o.data, headerDiscounts: discounts } } : o
+            o.orderId === orderId ? { ...o, data: { ...o.data, headerDiscounts: data } } : o
           ),
         })),
       getHeaderDiscountsForOrder: orderId =>
-        get().orderdata.find(o => o.orderId === orderId)?.data.headerDiscounts ?? [],
+        get().orderdata.find(o => o.orderId === orderId)?.data.headerDiscounts ?? {},
       setCarrierSelectionForOrder: (orderId, data) =>
         set(state => ({
           orderdata: state.orderdata.map(o =>
@@ -419,6 +370,15 @@ export const useOrderDataStore = create<OrderState>()(
         })),
       getFulfillmentMethodForOrder: orderId =>
         get().orderdata.find(o => o.orderId === orderId)?.data.fulfillmentMethod ?? 'shipping',
+
+      setDraftOrderResponseForOrder: (orderId, response) =>
+        set(state => ({
+          orderdata: state.orderdata.map(o =>
+            o.orderId === orderId ? { ...o, data: { ...o.data, draftOrderApiResponse: response } } : o
+          ),
+        })),
+      getDraftOrderResponseForOrder: orderId =>
+        get().orderdata.find(o => o.orderId === orderId)?.data.draftOrderApiResponse,
 
       allocationLine: null,
       setAllocationLine: line => set({ allocationLine: line }),
@@ -503,18 +463,14 @@ export const useOrderDataStore = create<OrderState>()(
               const allocated = flatAllocated.includes(lineId);
               return { ...it, allocated, allocatedIds: allocated ? [lineId] : [] };
             });
-            d.cart = {
-              cartItems: flatItems,
-              chargesDoneLineIds: (d.chargesDoneLineIds as string[]) ?? [],
-              discountsDoneLineIds: (d.discountsDoneLineIds as string[]) ?? [],
-            };
+            d.cart = { cartItems: flatItems };
             delete d.cartItems;
             delete d.allocatedLineIds;
             delete d.chargesDoneLineIds;
             delete d.discountsDoneLineIds;
             return { orderId, data: d } as unknown as OrderEntry;
           }
-          
+
           const topAllocated = (item.allocatedLineIds as string[]) ?? [];
           const topItems = ((item.cartItems as Record<string, unknown>[]) ?? []).map((it: Record<string, unknown>) => {
             const lineId = it.lineId as string;
@@ -527,12 +483,7 @@ export const useOrderDataStore = create<OrderState>()(
               customerSelect:
                 (item.customerSelect as Record<string, unknown>) ?? {},
               customerNotes: (item.customerNotes as CustomerNoteItem[]) ?? [],
-              cart: {
-                cartItems: topItems,
-                chargesDoneLineIds: (item.chargesDoneLineIds as string[]) ?? [],
-                discountsDoneLineIds:
-                  (item.discountsDoneLineIds as string[]) ?? [],
-              },
+              cart: { cartItems: topItems },
               headerTasksDone: (item.headerTasksDone as string[]) ?? [],
             },
           };

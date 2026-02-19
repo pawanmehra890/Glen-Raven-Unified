@@ -17,51 +17,18 @@ import { apiClient } from './index';
 const USE_LINE_LEVEL_MOCK = true;
 
 /**
- * Creates a draft order
- * @param payload - The order payload
- * @returns The created draft order response
+ * Creates a draft order.
+ * API: POST {BASE_URL}/BFF/GRBFFCreateDraftOrder
+ * Integrated; ready for QA testing. Payload/response shape may need to align with backend once tested.
  */
 export const createDraftOrder = async (
   payload: OrderTypes.CreateDraftOrderPayload
 ): Promise<OrderTypes.CreateDraftOrderResponse> => {
-  // TODO: Uncomment when API is working
-  // const { data } = await apiClient.post<OrderTypes.DraftOrderResponse>(
-  //   API_ENDPOINTS.ORDERS.CREATE_DRAFT_ORDER,
-  //   payload
-  // );
-  // return data;
-
-  // Ignore payload for static response
-  void payload;
-
-  // Simulate API delay for testing (50ms)
-  await new Promise(resolve => setTimeout(resolve, 50));
-
-  // Dynamic IDs per draft: use same id for OrderHeaderKey and OrderNo (Y + last 9 digits)
-  const ts = Date.now();
-  const orderId = `Y${ts.toString().slice(-9)}`;
-  return {
-    Order: {
-      CustomerPONo: '1234567890',
-      DocumentType: '0001',
-      DraftOrderFlag: 'Y',
-      EnterpriseCode: 'TV',
-      EntryType: 'Call Center',
-      MaxOrderStatusDesc: 'Draft Order Created',
-      OrderDate: new Date().toISOString(),
-      OrderHeaderKey: orderId,
-      OrderName: 'Test Order',
-      OrderNo: orderId,
-      SellerOrganizationCode: 'TV',
-      TaxExemptFlag: 'N',
-      TaxExemptionCertificate: 'Text Tax Exemption Certificate',
-      isHistory: 'N',
-      PriceInfo: {
-        Currency: 'USD',
-        TotalAmount: '0.00',
-      },
-    },
-  };
+  const { data } = await apiClient.post<OrderTypes.CreateDraftOrderResponse>(
+    API_ENDPOINTS.ORDERS.CREATE_DRAFT_ORDER,
+    payload ?? {}
+  );
+  return data;
 };
 
 /**
@@ -745,6 +712,7 @@ export const reserveAvailableInventoryEx = async (
  * Gets order line details for reserved quantity (existing reservations for the line).
  * Uses mock when API is unavailable.
  */
+
 export const getOrderLineDetailsForReservedQuantity = async (
   payload: OrderTypes.GetOrderLineDetailsForReservedQuantityPayload
 ): Promise<OrderTypes.GetOrderLineDetailsForReservedQuantityResponse> => {

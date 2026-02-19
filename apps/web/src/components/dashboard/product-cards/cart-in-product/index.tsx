@@ -13,10 +13,13 @@ import { formatQuantityUS, useTabsStore } from '@glen-raven/shared';
 import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 import { getTabContent } from '@/utils/tabContentMap';
 
+
 export type CartInProductSidemark = {
   label: string;
   icon?: React.ReactNode;
 };
+
+
 
 export type CartInProductItem = {
   id: string;
@@ -128,12 +131,14 @@ const CartInProduct = ({
   const { updateTabContent, activeTabId } = useTabsStore();
   const {
     setAllocationLine,
-    markLineChargesDoneForOrder,
-    markLineDiscountsDoneForOrder,
+    getLineChargesForOrder,
+    setLineChargesForOrder,
+    getLineDiscountsForOrder,
+    setLineDiscountsForOrder,
   } = useOrderDataStore();
 
   const handleChipClick = (label: string) => {
-    if (onChipClickProp) {
+    if (label === 'Allocation' && onChipClickProp) {
       onChipClickProp(label, item);
       return;
     }
@@ -150,9 +155,17 @@ const CartInProduct = ({
       });
       const content = getTabContent('allocation');
       if (activeTabId && content) updateTabContent(activeTabId, content);
+      return;
     }
-    if (label === 'Charge') setShowLineCharges(true);
-    if (label === 'Discounts') setShowLineDiscounts(true);
+    if (label === 'Charge') {
+      setShowLineCharges(true);
+      return;
+    }
+    if (label === 'Discounts') {
+      setShowLineDiscounts(true);
+      return;
+    }
+    if (onChipClickProp) onChipClickProp(label, item);
   };
 
   const handleSaveQty = () => {
@@ -207,7 +220,7 @@ const CartInProduct = ({
           <div className="flex flex-col items-end gap-1">
             <div className="flex items-center gap-2">
               {item.discountLabel && (
-                <span className="inline-flex items-center rounded-md bg-[] px-2.5 py-1 text-[11px] font-medium text-[#036FED]">
+                <span className="inline-flex items-center rounded-md bg-blue-50 px-2.5 py-1 text-[11px] font-medium text-[#036FED]">
                   {item.discountLabel}
                 </span>
               )}
@@ -294,26 +307,28 @@ const CartInProduct = ({
         </div>
       </div>
 
-      {/* Line-level modals (when orderKey is set and chip opens them) */}
+      {/* Line-level modals: same as allocation – data per line id, load/save from store */}
       {orderKey && (
         <>
           <AddLineLevelChargesModal
             open={showLineCharges}
             onClose={() => setShowLineCharges(false)}
             orderHeaderKey={orderKey}
-            onSaveSuccess={() => {
-              markLineChargesDoneForOrder(orderKey, item.id);
-              setShowLineCharges(false);
-            }}
+            orderLineKey={rawLine?.orderLineKey ?? item.id}
+            initialCharges={getLineChargesForOrder(orderKey, item.id)}
+            onSave={charges => setLineChargesForOrder(orderKey, item.id, charges)}
+            onSaveSuccess={() => setShowLineCharges(false)}
           />
           <AddLineLevelDiscountsModal
             open={showLineDiscounts}
             onClose={() => setShowLineDiscounts(false)}
             orderHeaderKey={orderKey}
-            onSaveSuccess={() => {
-              markLineDiscountsDoneForOrder(orderKey, item.id);
-              setShowLineDiscounts(false);
-            }}
+            orderLineKey={rawLine?.orderLineKey ?? item.id}
+            initialDiscounts={getLineDiscountsForOrder(orderKey, item.id)}
+            onSave={discounts =>
+              setLineDiscountsForOrder(orderKey, item.id, discounts)
+            }
+            onSaveSuccess={() => setShowLineDiscounts(false)}
           />
         </>
       )}

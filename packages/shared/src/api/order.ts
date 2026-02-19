@@ -23,7 +23,8 @@ interface CreateDraftOrderRawResponse {
 }
 
 /**
- * Creates a draft order.
+ * GRBFFCreateDraftOrder – Creates a draft order.
+ * Integrated: called when user clicks Create Order; on success navigates to customer-select screen.
  * API: POST {BASE_URL}/BFF/GRBFFCreateDraftOrder
  * Handles both nested (API.Output.Order) and flat (Order) response shapes.
  */
@@ -72,24 +73,14 @@ export const getCompleteCustomerList = async (
 export const modifyFulfillmentOptions = async (
   payload: OrderTypes.ModifyFulfillmentOptionsPayload
 ): Promise<OrderTypes.ModifyFulfillmentOptionsResponse> => {
-  // TODO: Uncomment when API is working
-  // const { data } =
-  //   await apiClient.post<OrderTypes.ModifyFulfillmentOptionsResponse>(
-  //     API_ENDPOINTS.ORDERS.MODIFY_FULFILLMENT_OPTIONS,
-  //     payload
-  //   );
-  // return data;
-
-  // Simulate API delay for testing (50ms)
-  await new Promise(resolve => setTimeout(resolve, 50));
-
-  console.log('🔄 GRBFFModifyFulfillmentOptions called with payload:', payload);
-
-  // MOCK DATA - Simple response with OrderHeaderKey
-  // Step 3: Attach Customer to Draft Order
+  const { data } = await apiClient.post<OrderTypes.ModifyFulfillmentOptionsResponse>(
+    API_ENDPOINTS.ORDERS.MODIFY_FULFILLMENT_OPTIONS,
+    payload
+  );
   return {
-    OrderHeaderKey: payload.OrderHeaderKey || '202602110855176964768854',
-  };
+    OrderHeaderKey: data?.OrderHeaderKey ?? payload.OrderHeaderKey,
+    ...data,
+  } as OrderTypes.ModifyFulfillmentOptionsResponse;
 };
 
 /**

@@ -18,7 +18,6 @@ import {
 import { getTabContent } from '@/utils/tabContentMap';
 import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 import { mockOrderHeaderKey } from '@glen-raven/shared/mocks';
-import toast from 'react-hot-toast';
 
 export type CustomerContactValue = string;
 
@@ -47,7 +46,7 @@ const CustomerSelectModal = ({
   title = 'Select Contact',
   onAttach,
 }: Props) => {
-  const { activeTabId, updateTabContent, updateTabData, addTab, getTabData } =
+  const { activeTabId, updateTabContent, updateTabData, addTab } =
     useTabsStore();
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
   const {
@@ -98,188 +97,190 @@ const CustomerSelectModal = ({
       },
     });
 
-  /** Navigate to product-search-cart tab – called on both API success and failure */
-  const navigateToNextTab = (orderHeaderKey: string, orderNo: string) => {
-    if (!selectedCustomer || !selectedContact) return;
-
-    const customer = customerData.find(
-      (c: any) => c.OrganizationCode === selectedCustomer!.id
-    );
-    let contact = customer?.CustomerContactList?.CustomerContact?.find(
-      (c: any) => c.CustomerContactID === selectedContact!.id
-    );
-    const addr = customer?.CustomerAdditionalAddressList?.CustomerAdditionalAddress?.find(
-      (a: any) => a.CustomerAdditionalAddressID === selectedContact!.id
-    );
-    if (addr && !contact) {
-      const p = addr.PersonInfo || {};
-      const addrShape = { ...p, CustomerAdditionalAddressID: addr.CustomerAdditionalAddressID, PersonInfoKey: p.PersonInfoKey };
-      contact = {
-        CustomerContactID: addr.CustomerAdditionalAddressID,
-        FirstName: p.FirstName,
-        LastName: p.LastName,
-        EmailID: p.EMailID,
-        DayPhone: p.DayPhone,
-        DefaultBillToAddress: addr.IsBillTo === 'Y' ? addrShape : undefined,
-        DefaultShipToAddress: addr.IsShipTo === 'Y' ? addrShape : undefined,
-        DefaultSoldToAddress: addr.IsSoldTo === 'Y' ? addrShape : undefined,
-      };
-    }
-    if (!customer || !contact) return;
-
-    const billToAddress =
-      contact.DefaultBillToAddress || customer.DefaultBillToAddress;
-    const shipToAddress =
-      contact.DefaultShipToAddress || customer.DefaultShipToAddress;
-    const soldToAddress =
-      contact.DefaultSoldToAddress || customer.DefaultSoldToAddress;
-
-    const customerPayload = {
-      customerName:
-        `${contact.FirstName || ''} ${contact.LastName || ''}`.trim() ||
-        customer.OrganizationName,
-      customerEmail: contact.EmailID || '',
-      customerPhone: contact.DayPhone || '',
-      customerId: customer.CustomerID,
-      organizationCode: customer.OrganizationCode,
-      organizationName: customer.OrganizationName,
-      customerTags: [
-        { label: 'Trivantage +', variant: 'trivant' as const },
-        { label: 'Active', variant: 'active' as const },
-      ],
-      contactDetails: [
-        { label: 'Email ID', value: contact.EmailID || 'N/A' },
-        { label: 'Contact No', value: contact.DayPhone || 'N/A' },
-        {
-          label: 'Billing Address',
-          value: billToAddress
-            ? `${billToAddress.AddressLine1}, ${billToAddress.City}, ${billToAddress.State} ${billToAddress.ZipCode}`
-            : 'N/A',
-        },
-        { label: 'Customer Since', value: '10-10-2022' },
-      ],
-      customerNotes: [
-        {
-          label: 'Customer prefers email communication for all order updates.',
-          value: new Date().toLocaleDateString('en-US'),
-        },
-        { label: '+ Add More', value: '', onClick: () => console.log('Add note') },
-      ],
-    };
-
-    const addressPayload =
-      billToAddress && shipToAddress && soldToAddress
-        ? {
-            billToAddress: {
-              addressLine1: billToAddress.AddressLine1,
-              addressLine2: billToAddress.AddressLine2,
-              city: billToAddress.City,
-              state: billToAddress.State,
-              zipCode: billToAddress.ZipCode,
-              country: billToAddress.Country,
-              personInfoKey: billToAddress.PersonInfoKey,
-            },
-            shipToAddress: {
-              addressLine1: shipToAddress.AddressLine1,
-              addressLine2: shipToAddress.AddressLine2,
-              city: shipToAddress.City,
-              state: shipToAddress.State,
-              zipCode: shipToAddress.ZipCode,
-              country: shipToAddress.Country,
-              personInfoKey: shipToAddress.PersonInfoKey,
-            },
-            soldToAddress: {
-              addressLine1: soldToAddress.AddressLine1,
-              addressLine2: soldToAddress.AddressLine2,
-              city: soldToAddress.City,
-              state: soldToAddress.State,
-              zipCode: soldToAddress.ZipCode,
-              country: soldToAddress.Country,
-              personInfoKey: soldToAddress.PersonInfoKey,
-            },
-          }
-        : null;
-
-    const orderDate = new Date();
-    addOrder(orderNo);
-    setCurrentOrderId(orderNo);
-    setCustomerSelectForOrder(orderNo, {
-      customer: customerPayload,
-      address: addressPayload,
-      orderNo,
-      orderHeaderKey,
-      orderDate: orderDate.toISOString(),
-      selectedCustomer: { id: selectedCustomer.id, name: selectedCustomer.name },
-      selectedContact: { id: selectedContact.id, name: selectedContact.name },
-    });
-
-    const tabTitle = `Draft Order #${orderNo}`;
-    const content = getTabContent('product-search-cart');
-    const tabId = activeTabId || `draft-order-${orderNo}`;
-    updateTabData(tabId, {
-      OrderHeaderKey: orderHeaderKey,
-      OrderNo: orderNo,
-      OrderDate: orderDate.toISOString(),
-      DocumentType: '0001',
-      EnterpriseCode: 'TV',
-    });
-
-    const breadcrumb = buildFlow('order-from-customer', {
-      companyName: selectedCustomer.name,
-      contactName: selectedContact.name,
-      tabId,
-    });
-
-    if (content) {
-      setBreadcrumb(breadcrumb);
-      if (activeTabId) {
-        updateTabContent(activeTabId, content, tabTitle, breadcrumb);
-      } else {
-        addTab({ id: tabId, title: tabTitle, content, breadcrumb });
-      }
-    }
-    onAttach?.(selectedContact.id);
-    onClose();
-  };
-
   // Hook to modify fulfillment options (attach customer – GRBFFModifyFulfillmentOptions)
   const { mutate: modifyFulfillmentOptions, isSubmitting: isModifying } =
     useModifyFulfillmentOptions({
       onSuccess: response => {
         if (!selectedCustomer || !selectedContact) return;
 
-        const orderNo =
-          (response as { OrderNo?: string }).OrderNo ?? currentOrderId ?? '';
+        const orderKey = (response as { OrderNo?: string }).OrderNo ?? currentOrderId ?? '';
+        if (orderKey) {
+          setModifyFulfillmentResponseForOrder(orderKey, response as Record<string, unknown>);
+        }
+
+        // Find the full customer and contact/address data
+        const customer = customerData.find(
+          (c: any) => c.OrganizationCode === selectedCustomer.id
+        );
+        let contact = customer?.CustomerContactList?.CustomerContact?.find(
+          (c: any) => c.CustomerContactID === selectedContact.id
+        );
+        const addr = customer?.CustomerAdditionalAddressList?.CustomerAdditionalAddress?.find(
+          (a: any) => a.CustomerAdditionalAddressID === selectedContact.id
+        );
+        if (addr && !contact) {
+          const p = addr.PersonInfo || {};
+          const addrShape = { ...p, CustomerAdditionalAddressID: addr.CustomerAdditionalAddressID, PersonInfoKey: p.PersonInfoKey };
+          contact = {
+            CustomerContactID: addr.CustomerAdditionalAddressID,
+            FirstName: p.FirstName,
+            LastName: p.LastName,
+            EmailID: p.EMailID,
+            DayPhone: p.DayPhone,
+            DefaultBillToAddress: addr.IsBillTo === 'Y' ? addrShape : undefined,
+            DefaultShipToAddress: addr.IsShipTo === 'Y' ? addrShape : undefined,
+            DefaultSoldToAddress: addr.IsSoldTo === 'Y' ? addrShape : undefined,
+          };
+        }
+        if (!customer || !contact) return;
+
+        // Get addresses (contact or customer level)
+        const billToAddress =
+          contact.DefaultBillToAddress || customer.DefaultBillToAddress;
+        const shipToAddress =
+          contact.DefaultShipToAddress || customer.DefaultShipToAddress;
+        const soldToAddress =
+          contact.DefaultSoldToAddress || customer.DefaultSoldToAddress;
+
+        // Use OrderHeaderKey/OrderNo from API response or from draft (store)
         const orderHeaderKey =
           (response as { OrderHeaderKey?: string }).OrderHeaderKey ??
           (currentOrderId ? getDraftOrderResponseForOrder(currentOrderId)?.OrderHeaderKey as string : undefined) ??
           '';
+        const orderNo =
+          (response as { OrderNo?: string }).OrderNo ??
+          currentOrderId ??
+          '';
+        const orderDate = new Date();
 
-        if (orderNo) {
-          setModifyFulfillmentResponseForOrder(orderNo, response as Record<string, unknown>);
+        const customerPayload = {
+          customerName:
+            `${contact.FirstName || ''} ${contact.LastName || ''}`.trim() ||
+            customer.OrganizationName,
+          customerEmail: contact.EmailID || '',
+          customerPhone: contact.DayPhone || '',
+          customerId: customer.CustomerID,
+          organizationCode: customer.OrganizationCode,
+          organizationName: customer.OrganizationName,
+          customerTags: [
+            { label: 'Trivantage +', variant: 'trivant' as const },
+            { label: 'Active', variant: 'active' as const },
+          ],
+          contactDetails: [
+            { label: 'Email ID', value: contact.EmailID || 'N/A' },
+            { label: 'Contact No', value: contact.DayPhone || 'N/A' },
+            {
+              label: 'Billing Address',
+              value: billToAddress
+                ? `${billToAddress.AddressLine1}, ${billToAddress.City}, ${billToAddress.State} ${billToAddress.ZipCode}`
+                : 'N/A',
+            },
+            { label: 'Customer Since', value: '10-10-2022' },
+          ],
+          customerNotes: [
+            {
+              label:
+                'Customer prefers email communication for all order updates.',
+              value: new Date().toLocaleDateString('en-US'),
+            },
+            {
+              label: '+ Add More',
+              value: '',
+              onClick: () => console.log('Add note'),
+            },
+          ],
+        };
+
+        const addressPayload =
+          billToAddress && shipToAddress && soldToAddress
+            ? {
+                billToAddress: {
+                  addressLine1: billToAddress.AddressLine1,
+                  addressLine2: billToAddress.AddressLine2,
+                  city: billToAddress.City,
+                  state: billToAddress.State,
+                  zipCode: billToAddress.ZipCode,
+                  country: billToAddress.Country,
+                  personInfoKey: billToAddress.PersonInfoKey,
+                },
+                shipToAddress: {
+                  addressLine1: shipToAddress.AddressLine1,
+                  addressLine2: shipToAddress.AddressLine2,
+                  city: shipToAddress.City,
+                  state: shipToAddress.State,
+                  zipCode: shipToAddress.ZipCode,
+                  country: shipToAddress.Country,
+                  personInfoKey: shipToAddress.PersonInfoKey,
+                },
+                soldToAddress: {
+                  addressLine1: soldToAddress.AddressLine1,
+                  addressLine2: soldToAddress.AddressLine2,
+                  city: soldToAddress.City,
+                  state: soldToAddress.State,
+                  zipCode: soldToAddress.ZipCode,
+                  country: soldToAddress.Country,
+                  personInfoKey: soldToAddress.PersonInfoKey,
+                },
+              }
+            : null;
+
+        // New order store only: use OrderNo as store key
+        addOrder(orderNo);
+        setCurrentOrderId(orderNo);
+        setCustomerSelectForOrder(orderNo, {
+          customer: customerPayload,
+          address: addressPayload,
+          orderNo,
+          orderHeaderKey,
+          orderDate: orderDate.toISOString(),
+          selectedCustomer: {
+            id: selectedCustomer.id,
+            name: selectedCustomer.name,
+          },
+          selectedContact: {
+            id: selectedContact.id,
+            name: selectedContact.name,
+          },
+        });
+
+        const tabTitle = `Draft Order #${orderNo}`;
+        const content = getTabContent('product-search-cart');
+        const tabId = activeTabId || `draft-order-${orderNo}`;
+        const finalTabId = tabId;
+
+        // Store order key on tab so layout can restore this draft when switching tabs (cart per draft)
+        updateTabData(finalTabId, {
+          OrderHeaderKey: orderHeaderKey,
+          OrderNo: orderNo,
+          OrderDate: orderDate.toISOString(),
+          DocumentType: '0001',
+          EnterpriseCode: 'TV',
+        });
+
+        const breadcrumb = buildFlow('order-from-customer', {
+          companyName: selectedCustomer.name,
+          contactName: selectedContact.name,
+          tabId: finalTabId,
+        });
+
+        if (content) {
+          setBreadcrumb(breadcrumb);
+          if (activeTabId) {
+            updateTabContent(activeTabId, content, tabTitle, breadcrumb);
+          } else {
+            addTab({
+              id: tabId,
+              title: tabTitle,
+              content,
+              breadcrumb,
+            });
+          }
         }
-
-        navigateToNextTab(orderHeaderKey || (currentOrderId ?? ''), orderNo);
+        onAttach?.(selectedContact.id);
+        onClose();
       },
       onError: (error: Error) => {
         console.error('Error modifying fulfillment options:', error);
-        const msg =
-          (error as { response?: { data?: { errors?: Array<{ ErrorDescription?: string }> } } })
-            ?.response?.data?.errors?.[0]?.ErrorDescription ?? error.message;
-        toast.error(msg || 'Failed to attach customer');
-
-        // Navigate to next tab even when API fails – use draft or tab data
-        const draft = currentOrderId ? getDraftOrderResponseForOrder(currentOrderId) : undefined;
-        const tabData = activeTabId ? getTabData(activeTabId) : undefined;
-        const orderHeaderKey =
-          (draft?.OrderHeaderKey as string) ??
-          (tabData?.OrderHeaderKey as string) ??
-          '';
-        const orderNo =
-          (draft?.OrderNo as string) ?? (tabData?.OrderNo as string) ?? currentOrderId ?? '';
-        if (orderNo && selectedCustomer && selectedContact) {
-          navigateToNextTab(orderHeaderKey || orderNo, orderNo);
-        }
       },
     });
 

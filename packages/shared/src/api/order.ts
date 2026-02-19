@@ -64,27 +64,32 @@ export const getCompleteCustomerList = async (
   return { CustomerList: customerList };
 };
 
-/** Raw API response – structure TBD; store as Record for now */
-type ModifyFulfillmentRawResponse = Record<string, unknown> & {
-  OrderHeaderKey?: string;
-  OrderNo?: string;
-};
-
 /**
- * Attach customer to draft order – GRBFFModifyFulfillmentOptions.
- * Response structure TBD; returns raw response for storage.
+ * Modifies fulfillment options
+ * @param payload - The fulfillment options payload
+ * @returns The modified fulfillment options response
  */
 export const modifyFulfillmentOptions = async (
   payload: OrderTypes.ModifyFulfillmentOptionsPayload
 ): Promise<OrderTypes.ModifyFulfillmentOptionsResponse> => {
-  const { data } = await apiClient.post<ModifyFulfillmentRawResponse>(
-    API_ENDPOINTS.ORDERS.MODIFY_FULFILLMENT_OPTIONS,
-    payload
-  );
+  // TODO: Uncomment when API is working
+  // const { data } =
+  //   await apiClient.post<OrderTypes.ModifyFulfillmentOptionsResponse>(
+  //     API_ENDPOINTS.ORDERS.MODIFY_FULFILLMENT_OPTIONS,
+  //     payload
+  //   );
+  // return data;
+
+  // Simulate API delay for testing (50ms)
+  await new Promise(resolve => setTimeout(resolve, 50));
+
+  console.log('🔄 GRBFFModifyFulfillmentOptions called with payload:', payload);
+
+  // MOCK DATA - Simple response with OrderHeaderKey
+  // Step 3: Attach Customer to Draft Order
   return {
-    OrderHeaderKey: data?.OrderHeaderKey ?? payload.OrderHeaderKey,
-    ...data,
-  } as OrderTypes.ModifyFulfillmentOptionsResponse;
+    OrderHeaderKey: payload.OrderHeaderKey || '202602110855176964768854',
+  };
 };
 
 /**

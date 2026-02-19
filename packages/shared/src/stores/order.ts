@@ -30,7 +30,8 @@ export interface OrderItemData {
   carrierSelection?: Record<string, unknown>;
   /** Fulfillment method: 'shipping' | 'pickup' | 'dropship'. Default 'shipping'. */
   fulfillmentMethod?: string;
-  /** GRBFFModifyFulfillmentOptions (attach customer) API response */
+  /** Full create-draft-order API response (API.Output.Order, etc.) */
+  /** GRBFFModifyFulfillmentOptions (attach customer) response */
   modifyFulfillmentResponse?: Record<string, unknown>;
 }
 
@@ -94,8 +95,6 @@ interface OrderState {
   getFulfillmentMethodForOrder: (orderId: string) => string;
   setDraftOrderResponseForOrder: (orderId: string, response: Record<string, unknown>) => void;
   getDraftOrderResponseForOrder: (orderId: string) => Record<string, unknown> | undefined;
-  setModifyFulfillmentResponseForOrder: (orderId: string, response: Record<string, unknown>) => void;
-  getModifyFulfillmentResponseForOrder: (orderId: string) => Record<string, unknown> | undefined;
   setAllocationLine: (line: OrderState['allocationLine']) => void;
   setCurrentOrderId: (orderId: string | null) => void;
   removeOrder: (orderId: string) => void;
@@ -383,13 +382,13 @@ export const useOrderDataStore = create<OrderState>()(
       getDraftOrderResponseForOrder: orderId =>
         get().orderdata.find(o => o.orderId === orderId)?.data.draftOrderApiResponse,
 
-      setModifyFulfillmentResponseForOrder: (orderId, response) =>
+      setModifyFulfillmentResponseForOrder: (orderId: string, response: Record<string, unknown>) =>
         set(state => ({
           orderdata: state.orderdata.map(o =>
             o.orderId === orderId ? { ...o, data: { ...o.data, modifyFulfillmentResponse: response } } : o
           ),
         })),
-      getModifyFulfillmentResponseForOrder: orderId =>
+      getModifyFulfillmentResponseForOrder: (orderId: string) =>
         get().orderdata.find(o => o.orderId === orderId)?.data.modifyFulfillmentResponse,
 
       allocationLine: null,

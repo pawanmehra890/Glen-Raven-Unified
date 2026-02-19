@@ -76,7 +76,6 @@ const Table: React.FC<TableProps> = ({
         headerHeight={40}
         domLayout="autoHeight"
         loading={loading}
-        suppressLoadingOverlay={true}
         suppressNoRowsOverlay={loading}
         onRowClicked={loading ? undefined : onRowClicked}
         onCellClicked={loading ? undefined : onCellClicked}

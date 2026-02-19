@@ -328,10 +328,10 @@ const Allocation = () => {
     markLineAllocatedForOrder,
     getLineAllocationIdsForOrder,
   } = useOrderDataStore();
-  const orderHeaderKey = getTabData(activeTabId ?? '')?.OrderHeaderKey ?? currentOrderId ?? '';
-  const customerSelect = orderHeaderKey
-    ? getCustomerSelect(orderHeaderKey)
-    : undefined;
+  const tabData = getTabData(activeTabId ?? '');
+  const orderNo = (tabData?.OrderNo ?? currentOrderId) ?? '';
+  const orderHeaderKey = tabData?.OrderHeaderKey ?? '';
+  const customerSelect = orderNo ? getCustomerSelect(orderNo) : undefined;
   const addressData = customerSelect?.address as
     | {
         shipToAddress?: { state?: string };
@@ -426,7 +426,7 @@ const Allocation = () => {
     useAddReservations({
       onSuccess: () => {
         const tabsState = useTabsStore.getState();
-        const orderKey = tabsState.getTabData(tabsState.activeTabId ?? '')?.OrderHeaderKey ?? useOrderDataStore.getState().currentOrderId ?? '';
+        const orderKey = tabsState.getTabData(tabsState.activeTabId ?? '')?.OrderNo ?? useOrderDataStore.getState().currentOrderId ?? '';
         const line = useOrderDataStore.getState().allocationLine;
         if (line && orderKey) {
           const allocationIds = selectedRollsRef.current.map(r => r.rollId ?? r.tagNumber ?? '').filter(Boolean);

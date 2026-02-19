@@ -67,7 +67,7 @@ const Select = ({
   }
 
   const filteredOptions = options.filter(o =>
-    o.label.toLowerCase().includes(search.toLowerCase())
+    (o.label ?? '').toLowerCase().includes((search ?? '').toLowerCase())
   );
 
   const selectedLabel = options.find(o => o.value === selected)?.label;

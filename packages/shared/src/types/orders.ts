@@ -1,53 +1,58 @@
 /** Line-level vs header-level order APIs (different endpoints) */
 export type OrderLevel = 'line' | 'header';
 
-// Draft Order Types
-export interface CreateDraftOrderPayload {}
+// Draft Order Types – GRBFFCreateDraftOrder
+export interface CreateDraftOrderPayload {
+  DisplayLocalizedFieldInLocale?: string;
+  DocumentType?: string;
+  DraftOrderFlag?: string;
+  EnterpriseCode?: string;
+  EntryType?: string;
+  IgnoreOrdering?: string;
+  ValidateItem?: string;
+  PriceInfo?: { Currency?: string };
+  loginid: string;
+  token: string;
+}
 
+/** API returns nested { API: { Output: { Order: {...} } } } or flat { Order: {...} } */
 export interface CreateDraftOrderResponse {
   Order: {
-    CustomerPONo: string;
-    DocumentType: string;
-    DraftOrderFlag: string;
-    EnterpriseCode: string;
-    EntryType: string;
-    MaxOrderStatusDesc: string;
-    OrderDate: string;
-    OrderHeaderKey: string;
-    OrderName: string;
-    OrderNo: string;
-    SellerOrganizationCode: string;
-    TaxExemptFlag: string;
-    TaxExemptionCertificate: string;
-    isHistory: string;
-    PriceInfo: {
-      Currency: string;
-      TotalAmount: string;
-    };
+    DocumentType?: string;
+    OrderNo?: string;
+    OrderHeaderKey?: string;
+    EnterpriseCode?: string;
+    CustomerPONo?: string;
+    DraftOrderFlag?: string;
+    EntryType?: string;
+    MaxOrderStatusDesc?: string;
+    OrderDate?: string;
+    OrderName?: string;
+    SellerOrganizationCode?: string;
+    TaxExemptFlag?: string;
+    TaxExemptionCertificate?: string;
+    isHistory?: string;
+    PriceInfo?: { Currency?: string; TotalAmount?: string };
   };
 }
 
-// Customer List Types
+// Customer List Types – flat payload for GRBFFGetCompleteCustomerList
 export interface GetCompleteCustomerListPayload {
-  Customer: {
-    CallingOrganizationCode: string;
-    MaximumRecords: string;
-    QueryTimeout: string;
-    BuyerOrganization: {
-      ComplexQuery: {
-        Operator: string;
-        And?: {
-          Or?: {
-            Exp: {
-              Name: string;
-              QryType: string;
-              Value: string;
-            }[];
-          };
+  CallingOrganizationCode: string;
+  MaximumRecords: string;
+  QueryTimeout: string;
+  BuyerOrganization: {
+    ComplexQuery: {
+      Operator: string;
+      And?: {
+        Or?: {
+          Exp: Array<{ Name: string; QryType: string; Value: string }>;
         };
       };
     };
   };
+  loginid: string;
+  token: string;
 }
 
 // Address structure used in customer response
@@ -197,6 +202,8 @@ export interface ModifyFulfillmentOptionsPayload {
       ExtnTaxExemptionCode: string;
     };
   };
+  loginid?: string;
+  token?: string;
   PersonInfoShipTo?: {
     AddressLine1: string;
     AddressLine2: string;
@@ -265,6 +272,7 @@ export interface ModifyFulfillmentOptionsPayload {
 
 export interface ModifyFulfillmentOptionsResponse {
   OrderHeaderKey?: string;
+  OrderNo?: string;
 }
 
 // Item List Types

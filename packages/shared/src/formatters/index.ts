@@ -48,21 +48,23 @@ export const formatName = (
 };
 
 /**
- * Formats a date to US standard month(short) date, year.
+ * Formats a date. Default format: "Mon, 28 May 10:30 AM"
  * @param date - Date object, timestamp, or string
- * @param options.includeTime - If true, adds time HH:mm a
+ * @param options.includeTime - If true, adds time (default true for order display)
+ * @param options.fallback - Shown when date is invalid (default: formatted current date)
  */
 export const formatDate = (
-  date: Date | string | number,
-  options?: { includeTime?: boolean }
+  date: Date | string | number | null | undefined,
+  options?: { includeTime?: boolean; fallback?: string }
 ): string => {
-  const d = new Date(date);
-  if (!isValid(d)) return 'Invalid Date';
-
-  const formatString = options?.includeTime
-    ? 'MMM dd, yyyy hh:mm a'
-    : 'MMM dd, yyyy';
-  return format(d, formatString);
+  const d = date != null ? new Date(date) : new Date();
+  const valid = isValid(d);
+  const useDate = valid ? d : new Date();
+  const formatString = options?.includeTime !== false
+    ? 'EEE, d MMM h:mm a'
+    : 'EEE, d MMM';
+  const result = format(useDate, formatString);
+  return valid ? result : (options?.fallback ?? result);
 };
 
 /**

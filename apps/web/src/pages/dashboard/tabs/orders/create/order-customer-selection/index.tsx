@@ -38,7 +38,8 @@ const CreateOrder = () => {
     getFulfillmentMethodForOrder,
     setFulfillmentMethodForOrder,
   } = useOrderDataStore();
-  const orderKey = getTabData(activeTabId ?? '')?.OrderHeaderKey ?? currentOrderId ?? '';
+  // Use OrderNo as store key (order store is keyed by OrderNo)
+  const orderKey = getTabData(activeTabId ?? '')?.OrderNo ?? currentOrderId ?? '';
 
   return (
     <>

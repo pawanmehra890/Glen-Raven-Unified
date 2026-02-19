@@ -15,6 +15,10 @@ import type {
   BaseMarketingSpotActivityDataItem,
 } from '@glen-raven/shared/types/product';
 
+// ✅ NEW: AddToCart hook + types
+import { useAddToCart } from '@glen-raven/shared/hooks/cart/useAddToCart';
+import type { AddToCartPayload } from '@glen-raven/shared/types/cart';
+
 export type PriceBreakRow = {
   qtyLabel: string;
   priceLabel: string;
@@ -164,6 +168,9 @@ export default function ProductDetailsScreen() {
     autoFetch: false,
   });
 
+  // ✅ NEW: AddToCart hook (we won't use response in UI)
+  const { addToCart: addToCartApi } = useAddToCart();
+
   useEffect(() => {
     const images = [
       'https://cdn.pixabay.com/photo/2023/01/24/21/59/material-7742102_1280.jpg',
@@ -262,7 +269,6 @@ export default function ProductDetailsScreen() {
       try {
         const res = await refetchProductRecommendations();
 
-        // ✅ print response in console (as requested)
         console.log('✅ ProductRecommendation response:', res);
 
         if (!mounted) return;
@@ -405,7 +411,33 @@ export default function ProductDetailsScreen() {
   }, [selectedAddress, data?.locationLabel]);
 
   const onAddToList = useCallback(() => console.log('Add to list pressed'), []);
-  const onAddToCart = useCallback(() => console.log('Add to cart pressed'), []);
+
+  // ✅ UPDATED: AddToCart integration (static payload in controller)
+  const onAddToCart = useCallback(async () => {
+    const payload: AddToCartPayload = {
+      orderItem: [
+        {
+          partNumber: '503104',
+          quantity: '1',
+        },
+      ],
+      WCTrustedToken:
+        '98440%2CIvFvo%2B02BKcAaR0eSMpUGu2JoqNoyFU%2FNG%2FnxSw57N4%3D',
+      WCToken:
+        '98440%2Chtscj%2BBxliTJc976YIqI%2BcGhF%2BKwShh8uTqKVWDh39ltWR3ywWcM%2BIk%2Bz0AeCdWjb%2FOPGzVnqlUZN%2FECzJpKLTbQ7iXPSjOeyXFB24ALgTpWwaCkB1hPGPjysFF7wWD%2Fs%2FWLpLhqZxDiLBF6b1bLZkecsqd%2FdVIFTV06CaAY44tpRr54ZQ0TXj9VxwDqdGC320ORtaRerq%2BVM6BzvqiJ9w%2FwmorwUSoO%2B5tT0v%2BPVIOWwfJGW%2BbacL2xK6PZy5Xb',
+    };
+
+    try {
+      console.log('🛒 AddToCart request payload:', payload);
+
+      // We are not handling response in UI for now
+      const res = await addToCartApi(payload);
+
+      console.log('✅ AddToCart response:', res);
+    } catch (e: any) {
+      console.log('❌ AddToCart error:', e);
+    }
+  }, [addToCartApi]);
 
   const viewProps = useMemo(() => {
     return {
@@ -462,7 +494,7 @@ export default function ProductDetailsScreen() {
       recentlyViewed: data?.recentlyViewed ?? [],
 
       onAddToList,
-      onAddToCart,
+      onAddToCart, // ✅ now calls API
     };
   }, [
     data,

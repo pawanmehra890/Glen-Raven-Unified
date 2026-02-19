@@ -66,6 +66,9 @@ export const API_ENDPOINTS = {
   PRODUCT: {
     PRODUCT_RECOMMENDATION: '/mobile/ProductRecommendation',
   },
+  CART: {
+    ADD_TO_CART: '/mobile/AddToCart',
+  },
 
   ORDERS: {
     CREATE_DRAFT_ORDER: '/BFF/GRBFFCreateDraftOrder/DraftOrder',

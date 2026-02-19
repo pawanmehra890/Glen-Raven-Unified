@@ -9,3 +9,4 @@ export * from './profile';
 export * from './mobile-dashboard';
 export * from './dashboard-cards';
 export * from './product';
+export * from './cart';

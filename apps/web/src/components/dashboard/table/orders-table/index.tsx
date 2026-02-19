@@ -12,6 +12,9 @@ import OrdersRightSideDrawer from '@/components/dashboard/table/right-side-drawe
 import CheckboxColumnFilter, {
   CheckboxColumnFilterProps,
 } from '@/components/dashboard/table/column-filters/checkbox';
+import DateRangeColumnFilter, {
+  DateRangeColumnFilterProps,
+} from '@/components/dashboard/table/column-filters/date-range';
 
 type OrderRow = {
   'Order ID': string;
@@ -61,9 +64,16 @@ const colDefs: ColDef[] = [
       params.value != null && params.value !== ''
         ? formatDate(params.value, { includeTime: true })
         : '',
-    filter: true,
+    filter: (props: DateRangeColumnFilterProps) => (
+      <DateRangeColumnFilter
+        {...props}
+        field="Order Date"
+        title="Filter by Order Date"
+      />
+    ),
     flex: 1,
     minWidth: 140,
+    width: 200,
   },
 ];
 

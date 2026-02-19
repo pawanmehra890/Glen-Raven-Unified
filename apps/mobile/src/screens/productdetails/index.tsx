@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import AddAddressView from './AddAddressView';
@@ -18,12 +18,10 @@ import type {
 import { useAddToCart } from '@glen-raven/shared/hooks/cart/useAddToCart';
 import type { AddToCartPayload } from '@glen-raven/shared/types/cart';
 
-// ✅ NEW: Shipping Address hook + types
-import { useShippingAddress } from '@glen-raven/shared/hooks/products/useShippingAddress';
-import type {
-  ShippingAddressResponse,
-  ShippingAddressContactInfo,
-} from '@glen-raven/shared/types/product/shippingAddress';
+// ✅ Known-key storage APIs ONLY (no custom keys)
+import { getLocalJsonValue, setLocalValue } from '@/src/services/storage';
+import { logger } from 'react-native-reanimated/lib/typescript/common';
+import { Logger } from '@glen-raven/shared';
 
 export type PriceBreakRow = {
   qtyLabel: string;
@@ -144,101 +142,157 @@ const mapRecommendationsToProductItems = (
     });
 };
 
-const normalizeStr = (v: any) => {
-  if (v === null || v === undefined) return '';
-  if (typeof v === 'string') return v;
-  return String(v);
+/* -------------------------------------------------------------------------- */
+/* Recently Viewed (Known Key)                                                */
+/* -------------------------------------------------------------------------- */
+
+const RECENTLY_VIEWED_KEY = 'recentlyViewedProducts';
+const RECENTLY_VIEWED_MAX = 5;
+
+const isValidProductItem = (x: any): x is ProductItem => {
+  return (
+    !!x &&
+    typeof x === 'object' &&
+    typeof x.id === 'string' &&
+    typeof x.title === 'string' &&
+    typeof x.price === 'string' &&
+    typeof x.imageUrl === 'string'
+  );
 };
 
-const buildApiAddressLabel = (a: ShippingAddressContactInfo) => {
-  const line1 = normalizeStr(a.address1).trim();
-  const line2 = normalizeStr(a.address2).trim();
-  const city = normalizeStr(a.city).trim();
-  const state = normalizeStr(a.state).trim();
-  const zip = normalizeStr(a.zipCode).trim();
-  const country = normalizeStr(a.countryDisplayName || a.country).trim();
+const normalizeId = (id: string) => id.trim();
 
-  const p1 = [line1, line2].filter(Boolean).join(', ');
-  const p2 = [city, state, zip].filter(Boolean).join(', ');
-  return [p1, p2, country].filter(Boolean).join(' • ');
+async function readRecentlyViewed(): Promise<ProductItem[]> {
+  try {
+    const stored = await getLocalJsonValue<ProductItem[]>(RECENTLY_VIEWED_KEY);
+    if (!Array.isArray(stored)) return [];
+    return stored.filter(isValidProductItem);
+  } catch {
+    return [];
+  }
+}
+
+async function upsertRecentlyViewed(item: ProductItem): Promise<ProductItem[]> {
+  try {
+    const current = await readRecentlyViewed();
+    const next = [
+      item,
+      ...current.filter(p => normalizeId(p.id) !== normalizeId(item.id)),
+    ].slice(0, RECENTLY_VIEWED_MAX);
+   Logger.info('')
+    await setLocalValue(RECENTLY_VIEWED_KEY, next);
+    return next;
+  } catch {
+    return [];
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* ShippingAddress API (simple controller-side fetch)                          */
+/* If you already have a shared hook/service, replace this block with it.      */
+/* -------------------------------------------------------------------------- */
+
+type ShippingAddrApiItem = {
+  addressId?: string | number;
+  address1?: string;
+  address2?: string;
+  address3?: string;
+  city?: string;
+  state?: string;
+  zipCode?: string;
+  country?: string;
+  countryDisplayName?: string;
+  phone1?: string;
+  email1?: string;
+  firstName?: string;
+  lastName?: string;
+  organizationName?: string;
+  primary?: string | number;
+  status?: string;
+  addressType?: string;
 };
 
-const mapShippingResponseToAddressItems = (
-  res: ShippingAddressResponse | null
-): AddressItem[] => {
-  if (!res) return [];
+type ShippingAddressApiResponse = {
+  entitledOrganizations?: any[];
+  accountCheck?: boolean;
 
-  const list: ShippingAddressContactInfo[] = [];
+  contactInfo?: ShippingAddrApiItem;
+  addressBook?: ShippingAddrApiItem[];
+};
 
-  // Prefer addressBook if present
-  if (Array.isArray(res.addressBook) && res.addressBook.length) {
-    for (const item of res.addressBook) {
-      if (!item || typeof item !== 'object') continue;
-      const addressId = normalizeStr(item.addressId).trim();
-      // ignore empty objects in the response dump
-      const hasAnyAddress =
-        normalizeStr(item.address1).trim() ||
-        normalizeStr(item.city).trim() ||
-        normalizeStr(item.zipCode).trim();
-      if (!addressId && !hasAnyAddress) continue;
-      list.push(item);
-    }
-  } else if (res.contactInfo && typeof res.contactInfo === 'object') {
-    list.push(res.contactInfo);
+const DEV_SHIPPING_ADDRESS_URL =
+  'https://aekyam-gr-qa-api-gw.acuverinnovation.com/grdev/mobile/ShippingAddress';
+
+function toAddAddressDataFromApi(a: ShippingAddrApiItem): AddAddressData {
+  return {
+    companyName: a.organizationName || '',
+    firstName: a.firstName || '',
+    lastName: a.lastName || '',
+    phoneNo: a.phone1 || '',
+    emailAddress: a.email1 || '',
+    countryRegion: a.countryDisplayName || a.country || '',
+    streetAddress: a.address1 || '',
+    addressLine1: a.address2 || '',
+    city: a.city || '',
+    state: a.state || '',
+    zipPostalCode: a.zipCode || '',
+  };
+}
+
+function parseShippingAddressToItems(resp: any): AddressItem[] {
+  const r = (resp || {}) as ShippingAddressApiResponse;
+
+  const raw: ShippingAddrApiItem[] = [];
+
+  if (r?.contactInfo && (r.contactInfo as any).addressId) {
+    raw.push(r.contactInfo);
   }
 
-  // Deduplicate by addressId
-  const seen = new Set<string>();
-  const mapped: AddressItem[] = [];
+  if (Array.isArray(r?.addressBook)) {
+    raw.push(...r.addressBook.filter(Boolean));
+  }
 
-  for (const a of list) {
-    const idRaw = normalizeStr(a.addressId).trim();
-    const id = idRaw || makeId();
-    if (seen.has(id)) continue;
+  // If response is the small "entitledOrganizations" response, raw will be empty -> show Add icon.
+  const seen = new Set<string>();
+  const items: AddressItem[] = [];
+
+  for (const a of raw) {
+    const addrId = a?.addressId;
+    if (addrId === null || addrId === undefined) continue;
+
+    const id = String(addrId).trim();
+    if (!id || seen.has(id)) continue;
     seen.add(id);
 
-    const data: AddAddressData = {
-      companyName: normalizeStr(a.organizationName || a.nickName),
-      firstName: normalizeStr(a.firstName),
-      lastName: normalizeStr(a.lastName),
-      phoneNo: normalizeStr(a.phone1 || a.mobilePhone1),
-      emailAddress: normalizeStr(a.email1),
-      countryRegion: normalizeStr(a.countryDisplayName || a.country),
-      streetAddress: normalizeStr(a.address1),
-      addressLine1: normalizeStr(a.address2),
-      city: normalizeStr(a.city),
-      state: normalizeStr(a.state || a.stateProvDisplayName),
-      zipPostalCode: normalizeStr(a.zipCode),
-    };
+    const data = toAddAddressDataFromApi(a);
+    const label = toLabel(data) || (data.companyName ? data.companyName : `Address ${id}`);
 
-    mapped.push({
+    items.push({
       id,
+      label,
       data,
-      label: buildApiAddressLabel(a) || toLabel(data) || 'Shipping Address',
     });
   }
 
-  return mapped;
-};
+  return items;
+}
 
-const pickPrimaryAddressId = (
-  res: ShippingAddressResponse | null,
-  mapped: AddressItem[]
-) => {
-  if (!res || !mapped.length) return null;
+function pickPrimaryAddressId(items: AddressItem[], resp: any): string | null {
+  const r = (resp || {}) as ShippingAddressApiResponse;
 
-  const primaryFromApi =
-    Array.isArray(res.addressBook) &&
-    res.addressBook.find(a => normalizeStr(a?.primary).trim() === '1');
+  // Try to find primary from raw api shape (addressBook/contactInfo)
+  const apiList: ShippingAddrApiItem[] = [];
+  if (r?.contactInfo && (r.contactInfo as any).addressId) apiList.push(r.contactInfo);
+  if (Array.isArray(r?.addressBook)) apiList.push(...r.addressBook.filter(Boolean));
 
-  if (primaryFromApi) {
-    const pid = normalizeStr(primaryFromApi.addressId).trim();
-    if (pid && mapped.some(m => m.id === pid)) return pid;
+  const primaryApi = apiList.find(a => String(a?.primary ?? '') === '1' && a?.addressId != null);
+  if (primaryApi?.addressId != null) {
+    const id = String(primaryApi.addressId).trim();
+    if (items.some(it => it.id === id)) return id;
   }
 
-  // fallback to first address
-  return mapped[0]?.id ?? null;
-};
+  return items[0]?.id ?? null;
+}
 
 export default function ProductDetailsScreen() {
   const [data, setData] = useState<ProductDetailsData | null>(null);
@@ -251,26 +305,22 @@ export default function ProductDetailsScreen() {
 
   const [activeView, setActiveView] = useState<ActiveSubview>('details');
 
-  // ✅ addresses now sourced from API (still can append locally via AddAddressView for now)
+  // ✅ Shipping address state (from API)
+  const [isAddressLoading, setIsAddressLoading] = useState(true);
   const [addresses, setAddresses] = useState<AddressItem[]>([]);
-  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(
-    null
-  );
-
-  const [draftAddress, setDraftAddress] = useState<AddAddressData | null>(null);
-
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
   const [isAddressSheetOpen, setIsAddressSheetOpen] = useState(false);
 
-  // ✅ API response stored in controller (for other dev later)
+  // Optional "Add New Address" local form (until backend add-address is wired)
+  const [draftAddress, setDraftAddress] = useState<AddAddressData | null>(null);
+
+  // ✅ Recently viewed from local storage (known key)
+  const [recentlyViewed, setRecentlyViewed] = useState<ProductItem[]>([]);
+  const didStoreViewedRef = useRef(false);
+
+  // ✅ API response stored (debug)
   const [productRecommendationsApiResponse, setProductRecommendationsApiResponse] =
     useState<any>(null);
-
-  // ✅ Shipping Address API response stored
-  const [shippingAddressApiResponse, setShippingAddressApiResponse] =
-    useState<any>(null);
-
-  // ✅ Loading state for delivery card
-  const [isShippingAddressLoading, setIsShippingAddressLoading] = useState(true);
 
   const { refetch: refetchProductRecommendations } = useProductRecommendations({
     autoFetch: false,
@@ -278,11 +328,7 @@ export default function ProductDetailsScreen() {
 
   const { addToCart: addToCartApi } = useAddToCart();
 
-  // ✅ NEW: Shipping Address hook
-  const { refetch: refetchShippingAddress } = useShippingAddress({
-    autoFetch: false,
-  });
-
+  // Initial dummy data (unchanged)
   useEffect(() => {
     const images = [
       'https://cdn.pixabay.com/photo/2023/01/24/21/59/material-7742102_1280.jpg',
@@ -307,21 +353,6 @@ export default function ProductDetailsScreen() {
         price: '$67.50 - $87.45',
         imageUrl: images[1],
         hasNewArrivalBadge: true,
-      },
-    ];
-
-    const recentlyViewed: ProductItem[] = [
-      {
-        id: '# 875610',
-        title: 'Sunbrella® Awning / Marine 46" Stone Grey 11111-0000',
-        price: '$21.00 - $34.44',
-        imageUrl: images[2],
-      },
-      {
-        id: '# 875611',
-        title: 'Sunbrella® Awning / Marine 46" Flame Red 22222-0000',
-        price: '$31 - $45.00 ',
-        imageUrl: images[3],
       },
     ];
 
@@ -357,76 +388,107 @@ export default function ProductDetailsScreen() {
       },
 
       youMayAlsoLike,
-      recentlyViewed,
+      recentlyViewed: [],
     });
 
     setSelectedIndex(0);
     setMode('quantity');
     setQtyYards('3');
     setSampleQty('2');
-
-    // Important: addresses will be set by API fetch below
-    setAddresses([]);
-    setSelectedAddressId(null);
-
-    setDraftAddress(null);
     setActiveView('details');
-    setIsAddressSheetOpen(false);
 
-    // show loading spinner in delivery card initially
-    setIsShippingAddressLoading(true);
+    // reset per mount
+    setIsAddressSheetOpen(false);
+    didStoreViewedRef.current = false;
   }, []);
 
-  // ✅ Shipping Address: fetch on screen load
+  // ✅ 1) Hydrate recently viewed from local storage on mount
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      const items = await readRecentlyViewed();
+      if (!mounted) return;
+      setRecentlyViewed(items);
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  // ✅ 2) Store “currently viewed product” once per mount (using dummy PDP data for now)
+  useEffect(() => {
+    let mounted = true;
+
+    (async () => {
+      if (didStoreViewedRef.current) return;
+      if (!data?.productIdLabel) return;
+
+      didStoreViewedRef.current = true;
+
+      const viewed: ProductItem = {
+        id: data.productIdLabel,
+        title: data.title || 'Product',
+        price: data.priceRange || '',
+        imageUrl: data.images?.[0] || '',
+      };
+
+      const next = await upsertRecentlyViewed(viewed);
+      if (!mounted) return;
+      setRecentlyViewed(next);
+    })();
+
+    return () => {
+      mounted = false;
+    };
+  }, [data?.productIdLabel, data?.title, data?.priceRange, data?.images]);
+
+  // ✅ 3) ShippingAddress API call on screen load (show spinner inside delivery card)
   useEffect(() => {
     let mounted = true;
 
     (async () => {
       try {
+        setIsAddressLoading(true);
+
+        const res = await fetch(DEV_SHIPPING_ADDRESS_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({}),
+        });
+
+        const json = await res.json();
+
         if (!mounted) return;
-        setIsShippingAddressLoading(true);
 
-        const res = await refetchShippingAddress({});
+        const items = parseShippingAddressToItems(json);
+        setAddresses(items);
 
-        console.log('✅ ShippingAddress response:', res);
-
-        if (!mounted) return;
-
-        setShippingAddressApiResponse(res);
-
-        const mapped = mapShippingResponseToAddressItems(res);
-        setAddresses(mapped);
-
-        const primaryId = pickPrimaryAddressId(res, mapped);
+        const primaryId = items.length ? pickPrimaryAddressId(items, json) : null;
         setSelectedAddressId(primaryId);
-      } catch (e: any) {
-        console.log('❌ ShippingAddress error:', e);
 
+        setIsAddressLoading(false);
+      } catch {
         if (!mounted) return;
-
-        // treat as no addresses
         setAddresses([]);
         setSelectedAddressId(null);
-      } finally {
-        if (mounted) setIsShippingAddressLoading(false);
+        setIsAddressLoading(false);
       }
     })();
 
     return () => {
       mounted = false;
     };
-  }, [refetchShippingAddress]);
+  }, []);
 
-  // ✅ Fetch product recommendations once & replace youMayAlsoLike
+  // ✅ Product recommendations (unchanged)
   useEffect(() => {
     let mounted = true;
 
     (async () => {
       try {
         const res = await refetchProductRecommendations();
-
-        console.log('✅ ProductRecommendation response:', res);
-
         if (!mounted) return;
 
         setProductRecommendationsApiResponse(res);
@@ -435,8 +497,8 @@ export default function ProductDetailsScreen() {
         if (mapped?.length) {
           setData(prev => (prev ? { ...prev, youMayAlsoLike: mapped } : prev));
         }
-      } catch (e: any) {
-        console.log('❌ ProductRecommendation error:', e);
+      } catch {
+        // ignore for now
       }
     })();
 
@@ -448,7 +510,7 @@ export default function ProductDetailsScreen() {
   const onSelectImage = useCallback((idx: number) => setSelectedIndex(idx), []);
 
   const onShare = useCallback(() => {
-    console.log('Share pressed');
+    // keep your logger / console here if needed
   }, []);
 
   const onChangeMode = useCallback((next: PurchaseMode) => setMode(next), []);
@@ -471,6 +533,7 @@ export default function ProductDetailsScreen() {
     setSelectedIndex(idx);
   }, []);
 
+  // Add Address flow (local draft for now)
   const onAddAddress = useCallback(() => {
     setDraftAddress(null);
     setActiveView('addAddress');
@@ -480,7 +543,6 @@ export default function ProductDetailsScreen() {
     setActiveView('details');
   }, []);
 
-  // NOTE: this is still local-only until Add Address API is integrated
   const onSubmitAddAddress = useCallback(() => {
     if (!draftAddress) {
       setActiveView('details');
@@ -494,16 +556,16 @@ export default function ProductDetailsScreen() {
       label: toLabel(draftAddress) || 'New Address',
     };
 
-    setAddresses(prev => [...prev, newItem]);
+    setAddresses(prev => [newItem, ...prev]);
     setSelectedAddressId(newId);
-
     setActiveView('details');
   }, [draftAddress]);
 
   const onOpenAddressSheet = useCallback(() => {
+    if (isAddressLoading) return;
     if (!addresses.length) return;
     setIsAddressSheetOpen(true);
-  }, [addresses.length]);
+  }, [addresses.length, isAddressLoading]);
 
   const onCloseAddressSheet = useCallback(() => {
     setIsAddressSheetOpen(false);
@@ -526,8 +588,6 @@ export default function ProductDetailsScreen() {
   }, [addresses, selectedAddressId]);
 
   const locationLabel = useMemo(() => {
-    if (isShippingAddressLoading) return 'Loading address...';
-
     if (selectedAddress) {
       const a = selectedAddress.data;
       const line = [a.zipPostalCode?.trim(), a.city?.trim(), a.state?.trim()]
@@ -536,10 +596,13 @@ export default function ProductDetailsScreen() {
       return line.length ? line : selectedAddress.label;
     }
     return data?.locationLabel ?? 'Add delivery address';
-  }, [selectedAddress, data?.locationLabel, isShippingAddressLoading]);
+  }, [selectedAddress, data?.locationLabel]);
 
-  const onAddToList = useCallback(() => console.log('Add to list pressed'), []);
+  const onAddToList = useCallback(() => {
+    // later
+  }, []);
 
+  // AddToCart (unchanged)
   const onAddToCart = useCallback(async () => {
     const payload: AddToCartPayload = {
       orderItem: [
@@ -554,13 +617,7 @@ export default function ProductDetailsScreen() {
         '98440%2Chtscj%2BBxliTJc976YIqI%2BcGhF%2BKwShh8uTqKVWDh39ltWR3ywWcM%2BIk%2Bz0AeCdWjb%2FOPGzVnqlUZN%2FECzJpKLTbQ7iXPSjOeyXFB24ALgTpWwaCkB1hPGPjysFF7wWD%2Fs%2FWLpLhqZxDiLBF6b1bLZkecsqd%2FdVIFTV06CaAY44tpRr54ZQ0TXj9VxwDqdGC320ORtaRerq%2BVM6BzvqiJ9w%2FwmorwUSoO%2B5tT0v%2BPVIOWwfJGW%2BbacL2xK6PZy5Xb',
     };
 
-    try {
-      console.log('🛒 AddToCart request payload:', payload);
-      const res = await addToCartApi(payload);
-      console.log('✅ AddToCart response:', res);
-    } catch (e: any) {
-      console.log('❌ AddToCart error:', e);
-    }
+    await addToCartApi(payload);
   }, [addToCartApi]);
 
   const viewProps = useMemo(() => {
@@ -592,12 +649,11 @@ export default function ProductDetailsScreen() {
       sampleQty,
       onChangeSampleQty,
 
-      // ✅ addresses are now API-driven
+      // ✅ IMPORTANT: spinner behavior for shipping address API
+      isAddressLoading,
+
       hasAddress: addresses.length > 0,
       locationLabel,
-
-      // ✅ NEW: loading to show spinner in delivery card
-      isShippingAddressLoading,
 
       onOpenAddressSheet,
       onAddAddress,
@@ -619,7 +675,7 @@ export default function ProductDetailsScreen() {
       },
 
       youMayAlsoLike: data?.youMayAlsoLike ?? [],
-      recentlyViewed: data?.recentlyViewed ?? [],
+      recentlyViewed, // ✅ from local storage
 
       onAddToList,
       onAddToCart,
@@ -636,9 +692,9 @@ export default function ProductDetailsScreen() {
     onChangeQtyYards,
     sampleQty,
     onChangeSampleQty,
+    isAddressLoading,
     addresses,
     locationLabel,
-    isShippingAddressLoading,
     onOpenAddressSheet,
     onAddAddress,
     isAddressSheetOpen,
@@ -646,6 +702,7 @@ export default function ProductDetailsScreen() {
     onCloseAddressSheet,
     onSelectAddressFromSheet,
     onPressAddNewFromSheet,
+    recentlyViewed,
     onAddToList,
     onAddToCart,
   ]);

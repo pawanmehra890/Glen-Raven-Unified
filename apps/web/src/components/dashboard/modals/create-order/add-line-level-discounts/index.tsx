@@ -25,14 +25,34 @@ type AddLineLevelDiscountsModalProps = {
   onClose: () => void;
   /** Called after Apply succeeds (before onClose). Use to e.g. show green dot on Discounts chip. */
   onSaveSuccess?: () => void;
+  /** Persist line-level discounts to order store (e.g. setLineDiscountsForOrder). */
+  onSave?: (discounts: Record<string, unknown>[]) => void;
+  /** Initial discounts from order store (e.g. getLineDiscountsForOrder). */
+  initialDiscounts?: Record<string, unknown>[];
   orderHeaderKey?: string;
   orderLineKey?: string;
 };
+
+function toAddedChargeLike(
+  raw: Record<string, unknown>
+): { id: string; chargeCategory: string; chargeName: string; chargeAmount: string; note: string; highPriority: boolean; internal: boolean } {
+  return {
+    id: (raw.id as string) ?? Date.now().toString(),
+    chargeCategory: (raw.chargeCategory as string) ?? '',
+    chargeName: (raw.chargeName as string) ?? '',
+    chargeAmount: (raw.chargeAmount as string) ?? '',
+    note: (raw.note as string) ?? '',
+    highPriority: (raw.highPriority as boolean) ?? true,
+    internal: (raw.internal as boolean) ?? true,
+  };
+}
 
 const AddLineLevelDiscountsModal = ({
   open,
   onClose,
   onSaveSuccess,
+  onSave,
+  initialDiscounts = [],
   orderHeaderKey = mockOrderHeaderKey,
   orderLineKey = mockOrderLineKey,
 }: AddLineLevelDiscountsModalProps) => {
@@ -80,9 +100,24 @@ const AddLineLevelDiscountsModal = ({
       },
     });
     await changeOrderMutateAsync(payload);
+    const toStore = discounts.map((c: any) => ({
+      id: c.id,
+      chargeCategory: c.chargeCategory,
+      chargeName: c.chargeName,
+      chargeAmount: c.chargeAmount,
+      note: c.note,
+      highPriority: c.highPriority,
+      internal: c.internal,
+    }));
+    onSave?.(toStore);
     onSaveSuccess?.();
     onClose();
   };
+
+  const initialAddedCharges = useMemo(
+    () => initialDiscounts.map(toAddedChargeLike),
+    [initialDiscounts]
+  );
 
   return (
     <AddChargesModal
@@ -92,6 +127,7 @@ const AddLineLevelDiscountsModal = ({
       type="line-level"
       itemDetails={itemDetails}
       onApply={handleApply}
+      initialCharges={initialAddedCharges}
       chargeCategoryOptions={chargeCategoryOptions}
     />
   );

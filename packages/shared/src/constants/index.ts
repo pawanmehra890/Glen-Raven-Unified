@@ -2,12 +2,12 @@
 
 /**
  * API Configuration
- * In web (Vite), use import.meta.env.VITE_API_URL
- * In mobile (React Native), use process.env.EXPO_PUBLIC_API_URL
- * For shared code, we provide a default that can be overridden
+ * VITE_API_BASE_URL for direct API calls (no proxy).
  */
+declare const process: { env?: Record<string, string | undefined> };
+const envBase = typeof process !== 'undefined' && process.env?.VITE_API_BASE_URL;
 export const API_CONFIG = {
-  BASE_URL: 'https://aekyam-gr-qa-api-gw.acuverinnovation.com/grdev',
+  BASE_URL: envBase || 'https://aekyam-gr-qa-api-gw.acuverinnovation.com/grdev',
   TIMEOUT: 30000,
   VERSION: '',
 } as const;
@@ -65,9 +65,8 @@ export const API_ENDPOINTS = {
   },
 
   ORDERS: {
-    CREATE_DRAFT_ORDER: '/BFF/GRBFFCreateDraftOrder/DraftOrder',
-    GET_COMPLETE_CUSTOMER_LIST:
-      '/BFF/GRBFFGetCompleteCustomerList/ContactScreen',
+    CREATE_DRAFT_ORDER: '/BFF/GRBFFCreateDraftOrder',
+    GET_COMPLETE_CUSTOMER_LIST: '/BFF/GRBFFGetCompleteCustomerList',
     MODIFY_FULFILLMENT_OPTIONS: '/BFF/GRBFFModifyFulfillmentOptions',
     GET_COMPLETE_ITEM_LIST: '/BFF/GRBFFGetCompleteItemList',
     GET_FULFILLMENT_OPTIONS_WRAPPER_SERVICE:

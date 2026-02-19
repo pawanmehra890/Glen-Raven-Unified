@@ -68,8 +68,8 @@ function epochToMs(date: Date | string | number): number {
  * @param options.includeTime - If true, adds time HH:mm a
  */
 export const formatDate = (
-  date: Date | string | number,
-  options?: { includeTime?: boolean }
+  date: Date | string | number | null | undefined,
+  options?: { includeTime?: boolean; fallback?: string }
 ): string => {
   const ms =
     typeof date === 'object' && date instanceof Date

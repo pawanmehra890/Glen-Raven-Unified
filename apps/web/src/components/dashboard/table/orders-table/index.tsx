@@ -9,6 +9,9 @@ import {
   type TableComponentProps,
 } from '@glen-raven/shared';
 import OrdersRightSideDrawer from '@/components/dashboard/table/right-side-drawer/orders-right-side-drawer';
+import CheckboxColumnFilter, {
+  CheckboxColumnFilterProps,
+} from '@/components/dashboard/table/column-filters/checkbox';
 
 type OrderRow = {
   'Order ID': string;
@@ -40,9 +43,17 @@ const colDefs: ColDef[] = [
   {
     field: 'Status' as const,
     cellRenderer: StatusCellRenderer,
-    filter: true,
     flex: 1,
     minWidth: 100,
+    filter: (props: CheckboxColumnFilterProps) => (
+      <CheckboxColumnFilter
+        {...props}
+        options={['Pending', 'In Transit', 'Delivered']}
+        field="Status"
+        title="Filter by Status"
+      />
+    ),
+    width: 200,
   },
   {
     field: 'Order Date' as const,

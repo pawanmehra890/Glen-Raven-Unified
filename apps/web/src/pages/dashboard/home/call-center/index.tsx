@@ -19,6 +19,7 @@ import {
   useCustomerSearch,
   CUSTOMER_CARD_FIELDS,
   ORDER_CARD_FIELDS,
+  getBffAuthPayload,
 } from '@glen-raven/shared';
 import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 import { buildFlow } from '@glen-raven/shared/utils';
@@ -49,7 +50,15 @@ function mapCustomerItem(
   raw: import('@glen-raven/shared').CustomerSearchHitSource
 ) {
   if (!raw) {
-    return { id: '', customerId: '', companyName: '', contactName: '', email: '', phone: '', address: '' };
+    return {
+      id: '',
+      customerId: '',
+      companyName: '',
+      contactName: '',
+      email: '',
+      phone: '',
+      address: '',
+    };
   }
   if ('personInfo' in raw && raw.personInfo) {
     const p = raw.personInfo;
@@ -86,10 +95,18 @@ const CallCenterPersona = () => {
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
   const addOrder = useOrderDataStore(s => s.addOrder);
   const setCurrentOrderId = useOrderDataStore(s => s.setCurrentOrderId);
+  const setCustomerSelectForOrder = useOrderDataStore(
+    s => s.setCustomerSelectForOrder
+  );
+  const setDraftOrderResponseForOrder = useOrderDataStore(
+    s => s.setDraftOrderResponseForOrder
+  );
 
   const [orderSearchText, setOrderSearchText] = useState('');
   const [customerSearchText, setCustomerSearchText] = useState('');
-  const [activeSearch, setActiveSearch] = useState<'order' | 'customer' | null>(null);
+  const [activeSearch, setActiveSearch] = useState<'order' | 'customer' | null>(
+    null
+  );
 
   const {
     items: orderSearchItems,
@@ -131,46 +148,60 @@ const CallCenterPersona = () => {
   const { mutate: createDraftOrder, isSubmitting: isCreatingDraftOrder } =
     useCreateDraftOrder({
       onSuccess: response => {
-        console.log('Draft order created:', response);
-
-        const serverOrderKey = response.Order.OrderHeaderKey;
-        const orderNo = response.Order.OrderNo;
-        console.log('orderNo', orderNo);
-        // Use OrderHeaderKey in tab id so this tab is never confused with a local DRAFT-xxx tab
+        const order = response.Order;
+        const orderHeaderKey = order.OrderHeaderKey ?? '';
+        const orderNo = order.OrderNo ?? orderHeaderKey;
         const tabId = `draft-order-${orderNo}`;
         const tabContent = getTabContent(tabId);
 
-        addOrder(serverOrderKey);
+        addOrder(orderNo);
+        setCustomerSelectForOrder(orderNo, {}); // customer data only; order metadata in draftOrderApiResponse
+        setDraftOrderResponseForOrder(
+          orderNo,
+          order as Record<string, unknown>
+        );
 
         addTab({
           id: tabId,
           title: `Draft Order #${orderNo}`,
           content: tabContent || undefined,
           data: {
-            DraftOrderFlag: response.Order.DraftOrderFlag,
-            OrderDate: response.Order.OrderDate,
-            OrderHeaderKey: serverOrderKey,
+            OrderHeaderKey: orderHeaderKey,
             OrderNo: orderNo,
-            DocumentType: response.Order.DocumentType,
-            EnterpriseCode: response.Order.EnterpriseCode,
+            OrderDate: order.OrderDate,
+            DocumentType: order.DocumentType ?? '0001',
+            EnterpriseCode: order.EnterpriseCode ?? 'TV',
+            DraftOrderFlag: order.DraftOrderFlag ?? 'Y',
           },
         });
-        setCurrentOrderId(serverOrderKey);
+        setCurrentOrderId(orderNo);
       },
       onError: error => {
         console.error('Error creating draft order:', error);
         // TODO: Show error notification to user
       },
     });
+  const handleCreateOrder = () => {
+    const { loginid, token } = getBffAuthPayload();
+    createDraftOrder({
+      DisplayLocalizedFieldInLocale: 'en_US_EST',
+      DocumentType: '0001',
+      DraftOrderFlag: 'Y',
+      EnterpriseCode: 'TV',
+      EntryType: 'Call Center',
+      IgnoreOrdering: 'Y',
+      ValidateItem: 'N',
+      PriceInfo: { Currency: 'USD' },
+      loginid,
+      token,
+    });
+  };
 
   const quickItems = [
     {
       name: 'Create Order',
       icon: CartPlusIcon,
-      onClick: () => {
-        // Call API - tab will be created in onSuccess callback
-        createDraftOrder({});
-      },
+      onClick: handleCreateOrder,
       loading: isCreatingDraftOrder,
       disabled: isCreatingDraftOrder,
     },

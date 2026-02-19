@@ -16,12 +16,14 @@ const CustomerOrderDetails = () => {
   const tabData = activeTabId ? getTabData(activeTabId) : null;
 
   // Only show if tab data is available
-  if (!tabData || !tabData.OrderNo) {
+  if (!tabData || (!tabData.OrderHeaderKey && !tabData.OrderNo)) {
     return null;
   }
 
+  // Use OrderNo as the order key for display (human-readable, e.g. Y105037246)
+  const rawOrderNumber = (tabData.OrderNo ?? tabData.OrderHeaderKey) as string;
   const orderInfoData: OrderInfoData = {
-    orderNumber: tabData.OrderNo,
+    orderNumber: rawOrderNumber?.startsWith('DRAFT-') ? rawOrderNumber.slice(6) : rawOrderNumber,
     orderStatus: tabData.DraftOrderFlag === 'Y' ? 'inactive' : 'confirmed',
     orderDate: tabData.OrderDate,
     orderNotes: [

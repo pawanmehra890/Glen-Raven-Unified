@@ -29,3 +29,9 @@ export {
   useMobileLogout,
 } from './hooks/auth';
 export { Logger } from './logger';
+export {
+  formatQuantityUS,
+  validateQuantity,
+  MIN_VALID_QUANTITY,
+} from './utils/format';
+export type { ValidateQuantityResult } from './utils/format';

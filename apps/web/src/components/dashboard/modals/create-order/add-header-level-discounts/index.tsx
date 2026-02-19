@@ -19,12 +19,30 @@ const CHARGE_CATEGORY_PAYLOAD_DISCOUNT = {
   IsDiscount: 'Y' as const,
 };
 
+function toAddedChargeLike(
+  raw: Record<string, unknown>
+): { id: string; chargeCategory: string; chargeName: string; chargeAmount: string; note: string; highPriority: boolean; internal: boolean } {
+  return {
+    id: (raw.id as string) ?? Date.now().toString(),
+    chargeCategory: (raw.chargeCategory as string) ?? '',
+    chargeName: (raw.chargeName as string) ?? '',
+    chargeAmount: (raw.chargeAmount as string) ?? '',
+    note: (raw.note as string) ?? '',
+    highPriority: (raw.highPriority as boolean) ?? true,
+    internal: (raw.internal as boolean) ?? true,
+  };
+}
+
 type AddHeaderLevelDiscountsModalProps = {
   open: boolean;
   onClose: () => void;
   orderHeaderKey?: string;
   /** Called after Apply succeeds (before onClose). Use to e.g. show "Added" on the task. */
   onSaveSuccess?: () => void;
+  /** Persist to order store (e.g. setHeaderDiscountsForOrder). Payload object from Apply. */
+  onSave?: (data: { charges: Record<string, unknown>[]; contactInfo?: Record<string, unknown> }) => void;
+  /** Initial discounts from order store (e.g. getHeaderDiscountsForOrder().charges). */
+  initialDiscounts?: Record<string, unknown>[];
 };
 
 const AddHeaderLevelDiscountsModal = ({
@@ -32,6 +50,8 @@ const AddHeaderLevelDiscountsModal = ({
   onClose,
   orderHeaderKey = mockOrderHeaderKey,
   onSaveSuccess,
+  onSave,
+  initialDiscounts = [],
 }: AddHeaderLevelDiscountsModalProps) => {
   const { mutateAsync: changeOrderMutateAsync } = useChangeOrder('header', {
     onError: error => console.error('Change order failed:', error),
@@ -75,9 +95,24 @@ const AddHeaderLevelDiscountsModal = ({
       },
     });
     await changeOrderMutateAsync(payload);
+    const toStore = discounts.map((c: any) => ({
+      id: c.id,
+      chargeCategory: c.chargeCategory,
+      chargeName: c.chargeName,
+      chargeAmount: c.chargeAmount,
+      note: c.note,
+      highPriority: c.highPriority,
+      internal: c.internal,
+    }));
+    onSave?.({ charges: toStore, contactInfo });
     onSaveSuccess?.();
     onClose();
   };
+
+  const initialAddedCharges = useMemo(
+    () => initialDiscounts.map(toAddedChargeLike),
+    [initialDiscounts]
+  );
 
   return (
     <AddChargesModal
@@ -87,6 +122,7 @@ const AddHeaderLevelDiscountsModal = ({
       type="header-level"
       itemDetails={itemDetails}
       onApply={handleApply}
+      initialCharges={initialAddedCharges}
       chargeCategoryOptions={chargeCategoryOptions}
     />
   );

@@ -71,6 +71,37 @@ apiTokenforapplicationClient.interceptors.request.use(
   err => Promise.reject(err)
 );
 
+/** Response interceptor: refresh token on 401 / JWT expired and retry */
+apiTokenforapplicationClient.interceptors.response.use(
+  res => res,
+  async (err: AxiosError) => {
+    const status = err.response?.status;
+    const data = err.response?.data as { error?: string; error_description?: string } | undefined;
+    const isTokenExpired =
+      status === 401 ||
+      (typeof data?.error === 'string' &&
+        data.error === 'invalid_token') ||
+      (data?.error_description ?? '').toLowerCase().includes('jwt') &&
+        (data?.error_description ?? '').toLowerCase().includes('expired');
+    const cfg = err.config as typeof err.config & { _retriedTokenRefresh?: boolean };
+    if (isTokenExpired && cfg && !cfg._retriedTokenRefresh) {
+      cfg._retriedTokenRefresh = true;
+      try {
+        const { fetchEnvTokens } = await import('./environment');
+        await fetchEnvTokens();
+        const { envTokenData } = useAuthStore.getState();
+        if (cfg.headers && envTokenData?.access_token) {
+          cfg.headers.Authorization = `Bearer ${envTokenData.access_token}`;
+        }
+        return apiTokenforapplicationClient.request(cfg);
+      } catch (e) {
+        return Promise.reject(e);
+      }
+    }
+    return Promise.reject(err);
+  }
+);
+
 apiTokenforapplicationClient.interceptors.request.use(
   config => {
     if (config.url?.includes('promobanners')) {
@@ -101,9 +132,8 @@ export function setTokenGetter(getter: () => Promise<string | null>) {
 declare const process: any;
 
 /**
- * Request interceptor to add auth tokens.
- * Skips if Authorization is already set (e.g. PROMO_BANNERS with WCToken).
- * Priority: env token (client_credentials), then user access token from getAccessToken().
+ * Request interceptor: use token from auth store (set on login via token-dev) for Authorization Bearer.
+ * Body payload token (VITE_API_TOKEN) stays separate – used in request body only.
  */
 apiClient.interceptors.request.use(
   async config => {
@@ -111,14 +141,12 @@ apiClient.interceptors.request.use(
       return config;
     }
     const { envTokenData } = useAuthStore.getState();
-    const token = envTokenData?.access_token || (await getAccessToken());
-
+    const token = envTokenData?.access_token ?? (await getAccessToken());
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     } else {
       console.warn('No token available for authorization');
     }
-
     return config;
   },
   error => Promise.reject(error)
@@ -163,7 +191,8 @@ apiClient.interceptors.response.use(
     }
 
     const message =
-      (error.response?.data as any)?.message ||
+      (data as any)?.message ||
+      (data as any)?.error_description ||
       error.message ||
       'API request failed';
     return Promise.reject(new Error(message));

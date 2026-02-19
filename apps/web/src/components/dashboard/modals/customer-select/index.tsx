@@ -10,12 +10,15 @@ import {
 import { Input } from '@/components/ui/input';
 import { useTabsStore, useBreadcrumbStore } from '@glen-raven/shared';
 import { buildFlow } from '@glen-raven/shared/utils';
+import { getBffAuthPayload } from '@glen-raven/shared';
 import {
   useGetCompleteCustomerList,
   useModifyFulfillmentOptions,
 } from '@glen-raven/shared/hooks/orders';
 import { getTabContent } from '@/utils/tabContentMap';
 import { useOrderDataStore } from '@glen-raven/shared/stores/order';
+import { mockOrderHeaderKey } from '@glen-raven/shared/mocks';
+import toast from 'react-hot-toast';
 
 export type CustomerContactValue = string;
 
@@ -49,17 +52,15 @@ const CustomerSelectModal = ({
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
   const {
     currentOrderId,
-    getCustomerSelect,
+    getDraftOrderResponseForOrder,
     addOrder,
     setCustomerSelectForOrder,
     setCurrentOrderId,
+    setModifyFulfillmentResponseForOrder,
   } = useOrderDataStore();
 
-  /** Order keys used for this attach so onSuccess can use them if API doesn't return */
-  const attachedOrderRef = useRef<{
-    orderHeaderKey: string;
-    orderNo: string;
-  } | null>(null);
+  const DEBOUNCE_MS = 300;
+  const MIN_SEARCH_CHARS = 3;
 
   const [customerData, setCustomerData] = useState<any[]>([]);
   const [customersList, setCustomersList] = useState<SelectOption[]>([]);
@@ -77,15 +78,30 @@ const CustomerSelectModal = ({
   const { mutate: fetchCustomers, isSubmitting: isLoadingCustomers } =
     useGetCompleteCustomerList({
       onSuccess: response => {
-        // Store full customer data
-        setCustomerData(response.CustomerList.Customer);
+        const allCustomers = response.CustomerList.Customer ?? [];
+        // Filter to active customers only (Status "30" = Active; "10" = Inactive per Sterling OMS)
+        const activeCustomers = allCustomers.filter(
+          (c: any) => String(c.Status ?? c.AggregateStatus ?? '') === '30'
+        );
+        // Fallback to all if filter yields none (status codes may vary)
+        setCustomerData(activeCustomers.length > 0 ? activeCustomers : allCustomers);
 
-        // Convert API response to SelectOption format
-        const customerOptions: SelectOption[] =
-          response.CustomerList.Customer.map((customer: any) => ({
-            value: customer.OrganizationCode,
-            label: customer.OrganizationName,
-          }));
+        // Convert API response – use OrganizationName or Company from address
+        const customersForOptions = activeCustomers.length > 0 ? activeCustomers : allCustomers;
+        const customerOptions: SelectOption[] = customersForOptions.map((customer: any) => {
+            const company =
+              customer.OrganizationName ??
+              (customer.BuyerOrganization as any)?.OrganizationName ??
+              customer.DefaultBillToAddress?.PersonInfo?.Company ??
+              customer.DefaultBillToAddress?.Company ??
+              customer.CustomerAdditionalAddressList?.CustomerAdditionalAddress?.[0]?.PersonInfo?.Company ??
+              customer.OrganizationCode ??
+              '';
+            // Use BuyerOrganizationCode or CustomerID (unique per customer); OrganizationCode "TV" is not unique
+            const value =
+              customer.BuyerOrganizationCode ?? customer.CustomerID ?? customer.OrganizationCode ?? '';
+            return { value, label: company };
+          });
         setCustomersList(customerOptions);
       },
       onError: error => {
@@ -93,24 +109,54 @@ const CustomerSelectModal = ({
       },
     });
 
-  // Hook to modify fulfillment options
+  // GRBFFModifyFulfillmentOptions – Attach customer to draft. Integrated, needs E2E testing.
   const { mutate: modifyFulfillmentOptions, isSubmitting: isModifying } =
     useModifyFulfillmentOptions({
       onSuccess: response => {
-        // Now update tab content after successful API call
         if (!selectedCustomer || !selectedContact) return;
 
-        // Find the full customer and contact data
+        // If API returned 200 with errors in body, treat as failure – do not navigate
+        const errors = (response as { errors?: Array<{ ErrorDescription?: string }> })?.errors;
+        if (Array.isArray(errors) && errors.length > 0) {
+          const msg = errors[0]?.ErrorDescription ?? 'Failed to attach customer';
+          toast.error(msg);
+          return;
+        }
+
+        const orderKey = (response as { OrderNo?: string }).OrderNo ?? currentOrderId ?? '';
+        if (orderKey) {
+          setModifyFulfillmentResponseForOrder(orderKey, response as Record<string, unknown>);
+        }
+
+        // Find the full customer and contact/address data
         const customer = customerData.find(
-          (c: any) => c.OrganizationCode === selectedCustomer.id
+          (c: any) =>
+            String(c.BuyerOrganizationCode ?? '') === String(selectedCustomer!.id) ||
+            String(c.CustomerID ?? '') === String(selectedCustomer!.id)
         );
-        const contact = customer?.CustomerContactList?.CustomerContact?.find(
+        let contact = customer?.CustomerContactList?.CustomerContact?.find(
           (c: any) => c.CustomerContactID === selectedContact.id
         );
-
+        const addr = customer?.CustomerAdditionalAddressList?.CustomerAdditionalAddress?.find(
+          (a: any) => a.CustomerAdditionalAddressID === selectedContact.id
+        );
+        if (addr && !contact) {
+          const p = addr.PersonInfo || {};
+          const addrShape = { ...p, CustomerAdditionalAddressID: addr.CustomerAdditionalAddressID, PersonInfoKey: p.PersonInfoKey };
+          contact = {
+            CustomerContactID: addr.CustomerAdditionalAddressID,
+            FirstName: p.FirstName,
+            LastName: p.LastName,
+            EmailID: p.EMailID,
+            DayPhone: p.DayPhone,
+            DefaultBillToAddress: addr.IsBillTo === 'Y' ? addrShape : undefined,
+            DefaultShipToAddress: addr.IsShipTo === 'Y' ? addrShape : undefined,
+            DefaultSoldToAddress: addr.IsSoldTo === 'Y' ? addrShape : undefined,
+          };
+        }
         if (!customer || !contact) return;
 
-        // Get addresses
+        // Get addresses (contact or customer level)
         const billToAddress =
           contact.DefaultBillToAddress || customer.DefaultBillToAddress;
         const shipToAddress =
@@ -118,15 +164,15 @@ const CustomerSelectModal = ({
         const soldToAddress =
           contact.DefaultSoldToAddress || customer.DefaultSoldToAddress;
 
-        // Use order key from API or the one we sent (attach uses same draft – bifurcated data per order)
+        // Use OrderHeaderKey/OrderNo from API response or from draft (store)
         const orderHeaderKey =
-          response.OrderHeaderKey ??
-          attachedOrderRef.current?.orderHeaderKey ??
-          `DRAFT-${Date.now()}`;
+          (response as { OrderHeaderKey?: string }).OrderHeaderKey ??
+          (currentOrderId ? getDraftOrderResponseForOrder(currentOrderId)?.OrderHeaderKey as string : undefined) ??
+          '';
         const orderNo =
           (response as { OrderNo?: string }).OrderNo ??
-          attachedOrderRef.current?.orderNo ??
-          `Y${Date.now().toString().slice(-9)}`;
+          currentOrderId ??
+          '';
         const orderDate = new Date();
 
         const customerPayload = {
@@ -200,13 +246,14 @@ const CustomerSelectModal = ({
               }
             : null;
 
-        // New order store only: persist customer-select data and set current order
-        addOrder(orderHeaderKey);
-        setCurrentOrderId(orderHeaderKey);
-        setCustomerSelectForOrder(orderHeaderKey, {
+        // New order store only: use OrderNo as store key
+        addOrder(orderNo);
+        setCurrentOrderId(orderNo);
+        setCustomerSelectForOrder(orderNo, {
           customer: customerPayload,
           address: addressPayload,
           orderNo,
+          orderHeaderKey,
           orderDate: orderDate.toISOString(),
           selectedCustomer: {
             id: selectedCustomer.id,
@@ -256,69 +303,120 @@ const CustomerSelectModal = ({
       },
       onError: (error: Error) => {
         console.error('Error modifying fulfillment options:', error);
+        const msg =
+          (error as { response?: { data?: { errors?: Array<{ ErrorDescription?: string }> } } })
+            ?.response?.data?.errors?.[0]?.ErrorDescription ?? error.message;
+        toast.error(msg || 'Failed to attach customer');
       },
     });
 
+  const draft = currentOrderId ? getDraftOrderResponseForOrder(currentOrderId) : undefined;
+  const orderKey = draft?.OrderHeaderKey as string | undefined;
+  const hasDraftOrder = !!(
+    orderKey &&
+    draft?.OrderNo &&
+    orderKey !== mockOrderHeaderKey
+  );
+
   const isApplyDisabled =
-    !selectedCustomer || !selectedContact || isLoadingCustomers || isModifying;
+    !selectedCustomer ||
+    !selectedContact ||
+    !hasDraftOrder ||
+    isLoadingCustomers ||
+    isModifying;
 
   const handleAttach = () => {
     if (!selectedCustomer || !selectedContact) return;
 
-    // Find the selected customer data
+    // Find the selected customer by BuyerOrganizationCode or CustomerID (unique per customer)
+    // Do NOT match OrganizationCode "TV" – it is shared across customers
     const customer = customerData.find(
-      (c: any) => c.OrganizationCode === selectedCustomer.id
+      (c: any) =>
+        String(c.BuyerOrganizationCode ?? '') === String(selectedCustomer.id) ||
+        String(c.CustomerID ?? '') === String(selectedCustomer.id)
     );
 
-    // Find the selected contact data (NEW STRUCTURE)
-    const contact = customer?.CustomerContactList?.CustomerContact?.find(
+    let contact = customer?.CustomerContactList?.CustomerContact?.find(
       (c: any) => c.CustomerContactID === selectedContact.id
     );
-
+    const addr = customer?.CustomerAdditionalAddressList?.CustomerAdditionalAddress?.find(
+      (a: any) => a.CustomerAdditionalAddressID === selectedContact.id
+    );
+    if (addr && !contact) {
+      const p = addr.PersonInfo || {};
+      const addrShape = { ...p, CustomerAdditionalAddressID: addr.CustomerAdditionalAddressID, PersonInfoKey: p.PersonInfoKey };
+      contact = {
+        CustomerContactID: addr.CustomerAdditionalAddressID,
+        FirstName: p.FirstName,
+        LastName: p.LastName,
+        EmailID: p.EMailID,
+        DayPhone: p.DayPhone,
+        DefaultBillToAddress: addr.IsBillTo === 'Y' ? addrShape : undefined,
+        DefaultShipToAddress: addr.IsShipTo === 'Y' ? addrShape : undefined,
+        DefaultSoldToAddress: addr.IsSoldTo === 'Y' ? addrShape : undefined,
+      };
+    }
     if (!customer || !contact) {
       console.error('Customer or contact data not found');
+      toast.error('Customer or contact data not found');
       return;
     }
 
-    // Get addresses from proper structure (CustomerContact or Customer level)
-    // Priority: 1. Contact level, 2. Customer level
-    const billToAddress =
-      contact.DefaultBillToAddress || customer.DefaultBillToAddress;
-    const shipToAddress =
-      contact.DefaultShipToAddress || customer.DefaultShipToAddress;
-    const soldToAddress =
-      contact.DefaultSoldToAddress || customer.DefaultSoldToAddress;
+    // Use customer's DEFAULT addresses for BillToID, ShipToID, PersonInfo* – must all be from same customer
+    const billToAddress = customer.DefaultBillToAddress;
+    const shipToAddress = customer.DefaultShipToAddress;
+    const soldToAddress = customer.DefaultSoldToAddress;
 
-    // Use current order from new order store, or fallback for new draft
-    const existingSelect = currentOrderId
-      ? getCustomerSelect(currentOrderId)
+    if (!billToAddress?.CustomerAdditionalAddressID || !shipToAddress?.CustomerAdditionalAddressID) {
+      console.error('Customer missing default BillTo or ShipTo address');
+      toast.error('Customer is missing required default addresses');
+      return;
+    }
+
+    // API returns PersonInfo nested; support both nested and flat
+    const addrFields = (addr: any) => addr?.PersonInfo ?? addr ?? {};
+
+    // Use OrderHeaderKey and OrderNo from draftOrderApiResponse in store
+    const draft = currentOrderId
+      ? getDraftOrderResponseForOrder(currentOrderId)
       : undefined;
-    const orderHeaderKey = currentOrderId ?? `DRAFT-${Date.now()}`;
-    const orderNo =
-      (existingSelect?.orderNo as string) ??
-      `Y${Date.now().toString().slice(-9)}`;
-    attachedOrderRef.current = { orderHeaderKey, orderNo };
+    const orderHeaderKey =
+      (draft?.OrderHeaderKey as string) ?? '';
+    const orderNo = (draft?.OrderNo as string) ?? currentOrderId ?? '';
+    if (!orderHeaderKey || !orderNo) {
+      console.error('No draft order – create a draft order first');
+      return;
+    }
+    if (orderHeaderKey === mockOrderHeaderKey) {
+      console.error(
+        'Invalid draft order – OrderHeaderKey is mock. Create a draft order from Call Center to attach a customer.'
+      );
+      return;
+    }
 
+    const { loginid, token } = getBffAuthPayload();
     const payload = {
+      loginid,
+      token,
+      DocumentType: (draft?.DocumentType as string) ?? '0001',
+      EnterpriseCode: (draft?.EnterpriseCode as string) ?? 'TV',
       BillToID:
-        billToAddress?.CustomerAdditionalAddressID || customer.CustomerID || '',
-      BuyerOrganizationCode: customer.BuyerOrganizationCode || '',
+        billToAddress?.CustomerAdditionalAddressID ?? customer.CustomerID ?? '',
+      ShipToID:
+        shipToAddress?.CustomerAdditionalAddressID ?? customer.CustomerID ?? '',
+      BuyerOrganizationCode: customer.BuyerOrganizationCode || customer.OrganizationCode || '',
       CustomerContactID: contact.CustomerContactID || '',
-      CustomerEMailID: contact.EmailID || '',
-      CustomerFirstName: contact.FirstName || '',
-      CustomerLastName: contact.LastName || '',
+      CustomerEMailID: contact.EmailID || (contact as any).EMailID || '',
+      CustomerFirstName: contact.FirstName || (contact as any).FirstName || '',
+      CustomerLastName: contact.LastName || (contact as any).LastName || '',
       CustomerPONo: '',
       CustomerPhoneNo: contact.DayPhone || '',
       DisplayLocalizedFieldInLocale: 'en_US_EST',
-      DocumentType: '0001',
       DraftOrderFlag: 'Y',
-      EnterpriseCode: 'TV',
       IgnoreOrdering: 'Y',
       OrderHeaderKey: orderHeaderKey,
       OrderNo: orderNo,
       OrderType: ' ',
-      ShipToID:
-        shipToAddress?.CustomerAdditionalAddressID || customer.CustomerID || '',
       TaxExemptFlag: 'N',
       TaxExemptionCertificate: '',
       Extn: {
@@ -328,74 +426,82 @@ const CustomerSelectModal = ({
       PriceInfo: {
         Currency: 'USD',
       },
-      // BillTo Address from customer/contact
-      PersonInfoBillTo: {
-        AddressLine1: billToAddress?.AddressLine1 || '',
-        AddressLine2: billToAddress?.AddressLine2 || '',
-        City: billToAddress?.City || '',
-        Company: billToAddress?.Company || customer.OrganizationName || '',
-        Country: billToAddress?.Country || 'US',
-        CountryDesc: billToAddress?.CountryDesc || 'US',
-        DayPhone: billToAddress?.DayPhone || '',
-        EMailID: billToAddress?.EMailID || '',
-        FirstName: billToAddress?.FirstName || '',
-        IsCommercialAddress: billToAddress?.IsCommercialAddress || 'N',
-        LastName: billToAddress?.LastName || '',
-        PersonID: '',
-        PersonInfoKey: billToAddress?.PersonInfoKey || '',
-        State: billToAddress?.State || '',
-        ZipCode: billToAddress?.ZipCode || '',
+      // BillTo Address from customer DefaultBillToAddress
+      PersonInfoBillTo: (() => {
+        const p = addrFields(billToAddress);
+        return {
+          AddressLine1: p.AddressLine1 || '',
+          AddressLine2: p.AddressLine2 || '',
+          City: p.City || '',
+          Company: p.Company || customer.OrganizationName || (customer.BuyerOrganization as any)?.OrganizationName || '',
+          Country: p.Country || 'US',
+          CountryDesc: p.Country || 'US',
+          DayPhone: p.DayPhone || '',
+          EMailID: p.EMailID || p.EmailID || '',
+          FirstName: p.FirstName || '',
+          IsCommercialAddress: p.IsCommercialAddress || 'N',
+          LastName: p.LastName || '',
+          PersonID: '',
+          PersonInfoKey: p.PersonInfoKey || '',
+          State: p.State || '',
+          ZipCode: p.ZipCode || '',
+          Extn: {
+            ExtnIsTaxExempted: 'N',
+            ExtnTaxExemptExpiryDate: '1900-01-01',
+            ExtnTaxExemptionCertificate: '',
+            ExtnTaxExemptionCode: '',
+          },
+        };
+      })(),
+      // SoldTo Address from customer DefaultSoldToAddress
+      PersonInfoSoldTo: (() => {
+        const p = addrFields(soldToAddress);
+        return {
+          AddressLine1: p.AddressLine1 || '',
+          City: p.City || '',
+          Company: p.Company || customer.OrganizationName || (customer.BuyerOrganization as any)?.OrganizationName || '',
+          Country: p.Country || 'US',
+          DayPhone: p.DayPhone || contact.DayPhone || '',
+          EMailID: p.EMailID || p.EmailID || contact.EmailID || contact.EMailID || '',
+          FirstName: p.FirstName || contact.FirstName || '',
+          IsAddressVerified: p.IsAddressVerified || 'N',
+          IsCommercialAddress: p.IsCommercialAddress || 'Y',
+          LastName: p.LastName || contact.LastName || '',
+          PersonInfoKey: p.PersonInfoKey || '',
+          State: p.State || '',
+          ZipCode: p.ZipCode || '',
         Extn: {
           ExtnIsTaxExempted: 'N',
           ExtnTaxExemptExpiryDate: '1900-01-01',
           ExtnTaxExemptionCertificate: '',
           ExtnTaxExemptionCode: '',
         },
-      },
-      // SoldTo Address from customer/contact
-      PersonInfoSoldTo: {
-        AddressLine1: soldToAddress?.AddressLine1 || '',
-        City: soldToAddress?.City || '',
-        Company: soldToAddress?.Company || customer.OrganizationName || '',
-        Country: soldToAddress?.Country || 'US',
-        DayPhone: soldToAddress?.DayPhone || contact.DayPhone || '',
-        EMailID: soldToAddress?.EMailID || contact.EmailID || '',
-        FirstName: soldToAddress?.FirstName || contact.FirstName || '',
-        IsAddressVerified: soldToAddress?.IsAddressVerified || 'N',
-        IsCommercialAddress: soldToAddress?.IsCommercialAddress || 'Y',
-        LastName: soldToAddress?.LastName || contact.LastName || '',
-        PersonInfoKey: soldToAddress?.PersonInfoKey || '',
-        State: soldToAddress?.State || '',
-        ZipCode: soldToAddress?.ZipCode || '',
-        Extn: {
-          ExtnIsTaxExempted: 'N',
-          ExtnTaxExemptExpiryDate: '1900-01-01',
-          ExtnTaxExemptionCertificate: '',
-          ExtnTaxExemptionCode: '',
-        },
-      },
-      // ShipTo Address from customer/contact
-      PersonInfoShipTo: {
-        AddressLine1: shipToAddress?.AddressLine1 || '',
-        AddressLine2: shipToAddress?.AddressLine2 || '',
-        City: shipToAddress?.City || '',
-        Company: shipToAddress?.Company || '',
-        Country: shipToAddress?.Country || 'US',
-        DayPhone: shipToAddress?.DayPhone || '',
-        FirstName: shipToAddress?.FirstName || '',
-        IsAddressVerified: shipToAddress?.IsAddressVerified || 'N',
-        IsCommercialAddress: shipToAddress?.IsCommercialAddress || 'Y',
-        LastName: shipToAddress?.LastName || '',
-        PersonInfoKey: shipToAddress?.PersonInfoKey || '',
-        State: shipToAddress?.State || '',
-        ZipCode: shipToAddress?.ZipCode || '',
-        Extn: {
-          ExtnIsTaxExempted: 'N',
-          ExtnTaxExemptExpiryDate: '1900-01-01',
-          ExtnTaxExemptionCertificate: '',
-          ExtnTaxExemptionCode: '',
-        },
-      },
+      };})(),
+      // ShipTo Address from customer DefaultShipToAddress
+      PersonInfoShipTo: (() => {
+        const p = addrFields(shipToAddress);
+        return {
+          AddressLine1: p.AddressLine1 || '',
+          AddressLine2: p.AddressLine2 || '',
+          City: p.City || '',
+          Company: p.Company || '',
+          Country: p.Country || 'US',
+          DayPhone: p.DayPhone || '',
+          FirstName: p.FirstName || '',
+          IsAddressVerified: p.IsAddressVerified || 'N',
+          IsCommercialAddress: p.IsCommercialAddress || 'Y',
+          LastName: p.LastName || '',
+          PersonInfoKey: p.PersonInfoKey || '',
+          State: p.State || '',
+          ZipCode: p.ZipCode || '',
+          Extn: {
+            ExtnIsTaxExempted: 'N',
+            ExtnTaxExemptExpiryDate: '1900-01-01',
+            ExtnTaxExemptionCertificate: '',
+            ExtnTaxExemptionCode: '',
+          },
+        };
+      })(),
     };
 
     console.log('📦 STEP 3: Attaching Customer to Draft Order');
@@ -413,62 +519,77 @@ const CustomerSelectModal = ({
       return;
     }
 
-    // Find the selected customer
+    // Find the selected customer by BuyerOrganizationCode or CustomerID
     const customer = customerData.find(
-      (c: any) => c.OrganizationCode === selectedCustomer.id
+      (c: any) =>
+        String(c.BuyerOrganizationCode ?? '') === String(selectedCustomer.id) ||
+        String(c.CustomerID ?? '') === String(selectedCustomer.id)
     );
 
-    // NEW STRUCTURE: CustomerContactList.CustomerContact
-    if (customer?.CustomerContactList?.CustomerContact) {
-      // Convert contacts to SelectOption format
-      const contactOptions: SelectOption[] =
-        customer.CustomerContactList.CustomerContact.map((contact: any) => ({
-          value: contact.CustomerContactID,
-          label:
-            `${contact.FirstName || ''} ${contact.LastName || ''}`.trim() ||
-            contact.CustomerContactID,
-        }));
+    // CustomerContactList.CustomerContact OR CustomerAdditionalAddressList (addresses as contacts)
+    // Filter to active contacts only (Status "30" = Active; "10" = Inactive)
+    const allContacts = customer?.CustomerContactList?.CustomerContact ?? [];
+    const activeContacts = allContacts.filter((c: any) => String(c.Status ?? c.AggregateStatus ?? '') === '30');
+    const contacts = activeContacts.length > 0 ? activeContacts : allContacts;
+    const addresses = customer?.CustomerAdditionalAddressList?.CustomerAdditionalAddress;
+    if (contacts?.length) {
+      const contactOptions: SelectOption[] = contacts.map((contact: any) => {
+        const name = `${contact.FirstName || ''} ${contact.LastName || ''}`.trim();
+        const label = name || contact.EmailID || contact.Company || contact.CustomerContactID || '';
+        return { value: contact.CustomerContactID, label };
+      });
       setContactsList(contactOptions);
-      // Reset contact selection when customer changes
-      setSelectedContact(null);
+    } else if (addresses?.length) {
+      const contactOptions: SelectOption[] = addresses.map((addr: any, i: number) => {
+        const p = addr.PersonInfo || {};
+        const name = `${p.FirstName || ''} ${p.LastName || ''}`.trim();
+        const label = name || p.Company || addr.CustomerAdditionalAddressID || `Contact ${i + 1}`;
+        return { value: addr.CustomerAdditionalAddressID, label };
+      });
+      setContactsList(contactOptions);
     } else {
       setContactsList([]);
     }
+    setSelectedContact(null);
   }, [selectedCustomer, customerData]);
 
-  // Load initial customer data when modal opens
-  useEffect(() => {
-    if (open && customersList.length === 0) {
-      fetchCustomers({
-        Customer: {
-          CallingOrganizationCode: 'TV',
-          MaximumRecords: '10',
-          QueryTimeout: '60',
-          BuyerOrganization: {
-            ComplexQuery: {
-              Operator: 'OR',
-              And: {
-                Or: {
-                  Exp: [
-                    {
-                      Name: 'OrganizationName',
-                      QryType: 'LIKE',
-                      Value: 'DAVID',
-                    },
-                    {
-                      Name: 'OrganizationCode',
-                      QryType: 'LIKE',
-                      Value: 'DAVID',
-                    },
-                  ],
-                },
-              },
+  /** Helper: build payload for customer search API – applies search input to Value field */
+  const buildCustomerSearchPayload = (searchValue: string) => {
+    const { loginid, token } = getBffAuthPayload();
+    const value = searchValue?.trim() || '*';
+    return {
+      CallingOrganizationCode: 'TV',
+      MaximumRecords: '10',
+      QueryTimeout: '60',
+      loginid,
+      token,
+      BuyerOrganization: {
+        ComplexQuery: {
+          Operator: 'OR',
+          And: {
+            Or: {
+              Exp: [
+                { Name: 'OrganizationName', QryType: 'LIKE', Value: value },
+                { Name: 'OrganizationCode', QryType: 'LIKE', Value: value },
+                { Name: 'Company', QryType: 'LIKE', Value: value },
+              ],
             },
           },
         },
-      });
-    }
-  }, [open, customersList.length, fetchCustomers]);
+      },
+    };
+  };
+
+  /** Debounced customer search – calls API 300ms after user stops typing, only when 3+ chars or empty */
+  useEffect(() => {
+    if (!open) return;
+    const trimmed = customerSearchText.trim();
+    if (trimmed.length > 0 && trimmed.length < MIN_SEARCH_CHARS) return; // wait for 3 chars
+    const timer = setTimeout(() => {
+      fetchCustomers(buildCustomerSearchPayload(customerSearchText));
+    }, DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [open, customerSearchText]);
 
   // Measure the input width for popover
   useEffect(() => {
@@ -556,51 +677,38 @@ const CustomerSelectModal = ({
             >
               <div className="bg-white border border-[#E0E0E0] rounded-md shadow-lg">
                 <div className={`max-h-64 overflow-y-auto`}>
-                  {selectedCustomer?.name || customerSearchText.trim() ? (
-                    (() => {
-                      const searchTerm =
-                        selectedCustomer?.name || customerSearchText;
-                      const filtered = customersList.filter(c => {
-                        const lowerSearch = searchTerm.toLowerCase();
-                        return (
-                          c.label.toLowerCase().includes(lowerSearch) ||
-                          c.value.toLowerCase().includes(lowerSearch)
-                        );
-                      });
-
-                      return filtered.length > 0 ? (
-                        filtered.map(customer => (
-                          <button
-                            key={customer.value}
-                            type="button"
-                            onClick={() => {
-                              setSelectedCustomer({
-                                id: customer.value,
-                                name: customer.label,
-                              });
-                              setCustomerSearchText('');
-                              setCustomerSearchOpen(false);
-                            }}
-                            className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-50 ${
-                              selectedCustomer?.id === customer.value
-                                ? 'bg-blue-50 text-blue-600 font-medium'
-                                : 'text-gray-700'
-                            }`}
-                          >
-                            {customer.label}
-                          </button>
-                        ))
-                      ) : (
-                        <div className="px-3 py-8 text-center text-sm text-gray-500">
-                          No results found.
-                        </div>
-                      );
-                    })()
+                  {customersList.length > 0 ? (
+                    customersList.map(customer => (
+                        <button
+                          key={customer.value}
+                          type="button"
+                          onClick={() => {
+                            setSelectedCustomer({
+                              id: customer.value,
+                              name: customer.label,
+                            });
+                            setCustomerSearchText('');
+                            setCustomerSearchOpen(false);
+                          }}
+                          className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-50 ${
+                            selectedCustomer?.id === customer.value
+                              ? 'bg-blue-50 text-blue-600 font-medium'
+                              : 'text-gray-700'
+                          }`}
+                        >
+                          {customer.label}
+                        </button>
+                      ))
                   ) : (
-                    <div className="px-3 py-8 text-center text-sm text-gray-500">
-                      Start typing to search customers...
-                    </div>
-                  )}
+                      <div className="px-3 py-8 text-center text-sm text-gray-500">
+                        {customersList.length === 0
+                          ? (isLoadingCustomers
+                              ? 'Loading customers...'
+                              : 'No customers found.')
+                          : 'No results found.'}
+                      </div>
+                    )
+                  }
                 </div>
               </div>
             </PopoverContent>
@@ -630,6 +738,7 @@ const CustomerSelectModal = ({
                     ? 'No contacts available'
                     : 'Select contact'
             }
+            
             showSearch={true}
             showClear={false}
             disabled={

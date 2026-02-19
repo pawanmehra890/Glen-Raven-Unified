@@ -106,3 +106,73 @@ export interface ProductRecommendationsResponse {
   resourceId?: string;
   resourceName?: string;
 }
+
+
+export type ShippingAddressPayload = Record<string, never>; // {}
+
+export type ShippingAddressContactInfo = {
+  country?: string;
+  countryDisplayName?: string;
+
+  firstName?: string;
+  middleName?: string;
+  lastName?: string;
+
+  organizationName?: string;
+  nickName?: string;
+
+  addressId?: string;
+  address1?: string;
+  address2?: string;
+  address3?: string;
+
+  city?: string;
+  state?: string;
+  stateProvDisplayName?: string;
+
+  zipCode?: string;
+
+  phone1?: string;
+  phone2?: string;
+  mobilePhone1?: string;
+  email1?: string;
+  email2?: string;
+
+  addressType?: string;
+  primary?: string; // "1" or "0"
+  status?: string;
+  memberId?: string;
+
+  // allow extra keys without breaking
+  [key: string]: any;
+};
+
+export type ShippingAddressEntitledOrganization = {
+  organizationId?: number;
+  organizationName?: string;
+  displayName?: string;
+  distinguishedName?: string;
+  memberId?: number;
+  [key: string]: any;
+};
+
+export type ShippingAddressResponse = {
+  // response variant 1
+  entitledOrganizations?: ShippingAddressEntitledOrganization[];
+  accountCheck?: boolean;
+
+  // response variant 2 (organization bean style)
+  contactInfo?: ShippingAddressContactInfo;
+  addressBook?: ShippingAddressContactInfo[];
+
+  displayName?: string;
+  roles?: number[];
+  description?: string;
+  distinguishedName?: string;
+  type?: string;
+  organizationId?: string;
+  state?: string;
+
+  // allow extra keys without breaking
+  [key: string]: any;
+};

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuthStore } from '@glen-raven/shared';
 import {
+  ActivityIndicator,
   Dimensions,
   Image,
   Platform,
@@ -118,6 +119,9 @@ interface Props {
 
   hasAddress: boolean;
   locationLabel: string;
+
+  // ✅ NEW: show spinner in delivery card while API loads
+  isShippingAddressLoading?: boolean;
 
   onOpenAddressSheet?: () => void;
   onAddAddress?: () => void;
@@ -270,6 +274,8 @@ export default function ProductDetailsView(props: Props) {
 
     hasAddress,
     locationLabel,
+    isShippingAddressLoading,
+
     onOpenAddressSheet,
     onAddAddress,
 
@@ -344,6 +350,8 @@ export default function ProductDetailsView(props: Props) {
     if (clamped !== selectedIndex) onSelectImage(clamped);
   };
 
+  const isAddrLoading = !!isShippingAddressLoading;
+
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <Header
@@ -360,7 +368,6 @@ export default function ProductDetailsView(props: Props) {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* ✅ MAIN IMAGE - SWIPEABLE (Amazon-like) */}
         <View style={styles.mainImageWrap}>
           <View style={[styles.mainImageBox, { width: mainPagerWidth }]}>
             <ScrollView
@@ -392,25 +399,9 @@ export default function ProductDetailsView(props: Props) {
                 <View style={styles.mainImagePlaceholder} />
               )}
             </ScrollView>
-
-            {/* Dots
-            {images?.length > 1 ? (
-              <View style={styles.mainDotsWrap}>
-                {images.map((_, i) => (
-                  <View
-                    key={i}
-                    style={[
-                      styles.mainDot,
-                      i === selectedIndex && styles.mainDotActive,
-                    ]}
-                  />
-                ))}
-              </View>
-            ) : null} */}
           </View>
         </View>
 
-        {/* Thumbnails */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -452,8 +443,6 @@ export default function ProductDetailsView(props: Props) {
             <Text style={styles.originalUnitText}>{originalUnitLabel}</Text>
           </View>
         </View>
-
-        {/* ...rest unchanged (your existing code continues) ... */}
 
         <View style={styles.qtyTable}>
           <View style={styles.qtyTableRow}>
@@ -541,46 +530,58 @@ export default function ProductDetailsView(props: Props) {
           </View>
         </View>
 
+        {/* ✅ DELIVERY CARD: show spinner while shipping address loads */}
         <View style={styles.deliveryCard}>
           <View style={styles.deliveryTopRow}>
             <Text style={styles.deliveryLeft}>{DELIVERY_LABEL}</Text>
             <Text style={styles.deliveryRight}>{IN_STOCK}</Text>
           </View>
 
-          <View style={styles.deliveryBottomRow}>
-            <View style={styles.locationLeft}>
-              <LocationIcon width={20} height={20} />
-              <Text style={styles.locationText} numberOfLines={1}>
-                {locationLabel}
-              </Text>
+          {isAddrLoading ? (
+            <View style={styles.addressLoadingWrap}>
+              <ActivityIndicator
+                size="small"
+                color={colors['app-primary'] || '#00012B'}
+              />
             </View>
+          ) : (
+            <>
+              <View style={styles.deliveryBottomRow}>
+                <View style={styles.locationLeft}>
+                  <LocationIcon width={20} height={20} />
+                  <Text style={styles.locationText} numberOfLines={1}>
+                    {locationLabel}
+                  </Text>
+                </View>
 
-            {hasAddress ? (
-              <Pressable
-                onPress={onOpenAddressSheet}
-                hitSlop={10}
-                style={({ pressed }) => pressed && styles.pressed}
-              >
-                <EditLocationIcon width={14} height={14} />
-              </Pressable>
-            ) : (
-              <Pressable
-                onPress={onAddAddress}
-                hitSlop={10}
-                style={({ pressed }) => pressed && styles.pressed}
-              >
-                <AddAddressIcon width={18} height={18} />
-              </Pressable>
-            )}
-          </View>
+                {hasAddress ? (
+                  <Pressable
+                    onPress={onOpenAddressSheet}
+                    hitSlop={10}
+                    style={({ pressed }) => pressed && styles.pressed}
+                  >
+                    <EditLocationIcon width={14} height={14} />
+                  </Pressable>
+                ) : (
+                  <Pressable
+                    onPress={onAddAddress}
+                    hitSlop={10}
+                    style={({ pressed }) => pressed && styles.pressed}
+                  >
+                    <AddAddressIcon width={18} height={18} />
+                  </Pressable>
+                )}
+              </View>
 
-          <View style={styles.estRow}>
-            <View style={styles.estLeft}>
-              <TruckSmallIcon width={20} height={20} />
-              <Text style={styles.estLabel}>{EST_DELIVERY_LABEL} </Text>
-              <Text style={styles.estValue}>{estDeliveryValue}</Text>
-            </View>
-          </View>
+              <View style={styles.estRow}>
+                <View style={styles.estLeft}>
+                  <TruckSmallIcon width={20} height={20} />
+                  <Text style={styles.estLabel}>{EST_DELIVERY_LABEL} </Text>
+                  <Text style={styles.estValue}>{estDeliveryValue}</Text>
+                </View>
+              </View>
+            </>
+          )}
         </View>
 
         <View style={styles.deliveryCard}>
@@ -597,7 +598,6 @@ export default function ProductDetailsView(props: Props) {
             </View>
           </View>
         </View>
-
 
         <Text style={styles.sectionTitle}>You may also be interested In</Text>
 
@@ -790,26 +790,6 @@ const makeStyles = (colors: any) =>
       backgroundColor: colors['app-border-subtle'] || '#D9D9D9',
       width: '100%',
       height: '100%',
-    },
-
-    mainDotsWrap: {
-      position: 'absolute',
-      bottom: 10,
-      left: 0,
-      right: 0,
-      flexDirection: 'row',
-      justifyContent: 'center',
-      alignItems: 'center',
-      columnGap: 6,
-    },
-    mainDot: {
-      width: 6,
-      height: 6,
-      borderRadius: 6,
-      backgroundColor: '#FFFFFFAA',
-    },
-    mainDotActive: {
-      backgroundColor: colors['app-primary'] || '#0A185B',
     },
 
     thumbRow: { paddingTop: 12, paddingBottom: 2, columnGap: 10 },
@@ -1038,6 +1018,13 @@ const makeStyles = (colors: any) =>
       fontWeight: typography.fontWeight.medium,
       color: (colors['app-success-text'] as string) || '#00C40A',
     },
+
+    addressLoadingWrap: {
+      minHeight: 62,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+
     deliveryBottomRow: {
       flexDirection: 'row',
       alignItems: 'center',

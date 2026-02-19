@@ -22,3 +22,22 @@ export const getProductRecommendations = async (
     throw error;
   }
 };
+
+
+
+import type { ShippingAddressPayload, ShippingAddressResponse } from '../types/product';
+
+
+export const fetchShippingAddress = async (
+  payload: ShippingAddressPayload = {}
+): Promise<ShippingAddressResponse> => {
+  try {
+    const { data } = await apiTokenforapplicationClient.post<ShippingAddressResponse>(
+      '/mobile/ShippingAddress',
+      payload
+    );
+    return data;
+  } catch (error: any) {
+    throw error;
+  }
+};

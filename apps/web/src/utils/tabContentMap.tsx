@@ -2,16 +2,16 @@ import React from 'react';
 
 // Lazy load all tab components
 const AllOrders = React.lazy(
-  () => import('@/pages/dashboard/tabs/orders/create/order-table')
+  () => import('@/pages/dashboard/tabs/orders/all')
 );
 const OrderTracking = React.lazy(
-  () => import('@/pages/dashboard/tabs/orders/create/order-tracking')
+  () => import('@/pages/dashboard/tabs/orders/order-tracking')
 );
 const AllBusiness = React.lazy(
   () => import('@/pages/dashboard/tabs/business/all-list')
 );
 const OrderLines = React.lazy(
-  () => import('@/pages/dashboard/tabs/orders/create/order-lines')
+  () => import('@/pages/dashboard/tabs/orders/order-lines')
 );
 const SearchProduct = React.lazy(
   () => import('@/pages/dashboard/tabs/orders/create/product-search-cart')

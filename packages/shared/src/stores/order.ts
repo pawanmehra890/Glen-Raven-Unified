@@ -31,6 +31,8 @@ export interface OrderItemData {
   /** Fulfillment method: 'shipping' | 'pickup' | 'dropship'. Default 'shipping'. */
   fulfillmentMethod?: string;
   /** Full create-draft-order API response (API.Output.Order, etc.) */
+  /** GRBFFModifyFulfillmentOptions (attach customer) response */
+  modifyFulfillmentResponse?: Record<string, unknown>;
 }
 
 export interface OrderEntry {
@@ -379,6 +381,15 @@ export const useOrderDataStore = create<OrderState>()(
         })),
       getDraftOrderResponseForOrder: orderId =>
         get().orderdata.find(o => o.orderId === orderId)?.data.draftOrderApiResponse,
+
+      setModifyFulfillmentResponseForOrder: (orderId: string, response: Record<string, unknown>) =>
+        set(state => ({
+          orderdata: state.orderdata.map(o =>
+            o.orderId === orderId ? { ...o, data: { ...o.data, modifyFulfillmentResponse: response } } : o
+          ),
+        })),
+      getModifyFulfillmentResponseForOrder: (orderId: string) =>
+        get().orderdata.find(o => o.orderId === orderId)?.data.modifyFulfillmentResponse,
 
       allocationLine: null,
       setAllocationLine: line => set({ allocationLine: line }),

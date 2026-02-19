@@ -172,7 +172,7 @@ const BusinessContact = () => {
               const tabId = activeTabId;
               if (content && tabId) {
                 const newOrder = createNewDraftOrder();
-                addOrder(newOrder.orderHeaderKey);
+                addOrder(newOrder.orderNo);
                 updateTabData(tabId, {
                   OrderHeaderKey: newOrder.orderHeaderKey,
                   OrderNo: newOrder.orderNo,
@@ -180,8 +180,7 @@ const BusinessContact = () => {
                   DocumentType: newOrder.documentType,
                   EnterpriseCode: newOrder.enterpriseCode,
                 });
-                const displayOrderId = newOrder.orderHeaderKey.startsWith('DRAFT-') ? newOrder.orderHeaderKey.slice(6) : newOrder.orderHeaderKey;
-                const tabTitle = `Draft Order #${displayOrderId}`;
+                const tabTitle = `Draft Order #${newOrder.orderNo}`;
                 const activeTab = tabs.find(t => t.id === tabId);
                 const baseBreadcrumb = activeTab?.breadcrumb || [];
                 const breadcrumb = buildFlow(

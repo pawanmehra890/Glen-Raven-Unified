@@ -16,186 +16,52 @@ import { apiClient } from './index';
 /** Use mock data for line-level dropdowns (common code, charge category, charge name) until API is ready */
 const USE_LINE_LEVEL_MOCK = true;
 
+/** Raw API response shape: { API: { Output: { Order: {...} } } } */
+interface CreateDraftOrderRawResponse {
+  API?: { Output?: { Order?: OrderTypes.CreateDraftOrderResponse['Order'] } };
+  Order?: OrderTypes.CreateDraftOrderResponse['Order'];
+}
+
 /**
  * Creates a draft order.
  * API: POST {BASE_URL}/BFF/GRBFFCreateDraftOrder
- * Integrated; ready for QA testing. Payload/response shape may need to align with backend once tested.
+ * Handles both nested (API.Output.Order) and flat (Order) response shapes.
  */
 export const createDraftOrder = async (
   payload: OrderTypes.CreateDraftOrderPayload
 ): Promise<OrderTypes.CreateDraftOrderResponse> => {
-  const { data } = await apiClient.post<OrderTypes.CreateDraftOrderResponse>(
+  const { data } = await apiClient.post<CreateDraftOrderRawResponse>(
     API_ENDPOINTS.ORDERS.CREATE_DRAFT_ORDER,
-    payload ?? {}
+    payload
   );
-  return data;
+  const order =
+    data?.API?.Output?.Order ?? data?.Order ?? ({} as OrderTypes.CreateDraftOrderResponse['Order']);
+  return { Order: order };
 };
 
+/** Raw API response: { API: { Output: { CustomerList } } } */
+interface GetCompleteCustomerListRawResponse {
+  API?: { Output?: { CustomerList?: OrderTypes.GetCompleteCustomerListResponse['CustomerList'] } };
+  CustomerList?: OrderTypes.GetCompleteCustomerListResponse['CustomerList'];
+}
+
 /**
- * Gets complete customer list
- * @param payload - The customer list request payload
- * @returns The customer list response
+ * Gets complete customer list from GRBFFGetCompleteCustomerList API.
+ * Handles both nested (API.Output.CustomerList) and flat (CustomerList) response shapes.
  */
 export const getCompleteCustomerList = async (
   payload: OrderTypes.GetCompleteCustomerListPayload
 ): Promise<OrderTypes.GetCompleteCustomerListResponse> => {
-  // TODO: Uncomment when API is working
-  // const { data } = await apiClient.post<OrderTypes.CustomerListResponse>(
-  //   API_ENDPOINTS.ORDERS.GET_COMPLETE_CUSTOMER_LIST,
-  //   payload
-  // );
-  // return data;
-
-  // Ignore payload for static response
-  void payload;
-
-  // Simulate API delay for testing (50ms)
-  await new Promise(resolve => setTimeout(resolve, 50));
-
-  // MOCK DATA - As per documentation structure with proper addresses
-  return {
-    CustomerList: {
-      Customer: [
-        {
-          CustomerKey: '2013022009310677322001',
-          CustomerID: '491301',
-          OrganizationCode: 'T100000000_TV',
-          OrganizationName: 'DAVID STOLTZFOOS',
-          BuyerOrganizationCode: 'T100000000_TV',
-          CustomerLevel: 'TV0000',
-          Status: '10',
-          // Customer Level Default Addresses
-          DefaultBillToAddress: {
-            CustomerAdditionalAddressID: '491301',
-            PersonInfoKey: '20130322170423141974717',
-            AddressLine1: '2611 HILLTOP RD',
-            AddressLine2: '',
-            City: 'OAKDALE',
-            State: 'PA',
-            ZipCode: '15071-2101',
-            Company: 'DAVID HALL',
-            Country: 'US',
-            CountryDesc: 'US',
-            DayPhone: '',
-            EMailID: '',
-            FirstName: '',
-            LastName: '',
-            IsCommercialAddress: 'N',
-            IsBillTo: 'Y',
-            IsDefaultBillTo: 'Y',
-            isHistory: 'N',
-          },
-          DefaultShipToAddress: {
-            CustomerAdditionalAddressID: '4913010001',
-            PersonInfoKey: '202512170108096544181815',
-            AddressLine1: '21292 FLIPPIN RD',
-            AddressLine2: '',
-            City: 'WARSAW',
-            State: 'MO',
-            ZipCode: '65355-5470',
-            Company: '',
-            Country: 'US',
-            CountryDesc: 'US',
-            DayPhone: '8797786767',
-            EMailID: '',
-            FirstName: 'Geetha132',
-            LastName: '',
-            IsCommercialAddress: 'Y',
-            IsAddressVerified: 'N',
-            IsShipTo: 'Y',
-            IsDefaultShipTo: 'Y',
-            isHistory: 'N',
-          },
-          DefaultSoldToAddress: {
-            CustomerAdditionalAddressID: '491301',
-            PersonInfoKey: '202510100754206525071584',
-            AddressLine1: '2829 E MCDOWELL RD',
-            AddressLine2: '',
-            City: 'PHOENIX',
-            State: 'AZ',
-            ZipCode: '85008-3640',
-            Company: '',
-            Country: 'US',
-            CountryDesc: 'US',
-            DayPhone: '3333333333',
-            EMailID: 'geetha@acuverconsulting.com',
-            FirstName: 'A',
-            LastName: 'B',
-            IsCommercialAddress: 'Y',
-            IsAddressVerified: 'N',
-            IsSoldTo: 'Y',
-            IsDefaultSoldTo: 'Y',
-            isHistory: 'N',
-          },
-          // Customer Contact List
-          CustomerContactList: {
-            CustomerContact: [
-              {
-                CustomerContactID: '100231059',
-                FirstName: 'Ankit',
-                LastName: 'mehra',
-                EmailID: 'ankit.mm.test@gmail.com',
-                DayPhone: '270-439-9475',
-                Status: '10',
-              },
-              {
-                CustomerContactID: '100231060',
-                FirstName: 'David',
-                LastName: 'Stoltzfoos',
-                EmailID: 'david@stoltzfoos.com',
-                DayPhone: '270-439-9476',
-                Status: '10',
-              },
-            ],
-          },
-        },
-        {
-          CustomerKey: '2013022009310677322002',
-          CustomerID: '2400401',
-          OrganizationCode: 'TV',
-          OrganizationName: 'DAVID HALL',
-          BuyerOrganizationCode: '2400401',
-          CustomerLevel: 'TV0000',
-          Status: '10',
-          DefaultBillToAddress: {
-            PersonInfoKey: '20130224190451110476055',
-            AddressLine1: '2611 HILLTOP RD',
-            City: 'OAKDALE',
-            State: 'PA',
-            ZipCode: '15071-2101',
-            Company: 'DAVID HALL',
-            Country: 'US',
-            IsCommercialAddress: 'N',
-            IsBillTo: 'Y',
-            IsDefaultBillTo: 'Y',
-          },
-          DefaultShipToAddress: {
-            PersonInfoKey: '20130224190451110476056',
-            AddressLine1: '2715 B CARNEAL LANE',
-            City: 'OAK GROVE',
-            State: 'KY',
-            ZipCode: '42262',
-            Country: 'US',
-            IsShipTo: 'Y',
-            IsDefaultShipTo: 'Y',
-          },
-          CustomerContactList: {
-            CustomerContact: [
-              {
-                CustomerContactID: '1',
-                FirstName: '',
-                LastName: 'John HALL',
-                EmailID: '',
-                DayPhone: '270-439-9475',
-                Status: '10',
-              },
-            ],
-          },
-        },
-      ],
-      TotalNumberOfRecords: '3',
-    },
-  };
+  const { data } = await apiClient.post<GetCompleteCustomerListRawResponse>(
+    API_ENDPOINTS.ORDERS.GET_COMPLETE_CUSTOMER_LIST,
+    payload
+  );
+  const customerList =
+    data?.API?.Output?.CustomerList ?? data?.CustomerList ?? {
+      Customer: [],
+      TotalNumberOfRecords: '0',
+    };
+  return { CustomerList: customerList };
 };
 
 /**

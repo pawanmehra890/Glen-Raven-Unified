@@ -85,9 +85,11 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   detail,
   className,
 }) => {
-  const { activeTabId, updateTabContent } = useTabsStore();
+  const { activeTabId, updateTabContent, getTabData } = useTabsStore();
   const { currentOrderId, getCustomerSelect, addCartItemToOrder } =
     useOrderDataStore();
+  const orderNo = currentOrderId ?? '';
+  const orderHeaderKey = getTabData(activeTabId ?? '')?.OrderHeaderKey ?? '';
   const customerSelect = currentOrderId
     ? getCustomerSelect(currentOrderId)
     : undefined;
@@ -111,8 +113,6 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
         };
       }
     | undefined;
-  const orderHeaderKey = currentOrderId ?? '';
-
   // State to store user-entered quantity
   const [userQuantity, setUserQuantity] = useState<string>('2');
   const [quantityError, setQuantityError] = useState<string | null>(null);
@@ -248,8 +248,8 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
         setQuantityError(null);
 
         // Add item to cart store
-        if (currentProductData && orderHeaderKey) {
-          addCartItemToOrder(orderHeaderKey, {
+        if (currentProductData && orderNo) {
+          addCartItemToOrder(orderNo, {
             lineId: Date.now().toString(),
             itemId: productId,
             itemName: productName,
@@ -309,7 +309,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       return;
     }
 
-    if (!orderHeaderKey) {
+    if (!orderHeaderKey && !orderNo) {
       setQuantityError('No order found. Please start an order first.');
       return;
     }

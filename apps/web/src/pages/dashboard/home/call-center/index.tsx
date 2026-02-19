@@ -11,7 +11,7 @@ import {
   LogoutIcon,
 } from '@/assets/icons/index';
 import { getTabContent } from '@/utils/tabContentMap';
-import { useBreadcrumbStore, useTabsStore } from '@glen-raven/shared';
+import { getBffAuthPayload, useBreadcrumbStore, useTabsStore } from '@glen-raven/shared';
 import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 import { buildFlow } from '@glen-raven/shared/utils';
 import SearchCommand from '@/components/dashboard/search/search-command';
@@ -123,47 +123,63 @@ const CallCenterPersona = () => {
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
   const addOrder = useOrderDataStore(s => s.addOrder);
   const setCurrentOrderId = useOrderDataStore(s => s.setCurrentOrderId);
+  const setCustomerSelectForOrder = useOrderDataStore(s => s.setCustomerSelectForOrder);
+  const setDraftOrderResponseForOrder = useOrderDataStore(s => s.setDraftOrderResponseForOrder);
 
   const { mutate: createDraftOrder, isSubmitting: isCreatingDraftOrder } =
     useCreateDraftOrder({
       onSuccess: response => {
-        console.log('Draft order created:', response);
-
-        const orderId = response.Order.OrderHeaderKey;
-        const tabId = `draft-order-${orderId}`;
+        const order = response.Order;
+        const orderHeaderKey = order.OrderHeaderKey ?? '';
+        const orderNo = order.OrderNo ?? orderHeaderKey;
+        const tabId = `draft-order-${orderNo}`;
         const tabContent = getTabContent(tabId);
 
-        addOrder(orderId);
+        addOrder(orderNo);
+        setCustomerSelectForOrder(orderNo, {}); // customer data only; order metadata in draftOrderApiResponse
+        setDraftOrderResponseForOrder(orderNo, order as Record<string, unknown>);
 
         addTab({
           id: tabId,
-          title: `Draft Order #${orderId}`,
+          title: `Draft Order #${orderNo}`,
           content: tabContent || undefined,
           data: {
-            DraftOrderFlag: response.Order.DraftOrderFlag,
-            OrderDate: response.Order.OrderDate,
-            OrderHeaderKey: orderId,
-            OrderNo: orderId,
-            DocumentType: response.Order.DocumentType,
-            EnterpriseCode: response.Order.EnterpriseCode,
+            OrderHeaderKey: orderHeaderKey,
+            OrderNo: orderNo,
+            OrderDate: order.OrderDate,
+            DocumentType: order.DocumentType ?? '0001',
+            EnterpriseCode: order.EnterpriseCode ?? 'TV',
+            DraftOrderFlag: order.DraftOrderFlag ?? 'Y',
           },
         });
-        setCurrentOrderId(orderId);
+        setCurrentOrderId(orderNo);
       },
       onError: error => {
         console.error('Error creating draft order:', error);
         // TODO: Show error notification to user
       },
     });
+  const handleCreateOrder = () => {
+    const { loginid, token } = getBffAuthPayload();
+    createDraftOrder({
+      DisplayLocalizedFieldInLocale: 'en_US_EST',
+      DocumentType: '0001',
+      DraftOrderFlag: 'Y',
+      EnterpriseCode: 'TV',
+      EntryType: 'Call Center',
+      IgnoreOrdering: 'Y',
+      ValidateItem: 'N',
+      PriceInfo: { Currency: 'USD' },
+      loginid,
+      token,
+    });
+  };
 
   const quickItems = [
     {
       name: 'Create Order',
       icon: CartPlusIcon,
-      onClick: () => {
-        // Call API - tab will be created in onSuccess callback
-        createDraftOrder({});
-      },
+      onClick: handleCreateOrder,
       loading: isCreatingDraftOrder,
       disabled: isCreatingDraftOrder,
     },

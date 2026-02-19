@@ -169,7 +169,8 @@ const CartInProducts = () => {
     setCarrierSelectionForOrder,
   } = useOrderDataStore();
 
-  const tabOrderKey = getTabData(activeTabId ?? '')?.OrderHeaderKey;
+  // Use OrderNo as store key (order store is keyed by OrderNo)
+  const tabOrderKey = getTabData(activeTabId ?? '')?.OrderNo;
   const orderKey = tabOrderKey ?? currentOrderId ?? '';
   const cartItems = getCartForOrder(orderKey) ?? [];
   const allocatedLineIds = getAllocatedLineIds(orderKey);

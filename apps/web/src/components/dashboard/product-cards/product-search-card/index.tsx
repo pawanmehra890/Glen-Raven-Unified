@@ -19,6 +19,8 @@ import type {
 } from '@glen-raven/shared/types/orders';
 import { getTabContent } from '@/utils/tabContentMap';
 
+const MIN_VALID_QUANTITY = 0.1;
+
 // Helper to build ShipToAddress payload for GetFulfillmentOptionsWrapperService
 const buildShipToAddressForFulfillment = (
   addressData: any,
@@ -113,6 +115,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
 
   // State to store user-entered quantity
   const [userQuantity, setUserQuantity] = useState<string>('2');
+  const [quantityError, setQuantityError] = useState<string | null>(null);
 
   // State to store intermediate API data
   const [currentProductData, setCurrentProductData] = useState<{
@@ -242,6 +245,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
     useModifyFulfillmentOptions({
       onSuccess: (_response: ModifyFulfillmentOptionsResponse) => {
         console.log('✅ [SEARCH CARD] STEP 4.4 SUCCESS: Line item added');
+        setQuantityError(null);
 
         // Add item to cart store
         if (currentProductData && orderHeaderKey) {
@@ -271,7 +275,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
           console.log('🛒 [SEARCH CARD] Item added to cart store');
         }
 
-        // Navigate to cart page
+        // Navigate to Cart page only after successful add with valid quantity
         const tabId = activeTabId;
         const content = getTabContent('cart-in-products');
         if (tabId && content) {
@@ -280,6 +284,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       },
       onError: (error: Error) => {
         console.error('❌ [SEARCH CARD] STEP 4.4 FAILED:', error);
+        setQuantityError(null);
       },
     });
 
@@ -287,20 +292,30 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
     isGettingFulfillment || isReserving || isAddingLineItem;
 
   const handleAddToCart = (quantity: string) => {
-    console.log(
-      '🛒 [SEARCH CARD] ADD TO CART CLICKED with quantity:',
-      quantity
-    );
-    console.log('📋 Order ID:', orderHeaderKey);
-    console.log('👤 Customer Data:', customerData);
+    setQuantityError(null);
 
-    // Store the user-entered quantity
-    setUserQuantity(quantity);
-
-    if (!orderHeaderKey) {
-      console.error('❌ No order found!');
+    const trimmed = quantity.trim();
+    if (!trimmed) {
+      setQuantityError('Please enter a quantity.');
       return;
     }
+    const num = parseFloat(trimmed);
+    if (Number.isNaN(num)) {
+      setQuantityError('Please enter a valid number.');
+      return;
+    }
+    if (num < MIN_VALID_QUANTITY) {
+      setQuantityError(`Quantity must be at least ${MIN_VALID_QUANTITY}.`);
+      return;
+    }
+
+    if (!orderHeaderKey) {
+      setQuantityError('No order found. Please start an order first.');
+      return;
+    }
+
+    const validQuantity = num >= 0 ? num.toFixed(2) : trimmed;
+    setUserQuantity(validQuantity);
 
     // Start API chain (customer from new store – use defaults if not selected yet)
     getFulfillmentOptions({
@@ -322,7 +337,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             ProductClass: 'A',
             ReqEndDate: '',
             ReqStartDate: '',
-            RequiredQty: quantity,
+            RequiredQty: validQuantity,
             ShipNode: '',
             UnitOfMeasure: unitLabel,
           },
@@ -407,11 +422,19 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             </p>
           )}
         </div>
-        <QuantityAndActions
-          unitLabel={unitLabel}
-          onAddToCart={handleAddToCart}
-          isLoading={isAddingToCart}
-        />
+        <div className="flex flex-col items-end gap-1">
+          <QuantityAndActions
+            unitLabel={unitLabel}
+            onAddToCart={handleAddToCart}
+            isLoading={isAddingToCart}
+            onValidationError={msg => setQuantityError(msg)}
+          />
+          {quantityError && (
+            <span className="text-[11px] text-red-600 text-right">
+              {quantityError}
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );

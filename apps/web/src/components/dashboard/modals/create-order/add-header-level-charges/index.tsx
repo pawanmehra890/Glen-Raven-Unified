@@ -49,9 +49,9 @@ type AddHeaderLevelChargesModalProps = {
   orderHeaderKey?: string;
   /** Called after Apply succeeds (before onClose). Use to e.g. show "Added" on the task. */
   onSaveSuccess?: () => void;
-  /** Persist to order store (e.g. setHeaderChargesForOrder). */
-  onSave?: (charges: Record<string, unknown>[]) => void;
-  /** Initial data from order store (e.g. getHeaderChargesForOrder). */
+  /** Persist to order store (e.g. setHeaderChargesForOrder). Payload object from Apply. */
+  onSave?: (data: { charges: Record<string, unknown>[]; contactInfo?: Record<string, unknown> }) => void;
+  /** Initial charges from order store (e.g. getHeaderChargesForOrder().charges). */
   initialCharges?: Record<string, unknown>[];
 };
 
@@ -128,7 +128,7 @@ const AddHeaderLevelChargesModal = ({
       highPriority: c.highPriority,
       internal: c.internal,
     }));
-    onSave?.(toStore);
+    onSave?.({ charges: toStore, contactInfo });
     onSaveSuccess?.();
     onClose();
   };

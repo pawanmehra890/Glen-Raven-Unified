@@ -20,14 +20,12 @@ export interface BoughtFrequentlyCardProps {
   title: string;
   image: ImageSourcePropType;
   onPress?: () => void;
-  onAddToCart?: () => void;
 }
 
 const BoughtFrequentlyCard: React.FC<BoughtFrequentlyCardProps> = ({
   title,
   image,
   onPress,
-  onAddToCart,
 }) => {
   const { colors, responsive } = useTheme();
   const { isTablet } = useResponsive();
@@ -49,7 +47,7 @@ const BoughtFrequentlyCard: React.FC<BoughtFrequentlyCardProps> = ({
           style={StyleSheet.absoluteFill}
           contentFit="cover"
         />
-        <TouchableOpacity
+        {/* <TouchableOpacity
           activeOpacity={0.85}
           onPress={e => {
             e?.stopPropagation?.();
@@ -58,7 +56,7 @@ const BoughtFrequentlyCard: React.FC<BoughtFrequentlyCardProps> = ({
           style={[styles.cartIcon, { width: rs(28, scale), height: rs(28, scale), borderRadius: rs(14, scale) }]}
         >
           <Ionicons name="cart-outline" size={iconSize} color={colors['app-button-primary-dark'] ?? '#1e3a5f'} />
-        </TouchableOpacity>
+        </TouchableOpacity> */}
       </View>
       <Text
         style={[styles.title, { fontSize: titleSize }]}
@@ -74,7 +72,7 @@ export default BoughtFrequentlyCard;
 
 const styles = StyleSheet.create({
   container: {
-    marginRight: 12,
+    // marginRight: 12,
     alignItems: 'center',
   },
   imageWrap: {

@@ -71,11 +71,6 @@ export default function ShopScreen() {
     [router]
   );
 
-  const handleProductCardPress = useCallback(() => {
-    Logger.debug('ShopProduct', 'handleProductCardPress called');
-    setShowSuccessPopup(false);
-    setIsAddressSheetOpen(true);
-  }, []);
 
   const onCloseAddressSheet = useCallback(() => {
     setShowSuccessPopup(false);
@@ -212,9 +207,8 @@ export default function ShopScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={[
               dynamicStyles.horizontalScroll,
-              { paddingLeft: horizontalPadding, paddingRight: horizontalPadding },
-            ]}
-          >
+              // {  paddingRight: horizontalPadding },
+            ]}>
             {MOCK_BOUGHT_FREQUENTLY.map((item: BoughtFrequentlyProduct) => (
               <BoughtFrequentlyCard
                 key={item.id}
@@ -225,16 +219,13 @@ export default function ShopScreen() {
                   router.push({
                     pathname: '/productdetails',
                     params: { productId: item.id },
-                  })
-                }
-                onAddToCart={handleProductCardPress}
-              />
+                  }) }  />
             ))}
           </ScrollView>
         </View>
 
         {/* Shop by Products: filter chips + grid */}
-        <View style={[dynamicStyles.section, { paddingHorizontal: horizontalPadding }]}>
+        {/* <View style={[dynamicStyles.section, { paddingHorizontal: horizontalPadding }]}>
           <View style={dynamicStyles.shopByRow}>
             <Text style={dynamicStyles.sectionTitle}>Shop by Products</Text>
             <TouchableOpacity
@@ -245,7 +236,7 @@ export default function ShopScreen() {
             </TouchableOpacity>
           </View>
 
-        </View>
+        </View> */}
 
         <View style={{ height: isTablet ? rs(48, scale) : rs(40, scale) }} />
       </ScrollView>
@@ -267,11 +258,11 @@ export default function ShopScreen() {
         />
       </BottomSheet>
 
-      <FilterBySheet
+      {/* <FilterBySheet
         visible={filterSheetOpen}
         onClose={() => setFilterSheetOpen(false)}
         onApply={handleFilterApply}
-      />
+      /> */}
     </SafeAreaView>
   );
 }
@@ -304,13 +295,14 @@ const styles = (
       paddingBottom: r?.margin?.xl ?? 24,
     },
     section: {
-      marginBottom: isTablet ? rs(24, scale) : rs(5, scale),
+      marginBottom: isTablet ? rs(24, scale) : rs(15, scale),
     },
     sectionTitle: {
       fontSize: isTablet ? rs(18, scale) : rs(16, scale),
       fontWeight: (r?.typography?.fontWeight?.medium as any) ?? '500',
       color: colors.foreground ?? '#1a1a1a',
       marginBottom: rs(12, scale),
+      marginTop: rs(12, scale),
     },
     categoriesGrid: {
       flexDirection: 'row',

@@ -63,6 +63,9 @@ export const API_ENDPOINTS = {
     CUSTOMER_CARE_DETAILS: '/mobile/homescreen/customercaredetails',
     PRIVACY_POLICIES: '/mobile/homescreen/privacypolicies',
   },
+  PRODUCT: {
+    PRODUCT_RECOMMENDATION: '/mobile/ProductRecommendation',
+  },
 
   ORDERS: {
     CREATE_DRAFT_ORDER: '/BFF/GRBFFCreateDraftOrder/DraftOrder',

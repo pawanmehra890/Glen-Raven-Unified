@@ -9,6 +9,12 @@ import ProductDetailsView, {
 } from './ProductDetailsView';
 import ProductImageView from './ProductImageView';
 
+import { useProductRecommendations } from '@glen-raven/shared/hooks/products/useProductRecommendations';
+import type {
+  ProductRecommendationsResponse,
+  BaseMarketingSpotActivityDataItem,
+} from '@glen-raven/shared/types/product';
+
 export type PriceBreakRow = {
   qtyLabel: string;
   priceLabel: string;
@@ -58,6 +64,76 @@ const toLabel = (a: AddAddressData) => {
   return [p1, p2, p3].filter(Boolean).join(' • ');
 };
 
+const getOriginFromResourceId = (resourceId?: string) => {
+  if (!resourceId) return '';
+  try {
+    return new URL(resourceId).origin;
+  } catch {
+    return '';
+  }
+};
+
+const toAbsoluteImageUrl = (path?: string, origin?: string) => {
+  if (!path) return '';
+  if (/^https?:\/\//i.test(path)) return path;
+  if (!origin) return path; // keep as-is if origin unknown
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return `${origin}${normalized}`;
+};
+
+const formatPrice = (price?: string, currency?: string) => {
+  if (!price) return '';
+  const cur = (currency || '').toUpperCase();
+  if (cur === 'USD') return `$${price}`;
+  if (cur) return `${cur} ${price}`;
+  return price;
+};
+
+const mapRecommendationsToProductItems = (
+  res: ProductRecommendationsResponse
+): ProductItem[] => {
+  const origin = getOriginFromResourceId(res?.resourceId);
+
+  const activities: BaseMarketingSpotActivityDataItem[] =
+    res?.MarketingSpotData?.flatMap(s => s?.baseMarketingSpotActivityData ?? []) ??
+    [];
+
+  return activities
+    .filter(Boolean)
+    .map((a, idx) => {
+      const desc0 = a?.description?.[0];
+
+      const title =
+        desc0?.productName ||
+        desc0?.shortDescription ||
+        a?.baseMarketingSpotActivityName ||
+        'Recommended Product';
+
+      const rawId =
+        (a?.productPartNumber ||
+          a?.productId ||
+          a?.baseMarketingSpotActivityID ||
+          `${idx}`) + '';
+
+      const id = `# ${rawId.trim()}`;
+
+      const price = formatPrice(
+        a?.standardPrice,
+        a?.standardPriceCurrency || a?.listPriceCurrency
+      );
+
+      const imagePath = desc0?.fullImage || desc0?.thumbnail || '';
+      const imageUrl = toAbsoluteImageUrl(imagePath, origin);
+
+      return {
+        id,
+        title,
+        price,
+        imageUrl,
+      };
+    });
+};
+
 export default function ProductDetailsScreen() {
   const [data, setData] = useState<ProductDetailsData | null>(null);
 
@@ -79,6 +155,14 @@ export default function ProductDetailsScreen() {
   const [isAddressSheetOpen, setIsAddressSheetOpen] = useState(false);
 
   const [demoSecondAdded, setDemoSecondAdded] = useState(false);
+
+  // ✅ API response stored in controller (for other dev later)
+  const [productRecommendationsApiResponse, setProductRecommendationsApiResponse] =
+    useState<any>(null);
+
+  const { refetch: refetchProductRecommendations } = useProductRecommendations({
+    autoFetch: false,
+  });
 
   useEffect(() => {
     const images = [
@@ -169,6 +253,35 @@ export default function ProductDetailsScreen() {
     setIsAddressSheetOpen(false);
     setDemoSecondAdded(false);
   }, []);
+
+  // ✅ Fetch product recommendations once & replace youMayAlsoLike
+  useEffect(() => {
+    let mounted = true;
+
+    (async () => {
+      try {
+        const res = await refetchProductRecommendations();
+
+        // ✅ print response in console (as requested)
+        console.log('✅ ProductRecommendation response:', res);
+
+        if (!mounted) return;
+
+        setProductRecommendationsApiResponse(res);
+
+        const mapped = mapRecommendationsToProductItems(res);
+        if (mapped?.length) {
+          setData(prev => (prev ? { ...prev, youMayAlsoLike: mapped } : prev));
+        }
+      } catch (e: any) {
+        console.log('❌ ProductRecommendation error:', e);
+      }
+    })();
+
+    return () => {
+      mounted = false;
+    };
+  }, [refetchProductRecommendations]);
 
   const onSelectImage = useCallback((idx: number) => setSelectedIndex(idx), []);
 

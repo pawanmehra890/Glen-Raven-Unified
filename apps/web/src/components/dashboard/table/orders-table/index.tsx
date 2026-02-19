@@ -24,30 +24,35 @@ const StatusCellRenderer = (props: { value: string }) => {
 };
 
 const colDefs: ColDef[] = [
-  { field: 'Order ID' as const, filter: true, width: 150 },
-  { field: 'Customer ID' as const, filter: true, width: 180 },
-  { field: 'Customer Name' as const, filter: true, width: 250 },
-  { field: 'Preferred DC' as const, filter: true, width: 180 },
+  { field: 'Order ID' as const, filter: true, flex: 1, minWidth: 120 },
+  { field: 'Customer ID' as const, filter: true, flex: 1, minWidth: 120 },
+  { field: 'Customer Name' as const, filter: true, flex: 1, minWidth: 140 },
+  { field: 'Preferred DC' as const, filter: true, flex: 1, minWidth: 100 },
   {
     field: 'Order Total' as const,
     cellRenderer: (params: { value: string }) =>
-      formatCurrency(Number(params.value)),
+      params.value ? formatCurrency(Number(params.value)) : '',
     filter: true,
-    width: 180,
+    flex: 1,
+    minWidth: 100,
     cellClass: 'text-right',
   },
   {
     field: 'Status' as const,
     cellRenderer: StatusCellRenderer,
     filter: true,
-    width: 200,
+    flex: 1,
+    minWidth: 100,
   },
   {
     field: 'Order Date' as const,
-    cellRenderer: (params: { value: string }) =>
-      formatDate(params.value, { includeTime: true }),
+    cellRenderer: (params: { value: string | number }) =>
+      params.value != null && params.value !== ''
+        ? formatDate(params.value, { includeTime: true })
+        : '',
     filter: true,
-    width: 250,
+    flex: 1,
+    minWidth: 140,
   },
 ];
 
@@ -102,6 +107,7 @@ const OrdersTable = ({
       {pagination && (
         <div className="mt-5">
           <Pagination
+            key={`orders-pagination-${pagination.page}-${pagination.limit}`}
             currentPage={pagination.page}
             totalPages={pagination.totalPages}
             resultsPerPage={pagination.limit}

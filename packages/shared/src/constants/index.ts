@@ -117,6 +117,11 @@ export const API_ENDPOINTS = {
   LANDING_PAGE: {
     ALERTS_AND_EXCEPTION: '/BFF/landingpage/alertsandexception',
   },
+
+  OPENSEARCH: {
+    CUSTOMER: '/BFF/OPENSEARCH/CUSTOMER',
+    ORDER: '/BFF/OPENSEARCH/ORDER',
+  },
 } as const;
 
 /**
@@ -134,6 +139,8 @@ export const QUERY_KEYS = {
   FILTER_OPTIONS: 'filter-options',
   PROMO_BANNERS: 'promo-banners',
   ALERTS_AND_EXCEPTIONS: 'alerts-and-exceptions',
+  OPENSEARCH_CUSTOMER: 'opensearch-customer',
+  OPENSEARCH_ORDER: 'opensearch-order',
 } as const;
 
 /**

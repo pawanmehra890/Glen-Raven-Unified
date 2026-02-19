@@ -23,6 +23,8 @@ export default defineConfig(({ mode }) => {
       'process.env.VITE_ENV_CLIENT_SECRET': JSON.stringify(
         env.VITE_ENV_CLIENT_SECRET
       ),
+      // Use /api in dev so requests go through Vite proxy (avoids CORS)
+      'process.env.VITE_API_BASE_URL': JSON.stringify(env.VITE_API_BASE_URL),
     },
     server: {
       port: 5173,
@@ -32,7 +34,15 @@ export default defineConfig(({ mode }) => {
           target: 'https://aekyam-gr-qa-api-gw.acuverinnovation.com',
           changeOrigin: true,
           secure: true,
-          rewrite: path => path.replace(/^\/api/, '/grdev/BFF'),
+          rewrite: path => path.replace(/^\/api/, '/grdev'),
+          configure: (proxy) => {
+            proxy.on('proxyReq', (proxyReq) => {
+              // Backend returns 403 "Invalid CORS request" when Origin is sent (e.g. from browser).
+              // Postman works because it doesn't send Origin. Strip it so the proxied request is accepted.
+              proxyReq.removeHeader('origin');
+              proxyReq.removeHeader('Origin');
+            });
+          },
         },
         '/token-dev': {
           target: 'https://aekyam-gr-qa-api-gw.acuverinnovation.com',

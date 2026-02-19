@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import SearchBar from '@/components/dashboard/table/search-bar';
 import FiltersModal from '@/components/dashboard/modals/filter-modal';
 import ExportModal from '@/components/dashboard/modals/export-modal';
@@ -7,8 +7,10 @@ import PreferencesModal from '@/components/dashboard/modals/preferences-modal';
 import {
   useSavedSearches,
   useTableFilters,
-  useTableData,
+  useOrderSearch,
   useFilterFields,
+  useTabsStore,
+  ORDER_TABLE_FIELDS,
 } from '@glen-raven/shared';
 import SavedSearches from '@/components/dashboard/table/saved-searches';
 import OrdersTable from '@/components/dashboard/table/orders-table';
@@ -22,69 +24,6 @@ type OrderRow = {
   Status: string;
   'Order Date': string;
 };
-
-// TODO: Remove hardcoded filterFields when API provides them
-import type { FilterField } from '@glen-raven/shared';
-
-const fallbackFilterFields: FilterField[] = [
-  {
-    key: 'orderId',
-    label: 'Order ID',
-    type: 'select-component',
-    placeholder: 'Select',
-    options: [
-      { value: '1', label: 'ORD-001' },
-      { value: '2', label: 'ORD-002' },
-      { value: '3', label: 'ORD-003' },
-    ],
-  },
-  {
-    key: 'customerId',
-    label: 'Customer ID',
-    type: 'select-component',
-    placeholder: 'Select',
-    options: [
-      { value: '1', label: 'CUST-001' },
-      { value: '2', label: 'CUST-002' },
-      { value: '3', label: 'CUST-003' },
-    ],
-  },
-  {
-    key: 'customerName',
-    label: 'Customer Name',
-    type: 'multiselect',
-    placeholder: 'Select',
-    options: [
-      { value: 'initech', label: 'Initech' },
-      { value: 'acme', label: 'Acme corporation' },
-      { value: 'abc', label: 'ABC textiles' },
-      { value: 'textiles', label: 'Textiles' },
-      { value: 'ks', label: 'KS Corporation' },
-    ],
-  },
-  {
-    key: 'postalCode',
-    label: 'Postal Code',
-    type: 'input',
-    placeholder: '40041',
-  },
-  {
-    key: 'status',
-    label: 'Status',
-    type: 'select-component',
-    placeholder: 'Select status',
-    options: [
-      { value: 'pending', label: 'Pending' },
-      { value: 'shipped', label: 'Shipped' },
-      { value: 'delivered', label: 'Delivered' },
-    ],
-  },
-  {
-    key: 'orderDate',
-    label: 'Order Date',
-    type: 'date',
-  },
-];
 
 const preferenceItems = [
   { key: 'orderId', label: 'Order ID' },
@@ -103,26 +42,75 @@ const exportColumns = [
   { key: 'orderValue', label: 'Order Value' },
   { key: 'status', label: 'Status' },
 ];
+/** Map OpenSearch order hit to table OrderRow */
+function mapOrderToRow(raw: any): OrderRow {
+  return {
+    'Order ID': raw.orderNo ?? raw.orderNumber ?? raw['Order ID'] ?? '',
+    'Customer ID': raw.customerId ?? raw.billToCustomerId ?? raw['Customer ID'] ?? '',
+    'Customer Name': raw.billToName ?? raw.companyName ?? raw['Customer Name'] ?? '',
+    'Preferred DC': raw.preferredDc ?? raw.shipNode ?? raw['Preferred DC'] ?? '',
+    'Order Total': raw.orderTotal ?? raw['Order Total'] ?? '',
+    Status: raw.status ?? raw['Status'] ?? '',
+    'Order Date': raw.orderDate ?? raw.indexedAt ?? raw['Order Date'] ?? '',
+  };
+}
+
 const AllOrders = () => {
   const tableType = 'orders';
+  const getTabData = useTabsStore(s => s.getTabData);
+  const updateTabData = useTabsStore(s => s.updateTabData);
 
   // Fetch filter fields from API
   const {
-    data: filterFields = fallbackFilterFields,
+    data: filterFields = [],
     isLoading: isLoadingFilters,
   } = useFilterFields(tableType);
 
-  // Use table filters hook (manages search, filters, pagination)
+  // Use table filters hook (manages search, pagination; filters not sent to OpenSearch)
   const tableFilters = useTableFilters(tableType);
 
-  // Fetch table data with filters and search
+  // Apply initialSearch from tab data when opened from dashboard search (once on mount)
+  useEffect(() => {
+    const tabData = getTabData('orders');
+    const initialSearch = tabData?.initialSearch as string | undefined;
+    if (initialSearch != null && initialSearch !== '') {
+      tableFilters.setFiltersAndSearch({}, initialSearch);
+      updateTabData('orders', { initialSearch: undefined });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount only
+  }, []);
+
+  // OpenSearch: list driven by search bar (empty or with text), no filters to API
+  const offset = (tableFilters.page - 1) * tableFilters.limit;
   const {
-    data: tableData,
+    items: orderSearchItems = [],
+    total: orderTotal = 0,
     isLoading: isLoadingData,
     isFetching: isFetchingData,
     error: dataError,
     refetch: refetchTableData,
-  } = useTableData<OrderRow>(tableFilters.queryParams);
+  } = useOrderSearch({
+    text: tableFilters.debouncedSearch,
+    offset,
+    limit: tableFilters.limit,
+    allowEmpty: true,
+    debounceMs: 400,
+    returnFields: ORDER_TABLE_FIELDS,
+  });
+
+  const tableData = useMemo(() => {
+    const items = (orderSearchItems ?? []).map(mapOrderToRow);
+    const totalPages = Math.ceil(orderTotal / tableFilters.limit) || 1;
+    return {
+      items,
+      total: orderTotal,
+      page: tableFilters.page,
+      limit: tableFilters.limit,
+      totalPages,
+      hasNext: tableFilters.page < totalPages,
+      hasPrev: tableFilters.page > 1,
+    };
+  }, [orderSearchItems, orderTotal, tableFilters.page, tableFilters.limit]);
 
   // Active search state
   const [activeSearchId, setActiveSearchId] = useState<string | null>(null);

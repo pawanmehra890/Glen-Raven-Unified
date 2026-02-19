@@ -4,16 +4,13 @@ import {
   CardSecondaryText,
 } from '@/components/dashboard/DashboardCard';
 import Badge from '@/components/badge/badge';
-import { useAlertsAndExceptions } from '@glen-raven/shared/hooks';
+import {
+  useAlertsAndExceptions,
+  EXCEPTION_TYPE_LABELS,
+  useTabsStore,
+  formatTimeAgo,
+} from '@glen-raven/shared';
 import { getTabContent } from '@/utils/tabContentMap';
-import { useTabsStore } from '@glen-raven/shared';
-
-const EXCEPTION_TYPE_LABELS: Record<string, string> = {
-  ORDERHOLDALERTS: 'Order Hold Alert',
-  WEBORDER: 'Web Order',
-  PAYMENTEXCEPTION: 'Payment Exception',
-  YCD_PAYMENT_FAILURE: 'Payment Failure',
-};
 
 const getBadgeVariant = (exceptionType: string) => {
   if (
@@ -35,7 +32,7 @@ interface AlertListCardProps {
 }
 
 const AlertListCard = ({
-  maximumRecords = 10,
+  maximumRecords = 5,
   onViewOrder,
 }: AlertListCardProps) => {
   const { addTab } = useTabsStore();
@@ -63,7 +60,12 @@ const AlertListCard = ({
         showViewAll={false}
         wrapperClassName="w-full"
       >
-        <div className="py-4 text-sm text-gray-500">Loading...</div>
+        <div className="py-8 flex items-center justify-center">
+          <div
+            className="w-8 h-8 border-2 border-gray-200 border-t-tertiary rounded-full animate-spin"
+            aria-label="Loading"
+          />
+        </div>
       </DashboardCard>
     );
   }
@@ -101,12 +103,17 @@ const AlertListCard = ({
               key={`${item.orderHeaderKey}-${idx}`}
               className="self-stretch inline-flex justify-between items-center"
             >
-              <div className="flex-1 inline-flex flex-col justify-start items-start">
-                <CardPrimaryText>Order: {item.orderNo}</CardPrimaryText>
-                <CardSecondaryText>
-                  {EXCEPTION_TYPE_LABELS[item.exceptionType] ??
-                    item.exceptionType.replace(/_/g, ' ')}
-                </CardSecondaryText>
+              <div className="flex-1 inline-flex flex-col justify-start items-start gap-0.5">
+                <CardPrimaryText>
+                  {item.orderNo.startsWith('#')
+                    ? item.orderNo
+                    : `#${item.orderNo}`}
+                </CardPrimaryText>
+                {item.createdAt != null && (
+                  <CardSecondaryText className="text-sm text-muted-foreground">
+                    {formatTimeAgo(item.createdAt)}
+                  </CardSecondaryText>
+                )}
               </div>
 
               <div className="flex items-center gap-4">

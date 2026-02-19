@@ -12,6 +12,7 @@ export * from './orders';
 export * from './profile';
 export * from './dashboard';
 export * from './dashboard-cards';
+export * from './opensearch';
 
 /**
  * Hook for managing boolean state with toggle

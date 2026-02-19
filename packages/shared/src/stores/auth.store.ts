@@ -23,6 +23,11 @@ interface AuthState {
   // Environment token data (access token is at envTokenData.access_token)
   envTokenData: EnvTokenResponse | null;
 
+  /** User token from BFF login (sent in subsequent API calls with env token) */
+  userToken: string | null;
+  /** Login ID from BFF (sent in subsequent API calls) */
+  loginId: string | null;
+
   // Actions
   setAuth: (data: LoginResponse) => void;
   clearAuth: () => void;
@@ -42,6 +47,8 @@ export const useAuthStore = create<AuthState>()(
         isAuthenticated: false,
         isGuest: false,
         envTokenData: null,
+        userToken: null,
+        loginId: null,
 
         setAuth: (data: LoginResponse) => {
           set({
@@ -49,6 +56,8 @@ export const useAuthStore = create<AuthState>()(
             accessToken: data.accessToken,
             refreshToken: data.refreshToken,
             isAuthenticated: true,
+            userToken: data.userToken ?? null,
+            loginId: data.loginId ?? null,
           });
         },
 
@@ -58,6 +67,8 @@ export const useAuthStore = create<AuthState>()(
             accessToken: null,
             refreshToken: null,
             isAuthenticated: false,
+            userToken: null,
+            loginId: null,
           });
         },
 
@@ -91,11 +102,10 @@ export const useAuthStore = create<AuthState>()(
         storage: createJSONStorage(getAuthStorage),
         partialize: state => ({
           user: state.user,
-          // accessToken: state.accessToken,
-          // refreshToken: state.refreshToken,
           isAuthenticated: state.isAuthenticated,
-          // envToken: state.envTokenData?.access_token,
           envTokenData: state.envTokenData,
+          userToken: state.userToken,
+          loginId: state.loginId,
         }),
       }
     ),

@@ -18,19 +18,15 @@ const Pagination: React.FC<PaginationProps> = ({
   onPageChange,
   onResultsPerPageChange,
 }) => {
-  // Sync with parent props - update local state when props change
   const [currentPage, setCurrentPage] = useState(initialPage);
-  const [resultsPerPage, setResultsPerPage] = useState(initialResultsPerPage);
 
-  // Sync currentPage when initialPage changes
+  // Sync currentPage when initialPage changes (e.g. after limit change resets page)
   React.useEffect(() => {
     setCurrentPage(initialPage);
   }, [initialPage]);
 
-  // Sync resultsPerPage when initialResultsPerPage changes
-  React.useEffect(() => {
-    setResultsPerPage(initialResultsPerPage);
-  }, [initialResultsPerPage]);
+  // Use prop as source of truth for results per page so parent limit stays in sync
+  const resultsPerPage = initialResultsPerPage;
 
   const handlePrevious = () => {
     if (currentPage > 1) {
@@ -139,12 +135,12 @@ const Pagination: React.FC<PaginationProps> = ({
           Results per page
         </span>
         <Select
+          key={`rpp-${resultsPerPage}`}
           options={selectOptions}
           value={String(resultsPerPage)}
           onChange={val => {
             const newValue = parseInt(val, 10);
-            setResultsPerPage(newValue);
-            onResultsPerPageChange?.(newValue);
+            if (!isNaN(newValue)) onResultsPerPageChange?.(newValue);
           }}
           placeholder="Select"
           showSearch={false}

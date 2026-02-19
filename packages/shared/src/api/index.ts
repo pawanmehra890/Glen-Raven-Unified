@@ -8,3 +8,4 @@ export * from './filter-options';
 export * from './profile';
 export * from './mobile-dashboard';
 export * from './dashboard-cards';
+export * from './opensearch';

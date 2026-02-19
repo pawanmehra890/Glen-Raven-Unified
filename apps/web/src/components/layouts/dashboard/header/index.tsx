@@ -49,14 +49,20 @@ const Header = () => {
   });
 
   const handleSignOut = () => {
-    // Get user data for logout payload
-    const userId = authUser?.id || authUser?.email || '';
-    const sessionId = useAuthStore.getState().accessToken || '';
+    const { loginId, userToken } = useAuthStore.getState();
+    const userId = loginId || authUser?.email || authUser?.id || '';
+    const sessionId = userToken || useAuthStore.getState().accessToken || '';
 
-    // Call logout API
     logoutUser({
-      UserId: userId,
-      SessionId: sessionId,
+      API: {
+        FlowName: 'GRBFFRegisterLogout',
+        Input: {
+          registerLogout: {
+            SessionId: sessionId,
+            UserId: userId,
+          },
+        },
+      },
     });
   };
 

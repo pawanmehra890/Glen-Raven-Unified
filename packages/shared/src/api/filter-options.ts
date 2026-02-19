@@ -2,10 +2,10 @@
 // import { apiClient } from './axios.config';
 // import type { ApiResponse } from '../types';
 import type { FilterField, FilterFieldOption } from '../types';
-import { getMockFilterFields } from '../mocks/table-data';
 
 /**
- * Get filter fields configuration for a table type
+ * Get filter fields configuration for a table type.
+ * Returns empty array until filter-fields API is ready.
  */
 export async function getFilterFields(
   tableType: string
@@ -16,11 +16,7 @@ export async function getFilterFields(
   // );
   // return data.data;
 
-  // Mock implementation - Remove when API is ready
-  await new Promise(resolve => setTimeout(resolve, 300));
-
-  // Get mock filter fields from centralized mock file
-  return getMockFilterFields(tableType);
+  return [];
 }
 
 /**

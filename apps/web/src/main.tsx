@@ -7,10 +7,15 @@ import { router } from './router';
 import './index.css';
 import './theme.css';
 
-import { Logger } from '@glen-raven/shared';
+import { Logger, setUnauthorizedHandler } from '@glen-raven/shared';
 
 // Configure Shared Logger
 Logger.setRouteGetter(() => window.location.pathname);
+
+// When API returns 401 after env-token retry (user/session expired), redirect to login
+setUnauthorizedHandler(() => {
+  window.location.replace('/auth/login');
+});
 
 // Create a query client
 const queryClient = new QueryClient({

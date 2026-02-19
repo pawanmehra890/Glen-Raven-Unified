@@ -3,13 +3,30 @@ import axios, { AxiosRequestConfig, AxiosError } from 'axios';
 import { API_CONFIG } from '../constants';
 import type { ApiResponse } from '../types';
 import { useAuthStore } from '../stores/auth.store';
+import { useTabsStore } from '../stores/tabs.store';
+import { useBreadcrumbStore } from '../stores/breadcrumb.store';
+import { fetchEnvTokens } from './environment';
+
+/** Called when 401 persists after refetching env token (user/session expired). App should clear auth and redirect to login. */
+let onUnauthorized: (() => void) | null = null;
+
+export function setUnauthorizedHandler(handler: () => void) {
+  onUnauthorized = handler;
+}
+
+/**
+ * Base URL for API: use VITE_API_BASE_URL in web dev to hit the Vite proxy (avoids CORS).
+ * e.g. VITE_API_BASE_URL=/api in .env so requests go to same origin and proxy forwards to real API.
+ */
+const apiBaseUrl =
+  (typeof process !== 'undefined' && process.env?.VITE_API_BASE_URL) ||
+  API_CONFIG.BASE_URL;
 
 /**
  * Create axios instance with default config
  */
 export const apiClient = axios.create({
-  baseURL: API_CONFIG.BASE_URL,
-  // baseURL: '/api', // Use this for local development with proxy
+  baseURL: apiBaseUrl,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -108,11 +125,43 @@ apiClient.interceptors.request.use(
 );
 
 /**
- * Response interceptor to handle errors
+ * Response interceptor: on 401 Unauthorized, refetch env token and retry once.
+ * If still 401 (user token/session expired), clear auth and call onUnauthorized (e.g. redirect to login).
  */
 apiClient.interceptors.response.use(
   response => response,
-  (error: AxiosError) => {
+  async (error: AxiosError) => {
+    const config = error.config as AxiosRequestConfig & { __retriedDueTo401?: boolean };
+    const status = error.response?.status;
+    const isLoginRequest = config?.url?.includes('LoginPage') ?? false;
+
+    if (status === 401 && config && !isLoginRequest) {
+      const alreadyRetried = config.__retriedDueTo401 === true;
+
+      if (!alreadyRetried) {
+        try {
+          await fetchEnvTokens();
+          config.__retriedDueTo401 = true;
+          return apiClient.request(config);
+        } catch {
+          // Env token refetch failed – do not redirect to login; clear env token and reject
+          useAuthStore.getState().clearEnvToken();
+          const message =
+            (error.response?.data as any)?.message ||
+            error.message ||
+            'API request failed';
+          return Promise.reject(new Error(message));
+        }
+      }
+
+      // Second 401 after successful env token refetch: user/session expired – clear and redirect to login
+      useAuthStore.getState().clearAuth();
+      useAuthStore.getState().clearEnvToken();
+      useTabsStore.getState().clearTabs();
+      useBreadcrumbStore.getState().setBreadcrumb([{ label: 'Home', tabId: null }]);
+      onUnauthorized?.();
+    }
+
     const message =
       (error.response?.data as any)?.message ||
       error.message ||

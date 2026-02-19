@@ -12,14 +12,20 @@ export const formatCurrency = (amount: number): string => {
 };
 
 /**
- * Formats a 10-digit phone number string to US standard format (555) 123-4567.
- * strips non-numeric characters first.
+ * Formats a 10- or 11-digit (1+10) phone number to US format +1 (555) 123 1111.
+ * Strips non-numeric characters first; leading 1 is allowed.
+ * @example "+12345567890" or "2345567890" -> "+1 (234) 556 7890"
  */
 export const formatPhoneNumber = (phone: string): string => {
+  if (phone == null || phone === '') return '';
   const cleaned = ('' + phone).replace(/\D/g, '');
-  const match = cleaned.match(/^(\d{3})(\d{3})(\d{4})$/);
+  const digits =
+    cleaned.length === 11 && cleaned.startsWith('1')
+      ? cleaned.slice(1)
+      : cleaned;
+  const match = digits.match(/^(\d{3})(\d{3})(\d{4})$/);
   if (match) {
-    return '(' + match[1] + ') ' + match[2] + '-' + match[3];
+    return '+1 (' + match[1] + ') ' + match[2] + ' ' + match[3];
   }
   return phone;
 };
@@ -48,16 +54,29 @@ export const formatName = (
 };
 
 /**
+ * Normalizes epoch to milliseconds (handles microseconds from API: values > 1e15).
+ */
+function epochToMs(date: Date | string | number): number {
+  const num = typeof date === 'number' ? date : Number(date);
+  if (Number.isNaN(num)) return NaN;
+  return num > 1e15 ? num / 1000 : num;
+}
+
+/**
  * Formats a date to US standard month(short) date, year.
- * @param date - Date object, timestamp, or string
+ * @param date - Date object, timestamp (ms or microseconds), or string
  * @param options.includeTime - If true, adds time HH:mm a
  */
 export const formatDate = (
   date: Date | string | number,
   options?: { includeTime?: boolean }
 ): string => {
-  const d = new Date(date);
-  if (!isValid(d)) return 'Invalid Date';
+  const ms =
+    typeof date === 'object' && date instanceof Date
+      ? date.getTime()
+      : epochToMs(date);
+  const d = new Date(ms);
+  if (!isValid(d)) return '';
 
   const formatString = options?.includeTime
     ? 'MMM dd, yyyy hh:mm a'

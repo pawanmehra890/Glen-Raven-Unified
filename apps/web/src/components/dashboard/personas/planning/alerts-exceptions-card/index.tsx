@@ -3,16 +3,8 @@ import DashboardCard, {
   CardSecondaryText,
 } from '@/components/dashboard/DashboardCard';
 import Badge from '@/components/badge/badge';
-import { useAlertsAndExceptions } from '@glen-raven/shared/hooks';
+import { useAlertsAndExceptions, useTabsStore, EXCEPTION_TYPE_LABELS } from '@glen-raven/shared';
 import { getTabContent } from '@/utils/tabContentMap';
-import { useTabsStore } from '@glen-raven/shared';
-
-const EXCEPTION_TYPE_LABELS: Record<string, string> = {
-  ORDERHOLDALERTS: 'Order Hold Alert',
-  WEBORDER: 'Web Order',
-  PAYMENTEXCEPTION: 'Payment Exception',
-  YCD_PAYMENT_FAILURE: 'Payment Failure',
-};
 
 interface AlertsExceptionsCardProps {
   maximumRecords?: number;

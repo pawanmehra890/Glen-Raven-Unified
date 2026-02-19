@@ -2,6 +2,7 @@
 // import arrowIcon from "@/assets/icons/arrow-up-right.svg";
 import { ArrowOutwardIcon, CartIcon } from '@/assets/icons';
 import SearchCard from '@/components/dashboard/search/search-card';
+import { formatPhoneNumber } from '@glen-raven/shared';
 export type OrderCardItem = {
   id?: string | number;
   title?: string;
@@ -25,17 +26,15 @@ type Props = {
 const OrderCard = ({ item, onClick, searchQuery = '' }: Props) => {
   const handleClick = () => onClick?.(item);
 
+  const orderNum = item.orderNumber?.toString() ?? item.id?.toString() ?? '';
   const renderOrderNumber = () => {
-    const orderNum = item.orderNumber?.toString() ?? item.id?.toString() ?? '';
     if (!searchQuery || !orderNum.includes(searchQuery)) {
-      return <span className="text-tertiary">{orderNum}</span>;
+      return <span className="text-tertiary">{orderNum || '—'}</span>;
     }
-
     const index = orderNum.indexOf(searchQuery);
     const before = orderNum.substring(0, index);
     const match = orderNum.substring(index, index + searchQuery.length);
     const after = orderNum.substring(index + searchQuery.length);
-
     return (
       <>
         <span className="text-[#757575]">{before}</span>
@@ -47,85 +46,85 @@ const OrderCard = ({ item, onClick, searchQuery = '' }: Props) => {
 
   return (
     <SearchCard onClick={handleClick}>
-      {/* Top Row: Icon, Order ID, Date, Arrow */}
-      <div className="flex items-start justify-between mb-2">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-50">
+      {/* Top Row: Icon + Order ID + number, Arrow */}
+      <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50">
             <CartIcon width={20} height={20} color="#036FED" />
           </div>
-          <div>
-            <div className="text-base font-semibold text-[#333333]">
-              Order ID {renderOrderNumber()}
-            </div>
+          <div className="text-base font-semibold text-[#333333] min-w-0 truncate">
+            Order ID {renderOrderNumber()}
           </div>
         </div>
-
-        <div className="text-xs text-[#5C6288]">{item.date}</div>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={e => {
+              e.stopPropagation();
+              handleClick();
+            }}
+            className="text-gray-400 hover:text-tertiary transition-colors shrink-0 pl-2 cursor-pointer"
+            aria-label="View order"
+          >
+            <ArrowOutwardIcon />
+          </button>
+        </div>
       </div>
 
-      {/* Bottom Row: Two Column Grid with Arrow */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="grid grid-cols-2 gap-6 text-xs flex-1">
+      {/* Bottom Row: Two Column Grid (no arrow) – label and value on one line, truncate with ... if no space */}
+      <div className="flex items-center gap-4">
+        <div className="grid grid-cols-2 gap-6 text-xs flex-1 min-w-0">
           {/* Left Column */}
-          <div className="space-y-1">
-            {item.customerId && (
-              <div className="text-[#5C6288]">
-                <span className="text-gray-500">Customer ID :</span>
-                <span className="font-semibold text-[#3F4560] ml-1">
-                  {item.customerId}
-                </span>
-              </div>
-            )}
+          <div className="space-y-1 min-w-0">
             {item.companyName && (
-              <div className="text-[#5C6288]">
-                <span className="text-gray-500">Company Name :</span>
-                <span className="font-semibold text-[#3F4560] ml-1">
+              <div className="flex items-center min-w-0 gap-1 text-[#5C6288]">
+                <span className="shrink-0 text-gray-500">Company Name :</span>
+                <span
+                  className="font-semibold text-[#3F4560] truncate min-w-0"
+                  title={item.companyName}
+                >
                   {item.companyName}
                 </span>
               </div>
             )}
             {item.phone && (
-              <div className="text-[#5C6288]">
-                <span className="text-gray-500">Phone Number :</span>
-                <span className="font-semibold text-[#3F4560] ml-1">
-                  {item.phone}
+              <div className="flex items-center min-w-0 gap-1 text-[#5C6288]">
+                <span className="shrink-0 text-gray-500">Phone Number :</span>
+                <span
+                  className="font-semibold text-[#3F4560] truncate min-w-0"
+                  title={formatPhoneNumber(item.phone)}
+                >
+                  {formatPhoneNumber(item.phone)}
                 </span>
               </div>
             )}
           </div>
 
           {/* Right Column */}
-          <div className="space-y-1">
+          <div className="space-y-1 min-w-0">
             {item.contactName && (
-              <div className="text-[#5C6288]">
-                <span className="text-gray-500">Contact Name :</span>
-                <span className="font-semibold text-[#3F4560] ml-1">
+              <div className="flex items-center min-w-0 gap-1 text-[#5C6288]">
+                <span className="shrink-0 text-gray-500">Contact Name :</span>
+                <span
+                  className="font-semibold text-[#3F4560] truncate min-w-0"
+                  title={item.contactName}
+                >
                   {item.contactName}
                 </span>
               </div>
             )}
             {item.email && (
-              <div className="text-[#5C6288]">
-                <span className="text-gray-500">Email :</span>
-                <span className="font-semibold text-[#3F4560] ml-1">
+              <div className="flex items-center min-w-0 gap-1 text-[#5C6288]">
+                <span className="shrink-0 text-gray-500">Email :</span>
+                <span
+                  className="font-semibold text-[#3F4560] truncate min-w-0"
+                  title={item.email}
+                >
                   {item.email}
                 </span>
               </div>
             )}
           </div>
         </div>
-
-        <button
-          onClick={e => {
-            e.stopPropagation();
-            handleClick();
-          }}
-          className="text-[#3F3F46] hover:text-tertiary transition-colors flex-shrink-0 pr-8 cursor-pointer"
-          aria-label="View order"
-        >
-          {/* <img src={arrowIcon} alt="View" className="w-3 h-3" /> */}
-          <ArrowOutwardIcon width={24} height={24} />
-        </button>
       </div>
     </SearchCard>
   );

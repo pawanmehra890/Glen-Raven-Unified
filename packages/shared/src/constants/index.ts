@@ -5,7 +5,8 @@
  * VITE_API_BASE_URL for direct API calls (no proxy).
  */
 declare const process: { env?: Record<string, string | undefined> };
-const envBase = typeof process !== 'undefined' && process.env?.VITE_API_BASE_URL;
+const envBase =
+  typeof process !== 'undefined' && process.env?.VITE_API_BASE_URL;
 export const API_CONFIG = {
   BASE_URL: envBase || 'https://aekyam-gr-qa-api-gw.acuverinnovation.com/grdev',
   TIMEOUT: 30000,
@@ -94,14 +95,14 @@ export const API_ENDPOINTS = {
 
   // MOBILE AUTH END POINTS
 
-// MOBILE AUTH END POINTS
+  // MOBILE AUTH END POINTS
   MOBILE_AUTH: {
     MOB_LOGIN: '/mobile/LoginPage',
     MOB_LOGIN_WITH_GUEST_USER: '/mobile/LoginPage/guest',
     MOB_LOGOUT: '/mobile/LogoutPage',
     MOB_LOGOUT_WITH_GUEST_USER: '/mobile/LogoutPage/guest',
     FORGOT_PASSWORD_MOBILE: '/mobile/ForgetPassword',
-    RESET_PASSWORD: '/mobile/ResetPassword'
+    RESET_PASSWORD: '/mobile/ResetPassword',
   },
 
   DASHBOARD: {
@@ -112,6 +113,9 @@ export const API_ENDPOINTS = {
     CREATE: '/BFF/landingpage/savedsearches/create',
     GET_LIST: '/BFF/landingpage/savedsearches/getlist',
     MODIFY: '/BFF/landingpage/savedsearches/modify',
+  },
+  LANDING_PAGE_SAVED_SEARCH: {
+    GET_LIST: '/BFF/landingpage/savedsearch/getlist',
   },
   LANDING_PAGE: {
     ALERTS_AND_EXCEPTION: '/BFF/landingpage/alertsandexception',
@@ -133,6 +137,7 @@ export const QUERY_KEYS = {
   ORDERS: 'orders',
   SAVED_SEARCHES: 'saved-searches',
   SAVED_SEARCH: 'saved-search',
+  LANDING_PAGE_SAVED_SEARCHES: 'landing-page-saved-searches',
   TABLES: 'tables',
   FILTER_FIELDS: 'filter-fields',
   FILTER_OPTIONS: 'filter-options',

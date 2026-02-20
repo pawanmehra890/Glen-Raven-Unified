@@ -1,14 +1,26 @@
+import { useRef } from 'react';
 import {
   AllCommunityModule,
   ModuleRegistry,
   type CellClickedEvent,
   type ColDef,
+  type GridReadyEvent,
   type RowClickedEvent,
+  type SortChangedEvent,
 } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 
 // Register all Community features
 ModuleRegistry.registerModules([AllCommunityModule]);
+
+type GridApiForSort = {
+  getSortModel?: () => { colId: string; sort: string }[];
+  getColumnState?: () => {
+    colId?: string;
+    sort?: string | null;
+    sortIndex?: number;
+  }[];
+};
 
 interface TableProps {
   rowData: Array<Record<string, unknown>>;
@@ -16,6 +28,8 @@ interface TableProps {
   loading?: boolean;
   onRowClicked?: (event: RowClickedEvent) => void;
   onCellClicked?: (event: CellClickedEvent) => void;
+  /** Server-side sort: header click reports here; use comparator so grid does not reorder data */
+  onSortChange?: (field: string, direction: 'asc' | 'desc') => void;
 }
 
 const Table: React.FC<TableProps> = ({
@@ -24,44 +38,68 @@ const Table: React.FC<TableProps> = ({
   loading = false,
   onRowClicked,
   onCellClicked,
+  onSortChange,
 }) => {
   const isEmpty = !loading && rowData.length === 0;
+  const gridApiRef = useRef<GridApiForSort | null>(null);
+
+  const onGridReady = (e: GridReadyEvent) => {
+    gridApiRef.current = e.api as GridApiForSort;
+  };
+
+  const handleSortChanged = (e: SortChangedEvent) => {
+    if (!onSortChange) return;
+    const api = (gridApiRef.current ?? e.api) as GridApiForSort;
+    let colId: string | undefined;
+    let sort: string | undefined;
+    const legacyModel = api.getSortModel?.();
+    if (legacyModel?.length) {
+      colId = legacyModel[0].colId;
+      sort = legacyModel[0].sort;
+    } else {
+      const state = api.getColumnState?.() ?? [];
+      const sorted = state
+        .filter(c => c.sort != null && c.sort !== '')
+        .sort((a, b) => (a.sortIndex ?? 0) - (b.sortIndex ?? 0));
+      if (sorted.length) {
+        colId = sorted[0].colId;
+        sort = sorted[0].sort ?? undefined;
+      }
+    }
+    if (colId != null && sort) {
+      onSortChange(colId, sort as 'asc' | 'desc');
+    }
+  };
 
   return (
     <div className="ag-theme-alpine w-full">
-      {loading ? (
-        <div
-          className="py-12 flex flex-col items-center justify-center gap-3"
-          aria-label="Loading"
-        >
-          <div
-            className="w-8 h-8 border-2 border-gray-200 border-t-tertiary rounded-full animate-spin"
-            aria-hidden
-          />
-          <span className="text-sm text-muted-foreground">Searching...</span>
-        </div>
-      ) : (
-        <AgGridReact
-          rowData={rowData}
-          columnDefs={columnDefs}
-          rowHeight={40}
-          headerHeight={40}
-          domLayout="autoHeight"
-          loading={false}
-          suppressLoadingOverlay={true}
-          suppressNoRowsOverlay={isEmpty ? false : true}
-          overlayNoRowsTemplate={
-            isEmpty
-              ? '<span class="ag-overlay-no-rows-center text-sm text-muted-foreground">No results found.</span>'
-              : undefined
-          }
-          onRowClicked={onRowClicked}
-          onCellClicked={onCellClicked}
-          defaultColDef={{
-            resizable: true,
-          }}
-        />
-      )}
+      <AgGridReact
+        rowData={rowData}
+        columnDefs={columnDefs}
+        rowHeight={40}
+        headerHeight={40}
+        domLayout="autoHeight"
+        loading={loading}
+        suppressLoadingOverlay={!loading}
+        suppressNoRowsOverlay={isEmpty ? false : true}
+        overlayNoRowsTemplate={
+          isEmpty
+            ? '<span class="ag-overlay-no-rows-center text-sm text-muted-foreground">No results found.</span>'
+            : undefined
+        }
+        overlayLoadingTemplate={
+          '<span class="ag-overlay-loading-center text-sm text-muted-foreground">Loading...</span>'
+        }
+        onGridReady={onGridReady}
+        onRowClicked={onRowClicked}
+        onCellClicked={onCellClicked}
+        onSortChanged={handleSortChanged}
+        defaultColDef={{
+          resizable: true,
+          sortable: !!onSortChange,
+          comparator: onSortChange ? () => 0 : undefined,
+        }}
+      />
 
       <style>{`
         .ag-theme-alpine {

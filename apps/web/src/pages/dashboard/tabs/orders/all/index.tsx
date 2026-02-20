@@ -11,6 +11,11 @@ import {
   useFilterFields,
   useTabsStore,
   ORDER_TABLE_FIELDS,
+  ORDER_SORT_FIELD_MAP,
+  formatDate,
+  formatStatus,
+  type OrderSearchFilterItem,
+  type OrderSearchSortItem,
 } from '@glen-raven/shared';
 import SavedSearches from '@/components/dashboard/table/saved-searches';
 import OrdersTable from '@/components/dashboard/table/orders-table';
@@ -42,16 +47,29 @@ const exportColumns = [
   { key: 'orderValue', label: 'Order Value' },
   { key: 'status', label: 'Status' },
 ];
-/** Map OpenSearch order hit to table OrderRow */
+/** Map OpenSearch order hit to table OrderRow. Prefers customer* and customer.customerId; fallback to billTo. */
 function mapOrderToRow(raw: any): OrderRow {
+  const customerNameFromCustomer = [
+    raw?.customerFirstName,
+    raw?.customerLastName,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .trim();
+  const customerName = customerNameFromCustomer || '';
+  const orderDateRaw = raw.orderDate ?? raw.indexedAt;
+  const orderDateFormatted =
+    orderDateRaw != null && orderDateRaw !== ''
+      ? formatDate(orderDateRaw, { includeTime: true })
+      : '';
   return {
-    'Order ID': raw.orderNo ?? raw.orderNumber ?? raw['Order ID'] ?? '',
-    'Customer ID': raw.customerId ?? raw.billToCustomerId ?? raw['Customer ID'] ?? '',
-    'Customer Name': raw.billToName ?? raw.companyName ?? raw['Customer Name'] ?? '',
-    'Preferred DC': raw.preferredDc ?? raw.shipNode ?? raw['Preferred DC'] ?? '',
-    'Order Total': raw.orderTotal ?? raw['Order Total'] ?? '',
-    Status: raw.status ?? raw['Status'] ?? '',
-    'Order Date': raw.orderDate ?? raw.indexedAt ?? raw['Order Date'] ?? '',
+    'Order ID': raw.orderNo ?? '',
+    'Customer ID': raw.customer?.customerId ?? '',
+    'Customer Name': customerName,
+    'Preferred DC': raw.sellerOrganizationCode ?? '',
+    'Order Total': raw.totalAmount != null ? String(raw.totalAmount) : '',
+    Status: formatStatus(raw.paymentStatus ?? raw.status),
+    'Order Date': orderDateFormatted,
   };
 }
 
@@ -61,10 +79,8 @@ const AllOrders = () => {
   const updateTabData = useTabsStore(s => s.updateTabData);
 
   // Fetch filter fields from API
-  const {
-    data: filterFields = [],
-    isLoading: isLoadingFilters,
-  } = useFilterFields(tableType);
+  const { data: filterFields = [], isLoading: isLoadingFilters } =
+    useFilterFields(tableType);
 
   // Use table filters hook (manages search, pagination; filters not sent to OpenSearch)
   const tableFilters = useTableFilters(tableType);
@@ -80,37 +96,114 @@ const AllOrders = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount only
   }, []);
 
-  // OpenSearch: list driven by search bar (empty or with text), no filters to API
-  const offset = (tableFilters.page - 1) * tableFilters.limit;
+  // Cursor-based pagination: UI stores cursor and cursorStack; no page/offset
+  const [requestCursor, setRequestCursor] = useState<
+    (string | number)[] | null
+  >(null);
+  const [cursorStack, setCursorStack] = useState<
+    ((string | number)[] | null)[]
+  >([]);
+
+  // Reset cursor when search, filters, or sort change (server is stateless)
+  useEffect(() => {
+    setRequestCursor(null);
+    setCursorStack([]);
+  }, [
+    tableFilters.debouncedSearch,
+    tableFilters.filters,
+    tableFilters.sortBy,
+    tableFilters.sortOrder,
+  ]);
+
+  // Convert UI filters to API format: [{ field, op, value }]
+  const orderFilters = useMemo((): OrderSearchFilterItem[] => {
+    const f = tableFilters.filters;
+    if (!f || Object.keys(f).length === 0) return [];
+    return Object.entries(f).reduce<OrderSearchFilterItem[]>(
+      (acc, [field, value]) => {
+        if (value === undefined || value === null || value === '') return acc;
+        if (Array.isArray(value)) {
+          if (value.length === 0) return acc;
+          acc.push({ field, op: 'in', value });
+        } else {
+          acc.push({ field, op: 'eq', value: String(value) });
+        }
+        return acc;
+      },
+      []
+    );
+  }, [tableFilters.filters]);
+
+  // Build sort for API: [{ field, direction }]. Map UI sortBy to API field.
+  const orderSort = useMemo((): OrderSearchSortItem[] | undefined => {
+    const by = tableFilters.sortBy;
+    const order = tableFilters.sortOrder;
+    if (!by) return undefined;
+    const field = ORDER_SORT_FIELD_MAP[by] ?? by;
+    return [{ field, direction: order }];
+  }, [tableFilters.sortBy, tableFilters.sortOrder]);
+
+  // OpenSearch: cursor-based, no page/offset. Debounce 500ms, min 3 chars for search.
   const {
     items: orderSearchItems = [],
     total: orderTotal = 0,
+    nextCursor,
+    hasMore,
     isLoading: isLoadingData,
     isFetching: isFetchingData,
     error: dataError,
     refetch: refetchTableData,
   } = useOrderSearch({
     text: tableFilters.debouncedSearch,
-    offset,
+    cursor: requestCursor,
     limit: tableFilters.limit,
     allowEmpty: true,
-    debounceMs: 400,
+    debounceMs: 500,
+    minChars: 3,
+    filters: orderFilters.length > 0 ? orderFilters : undefined,
+    sort: orderSort,
     returnFields: ORDER_TABLE_FIELDS,
   });
 
   const tableData = useMemo(() => {
     const items = (orderSearchItems ?? []).map(mapOrderToRow);
-    const totalPages = Math.ceil(orderTotal / tableFilters.limit) || 1;
+    const hasPrev = cursorStack.length > 0;
+    const limit = tableFilters.limit;
+    const total = orderTotal ?? 0;
+    const totalPages =
+      total === 0 ? 0 : Math.max(1, Math.ceil(total / limit));
+    const currentPage = items.length === 0 ? 0 : cursorStack.length + 1;
     return {
       items,
       total: orderTotal,
-      page: tableFilters.page,
       limit: tableFilters.limit,
-      totalPages,
-      hasNext: tableFilters.page < totalPages,
-      hasPrev: tableFilters.page > 1,
+      hasNext: hasMore,
+      hasPrev,
+      cursorMode: true as const,
+      cursorCurrentPage: currentPage,
+      cursorTotalPages: totalPages,
+      onNext: () => {
+        setCursorStack(s => [...s, requestCursor]);
+        setRequestCursor(nextCursor ?? null);
+      },
+      onPrev: () => {
+        if (cursorStack.length === 0) return;
+        const prev = cursorStack[cursorStack.length - 1];
+        setCursorStack(s => s.slice(0, -1));
+        setRequestCursor(prev);
+      },
+      onLimitChange: tableFilters.setLimit,
     };
-  }, [orderSearchItems, orderTotal, tableFilters.page, tableFilters.limit]);
+  }, [
+    orderSearchItems,
+    orderTotal,
+    tableFilters.limit,
+    hasMore,
+    cursorStack.length,
+    requestCursor,
+    nextCursor,
+    tableFilters.setLimit,
+  ]);
 
   // Active search state
   const [activeSearchId, setActiveSearchId] = useState<string | null>(null);
@@ -160,15 +253,16 @@ const AllOrders = () => {
   }
 
   function handleClearSearch() {
-    // Clear filters and search
     tableFilters.clearFilters();
     setActiveSearchId(null);
-    // Trigger refetch with cleared filters/search - React Query will automatically refetch when queryParams change
-    // The loading state (isFetching) will be shown automatically
+    setRequestCursor(null);
+    setCursorStack([]);
     refetchTableData();
   }
 
   function handleRefresh() {
+    setRequestCursor(null);
+    setCursorStack([]);
     refetchTableData();
   }
 
@@ -206,16 +300,14 @@ const AllOrders = () => {
   }
 
   function handleLoadSearch(searchId: string) {
-    // Check if this is a different search than the current one
-    if (activeSearchId === searchId) {
-      return; // Already active, no need to reload
-    }
+    if (activeSearchId === searchId) return;
 
     const loadedData = loadSearch(searchId);
     if (loadedData) {
-      setActiveSearchId(searchId); // Update tab highlight immediately
-      tableFilters.setFiltersAndSearch(loadedData.filters, loadedData.search); // Syncs filters + search + debouncedSearch so queryParams update in one render
-      // useTableData will refetch automatically when queryParams change (no need to call refetchTableData here)
+      setActiveSearchId(searchId);
+      tableFilters.setFiltersAndSearch(loadedData.filters, loadedData.search);
+      setRequestCursor(null);
+      setCursorStack([]);
     }
   }
 
@@ -226,12 +318,11 @@ const AllOrders = () => {
       // Delete the search (this will automatically remove it from the savedSearches list via React Query)
       await deleteSearch(searchId);
 
-      // If the deleted search was active, reset to default state (All Orders)
       if (wasActive) {
         setActiveSearchId(null);
         tableFilters.clearFilters();
-        // Trigger refetch with cleared filters/search - React Query will automatically refetch when queryParams change
-        // The loading state (isFetching) will be shown automatically
+        setRequestCursor(null);
+        setCursorStack([]);
         refetchTableData();
       }
     } catch (error) {
@@ -296,17 +387,12 @@ const AllOrders = () => {
   }
 
   function handleAllOrdersClick() {
-    // Check if we're already on "All Orders" (no active search)
-    if (activeSearchId === null && !tableFilters.hasActiveFilters) {
-      return; // Already on "All Orders" with no filters, no need to reload
-    }
+    if (activeSearchId === null && !tableFilters.hasActiveFilters) return;
 
-    // Clear activeSearchId first to prevent button flash
     setActiveSearchId(null);
-    // Then clear filters and search
     tableFilters.clearFilters();
-    // Trigger refetch with cleared filters/search - React Query will automatically refetch when queryParams change
-    // The loading state (isFetching) will be shown automatically
+    setRequestCursor(null);
+    setCursorStack([]);
     refetchTableData();
   }
 
@@ -397,20 +483,10 @@ const AllOrders = () => {
         data={tableData?.items || []}
         loading={isLoadingData || isFetchingData || isLoadingFilters}
         error={dataError}
-        pagination={
-          tableData
-            ? {
-                page: tableData.page,
-                limit: tableData.limit,
-                total: tableData.total,
-                totalPages: tableData.totalPages,
-                hasNext: tableData.hasNext,
-                hasPrev: tableData.hasPrev,
-                onPageChange: tableFilters.setPage,
-                onLimitChange: tableFilters.setLimit,
-              }
-            : undefined
-        }
+        pagination={tableData ? tableData : undefined}
+        sortBy={tableFilters.sortBy}
+        sortOrder={tableFilters.sortOrder}
+        onSortChange={tableFilters.setSortBy}
       />
     </div>
   );

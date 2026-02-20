@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { type ColDef } from 'ag-grid-community';
 import Table from '@/components/dashboard/table/Table';
 import Badge, { type BadgeVariant } from '@/components/badge/badge';
@@ -90,15 +90,39 @@ const getStatusVariant = (status: string): BadgeVariant => {
   }
 };
 
+/** Map config sortBy (e.g. orderDate) to grid column field for sort indicator */
+const SORT_BY_TO_FIELD: Record<string, string> = {
+  orderDate: 'Order Date',
+};
+
 const OrdersTable = ({
   data,
   loading = false,
   error,
   pagination,
   onRowClick,
-}: TableComponentProps<OrderRow>) => {
+  sortBy,
+  sortOrder = 'asc',
+  onSortChange,
+}: TableComponentProps<OrderRow> & {
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+  onSortChange?: (field: string, direction: 'asc' | 'desc') => void;
+}) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [_selectedOrder, setSelectedOrder] = useState<OrderRow | null>(null);
+
+  const displaySortBy = sortBy
+    ? (SORT_BY_TO_FIELD[sortBy] ?? sortBy)
+    : undefined;
+  const columnDefsWithSort = useMemo(() => {
+    if (!displaySortBy || !sortOrder) return colDefs;
+    return colDefs.map(col => ({
+      ...col,
+      sort: col.field === displaySortBy ? sortOrder : undefined,
+      sortIndex: col.field === displaySortBy ? 0 : undefined,
+    }));
+  }, [displaySortBy, sortOrder]);
 
   const handleRowClick = (rowData: OrderRow) => {
     setSelectedOrder(rowData);
@@ -120,21 +144,56 @@ const OrdersTable = ({
     <div className="p-4 bg-white rounded-lg">
       <Table
         rowData={data}
-        columnDefs={colDefs}
+        columnDefs={columnDefsWithSort}
         loading={loading}
         onRowClicked={event => handleRowClick(event.data)}
+        onSortChange={onSortChange}
       />
 
       {pagination && (
         <div className="mt-5">
-          <Pagination
-            key={`orders-pagination-${pagination.page}-${pagination.limit}`}
-            currentPage={pagination.page}
-            totalPages={pagination.totalPages}
-            resultsPerPage={pagination.limit}
-            onPageChange={pagination.onPageChange}
-            onResultsPerPageChange={pagination.onLimitChange}
-          />
+          {'cursorMode' in pagination && pagination.cursorMode ? (
+            <Pagination
+              key={`orders-pagination-cursor-${pagination.limit}`}
+              cursorMode
+              hasNext={pagination.hasNext}
+              hasPrev={pagination.hasPrev}
+              onNext={pagination.onNext}
+              onPrev={pagination.onPrev}
+              resultsPerPage={pagination.limit}
+              onResultsPerPageChange={pagination.onLimitChange}
+              cursorTotalPages={
+                'cursorTotalPages' in pagination
+                  ? pagination.cursorTotalPages
+                  : undefined
+              }
+              cursorCurrentPage={
+                'cursorCurrentPage' in pagination
+                  ? pagination.cursorCurrentPage
+                  : undefined
+              }
+            />
+          ) : (
+            (() => {
+              const p = pagination as {
+                page: number;
+                totalPages: number;
+                limit: number;
+                onPageChange: (page: number) => void;
+                onLimitChange?: (limit: number) => void;
+              };
+              return (
+                <Pagination
+                  key={`orders-pagination-${p.page}-${p.limit}`}
+                  currentPage={p.page}
+                  totalPages={p.totalPages}
+                  resultsPerPage={p.limit}
+                  onPageChange={p.onPageChange}
+                  onResultsPerPageChange={p.onLimitChange}
+                />
+              );
+            })()
+          )}
         </div>
       )}
 

@@ -86,7 +86,7 @@ export type SearchData =
 // Create Saved Search
 // ---------------------------------------------------------------------------
 
-/** Create saved search payload */
+/** Create saved search payload (used internally; can be JSON or XML string for SearchData) */
 export interface CreateSavedSearchPayload {
   loginId: string;
   searchName: string;
@@ -94,6 +94,18 @@ export interface CreateSavedSearchPayload {
   searchData: SearchData;
   ignoreOrdering?: string;
   searchViewId?: string;
+}
+
+/** Flat body for POST /BFF/landingpage/savedsearches/create (order list screen) */
+export interface CreateSavedSearchFlatRequest {
+  IgnoreOrdering?: string;
+  Loginid: string;
+  SearchContext: string;
+  /** XML string for order context */
+  SearchData: string;
+  SearchName: string;
+  SearchViewId?: string;
+  token: string;
 }
 
 /** Create saved search response */
@@ -169,4 +181,36 @@ export interface ModifySavedSearchPayload {
 /** Modify response (empty Output) */
 export interface ModifySavedSearchResponse {
   // API returns empty Output
+}
+
+// ---------------------------------------------------------------------------
+// Landing Page Saved Search API (different from BFF)
+// ---------------------------------------------------------------------------
+
+/** Request payload for landing page saved search list (loginid/token from auth store when available) */
+export interface LandingPageSavedSearchListRequest {
+  Loginid?: string;
+  token?: string;
+}
+
+/** Single saved search item in landing page response */
+export interface LandingPageSavedSearchItem {
+  SearchData: string; // XML string
+  Loginid: string;
+  SearchName: string;
+  SavedSearchKey: string;
+  SearchContext: string; // "customer" | "order"
+  SearchViewId: string;
+}
+
+/** Landing page saved search list response */
+export interface LandingPageSavedSearchListResponse {
+  API: {
+    Output: {
+      SavedSearchList: {
+        SavedSearch: LandingPageSavedSearchItem[];
+      };
+    };
+    Name: string;
+  };
 }

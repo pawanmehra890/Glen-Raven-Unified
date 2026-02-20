@@ -115,10 +115,9 @@ const CallCenterPersona = () => {
     meetsMinChars: orderMeetsMinChars,
   } = useOrderSearch({
     text: orderSearchText,
-    offset: 0,
     limit: 25,
     minChars: 3,
-    debounceMs: 400,
+    debounceMs: 500,
     allowEmpty: false,
     returnFields: ORDER_CARD_FIELDS,
   });

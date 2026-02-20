@@ -26,6 +26,7 @@ export default defineConfig(({ mode }) => {
       'process.env.VITE_API_LOGIN_ID': JSON.stringify(env.VITE_API_LOGIN_ID),
       'process.env.VITE_API_TOKEN': JSON.stringify(env.VITE_API_TOKEN),
       'process.env.VITE_API_BASE_URL': JSON.stringify(env.VITE_API_BASE_URL ?? 'https://aekyam-gr-qa-api-gw.acuverinnovation.com/grdev'),
+      'process.env.VITE_BYPASS_API_ON_FAILURE': JSON.stringify(env.VITE_BYPASS_API_ON_FAILURE ?? ''),
     },
     server: {
       port: 5173,

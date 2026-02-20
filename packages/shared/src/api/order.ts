@@ -12,6 +12,8 @@ import { getMockFreightTermsListResponse } from '../mocks/freight-terms-data';
 import { getMockOrderListResponse } from '../mocks/order-list-data';
 
 import { apiClient } from './index';
+import { getBffAuthPayload } from './bff-auth';
+import { useAuthStore } from '../stores';
 
 /** Use mock data for line-level dropdowns (common code, charge category, charge name) until API is ready */
 const USE_LINE_LEVEL_MOCK = true;
@@ -295,301 +297,61 @@ export const getCompleteItemList = async (
 };
 
 /**
- * Gets fulfillment options wrapper service
- * @param payload - The fulfillment options request payload
- * @returns The fulfillment options response
+ * GetFulfillmentOptionsWrapperService – Gets fulfillment options for add-to-cart.
+ * Payload matches the old API structure (EvaluateOptions, PromiseLines, EvaluateOrder).
+ * Auth (loginid, token) is merged from getBffAuthPayload.
  */
 export const getFulfillmentOptionsWrapperService = async (
   payload: OrderTypes.GetFulfillmentOptionsWrapperServicePayload
 ): Promise<OrderTypes.GetFulfillmentOptionsWrapperServiceResponse> => {
-  // TODO: Replace with actual API call when backend is ready
-  // const { data } =
-  //   await apiClient.post<OrderTypes.GetFulfillmentOptionsWrapperServiceResponse>(
-  //     API_ENDPOINTS.ORDERS.GET_FULFILLMENT_OPTIONS_WRAPPER_SERVICE,
-  //     payload
-  //   );
-  // return data;
+  const { loginId, userToken } = useAuthStore.getState();
+  const auth = { loginid: loginId ?? '', token: userToken ?? '' };
+  const body = { ...payload, ...auth };
 
-  console.log('🔄 STEP 4.2: GetFulfillmentOptionsWrapperService called');
-  console.log('📤 Payload:', payload);
-
-  // MOCK DATA - Return dummy fulfillment options for development
-  return new Promise(resolve => {
-    setTimeout(() => {
-      // Get data from payload for dynamic response
-      const promiseLine = payload.PromiseLines.PromiseLine[0];
-      const requiredQty = promiseLine?.RequiredQty || '2';
-
-      // Log for debugging
-      console.log('📋 ItemID:', promiseLine?.ItemID);
-      console.log('📊 RequiredQty:', requiredQty);
-      console.log('📏 UOM:', promiseLine?.UnitOfMeasure);
-
-      const mockResponse: OrderTypes.GetFulfillmentOptionsWrapperServiceResponse =
-        {
-          EvaluateOptions: {
-            EvaluateOption: [
-              {
-                ShipToAddress: {
-                  PersonInfoKey: '202512170108096544181815',
-                  ZipCode: '65355',
-                  Country: 'US',
-                },
-                OptionNo: '1',
-                DeliveryMethod: 'DEL',
-                Node: '',
-              },
-              {
-                ShipToAddress: {
-                  PersonInfoKey: '202512170108096544181815',
-                  ZipCode: '65355',
-                  Country: 'US',
-                },
-                OptionNo: '2',
-                DeliveryMethod: 'SHP',
-                Node: '',
-              },
-              {
-                OptionNo: '3',
-                DeliveryMethod: 'PICK',
-                Node: '',
-              },
-            ],
-          },
-          OrganizationCode: 'TV',
-          PromiseLines: {
-            PromiseLine: [
-              {
-                Options: {
-                  Option: [
-                    {
-                      OptionNo: '3',
-                      ProductAvailableDate: '2026-02-11T00:00:00-05:00',
-                      Assignments: {
-                        Assignment: [
-                          {
-                            Procurements: {},
-                            Quantity: requiredQty,
-                            Supplies: {
-                              Supply: {
-                                TagNumber: '00000000001151233743',
-                                LastShipDate: '2028-02-11',
-                                CapacityReservationEndTimeStamp:
-                                  '2026-02-11T23:59:59-05:00',
-                                OrderLineReservationKey: '',
-                                Quantity: '2.60',
-                                RequestedReservationDate: '',
-                                AvailableQuantity: '2.60',
-                                ItemID: '',
-                                OrderLineReference: '',
-                                CapacityReservationDate: '2026-02-11',
-                                ConsumedQuantity: '2.00',
-                                UOM: '',
-                                ConsolidationGroupKey: '',
-                                FirstShipDate: '2026-02-11',
-                                ReservationID: '',
-                                AcrossAllTag: 'N',
-                                DemandType: '',
-                                OrganizationCode: '',
-                                Tag: {
-                                  RevisionNo: 'Y',
-                                  TagNumber: '00000000001149754922',
-                                  BatchNo: '00000000001149754922',
-                                  LotAttribute1: 'Y',
-                                  LotNumber: '',
-                                },
-                                ShipNode: 'TE',
-                                ProductClass: '',
-                                Track: 'Y',
-                              },
-                            },
-                            ShipDate: '2026-02-11T01:47:39-05:00',
-                            ProductAvailDate: '2026-02-11',
-                            SubstituteItems: {},
-                          },
-                        ],
-                      },
-                      DeliveryDate: '2026-02-11T01:47:39-05:00',
-                      HasAnyUnavailableQty: 'N',
-                      IsUnavailable: 'N',
-                    },
-                    {
-                      OptionNo: '2',
-                      ProductAvailableDate: '2026-02-11T00:00:00-05:00',
-                      Assignments: {
-                        Assignment: [
-                          {
-                            Procurements: {},
-                            Quantity: '2.00',
-                            Supplies: {
-                              Supply: {
-                                TagNumber: '00000000001149754922',
-                                LastShipDate: '2028-02-11',
-                                CapacityReservationEndTimeStamp:
-                                  '2026-02-11T23:59:59-05:00',
-                                OrderLineReservationKey: '',
-                                Quantity: '2.60',
-                                RequestedReservationDate: '',
-                                AvailableQuantity: '2.60',
-                                ItemID: '',
-                                OrderLineReference: '',
-                                CapacityReservationDate: '2026-02-11',
-                                ConsumedQuantity: '2.00',
-                                UOM: '',
-                                ConsolidationGroupKey: '',
-                                FirstShipDate: '2026-02-11',
-                                ReservationID: '',
-                                AcrossAllTag: 'N',
-                                DemandType: '',
-                                OrganizationCode: '',
-                                Tag: {
-                                  RevisionNo: 'Y',
-                                  TagNumber: '00000000001149754922',
-                                  BatchNo: '00000000001149754922',
-                                  LotAttribute1: 'Y',
-                                  LotNumber: '',
-                                },
-                                ShipNode: 'TE',
-                                ProductClass: '',
-                                Track: 'Y',
-                              },
-                            },
-                            ShipDate: '2026-02-11T01:47:39-05:00',
-                            ProductAvailDate: '2026-02-11',
-                            SubstituteItems: {},
-                          },
-                        ],
-                      },
-                      DeliveryDate: '2026-02-11T01:47:39-05:00',
-                      HasAnyUnavailableQty: 'N',
-                      IsUnavailable: 'N',
-                    },
-                  ],
-                },
-                LineId: '1',
-                ReqEndDate: '',
-                UnitOfMeasure: 'YD',
-                OrderLine: {
-                  OrderLineKey: '',
-                },
-                RequiredQty: '2',
-                BundleFulfillmentMode: '01',
-                IsBundleParent: 'N',
-                ProductClass: 'A',
-                ItemID: '721755',
-                ReqStartDate: '',
-              },
-            ],
-          },
-          SourcingClassification: 'TE',
-        };
-      resolve(mockResponse);
-    }, 50); // Simulate API delay
-  });
+  const { data } =
+    await apiClient.post<OrderTypes.GetFulfillmentOptionsWrapperServiceResponse>(
+      API_ENDPOINTS.ORDERS.GET_FULFILLMENT_OPTIONS_WRAPPER_SERVICE,
+      body
+    );
+  return data as OrderTypes.GetFulfillmentOptionsWrapperServiceResponse;
 };
 
 /**
- * Reserves available inventory
- * @param payload - The reserve inventory payload
- * @returns The reserve inventory response
+ * ReserveAvailableInventoryEx – Reserves inventory for the selected Tag/option.
+ * Payload is dynamic (PromiseLines, ReservationParameters, ShipToAddress, etc.).
+ * Auth (loginid, token) is merged from getBffAuthPayload.
  */
 export const reserveAvailableInventoryEx = async (
   payload: OrderTypes.ReserveAvailableInventoryExPayload
 ): Promise<OrderTypes.ReserveAvailableInventoryExResponse> => {
-  // TODO: Replace with actual API call when backend is ready
-  // const { data } =
-  //   await apiClient.post<OrderTypes.ReserveAvailableInventoryExResponse>(
-  //     API_ENDPOINTS.ORDERS.RESERVE_AVAILABLE_INVENTORY_EX,
-  //     payload
-  //   );
-  // return data;
+  const auth = getBffAuthPayload();
+  const body = { ...payload, ...auth };
 
-  // MOCK DATA - Return dummy reservation response based on payload
-  console.log('ReserveAvailableInventoryEx called with payload:', payload);
-
-  return new Promise(resolve => {
-    setTimeout(() => {
-      const mockResponse: OrderTypes.ReserveAvailableInventoryExResponse = {
-        AggregateSupplyOfNonRequestedTag:
-          payload.AggregateSupplyOfNonRequestedTag,
-        IgnoreOrdering: payload.IgnoreOrdering,
-        OptimizationType: '01',
-        CheckInventory: payload.CheckInventory,
-        DisplayLocalizedFieldInLocale: payload.DisplayLocalizedFieldInLocale,
-        IsIntendToUpdate: payload.IsIntendToUpdate,
-        OrganizationCode: payload.OrganizationCode,
-        PromiseLines: {
-          PromiseLine: payload.PromiseLines.PromiseLine.map(line => ({
-            ReqEndDate: line.ReqEndDate,
-            TagNumber: line.Tag.TagNumber,
-            BundleFulfillmentMode: '01',
-            Segment: '',
-            NewItemID: '',
-            SCAC: '',
-            Reservations: {
-              QtyToBeReserved: line.RequiredQty,
-              TotalReservedQty: line.RequiredQty, // Mock: Successfully reserved all
-              AvailableQty: line.RequiredQty, // Mock: Available quantity
-            },
-            KitQty: '1.00',
-            AutoReplacedByPreferredSubstitute: 'N',
-            DistributionRuleId: '',
-            ProductClass: line.ProductClass,
-            ReqStartDate: line.ReqStartDate,
-            FulfillmentType: '',
-            CarrierServiceCode: '',
-            DeliveryMethod: 'SHP',
-            LineId: line.LineId,
-            UnitOfMeasure: line.UnitOfMeasure,
-            ReceivingNode: '',
-            IsBundleParent: 'N',
-            ItemID: line.ItemID,
-            LevelOfService: '',
-            SegmentType: '',
-            IsSubOnOrderAllowed: 'N',
-            BundleParentLineId: '',
-            ItemGroupCode: 'PROD',
-            RequiredQty: line.RequiredQty,
-            ShipNode: line.ShipNode,
-          })),
-          TotalNumberOfRecords:
-            payload.PromiseLines.PromiseLine.length.toString(),
-        },
-        AvailabilityBatchFailureSize: '0',
-        ReservationBatchFailureSize: '0',
-      };
-
-      console.log('ReserveAvailableInventoryEx response:', mockResponse);
-      resolve(mockResponse);
-    }, 50); // Simulate API delay
-  });
+  const { data } =
+    await apiClient.post<OrderTypes.ReserveAvailableInventoryExResponse>(
+      API_ENDPOINTS.ORDERS.RESERVE_AVAILABLE_INVENTORY_EX,
+      body
+    );
+  return data as OrderTypes.ReserveAvailableInventoryExResponse;
 };
 
 /**
- * Gets order line details for reserved quantity (existing reservations for the line).
- * Uses mock when API is unavailable.
+ * GetOrderLineDetailsforReservedQuantity – Gets existing reservations for an order line.
+ * Payload is dynamic (OrderLineKey, PromiseLines, ShipNode, etc.).
+ * Auth (loginid, token) is merged from getBffAuthPayload.
  */
-
 export const getOrderLineDetailsForReservedQuantity = async (
   payload: OrderTypes.GetOrderLineDetailsForReservedQuantityPayload
 ): Promise<OrderTypes.GetOrderLineDetailsForReservedQuantityResponse> => {
-  try {
-    const { data } =
-      await apiClient.post<OrderTypes.GetOrderLineDetailsForReservedQuantityResponse>(
-        API_ENDPOINTS.ORDERS.GET_ORDER_LINE_DETAILS_FOR_RESERVED_QUANTITY,
-        payload
-      );
-    return data;
-  } catch {
-    // Mock: return dummy order line details when API unavailable
-    const promiseLine = payload.PromiseLines?.PromiseLine?.[0];
-    return {
-      OrderLineKey: payload.OrderLineKey,
-      OrderedQty: promiseLine?.RequiredQty ?? '0',
-      ShipNode: payload.ShipNode || 'TE',
-      OrderLineReservations: {},
-    };
-  }
+  const auth = getBffAuthPayload();
+  const body = { ...payload, ...auth };
+
+  const { data } =
+    await apiClient.post<OrderTypes.GetOrderLineDetailsForReservedQuantityResponse>(
+      API_ENDPOINTS.ORDERS.GET_ORDER_LINE_DETAILS_FOR_RESERVED_QUANTITY,
+      body
+    );
+  return data as OrderTypes.GetOrderLineDetailsForReservedQuantityResponse;
 };
 
 /**

@@ -20,9 +20,10 @@ import {
   CUSTOMER_CARD_FIELDS,
   ORDER_CARD_FIELDS,
   getBffAuthPayload,
+  useAuthStore,
 } from '@glen-raven/shared';
 import { useOrderDataStore } from '@glen-raven/shared/stores/order';
-import { buildFlow } from '@glen-raven/shared/utils';
+import { buildFlow, shouldBypassApiOnFailure } from '@glen-raven/shared/utils';
 import SearchCommand from '@/components/dashboard/search/search-command';
 
 import QuickActions from '@/components/dashboard/quick-action/QuickActions';
@@ -182,7 +183,8 @@ const CallCenterPersona = () => {
       },
     });
   const handleCreateOrder = () => {
-    const { loginid, token } = getBffAuthPayload();
+    const { loginId, userToken } = useAuthStore.getState();
+    // const { loginid, token } = getBffAuthPayload();
     createDraftOrder({
       DisplayLocalizedFieldInLocale: 'en_US_EST',
       DocumentType: '0001',
@@ -192,8 +194,8 @@ const CallCenterPersona = () => {
       IgnoreOrdering: 'Y',
       ValidateItem: 'N',
       PriceInfo: { Currency: 'USD' },
-      loginid,
-      token,
+      loginid: loginId ?? '',
+       token: userToken ?? ''
     });
   };
 

@@ -736,18 +736,27 @@ export interface CommonCodeListPayload {
   OrderBy?: {
     Attribute: CommonCodeOrderByAttribute;
   };
+  loginid: string;
+  token: string;
 }
 
 /** Single common code item in the list response */
 export interface CommonCodeItem {
-  CodeName?: string;
+  CodeName: string;
   CodeShortDescription: string;
   CodeValue: string;
 }
 
 /** Response from GRBFFGetCommonCodeList (CommonCode array at top level) */
 export interface CommonCodeListResponse {
-  CommonCode: CommonCodeItem[];
+  API: {
+    Name: string;
+    Output: {
+      CommonCodeList: {
+        CommonCode: CommonCodeItem[];
+      };
+    };
+  };
 }
 
 // Charge Category List Types
@@ -759,6 +768,8 @@ export interface ChargeCategoryListPayload {
   IgnoreOrdering?: string;
   MaximumRecords?: string;
   IsDiscount: 'Y' | 'N';
+  loginid: string;
+  token: string;
 }
 
 /** Single charge category item in the list response */
@@ -770,7 +781,14 @@ export interface ChargeCategoryItem {
 
 /** Response from GRBFFGetChargeCategoryList (ChargeCategory array at top level) */
 export interface ChargeCategoryListResponse {
-  ChargeCategory: ChargeCategoryItem[];
+  API: {
+    Output: {
+      ChargeCategoryList: {
+        ChargeCategory: ChargeCategoryItem[];
+      };
+    };
+    Name: string;
+  };
 }
 
 // Charge Name List Types (GRBFFGetChargeNameList)
@@ -778,7 +796,9 @@ export interface ChargeCategoryListResponse {
 export interface ChargeNameListPayload {
   CallingOrganizationCode?: string;
   ChargeCategory: string;
-  DocumentType?: string;
+  DocumentType: string;
+  loginid: string;
+  token: string;
 }
 
 /** Single charge name item in the list response */
@@ -790,7 +810,14 @@ export interface ChargeNameItem {
 
 /** Response (ChargeName array at top level) */
 export interface ChargeNameListResponse {
-  ChargeName: ChargeNameItem[];
+  API: {
+    Output: {
+      ChargeNameList: {
+        ChargeName: ChargeNameItem[];
+      };
+    };
+    Name: string;
+  };
 }
 
 // Change Order Types (GRBFFChangeOrder)

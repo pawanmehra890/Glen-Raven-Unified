@@ -6,10 +6,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import DataTableList from '@/components/dashboard/table/data-table-list';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { formatCurrency } from '@glen-raven/shared';
 
 interface ItemDetails {
   image?: string;
@@ -54,6 +55,15 @@ interface IAddChargesModalProps {
   chargeCategoryOptions?: SelectOption[];
   chargeNameOptions?: SelectOption[];
   contactTypeOptions?: SelectOption[];
+  onChargeCategoryChange?: (category: string) => void;
+  isChargeNameDisabled?: boolean;
+  isLoadingContactTypes?: boolean;
+  isLoadingChargeCategories?: boolean;
+  isLoadingChargeNames?: boolean;
+  onChargeAdded?: (charge: AddedCharge) => void;
+  onChargeRemoved?: (chargeId: string) => void;
+  initialContactInfo?: ContactInfo;
+  onContactInfoChange?: (contactInfo: ContactInfo) => void;
 }
 
 // Validation schema
@@ -69,27 +79,6 @@ const chargeSchema = z.object({
   internal: z.boolean(),
 });
 
-// Default options for selects
-const defaultChargeCategoryOptions: SelectOption[] = [
-  { value: 'shipping', label: 'Shipping' },
-  { value: 'handling', label: 'Handling' },
-  { value: 'insurance', label: 'Insurance' },
-  { value: 'tax', label: 'Tax' },
-];
-
-const defaultChargeNameOptions: SelectOption[] = [
-  { value: 'express', label: 'Express Delivery' },
-  { value: 'standard', label: 'Standard Delivery' },
-  { value: 'overnight', label: 'Overnight Delivery' },
-  { value: 'custom', label: 'Custom Charge' },
-];
-
-const defaultContactTypeOptions: SelectOption[] = [
-  { value: 'email', label: 'Email' },
-  { value: 'phone', label: 'Phone' },
-  { value: 'sms', label: 'SMS' },
-];
-
 const AddChargesModal: React.FC<IAddChargesModalProps> = ({
   open,
   onClose,
@@ -98,16 +87,28 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
   itemDetails,
   onApply,
   initialCharges = [],
-  chargeCategoryOptions = defaultChargeCategoryOptions,
-  chargeNameOptions = defaultChargeNameOptions,
-  contactTypeOptions = defaultContactTypeOptions,
+  chargeCategoryOptions = [],
+  chargeNameOptions = [],
+  contactTypeOptions = [],
+  onChargeCategoryChange,
+  isChargeNameDisabled = false,
+  isLoadingContactTypes = false,
+  isLoadingChargeCategories = false,
+  isLoadingChargeNames = false,
+  onChargeAdded,
+  onChargeRemoved,
+  initialContactInfo = { contactType: '', contactDetails: '' },
+  onContactInfoChange,
 }) => {
-  const [addedCharges, setAddedCharges] =
-    useState<AddedCharge[]>(initialCharges);
-  const [contactInfo, setContactInfo] = useState<ContactInfo>({
-    contactType: '',
-    contactDetails: '',
-  });
+  const [contactInfo, setContactInfo] =
+    useState<ContactInfo>(initialContactInfo);
+
+  // Sync local state with zustand when modal opens
+  useEffect(() => {
+    if (open) {
+      setContactInfo(initialContactInfo);
+    }
+  }, [open, initialContactInfo]);
 
   const {
     control,
@@ -128,13 +129,13 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
 
   const handleClose = () => {
     reset();
-    setAddedCharges([]);
-    setContactInfo({ contactType: '', contactDetails: '' });
+    setContactInfo(initialContactInfo);
     onClose();
   };
 
   const handleApply = async () => {
-    await onApply(addedCharges, contactInfo);
+    onContactInfoChange?.(contactInfo);
+    await onApply(initialCharges, contactInfo);
     handleClose();
   };
 
@@ -143,7 +144,7 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
       ...data,
       id: Date.now().toString(),
     };
-    setAddedCharges(prev => [...prev, newCharge]);
+    onChargeAdded?.(newCharge);
     reset({
       chargeCategory: '',
       chargeName: '',
@@ -154,10 +155,8 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
     });
   };
 
-  // console.log('Added Charges:', addedCharges);
-
   const handleRemoveCharge = (id: string) => {
-    setAddedCharges(prev => prev.filter(charge => charge.id !== id));
+    onChargeRemoved?.(id);
   };
 
   return (
@@ -215,9 +214,15 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
                 <Select
                   options={chargeCategoryOptions}
                   value={field.value}
-                  onChange={v => field.onChange(v)}
-                  placeholder={'Select option'}
+                  onChange={v => {
+                    field.onChange(v);
+                    onChargeCategoryChange?.(v);
+                  }}
+                  placeholder={
+                    isLoadingChargeCategories ? 'Loading...' : 'Select option'
+                  }
                   showSearch
+                  disabled={isLoadingChargeCategories}
                 />
               )}
             />
@@ -240,8 +245,15 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
                   options={chargeNameOptions}
                   value={field.value}
                   onChange={v => field.onChange(v)}
-                  placeholder={'Select option'}
+                  placeholder={
+                    isLoadingChargeNames
+                      ? 'Loading...'
+                      : isChargeNameDisabled
+                        ? 'Select category first'
+                        : 'Select option'
+                  }
                   showSearch
+                  disabled={isChargeNameDisabled || isLoadingChargeNames}
                 />
               )}
             />
@@ -354,8 +366,11 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
               onChange={v =>
                 setContactInfo(prev => ({ ...prev, contactType: v }))
               }
-              placeholder={'Select option'}
+              placeholder={
+                isLoadingContactTypes ? 'Loading...' : 'Select option'
+              }
               showSearch
+              disabled={isLoadingContactTypes}
             />
           </div>
           <div className="col-span-12 md:col-span-6 space-y-2">
@@ -379,7 +394,7 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
           {type === 'line-level' && (
             <DataTableList<AddedCharge>
               title="Added"
-              data={addedCharges}
+              data={initialCharges}
               columns={[
                 {
                   header: 'Charge Category',
@@ -409,7 +424,7 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
                   headerClassName: 'text-left',
                   cellClassName: 'text-left',
                   width: 'flex-1',
-                  render: charge => `$${charge.chargeAmount}`,
+                  render: charge => formatCurrency(Number(charge.chargeAmount)),
                 },
                 {
                   header: 'Instruction Notes',

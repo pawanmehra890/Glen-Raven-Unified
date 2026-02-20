@@ -5,7 +5,8 @@
  * VITE_API_BASE_URL for direct API calls (no proxy).
  */
 declare const process: { env?: Record<string, string | undefined> };
-const envBase = typeof process !== 'undefined' && process.env?.VITE_API_BASE_URL;
+const envBase =
+  typeof process !== 'undefined' && process.env?.VITE_API_BASE_URL;
 export const API_CONFIG = {
   BASE_URL: envBase || 'https://aekyam-gr-qa-api-gw.acuverinnovation.com/grdev',
   TIMEOUT: 30000,
@@ -76,12 +77,12 @@ export const API_ENDPOINTS = {
       '/BFF/GetOrderLineDetailsforReservedQuantity',
     FIND_INVENTORY_EX: '/BFF/FindInventoryEx',
     ADD_RESERVATIONS: '/BFF/ReserveAvailableInventoryEx',
-    GET_COMMON_CODE_LIST_LINE: '/BFF/orders/get-common-code-list',
+    GET_COMMON_CODE_LIST_LINE: '/BFF/GRBFFGetCommonCodeList',
     GET_COMMON_CODE_LIST_HEADER: '/BFF/orders/get-common-code-list-header',
-    GET_CHARGE_CATEGORY_LIST_LINE: '/BFF/orders/get-charge-category-list',
+    GET_CHARGE_CATEGORY_LIST_LINE: '/BFF/GRBFFGetChargeCategoryList',
     GET_CHARGE_CATEGORY_LIST_HEADER:
       '/BFF/orders/get-charge-category-list-header',
-    GET_CHARGE_NAME_LIST_LINE: '/BFF/orders/get-charge-name-list',
+    GET_CHARGE_NAME_LIST_LINE: '/BFF/GRBFFGetChargeNameList',
     GET_CHARGE_NAME_LIST_HEADER: '/BFF/orders/get-charge-name-list-header',
     CHANGE_ORDER_LINE: '/BFF/orders/change-order',
     CHANGE_ORDER_HEADER: '/BFF/orders/change-order-header',
@@ -94,14 +95,14 @@ export const API_ENDPOINTS = {
 
   // MOBILE AUTH END POINTS
 
-// MOBILE AUTH END POINTS
+  // MOBILE AUTH END POINTS
   MOBILE_AUTH: {
     MOB_LOGIN: '/mobile/LoginPage',
     MOB_LOGIN_WITH_GUEST_USER: '/mobile/LoginPage/guest',
     MOB_LOGOUT: '/mobile/LogoutPage',
     MOB_LOGOUT_WITH_GUEST_USER: '/mobile/LogoutPage/guest',
     FORGOT_PASSWORD_MOBILE: '/mobile/ForgetPassword',
-    RESET_PASSWORD: '/mobile/ResetPassword'
+    RESET_PASSWORD: '/mobile/ResetPassword',
   },
 
   DASHBOARD: {

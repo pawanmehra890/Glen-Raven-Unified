@@ -37,13 +37,19 @@ export const createDraftOrder = async (
     payload
   );
   const order =
-    data?.API?.Output?.Order ?? data?.Order ?? ({} as OrderTypes.CreateDraftOrderResponse['Order']);
+    data?.API?.Output?.Order ??
+    data?.Order ??
+    ({} as OrderTypes.CreateDraftOrderResponse['Order']);
   return { Order: order };
 };
 
 /** Raw API response: { API: { Output: { CustomerList } } } */
 interface GetCompleteCustomerListRawResponse {
-  API?: { Output?: { CustomerList?: OrderTypes.GetCompleteCustomerListResponse['CustomerList'] } };
+  API?: {
+    Output?: {
+      CustomerList?: OrderTypes.GetCompleteCustomerListResponse['CustomerList'];
+    };
+  };
   CustomerList?: OrderTypes.GetCompleteCustomerListResponse['CustomerList'];
 }
 
@@ -58,8 +64,8 @@ export const getCompleteCustomerList = async (
     API_ENDPOINTS.ORDERS.GET_COMPLETE_CUSTOMER_LIST,
     payload
   );
-  const customerList =
-    data?.API?.Output?.CustomerList ?? data?.CustomerList ?? {
+  const customerList = data?.API?.Output?.CustomerList ??
+    data?.CustomerList ?? {
       Customer: [],
       TotalNumberOfRecords: '0',
     };
@@ -74,10 +80,11 @@ export const getCompleteCustomerList = async (
 export const modifyFulfillmentOptions = async (
   payload: OrderTypes.ModifyFulfillmentOptionsPayload
 ): Promise<OrderTypes.ModifyFulfillmentOptionsResponse> => {
-  const { data } = await apiClient.post<OrderTypes.ModifyFulfillmentOptionsResponse>(
-    API_ENDPOINTS.ORDERS.MODIFY_FULFILLMENT_OPTIONS,
-    payload
-  );
+  const { data } =
+    await apiClient.post<OrderTypes.ModifyFulfillmentOptionsResponse>(
+      API_ENDPOINTS.ORDERS.MODIFY_FULFILLMENT_OPTIONS,
+      payload
+    );
   return {
     OrderHeaderKey: data?.OrderHeaderKey ?? payload.OrderHeaderKey,
     ...data,
@@ -410,10 +417,6 @@ export const getCommonCodeList = async (
   payload: OrderTypes.CommonCodeListPayload,
   level: OrderLevel = 'line'
 ): Promise<OrderTypes.CommonCodeListResponse> => {
-  if (USE_LINE_LEVEL_MOCK) {
-    await new Promise(resolve => setTimeout(resolve, 50));
-    return getMockCommonCodeListResponse();
-  }
   const endpoint =
     level === 'header'
       ? API_ENDPOINTS.ORDERS.GET_COMMON_CODE_LIST_HEADER
@@ -435,15 +438,11 @@ export const getChargeCategoryList = async (
   payload: OrderTypes.ChargeCategoryListPayload,
   level: OrderLevel = 'line'
 ): Promise<OrderTypes.ChargeCategoryListResponse> => {
-  if (USE_LINE_LEVEL_MOCK) {
-    await new Promise(resolve => setTimeout(resolve, 50));
-    const isDiscount = payload?.IsDiscount ?? 'N';
-    return getMockChargeCategoryListResponse(isDiscount);
-  }
   const endpoint =
     level === 'header'
       ? API_ENDPOINTS.ORDERS.GET_CHARGE_CATEGORY_LIST_HEADER
       : API_ENDPOINTS.ORDERS.GET_CHARGE_CATEGORY_LIST_LINE;
+
   const { data } = await apiClient.post<OrderTypes.ChargeCategoryListResponse>(
     endpoint,
     payload
@@ -461,11 +460,6 @@ export const getChargeNameList = async (
   payload: OrderTypes.ChargeNameListPayload,
   level: OrderLevel = 'line'
 ): Promise<OrderTypes.ChargeNameListResponse> => {
-  if (USE_LINE_LEVEL_MOCK) {
-    await new Promise(resolve => setTimeout(resolve, 50));
-    const chargeCategory = payload?.ChargeCategory;
-    return getMockChargeNameListResponse(chargeCategory);
-  }
   const endpoint =
     level === 'header'
       ? API_ENDPOINTS.ORDERS.GET_CHARGE_NAME_LIST_HEADER

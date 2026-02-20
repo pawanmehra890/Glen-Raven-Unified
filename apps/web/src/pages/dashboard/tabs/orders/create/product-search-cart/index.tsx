@@ -138,7 +138,9 @@ const ProductSearchCart = () => {
               value={searchQuery}
               onChange={setSearchQuery}
               minLength={MIN_SEARCH_CHARS}
-              meetsMinChars={(searchQuery?.trim()?.length ?? 0) >= MIN_SEARCH_CHARS}
+              meetsMinChars={
+                (searchQuery?.trim()?.length ?? 0) >= MIN_SEARCH_CHARS
+              }
               isLoading={isLoadingProducts}
               onSelect={item => {
                 console.log('Selected product', item);
@@ -153,9 +155,7 @@ const ProductSearchCart = () => {
               }}
               filterFn={() => true}
               placeholder={
-                isLoadingProducts
-                  ? 'Loading products...'
-                  : 'Search Product'
+                isLoadingProducts ? 'Loading products...' : 'Search Product'
               }
               title=""
               emptyMessage={

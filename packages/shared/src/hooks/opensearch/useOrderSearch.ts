@@ -31,7 +31,8 @@ export const orderSearchKeys = {
     offset: number,
     limit: number,
     returnFields?: readonly string[]
-  ) => [...orderSearchKeys.all, text, offset, limit, returnFields ?? []] as const,
+  ) =>
+    [...orderSearchKeys.all, text, offset, limit, returnFields ?? []] as const,
 };
 
 export function useOrderSearch({

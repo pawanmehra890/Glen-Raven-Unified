@@ -598,7 +598,6 @@ export default function ProductDetailsView(props: Props) {
           </View>
         </View>
 
-
         <Text style={styles.sectionTitle}>You may also be interested In</Text>
 
         <View style={styles.recommendedGrid}>

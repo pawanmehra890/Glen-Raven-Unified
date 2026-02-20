@@ -1,4 +1,3 @@
-
 import {
   Accordion,
   AccordionContent,
@@ -67,7 +66,8 @@ function formatLengthForDisplay(s: string): string {
 /** Sum allocateLength (numeric part) of selected rolls. */
 function totalAllocateQuantity(rolls: { allocateLength: string }[]): number {
   return rolls.reduce(
-    (sum, r) => sum + (parseFloat(parseAllocateLength(r.allocateLength).number) || 0),
+    (sum, r) =>
+      sum + (parseFloat(parseAllocateLength(r.allocateLength).number) || 0),
     0
   );
 }
@@ -299,7 +299,7 @@ const RollAllocationTable = ({
                       onClick={handleSave}
                       className="w-6 h-6 bg-green-800/10 rounded-sm flex items-center justify-center hover:bg-green-800/20 text-green-800 transition-colors"
                     >
-                      < CheckIcon className="size-3" />
+                      <CheckIcon className="size-3" />
                     </button>
                     <button
                       onClick={handleCancel}
@@ -329,7 +329,7 @@ const Allocation = () => {
     getLineAllocationIdsForOrder,
   } = useOrderDataStore();
   const tabData = getTabData(activeTabId ?? '');
-  const orderNo = (tabData?.OrderNo ?? currentOrderId) ?? '';
+  const orderNo = tabData?.OrderNo ?? currentOrderId ?? '';
   const orderHeaderKey = tabData?.OrderHeaderKey ?? '';
   const customerSelect = orderNo ? getCustomerSelect(orderNo) : undefined;
   const addressData = customerSelect?.address as
@@ -366,9 +366,12 @@ const Allocation = () => {
 
         const line = useOrderDataStore.getState().allocationLine;
         const orderKey =
-          useTabsStore.getState().getTabData(
-            useTabsStore.getState().activeTabId ?? ''
-          )?.OrderHeaderKey ?? useOrderDataStore.getState().currentOrderId ?? '';
+          useTabsStore
+            .getState()
+            .getTabData(useTabsStore.getState().activeTabId ?? '')
+            ?.OrderHeaderKey ??
+          useOrderDataStore.getState().currentOrderId ??
+          '';
         const existingAllocationIds =
           line && orderKey
             ? getLineAllocationIdsForOrder(orderKey, line.lineId)
@@ -383,7 +386,8 @@ const Allocation = () => {
             rolls: node.rolls.map(roll => {
               const matches =
                 idSet.has(String(roll.rollId).trim()) ||
-                (roll.tagNumber != null && idSet.has(String(roll.tagNumber).trim()));
+                (roll.tagNumber != null &&
+                  idSet.has(String(roll.tagNumber).trim()));
               if (matches) {
                 initialSelectedRolls.push({
                   ...roll,
@@ -426,10 +430,15 @@ const Allocation = () => {
     useAddReservations({
       onSuccess: () => {
         const tabsState = useTabsStore.getState();
-        const orderKey = tabsState.getTabData(tabsState.activeTabId ?? '')?.OrderNo ?? useOrderDataStore.getState().currentOrderId ?? '';
+        const orderKey =
+          tabsState.getTabData(tabsState.activeTabId ?? '')?.OrderNo ??
+          useOrderDataStore.getState().currentOrderId ??
+          '';
         const line = useOrderDataStore.getState().allocationLine;
         if (line && orderKey) {
-          const allocationIds = selectedRollsRef.current.map(r => r.rollId ?? r.tagNumber ?? '').filter(Boolean);
+          const allocationIds = selectedRollsRef.current
+            .map(r => r.rollId ?? r.tagNumber ?? '')
+            .filter(Boolean);
           markLineAllocatedForOrder(orderKey, line.lineId, allocationIds);
           clearAllocationState(line.lineId);
         }
@@ -584,7 +593,8 @@ const Allocation = () => {
         .find(n => n.name === nodeName)
         ?.rolls.find(r => r.rollId === rollId);
       if (roll) {
-        const orderedQtyNum = parseFloat(allocationLine?.orderedQty ?? '0') || 0;
+        const orderedQtyNum =
+          parseFloat(allocationLine?.orderedQty ?? '0') || 0;
         const currentTotal = totalAllocateQuantity(selectedRolls);
         const rollQty =
           parseFloat(parseAllocateLength(roll.allocateLength).number) || 0;
@@ -665,10 +675,8 @@ const Allocation = () => {
     );
   }
 
-  const activeNodeName =
-    nodes.find(n => n.id === activeAccordion)?.name ?? '';
-  const orderedQtyNum =
-    parseFloat(allocationLine?.orderedQty ?? '0') || 0;
+  const activeNodeName = nodes.find(n => n.id === activeAccordion)?.name ?? '';
+  const orderedQtyNum = parseFloat(allocationLine?.orderedQty ?? '0') || 0;
   const totalSelectedQty = totalAllocateQuantity(selectedRolls);
   const totalWithinOrdered =
     overrideOrderedQuantity || totalSelectedQty <= orderedQtyNum;
@@ -721,67 +729,68 @@ const Allocation = () => {
           }
         >
           <div className="bg-background p-6 rounded-lg shadow-sm space-y-4">
-          <div className="space-y-1">
-            <p className="text-neutral-800 text-md font-semibold">
-              Node &amp; Roll Selection
-            </p>
-            <p className="text-gray-500 text-sm font-normal">
-              Select exact node and roll(s) manually.
-            </p>
-          </div>
-
-          {loadingInventory ? (
-            <div className="py-8 text-center text-gray-500 text-sm">
-              Loading inventory…
+            <div className="space-y-1">
+              <p className="text-neutral-800 text-md font-semibold">
+                Node &amp; Roll Selection
+              </p>
+              <p className="text-gray-500 text-sm font-normal">
+                Select exact node and roll(s) manually.
+              </p>
             </div>
-          ) : (
-            <Accordion
-              type="single"
-              collapsible
-              value={activeAccordion}
-              onValueChange={setActiveAccordion}
-              className="space-y-4"
-            >
-              {nodes.map(node => (
-                <AccordionItem
-                  key={node.id}
-                  value={node.id}
-                  className="border border-zinc-100 rounded-lg"
-                >
-                  <AccordionTrigger className="bg-zinc-100 px-4 rounded-lg hover:no-underline">
-                    <div className="flex-1 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        {activeAccordion === node.id ? (
-                          <div className="w-5 h-5 bg-blue-900 border border-blue-900 rounded-full flex items-center justify-center">
-                            <div className="w-2 h-2 bg-white rounded-full" />
-                          </div>
-                        ) : (
-                          <div className="w-5 h-5 bg-white border border-zinc-100 rounded-full flex items-center justify-center" />
-                        )}
-                        <span>{node.name}</span>
-                        <span className="bg-green-100 text-green-700 text-xs font-semibold px-2 py-1 rounded">
-                          Allocated
-                        </span>
+
+            {loadingInventory ? (
+              <div className="py-8 text-center text-gray-500 text-sm">
+                Loading inventory…
+              </div>
+            ) : (
+              <Accordion
+                type="single"
+                collapsible
+                value={activeAccordion}
+                onValueChange={setActiveAccordion}
+                className="space-y-4"
+              >
+                {nodes.map(node => (
+                  <AccordionItem
+                    key={node.id}
+                    value={node.id}
+                    className="border border-zinc-100 rounded-lg"
+                  >
+                    <AccordionTrigger className="bg-zinc-100 px-4 rounded-lg hover:no-underline">
+                      <div className="flex-1 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          {activeAccordion === node.id ? (
+                            <div className="w-5 h-5 bg-blue-900 border border-blue-900 rounded-full flex items-center justify-center">
+                              <div className="w-2 h-2 bg-white rounded-full" />
+                            </div>
+                          ) : (
+                            <div className="w-5 h-5 bg-white border border-zinc-100 rounded-full flex items-center justify-center" />
+                          )}
+                          <span>{node.name}</span>
+                          <span className="bg-green-100 text-green-700 text-xs font-semibold px-2 py-1 rounded">
+                            Allocated
+                          </span>
+                        </div>
+                        <p className="text-gray-700 text-sm font-semibold pr-4">
+                          {allocationLine.orderedQty}{' '}
+                          {normalizeUnit(allocationLine.unitOfMeasure)}
+                        </p>
                       </div>
-                      <p className="text-gray-700 text-sm font-semibold pr-4">
-                        {allocationLine.orderedQty} {normalizeUnit(allocationLine.unitOfMeasure)}
-                      </p>
-                    </div>
-                  </AccordionTrigger>
-                  <AccordionContent className="p-4">
-                    <RollAllocationTable
-                      data={node.rolls}
-                      nodeName={node.name}
-                      onAllocateChange={handleAllocateChange}
-                      onAllocateLengthChange={handleAllocateLengthChange}
-                    />
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          )}
-        </div>
-      </RightSideBarWithBottomBarLayout>
+                    </AccordionTrigger>
+                    <AccordionContent className="p-4">
+                      <RollAllocationTable
+                        data={node.rolls}
+                        nodeName={node.name}
+                        onAllocateChange={handleAllocateChange}
+                        onAllocateLengthChange={handleAllocateLengthChange}
+                      />
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            )}
+          </div>
+        </RightSideBarWithBottomBarLayout>
         {confirming && (
           <div
             className="absolute inset-0 z-10 flex items-center justify-center bg-background/80"
@@ -810,10 +819,7 @@ const RightSideBarContent = ({
   unit = 'YD',
 }: RightSideBarContentProps) => {
   const orderedQtyNum = parseFloat(quantityRequired) || 0;
-  const quantityRemaining = Math.max(
-    0,
-    orderedQtyNum - totalSelectedQuantity
-  );
+  const quantityRemaining = Math.max(0, orderedQtyNum - totalSelectedQuantity);
   const exceedsOrdered =
     !overrideOrderedQuantity && totalSelectedQuantity > orderedQtyNum;
 
@@ -844,7 +850,7 @@ const RightSideBarContent = ({
       <div className="px-4 py-2 bg-gray-50 rounded border border-gray-300 flex justify-between items-center">
         <div className="flex flex-col gap-1.5">
           <div className="text-gray-700 text-[10px] font-semibold">
-             Quantity Required
+            Quantity Required
           </div>
           <div className="text-green-700 text-xs font-bold">
             {quantityRequired}

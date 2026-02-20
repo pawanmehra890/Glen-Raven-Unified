@@ -39,7 +39,7 @@ const OrderDetailsCard = ({
   return (
     <div className="rounded-xl border border-[#E5E7EB] bg-white px-4 py-3  gap-3">
       <div className="flex items-center gap-2">
-        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#532EF61A] text-tertiary flex-shrink-0">
+        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#532EF61A] text-tertiary shrink-0">
           <ListViewIcon className="w-4 h-4" color="#532EF6" />
         </div>
         <div className="flex-1 min-w-0">
@@ -48,7 +48,7 @@ const OrderDetailsCard = ({
           </p>
         </div>
       </div>
-      <div className="space-y-[11px] text-xs mt-[12px]">
+      <div className="space-y-2.75 text-xs mt-3">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[#71717A]">Payment</span>
           <span className="text-[#111827] font-medium">{payment}</span>
@@ -72,7 +72,7 @@ const CreateOrderTaskRow = ({ task }: { task: CreateOrderTaskItem }) => {
     <div className="flex items-center justify-between gap-3 rounded-lg border border-[#E4E4E7] bg-white px-3 py-2.5">
       <div className="flex items-center gap-3 min-w-0">
         {task.icon && (
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EEF2FF] text-tertiary flex-shrink-0">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EEF2FF] text-tertiary shrink-0">
             {task.icon}
           </div>
         )}

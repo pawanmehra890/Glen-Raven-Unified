@@ -1,9 +1,7 @@
 import React from 'react';
 
 // Lazy load all tab components
-const AllOrders = React.lazy(
-  () => import('@/pages/dashboard/tabs/orders/all')
-);
+const AllOrders = React.lazy(() => import('@/pages/dashboard/tabs/orders/all'));
 const OrderTracking = React.lazy(
   () => import('@/pages/dashboard/tabs/orders/order-tracking')
 );

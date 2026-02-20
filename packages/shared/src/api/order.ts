@@ -506,10 +506,6 @@ export const changeOrder = async (
 export const getSpecialServicesList = async (
   payload: OrderTypes.SpecialServicesListPayload
 ): Promise<OrderTypes.SpecialServicesListResponse> => {
-  if (USE_LINE_LEVEL_MOCK) {
-    await new Promise(resolve => setTimeout(resolve, 50));
-    return getMockSpecialServicesListResponse();
-  }
   const { data } = await apiClient.post<OrderTypes.SpecialServicesListResponse>(
     API_ENDPOINTS.ORDERS.GET_SPECIAL_SERVICES_LIST,
     payload

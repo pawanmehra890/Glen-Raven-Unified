@@ -76,7 +76,9 @@ const SearchCommand = <T extends SearchItem>({
   const [internalSearch, setInternalSearch] = useState('');
   const isControlled = controlledValue !== undefined;
   const search = isControlled ? controlledValue : internalSearch;
-  const setSearch = isControlled ? (controlledOnChange ?? (() => {})) : setInternalSearch;
+  const setSearch = isControlled
+    ? (controlledOnChange ?? (() => {}))
+    : setInternalSearch;
 
   const [filtered, setFiltered] = useState<T[]>([]);
   const [width, setWidth] = useState(0);

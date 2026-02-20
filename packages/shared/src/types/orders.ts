@@ -910,6 +910,8 @@ export interface ChangeOrderResponse {
 /** Request body (flat JSON) */
 export interface SpecialServicesListPayload {
   IgnoreOrdering?: string;
+  loginid: string;
+  token: string;
 }
 
 /** Single special service item in the list response */
@@ -928,7 +930,14 @@ export interface SpecialServicesItem {
 
 /** Response (SpecialServices array at top level) */
 export interface SpecialServicesListResponse {
-  SpecialServices: SpecialServicesItem[];
+  API: {
+    Name: string;
+    Output: {
+      SpecialServicesList: {
+        SpecialServices: SpecialServicesItem[];
+      };
+    };
+  };
 }
 
 // Carrier Service List Types (GRBFFGetCarrierServiceList)

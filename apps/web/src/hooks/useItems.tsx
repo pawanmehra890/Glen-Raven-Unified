@@ -25,7 +25,11 @@ import {
   DollarIcon,
 } from '@/assets/icons';
 import { DoubleTickIcon } from '@/assets/icons/DoubleTick';
-import { getBffAuthPayload, useAuthStore, useCreateDraftOrder } from '@glen-raven/shared';
+import {
+  getBffAuthPayload,
+  useAuthStore,
+  useCreateDraftOrder,
+} from '@glen-raven/shared';
 import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 import { getTabContent } from '@/utils/tabContentMap';
 
@@ -33,9 +37,7 @@ import { getTabContent } from '@/utils/tabContentMap';
 const CreateBusiness = lazy(
   () => import('@/pages/dashboard/tabs/business/create')
 );
-const AllOrders = lazy(
-  () => import('@/pages/dashboard/tabs/orders/all')
-);
+const AllOrders = lazy(() => import('@/pages/dashboard/tabs/orders/all'));
 const AllBusiness = lazy(
   () => import('@/pages/dashboard/tabs/business/all-list')
 );
@@ -54,7 +56,7 @@ const SearchProduct = lazy(
  */
 function buildCreateDraftOrderPayload() {
   const { loginId, userToken } = useAuthStore.getState();
- 
+
   return {
     DisplayLocalizedFieldInLocale: 'en_US_EST',
     DocumentType: '0001',
@@ -74,8 +76,12 @@ export const useCreateOrderItem = (asChild = false): INavigationItem => {
     useCreateDraftOrder();
   const addOrder = useOrderDataStore(s => s.addOrder);
   const setCurrentOrderId = useOrderDataStore(s => s.setCurrentOrderId);
-  const setCustomerSelectForOrder = useOrderDataStore(s => s.setCustomerSelectForOrder);
-  const setDraftOrderResponseForOrder = useOrderDataStore(s => s.setDraftOrderResponseForOrder);
+  const setCustomerSelectForOrder = useOrderDataStore(
+    s => s.setCustomerSelectForOrder
+  );
+  const setDraftOrderResponseForOrder = useOrderDataStore(
+    s => s.setDraftOrderResponseForOrder
+  );
 
   return {
     id: 'create-order',
@@ -94,7 +100,10 @@ export const useCreateOrderItem = (asChild = false): INavigationItem => {
 
         addOrder(orderNo);
         setCustomerSelectForOrder(orderNo, {}); // customer data only; order metadata in draftOrderApiResponse
-        setDraftOrderResponseForOrder(orderNo, order as Record<string, unknown>);
+        setDraftOrderResponseForOrder(
+          orderNo,
+          order as Record<string, unknown>
+        );
         setCurrentOrderId(orderNo);
 
         addTab({
@@ -128,7 +137,10 @@ export const useCreateOrderItem = (asChild = false): INavigationItem => {
           };
           addOrder(orderNo);
           setCustomerSelectForOrder(orderNo, {});
-          setDraftOrderResponseForOrder(orderNo, fallbackOrder as Record<string, unknown>);
+          setDraftOrderResponseForOrder(
+            orderNo,
+            fallbackOrder as Record<string, unknown>
+          );
           setCurrentOrderId(orderNo);
           addTab({
             id: tabId,

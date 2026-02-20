@@ -107,8 +107,12 @@ const CartInProducts = () => {
     headerTasksDone.includes(id)
   );
 
-  const customerSelect = currentOrderId ? getCustomerSelect(currentOrderId) : undefined;
-  const customerData = customerSelect?.customer as { customerId?: string } | undefined;
+  const customerSelect = currentOrderId
+    ? getCustomerSelect(currentOrderId)
+    : undefined;
+  const customerData = customerSelect?.customer as
+    | { customerId?: string }
+    | undefined;
 
   const [productList, setProductList] = useState<ProductSearchItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -317,7 +321,9 @@ const CartInProducts = () => {
                     value={searchQuery}
                     onChange={setSearchQuery}
                     minLength={MIN_SEARCH_CHARS}
-                    meetsMinChars={(searchQuery?.trim()?.length ?? 0) >= MIN_SEARCH_CHARS}
+                    meetsMinChars={
+                      (searchQuery?.trim()?.length ?? 0) >= MIN_SEARCH_CHARS
+                    }
                     isLoading={isLoadingProducts}
                     onSelect={item => {
                       console.log('Selected product', item);
@@ -330,7 +336,9 @@ const CartInProducts = () => {
                     }}
                     filterFn={() => true}
                     placeholder={
-                      isLoadingProducts ? 'Loading products...' : 'Search Product'
+                      isLoadingProducts
+                        ? 'Loading products...'
+                        : 'Search Product'
                     }
                     title=""
                     emptyMessage={

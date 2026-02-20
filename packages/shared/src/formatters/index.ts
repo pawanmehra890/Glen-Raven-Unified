@@ -66,24 +66,30 @@ function epochToMs(date: Date | string | number): number {
  * Formats a date to US standard month(short) date, year.
  * @param date - Date object, timestamp (ms or microseconds), or string
  * @param options.includeTime - If true, adds time HH:mm a
+ * @param options.format - Custom date-fns format string (e.g. 'EEE, d MMM h:mm a')
  */
 export const formatDate = (
   date: Date | string | number | null | undefined,
-  options?: { includeTime?: boolean; fallback?: string }
+  options?: { includeTime?: boolean; fallback?: string; format?: string }
 ): string => {
-  const ms =
-    typeof date === 'object' && date instanceof Date
-      ? date.getTime()
-      : epochToMs(date);
-  const d = new Date(ms);
-  if (!isValid(d)) return '';
+  if (!date) return options?.fallback ?? '';
 
-  const formatString = options?.includeTime
-    ? 'MMM dd, yyyy hh:mm a'
-    : 'MMM dd, yyyy';
+  let d: Date;
+
+  if (date instanceof Date) {
+    d = date;
+  } else {
+    d = new Date(date); // 👈 this handles ISO string directly
+  }
+
+  if (isNaN(d.getTime())) return options?.fallback ?? '';
+
+  const formatString =
+    options?.format ??
+    (options?.includeTime ? 'MMM dd, yyyy hh:mm a' : 'MMM dd, yyyy');
+
   return format(d, formatString);
 };
-
 /**
  * Formats US address components into a single line.
  */

@@ -156,6 +156,36 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
           batchNo,
         });
 
+        const addToCartAndNavigate = (qty: string, tn: string | undefined, sn: string | undefined, bn: string | undefined) => {
+          if (orderNo) {
+            addCartItemToOrder(orderNo, {
+              lineId: Date.now().toString(),
+              itemId: productId,
+              itemName: productName,
+              sku: detail.sku || productId,
+              description: detail.description,
+              quantity: qty,
+              unitOfMeasure: unitLabel,
+              listPrice: currentPriceRange.from,
+              currentPrice: currentPriceRange.to,
+              lineTotal: (parseFloat(currentPriceRange.to) * parseFloat(qty)).toFixed(2),
+              deliveryMethod: 'SHP',
+              shipNode: sn || 'TE',
+              tagNumber: tn || '',
+              batchNo: bn || '',
+              reservationId: `${orderHeaderKey}_${Date.now()}`,
+              imageUrl: detail.mainImage,
+              color: colour,
+              size: size,
+            });
+          }
+          const tabId = activeTabId;
+          const content = getTabContent('cart-in-products');
+          if (tabId && content) {
+            updateTabContent(tabId, content);
+          }
+        };
+
         if (tagNumber && shipNode) {
           reserveInventory({
             AggregateSupplyOfNonRequestedTag: 'N',
@@ -193,6 +223,10 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
               ],
             },
           });
+        } else {
+          // Item unavailable (no tagNumber/shipNode) – add to cart and navigate anyway
+          setQuantityError(null);
+          addToCartAndNavigate(userQuantity, tagNumber, shipNode, batchNo);
         }
       },
       onError: (error: Error) => {

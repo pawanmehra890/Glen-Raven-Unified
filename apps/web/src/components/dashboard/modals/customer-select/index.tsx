@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import Modal from '@/components/dashboard/Modal';
 import Select from '@/components/input/select';
 import type { SelectOption } from '@/components/input/select';
@@ -8,7 +8,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
-import { useTabsStore, useBreadcrumbStore } from '@glen-raven/shared';
+import { useTabsStore, useBreadcrumbStore, useAuthStore } from '@glen-raven/shared';
 import { buildFlow } from '@glen-raven/shared/utils';
 import { getBffAuthPayload } from '@glen-raven/shared';
 import {
@@ -47,7 +47,7 @@ const CustomerSelectModal = ({
   title = 'Select Contact',
   onAttach,
 }: Props) => {
-  const { activeTabId, updateTabContent, updateTabData, addTab } =
+  const { activeTabId, updateTabContent, updateTabData, addTab, getTabData } =
     useTabsStore();
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
   const {
@@ -109,18 +109,162 @@ const CustomerSelectModal = ({
       },
     });
 
+  // Store attach context for proceed-on-failure (open next tab even when API fails)
+  type AttachContext = {
+    customer: any;
+    contact: any;
+    orderNo: string;
+    orderHeaderKey: string;
+    orderDateStr: string;
+  };
+  const attachContextRef = useRef<AttachContext | null>(null);
+  const proceedToNextTabRef = useRef<((ctx: AttachContext) => void) | null>(null);
+
+  const proceedToNextTab = useCallback(
+    (ctx: AttachContext) => {
+      if (!selectedCustomer || !selectedContact) return;
+      const { customer, contact, orderNo, orderHeaderKey, orderDateStr } = ctx;
+      const billToAddress = contact.DefaultBillToAddress || customer.DefaultBillToAddress;
+      const shipToAddress = contact.DefaultShipToAddress || customer.DefaultShipToAddress;
+      const soldToAddress = contact.DefaultSoldToAddress || customer.DefaultSoldToAddress;
+
+      const customerPayload = {
+        customerName:
+          `${contact.FirstName || ''} ${contact.LastName || ''}`.trim() || customer.OrganizationName,
+        customerEmail: contact.EmailID || '',
+        customerPhone: contact.DayPhone || '',
+        customerId: customer.CustomerID,
+        organizationCode: customer.OrganizationCode,
+        organizationName: customer.OrganizationName,
+        customerTags: [
+          { label: 'Trivantage +', variant: 'trivant' as const },
+          { label: 'Active', variant: 'active' as const },
+        ],
+        contactDetails: [
+          { label: 'Email ID', value: contact.EmailID || 'N/A' },
+          { label: 'Contact No', value: contact.DayPhone || 'N/A' },
+          {
+            label: 'Billing Address',
+            value: billToAddress
+              ? `${billToAddress.AddressLine1}, ${billToAddress.City}, ${billToAddress.State} ${billToAddress.ZipCode}`
+              : 'N/A',
+          },
+          { label: 'Customer Since', value: '10-10-2022' },
+        ],
+        customerNotes: [
+          {
+            label: 'Customer prefers email communication for all order updates.',
+            value: new Date().toLocaleDateString('en-US'),
+          },
+          { label: '+ Add More', value: '', onClick: () => console.log('Add note') },
+        ],
+      };
+
+      const addressPayload =
+        billToAddress && shipToAddress && soldToAddress
+          ? {
+              billToAddress: {
+                addressLine1: billToAddress.AddressLine1,
+                addressLine2: billToAddress.AddressLine2,
+                city: billToAddress.City,
+                state: billToAddress.State,
+                zipCode: billToAddress.ZipCode,
+                country: billToAddress.Country,
+                personInfoKey: billToAddress.PersonInfoKey,
+              },
+              shipToAddress: {
+                addressLine1: shipToAddress.AddressLine1,
+                addressLine2: shipToAddress.AddressLine2,
+                city: shipToAddress.City,
+                state: shipToAddress.State,
+                zipCode: shipToAddress.ZipCode,
+                country: shipToAddress.Country,
+                personInfoKey: shipToAddress.PersonInfoKey,
+              },
+              soldToAddress: {
+                addressLine1: soldToAddress.AddressLine1,
+                addressLine2: soldToAddress.AddressLine2,
+                city: soldToAddress.City,
+                state: soldToAddress.State,
+                zipCode: soldToAddress.ZipCode,
+                country: soldToAddress.Country,
+                personInfoKey: soldToAddress.PersonInfoKey,
+              },
+            }
+          : null;
+
+      addOrder(orderNo);
+      setCurrentOrderId(orderNo);
+      setCustomerSelectForOrder(orderNo, {
+        customer: customerPayload,
+        address: addressPayload,
+        orderNo,
+        orderHeaderKey,
+        orderDate: orderDateStr,
+        selectedCustomer: { id: selectedCustomer.id, name: selectedCustomer.name },
+        selectedContact: { id: selectedContact.id, name: selectedContact.name },
+      });
+
+      const tabTitle = `Draft Order #${orderNo}`;
+      const content = getTabContent('product-search-cart');
+      const tabId = activeTabId || `draft-order-${orderNo}`;
+      const finalTabId = tabId;
+
+      updateTabData(finalTabId, {
+        OrderHeaderKey: orderHeaderKey,
+        OrderNo: orderNo,
+        OrderDate: orderDateStr,
+        DocumentType: '0001',
+        EnterpriseCode: 'TV',
+      });
+
+      const breadcrumb = buildFlow('order-from-customer', {
+        companyName: selectedCustomer.name,
+        contactName: selectedContact.name,
+        tabId: finalTabId,
+      });
+
+      if (content) {
+        setBreadcrumb(breadcrumb);
+        if (activeTabId) {
+          updateTabContent(activeTabId, content, tabTitle, breadcrumb);
+        } else {
+          addTab({ id: tabId, title: tabTitle, content, breadcrumb });
+        }
+      }
+      onAttach?.(selectedContact.id);
+      onClose();
+    },
+    [
+      selectedCustomer,
+      selectedContact,
+      activeTabId,
+      addOrder,
+      setCurrentOrderId,
+      setCustomerSelectForOrder,
+      updateTabData,
+      setBreadcrumb,
+      updateTabContent,
+      addTab,
+      getTabContent,
+      onAttach,
+      onClose,
+    ]
+  );
+
+  proceedToNextTabRef.current = proceedToNextTab;
+
   // GRBFFModifyFulfillmentOptions – Attach customer to draft. Integrated, needs E2E testing.
-  const { mutate: modifyFulfillmentOptions, isSubmitting: isModifying } =
+  const { mutateAsync: modifyFulfillmentOptionsAsync, isSubmitting: isModifying } =
     useModifyFulfillmentOptions({
       onSuccess: response => {
         if (!selectedCustomer || !selectedContact) return;
 
-        // If API returned 200 with errors in body, treat as failure – do not navigate
+        // If API returned 200 with errors in body, show toast but still proceed
         const errors = (response as { errors?: Array<{ ErrorDescription?: string }> })?.errors;
         if (Array.isArray(errors) && errors.length > 0) {
           const msg = errors[0]?.ErrorDescription ?? 'Failed to attach customer';
           toast.error(msg);
-          return;
         }
 
         const orderKey = (response as { OrderNo?: string }).OrderNo ?? currentOrderId ?? '';
@@ -156,15 +300,6 @@ const CustomerSelectModal = ({
         }
         if (!customer || !contact) return;
 
-        // Get addresses (contact or customer level)
-        const billToAddress =
-          contact.DefaultBillToAddress || customer.DefaultBillToAddress;
-        const shipToAddress =
-          contact.DefaultShipToAddress || customer.DefaultShipToAddress;
-        const soldToAddress =
-          contact.DefaultSoldToAddress || customer.DefaultSoldToAddress;
-
-        // Use OrderHeaderKey/OrderNo from API response or from draft (store)
         const orderHeaderKey =
           (response as { OrderHeaderKey?: string }).OrderHeaderKey ??
           (currentOrderId ? getDraftOrderResponseForOrder(currentOrderId)?.OrderHeaderKey as string : undefined) ??
@@ -173,133 +308,19 @@ const CustomerSelectModal = ({
           (response as { OrderNo?: string }).OrderNo ??
           currentOrderId ??
           '';
-        const orderDate = new Date();
+        const tabData = activeTabId ? getTabData(activeTabId) : undefined;
+        const orderDateStr =
+          (draft?.OrderDate as string) ??
+          (tabData?.OrderDate as string) ??
+          new Date().toISOString();
 
-        const customerPayload = {
-          customerName:
-            `${contact.FirstName || ''} ${contact.LastName || ''}`.trim() ||
-            customer.OrganizationName,
-          customerEmail: contact.EmailID || '',
-          customerPhone: contact.DayPhone || '',
-          customerId: customer.CustomerID,
-          organizationCode: customer.OrganizationCode,
-          organizationName: customer.OrganizationName,
-          customerTags: [
-            { label: 'Trivantage +', variant: 'trivant' as const },
-            { label: 'Active', variant: 'active' as const },
-          ],
-          contactDetails: [
-            { label: 'Email ID', value: contact.EmailID || 'N/A' },
-            { label: 'Contact No', value: contact.DayPhone || 'N/A' },
-            {
-              label: 'Billing Address',
-              value: billToAddress
-                ? `${billToAddress.AddressLine1}, ${billToAddress.City}, ${billToAddress.State} ${billToAddress.ZipCode}`
-                : 'N/A',
-            },
-            { label: 'Customer Since', value: '10-10-2022' },
-          ],
-          customerNotes: [
-            {
-              label:
-                'Customer prefers email communication for all order updates.',
-              value: new Date().toLocaleDateString('en-US'),
-            },
-            {
-              label: '+ Add More',
-              value: '',
-              onClick: () => console.log('Add note'),
-            },
-          ],
-        };
-
-        const addressPayload =
-          billToAddress && shipToAddress && soldToAddress
-            ? {
-                billToAddress: {
-                  addressLine1: billToAddress.AddressLine1,
-                  addressLine2: billToAddress.AddressLine2,
-                  city: billToAddress.City,
-                  state: billToAddress.State,
-                  zipCode: billToAddress.ZipCode,
-                  country: billToAddress.Country,
-                  personInfoKey: billToAddress.PersonInfoKey,
-                },
-                shipToAddress: {
-                  addressLine1: shipToAddress.AddressLine1,
-                  addressLine2: shipToAddress.AddressLine2,
-                  city: shipToAddress.City,
-                  state: shipToAddress.State,
-                  zipCode: shipToAddress.ZipCode,
-                  country: shipToAddress.Country,
-                  personInfoKey: shipToAddress.PersonInfoKey,
-                },
-                soldToAddress: {
-                  addressLine1: soldToAddress.AddressLine1,
-                  addressLine2: soldToAddress.AddressLine2,
-                  city: soldToAddress.City,
-                  state: soldToAddress.State,
-                  zipCode: soldToAddress.ZipCode,
-                  country: soldToAddress.Country,
-                  personInfoKey: soldToAddress.PersonInfoKey,
-                },
-              }
-            : null;
-
-        // New order store only: use OrderNo as store key
-        addOrder(orderNo);
-        setCurrentOrderId(orderNo);
-        setCustomerSelectForOrder(orderNo, {
-          customer: customerPayload,
-          address: addressPayload,
+        proceedToNextTabRef.current?.({
+          customer,
+          contact,
           orderNo,
           orderHeaderKey,
-          orderDate: orderDate.toISOString(),
-          selectedCustomer: {
-            id: selectedCustomer.id,
-            name: selectedCustomer.name,
-          },
-          selectedContact: {
-            id: selectedContact.id,
-            name: selectedContact.name,
-          },
+          orderDateStr,
         });
-
-        const tabTitle = `Draft Order #${orderNo}`;
-        const content = getTabContent('product-search-cart');
-        const tabId = activeTabId || `draft-order-${orderNo}`;
-        const finalTabId = tabId;
-
-        // Store order key on tab so layout can restore this draft when switching tabs (cart per draft)
-        updateTabData(finalTabId, {
-          OrderHeaderKey: orderHeaderKey,
-          OrderNo: orderNo,
-          OrderDate: orderDate.toISOString(),
-          DocumentType: '0001',
-          EnterpriseCode: 'TV',
-        });
-
-        const breadcrumb = buildFlow('order-from-customer', {
-          companyName: selectedCustomer.name,
-          contactName: selectedContact.name,
-          tabId: finalTabId,
-        });
-
-        if (content) {
-          setBreadcrumb(breadcrumb);
-          if (activeTabId) {
-            updateTabContent(activeTabId, content, tabTitle, breadcrumb);
-          } else {
-            addTab({
-              id: tabId,
-              title: tabTitle,
-              content,
-              breadcrumb,
-            });
-          }
-        }
-        onAttach?.(selectedContact.id);
-        onClose();
       },
       onError: (error: Error) => {
         console.error('Error modifying fulfillment options:', error);
@@ -307,6 +328,11 @@ const CustomerSelectModal = ({
           (error as { response?: { data?: { errors?: Array<{ ErrorDescription?: string }> } } })
             ?.response?.data?.errors?.[0]?.ErrorDescription ?? error.message;
         toast.error(msg || 'Failed to attach customer');
+        // Proceed to next tab even on API failure
+        const ctx = attachContextRef.current;
+        if (ctx && selectedCustomer && selectedContact) {
+          proceedToNextTabRef.current?.(ctx);
+        }
       },
     });
 
@@ -394,10 +420,10 @@ const CustomerSelectModal = ({
       return;
     }
 
-    const { loginid, token } = getBffAuthPayload();
+    const { loginId, userToken } = useAuthStore.getState();
     const payload = {
-      loginid,
-      token,
+      loginid: loginId ?? '',
+      token: userToken ?? '',
       DocumentType: (draft?.DocumentType as string) ?? '0001',
       EnterpriseCode: (draft?.EnterpriseCode as string) ?? 'TV',
       BillToID:
@@ -507,9 +533,26 @@ const CustomerSelectModal = ({
     console.log('📦 STEP 3: Attaching Customer to Draft Order');
     console.log('📤 ModifyFulfillmentOptions Payload:', payload);
 
+    const tabData = activeTabId ? getTabData(activeTabId) : undefined;
+    const orderDateStr =
+      (draft?.OrderDate as string) ??
+      (tabData?.OrderDate as string) ??
+      new Date().toISOString();
+
+    // Store context so we can proceed to next tab even when API fails
+    attachContextRef.current = {
+      customer,
+      contact,
+      orderNo,
+      orderHeaderKey,
+      orderDateStr,
+    };
+
     // Call the modify fulfillment options API (STEP 3: Attach Customer)
-    // Tab content will be updated in the onSuccess callback
-    modifyFulfillmentOptions(payload);
+    // Tab content will be updated in onSuccess, or onError (proceed on failure)
+    modifyFulfillmentOptionsAsync(payload).catch(() => {
+      // Error handled in onError; proceed logic runs there via attachContextRef
+    });
   };
 
   // Update contacts when customer is selected
@@ -555,14 +598,15 @@ const CustomerSelectModal = ({
 
   /** Helper: build payload for customer search API – applies search input to Value field */
   const buildCustomerSearchPayload = (searchValue: string) => {
-    const { loginid, token } = getBffAuthPayload();
+    const { loginId, userToken } = useAuthStore.getState();
+   
     const value = searchValue?.trim() || '*';
     return {
       CallingOrganizationCode: 'TV',
       MaximumRecords: '10',
       QueryTimeout: '60',
-      loginid,
-      token,
+      loginid: loginId ?? '',
+      token: userToken ?? '',
       BuyerOrganization: {
         ComplexQuery: {
           Operator: 'OR',

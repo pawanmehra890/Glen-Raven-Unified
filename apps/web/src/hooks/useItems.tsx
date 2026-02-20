@@ -25,7 +25,7 @@ import {
   DollarIcon,
 } from '@/assets/icons';
 import { DoubleTickIcon } from '@/assets/icons/DoubleTick';
-import { getBffAuthPayload, useCreateDraftOrder } from '@glen-raven/shared';
+import { getBffAuthPayload, useAuthStore, useCreateDraftOrder } from '@glen-raven/shared';
 import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 import { getTabContent } from '@/utils/tabContentMap';
 
@@ -53,7 +53,8 @@ const SearchProduct = lazy(
  * @param asChild - If true, returns child menu format (no icon, simple name)
  */
 function buildCreateDraftOrderPayload() {
-  const { loginid, token } = getBffAuthPayload();
+  const { loginId, userToken } = useAuthStore.getState();
+ 
   return {
     DisplayLocalizedFieldInLocale: 'en_US_EST',
     DocumentType: '0001',
@@ -63,8 +64,8 @@ function buildCreateDraftOrderPayload() {
     IgnoreOrdering: 'Y',
     ValidateItem: 'N',
     PriceInfo: { Currency: 'USD' as const },
-    loginid,
-    token,
+    loginid: loginId ?? '',
+    token: userToken ?? '',
   };
 }
 
@@ -111,6 +112,38 @@ export const useCreateOrderItem = (asChild = false): INavigationItem => {
         });
       } catch (error) {
         console.error('Failed to create draft order:', error);
+        if (shouldBypassApiOnFailure()) {
+          const ts = Date.now();
+          const orderNo = `Y${ts.toString().slice(-9)}`;
+          const orderHeaderKey = `DRAFT-${ts}`;
+          const tabId = `draft-order-${orderNo}`;
+          const tabContent = getTabContent(tabId);
+          const fallbackOrder = {
+            OrderHeaderKey: orderHeaderKey,
+            OrderNo: orderNo,
+            OrderDate: new Date().toISOString(),
+            DocumentType: '0001',
+            EnterpriseCode: 'TV',
+            DraftOrderFlag: 'Y',
+          };
+          addOrder(orderNo);
+          setCustomerSelectForOrder(orderNo, {});
+          setDraftOrderResponseForOrder(orderNo, fallbackOrder as Record<string, unknown>);
+          setCurrentOrderId(orderNo);
+          addTab({
+            id: tabId,
+            title: `Draft Order #${orderNo}`,
+            content: tabContent || undefined,
+            data: {
+              OrderHeaderKey: orderHeaderKey,
+              OrderNo: orderNo,
+              OrderDate: fallbackOrder.OrderDate,
+              DocumentType: fallbackOrder.DocumentType,
+              EnterpriseCode: fallbackOrder.EnterpriseCode,
+              DraftOrderFlag: fallbackOrder.DraftOrderFlag,
+            },
+          });
+        }
       }
     },
   };

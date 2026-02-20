@@ -58,7 +58,9 @@ const OrderPageHeader = ({
       }
     | undefined;
   const orderNo = customerSelect?.orderNo as string | undefined;
-  const draftResponse = currentOrderId ? getDraftOrderResponseForOrder(currentOrderId) : undefined;
+  const draftResponse = currentOrderId
+    ? getDraftOrderResponseForOrder(currentOrderId)
+    : undefined;
   const orderDateStr =
     (customerSelect?.orderDate as string | undefined) ??
     (draftResponse?.OrderDate as string | undefined);
@@ -85,9 +87,10 @@ const OrderPageHeader = ({
       { label: 'Active', variant: 'active' as const },
     ],
     paymentTerms: 'Net 30',
-    orderNumber: typeof rawOrderNumber === 'string' && rawOrderNumber.startsWith('DRAFT-')
-      ? rawOrderNumber.slice(6)
-      : rawOrderNumber,
+    orderNumber:
+      typeof rawOrderNumber === 'string' && rawOrderNumber.startsWith('DRAFT-')
+        ? rawOrderNumber.slice(6)
+        : rawOrderNumber,
     poNumber: 'N/A',
     orderStatus: 'draft' as const,
     orderDate,
@@ -163,9 +166,18 @@ const OrderPageHeader = ({
           />
           <FulfillMethod
             data={defaultFulfillmentMethodData}
-            value={currentOrderId ? (getFulfillmentMethodForOrder(currentOrderId) as 'shipping' | 'pickup' | 'dropship') : undefined}
+            value={
+              currentOrderId
+                ? (getFulfillmentMethodForOrder(currentOrderId) as
+                    | 'shipping'
+                    | 'pickup'
+                    | 'dropship')
+                : undefined
+            }
             defaultValue="shipping"
-            onChange={v => currentOrderId && setFulfillmentMethodForOrder(currentOrderId, v)}
+            onChange={v =>
+              currentOrderId && setFulfillmentMethodForOrder(currentOrderId, v)
+            }
           />
         </div>
       )}

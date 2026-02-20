@@ -43,9 +43,15 @@ type AddLineLevelChargesModalProps = {
   orderLineKey?: string;
 };
 
-function toAddedChargeLike(
-  raw: Record<string, unknown>
-): { id: string; chargeCategory: string; chargeName: string; chargeAmount: string; note: string; highPriority: boolean; internal: boolean } {
+function toAddedChargeLike(raw: Record<string, unknown>): {
+  id: string;
+  chargeCategory: string;
+  chargeName: string;
+  chargeAmount: string;
+  note: string;
+  highPriority: boolean;
+  internal: boolean;
+} {
   return {
     id: (raw.id as string) ?? Date.now().toString(),
     chargeCategory: (raw.chargeCategory as string) ?? '',

@@ -29,9 +29,15 @@ const CHARGE_CATEGORY_PAYLOAD = {
   IsDiscount: 'N' as const,
 };
 
-function toAddedChargeLike(
-  raw: Record<string, unknown>
-): { id: string; chargeCategory: string; chargeName: string; chargeAmount: string; note: string; highPriority: boolean; internal: boolean } {
+function toAddedChargeLike(raw: Record<string, unknown>): {
+  id: string;
+  chargeCategory: string;
+  chargeName: string;
+  chargeAmount: string;
+  note: string;
+  highPriority: boolean;
+  internal: boolean;
+} {
   return {
     id: (raw.id as string) ?? Date.now().toString(),
     chargeCategory: (raw.chargeCategory as string) ?? '',
@@ -50,7 +56,10 @@ type AddHeaderLevelChargesModalProps = {
   /** Called after Apply succeeds (before onClose). Use to e.g. show "Added" on the task. */
   onSaveSuccess?: () => void;
   /** Persist to order store (e.g. setHeaderChargesForOrder). Payload object from Apply. */
-  onSave?: (data: { charges: Record<string, unknown>[]; contactInfo?: Record<string, unknown> }) => void;
+  onSave?: (data: {
+    charges: Record<string, unknown>[];
+    contactInfo?: Record<string, unknown>;
+  }) => void;
   /** Initial charges from order store (e.g. getHeaderChargesForOrder().charges). */
   initialCharges?: Record<string, unknown>[];
 };

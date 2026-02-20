@@ -37,7 +37,10 @@ interface Props {
   isLoading: boolean;
   error: string | null;
   onRetry?: () => void;
-  onDownloadPdf?: (attachment: PrivacyPoliciesAttachment, item: PrivacyPoliciesItem) => void;
+  onDownloadPdf?: (
+    attachment: PrivacyPoliciesAttachment,
+    item: PrivacyPoliciesItem
+  ) => void;
 }
 
 function formatLastUpdated(lastUpdated?: string) {

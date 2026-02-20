@@ -38,13 +38,19 @@ export const createDraftOrder = async (
     payload
   );
   const order =
-    data?.API?.Output?.Order ?? data?.Order ?? ({} as OrderTypes.CreateDraftOrderResponse['Order']);
+    data?.API?.Output?.Order ??
+    data?.Order ??
+    ({} as OrderTypes.CreateDraftOrderResponse['Order']);
   return { Order: order };
 };
 
 /** Raw API response: { API: { Output: { CustomerList } } } */
 interface GetCompleteCustomerListRawResponse {
-  API?: { Output?: { CustomerList?: OrderTypes.GetCompleteCustomerListResponse['CustomerList'] } };
+  API?: {
+    Output?: {
+      CustomerList?: OrderTypes.GetCompleteCustomerListResponse['CustomerList'];
+    };
+  };
   CustomerList?: OrderTypes.GetCompleteCustomerListResponse['CustomerList'];
 }
 
@@ -59,8 +65,8 @@ export const getCompleteCustomerList = async (
     API_ENDPOINTS.ORDERS.GET_COMPLETE_CUSTOMER_LIST,
     payload
   );
-  const customerList =
-    data?.API?.Output?.CustomerList ?? data?.CustomerList ?? {
+  const customerList = data?.API?.Output?.CustomerList ??
+    data?.CustomerList ?? {
       Customer: [],
       TotalNumberOfRecords: '0',
     };
@@ -75,10 +81,11 @@ export const getCompleteCustomerList = async (
 export const modifyFulfillmentOptions = async (
   payload: OrderTypes.ModifyFulfillmentOptionsPayload
 ): Promise<OrderTypes.ModifyFulfillmentOptionsResponse> => {
-  const { data } = await apiClient.post<OrderTypes.ModifyFulfillmentOptionsResponse>(
-    API_ENDPOINTS.ORDERS.MODIFY_FULFILLMENT_OPTIONS,
-    payload
-  );
+  const { data } =
+    await apiClient.post<OrderTypes.ModifyFulfillmentOptionsResponse>(
+      API_ENDPOINTS.ORDERS.MODIFY_FULFILLMENT_OPTIONS,
+      payload
+    );
   return {
     OrderHeaderKey: data?.OrderHeaderKey ?? payload.OrderHeaderKey,
     ...data,

@@ -440,9 +440,7 @@ const CartInProducts = () => {
             onClose={() => setShowSpecialServices(false)}
             orderHeaderKey={orderKey || undefined}
             initialData={getHeaderSpecialServicesForOrder(orderKey)}
-            onSave={data =>
-              setHeaderSpecialServicesForOrder(orderKey, data)
-            }
+            onSave={data => setHeaderSpecialServicesForOrder(orderKey, data)}
             onSaveSuccess={() =>
               markHeaderTaskDoneForOrder(orderKey, 'special-services')
             }
@@ -454,8 +452,11 @@ const CartInProducts = () => {
             onClose={() => setShowHeaderCharges(false)}
             orderHeaderKey={orderKey || undefined}
             initialCharges={
-              (getHeaderChargesForOrder(orderKey) as { charges?: Record<string, unknown>[] })
-                ?.charges ?? []
+              (
+                getHeaderChargesForOrder(orderKey) as {
+                  charges?: Record<string, unknown>[];
+                }
+              )?.charges ?? []
             }
             onSave={data => setHeaderChargesForOrder(orderKey, data)}
             onSaveSuccess={() =>
@@ -469,8 +470,11 @@ const CartInProducts = () => {
             onClose={() => setShowHeaderDiscounts(false)}
             orderHeaderKey={orderKey || undefined}
             initialDiscounts={
-              (getHeaderDiscountsForOrder(orderKey) as { charges?: Record<string, unknown>[] })
-                ?.charges ?? []
+              (
+                getHeaderDiscountsForOrder(orderKey) as {
+                  charges?: Record<string, unknown>[];
+                }
+              )?.charges ?? []
             }
             onSave={data => setHeaderDiscountsForOrder(orderKey, data)}
             onSaveSuccess={() =>

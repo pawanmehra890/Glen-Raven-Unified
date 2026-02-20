@@ -64,9 +64,12 @@ interface IOrderInfoProps {
   className?: string;
 }
 
-const isValidOrderDate = (d: Date | string | null | undefined): d is Date | string => {
+const isValidOrderDate = (
+  d: Date | string | null | undefined
+): d is Date | string => {
   if (d == null) return false;
-  const parsed = typeof d === 'object' && d instanceof Date ? d : new Date(d as string);
+  const parsed =
+    typeof d === 'object' && d instanceof Date ? d : new Date(d as string);
   return !Number.isNaN(parsed.getTime());
 };
 
@@ -79,9 +82,16 @@ const OrderInfo: React.FC<IOrderInfoProps> = ({
     useOrderDataStore();
   const { activeTabId, getTabData } = useTabsStore();
   const orderIdForLookup =
-    currentOrderId ?? (activeTabId ? (getTabData(activeTabId)?.OrderNo as string | undefined) : undefined);
-  const customerSelect = orderIdForLookup ? getCustomerSelect(orderIdForLookup) : undefined;
-  const draftResponse = orderIdForLookup ? getDraftOrderResponseForOrder(orderIdForLookup) : undefined;
+    currentOrderId ??
+    (activeTabId
+      ? (getTabData(activeTabId)?.OrderNo as string | undefined)
+      : undefined);
+  const customerSelect = orderIdForLookup
+    ? getCustomerSelect(orderIdForLookup)
+    : undefined;
+  const draftResponse = orderIdForLookup
+    ? getDraftOrderResponseForOrder(orderIdForLookup)
+    : undefined;
   const orderDateFromStore =
     (customerSelect?.orderDate as string | undefined) ??
     (draftResponse?.OrderDate as string | undefined);

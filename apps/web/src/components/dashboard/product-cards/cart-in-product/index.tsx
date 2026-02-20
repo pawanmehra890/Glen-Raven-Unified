@@ -13,13 +13,10 @@ import { formatQuantityUS, useTabsStore } from '@glen-raven/shared';
 import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 import { getTabContent } from '@/utils/tabContentMap';
 
-
 export type CartInProductSidemark = {
   label: string;
   icon?: React.ReactNode;
 };
-
-
 
 export type CartInProductItem = {
   id: string;
@@ -316,7 +313,9 @@ const CartInProduct = ({
             orderHeaderKey={orderKey}
             orderLineKey={rawLine?.orderLineKey ?? item.id}
             initialCharges={getLineChargesForOrder(orderKey, item.id)}
-            onSave={charges => setLineChargesForOrder(orderKey, item.id, charges)}
+            onSave={charges =>
+              setLineChargesForOrder(orderKey, item.id, charges)
+            }
             onSaveSuccess={() => setShowLineCharges(false)}
           />
           <AddLineLevelDiscountsModal

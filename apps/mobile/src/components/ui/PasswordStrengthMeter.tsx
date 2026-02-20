@@ -25,7 +25,8 @@ export default function PasswordStrengthMeter({
   hasConfirm,
 }: Props) {
   const { colors } = useTheme();
-  let color = colors['app-input-border-error'] || colors['app-text-error'] || '#FF3D71';
+  let color =
+    colors['app-input-border-error'] || colors['app-text-error'] || '#FF3D71';
   let label = 'weak';
 
   // Strength Logic
@@ -40,7 +41,8 @@ export default function PasswordStrengthMeter({
   // Error Override
   if (error) {
     label = error;
-    color = colors['app-input-border-error'] || colors['app-text-error'] || '#FF3D71';
+    color =
+      colors['app-input-border-error'] || colors['app-text-error'] || '#FF3D71';
   }
 
   // Match Logic (Take precedence if confirm field is active)
@@ -49,7 +51,10 @@ export default function PasswordStrengthMeter({
       color = colors['app-primary-dark'] || '#0F7B2E';
       label = 'Passwords match';
     } else {
-      color = colors['app-input-border-error'] || colors['app-text-error'] || '#FF3D71';
+      color =
+        colors['app-input-border-error'] ||
+        colors['app-text-error'] ||
+        '#FF3D71';
       label = 'Passwords do not match';
     }
   }

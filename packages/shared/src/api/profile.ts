@@ -37,7 +37,6 @@ export const getCustomerCareDetails = async (
   }
 };
 
-
 export const getPrivacyPolicies = async (
   payload: {} = {}
 ): Promise<PrivacyPoliciesResponse> => {

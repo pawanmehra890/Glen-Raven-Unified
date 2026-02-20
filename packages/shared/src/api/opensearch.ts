@@ -133,9 +133,7 @@ export async function searchOrder(
  * Fetch order search results (cursor-based). Returns items and nextCursor from last hit's sort.
  * UI must store and resend cursor for Next; reset cursor when search/filter/sort/refresh changes.
  */
-export async function searchOrderList(
-  payload: OrderSearchApiPayload
-): Promise<{
+export async function searchOrderList(payload: OrderSearchApiPayload): Promise<{
   items: OrderSearchHitSource[];
   total: number;
   /** Cursor from last record (hit.sort) for next page. Undefined if no more or empty. */
@@ -147,7 +145,9 @@ export async function searchOrderList(
   const total = response.hits?.total?.value ?? items.length;
   const lastHit = hits[hits.length - 1];
   const nextCursor =
-    lastHit?.sort && Array.isArray(lastHit.sort) ? [...lastHit.sort] : undefined;
+    lastHit?.sort && Array.isArray(lastHit.sort)
+      ? [...lastHit.sort]
+      : undefined;
   return { items, total, nextCursor };
 }
 

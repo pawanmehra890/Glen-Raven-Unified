@@ -170,8 +170,7 @@ const AllOrders = () => {
     const hasPrev = cursorStack.length > 0;
     const limit = tableFilters.limit;
     const total = orderTotal ?? 0;
-    const totalPages =
-      total === 0 ? 0 : Math.max(1, Math.ceil(total / limit));
+    const totalPages = total === 0 ? 0 : Math.max(1, Math.ceil(total / limit));
     const currentPage = items.length === 0 ? 0 : cursorStack.length + 1;
     return {
       items,

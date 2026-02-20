@@ -3,7 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import DashboardCard, {
   CardSecondaryText,
 } from '@/components/dashboard/DashboardCard';
-import { useLandingPageSavedSearches, searchDataToFilters } from '@glen-raven/shared';
+import {
+  useLandingPageSavedSearches,
+  searchDataToFilters,
+} from '@glen-raven/shared';
 
 interface SavedItem {
   id: string;
@@ -14,21 +17,26 @@ interface SavedItem {
 const SavedSearches = () => {
   const navigate = useNavigate();
   const [tab, setTab] = useState<'orders' | 'customers'>('orders');
-  const { data: savedSearches, isLoading, error } = useLandingPageSavedSearches();
+  const {
+    data: savedSearches,
+    isLoading,
+    error,
+  } = useLandingPageSavedSearches();
 
-  const processedItems = savedSearches?.map(item => ({
-    id: item.SavedSearchKey,
-    label: item.SearchName,
-    context: item.SearchContext,
-    searchData: item.SearchData,
-  })) ?? [];
+  const processedItems =
+    savedSearches?.map(item => ({
+      id: item.SavedSearchKey,
+      label: item.SearchName,
+      context: item.SearchContext,
+      searchData: item.SearchData,
+    })) ?? [];
 
   const orders = processedItems.filter(item => item.context === 'order');
   const customers = processedItems.filter(item => item.context === 'customer');
 
   const items = tab === 'orders' ? orders : customers;
 
-  const handleRunSearch = (item: typeof items[0]) => {
+  const handleRunSearch = (item: (typeof items)[0]) => {
     try {
       const filters = searchDataToFilters(item.searchData);
 
@@ -92,15 +100,21 @@ const SavedSearches = () => {
           {isLoading ? (
             <div className="flex items-center justify-center py-8">
               <div className="w-6 h-6 border-2 border-gray-200 border-t-tertiary rounded-full animate-spin" />
-              <span className="ml-2 text-sm text-gray-500">Loading saved searches...</span>
+              <span className="ml-2 text-sm text-gray-500">
+                Loading saved searches...
+              </span>
             </div>
           ) : error ? (
             <div className="text-center py-4">
-              <span className="text-sm text-red-500">Failed to load saved searches</span>
+              <span className="text-sm text-red-500">
+                Failed to load saved searches
+              </span>
             </div>
           ) : items.length === 0 ? (
             <div className="text-center py-4">
-              <span className="text-sm text-gray-500">No saved searches found</span>
+              <span className="text-sm text-gray-500">
+                No saved searches found
+              </span>
             </div>
           ) : (
             <ul className="flex flex-col gap-4">

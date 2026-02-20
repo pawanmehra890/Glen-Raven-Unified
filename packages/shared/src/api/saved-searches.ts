@@ -56,7 +56,8 @@ export async function createSavedSearch(
   const body: CreateSavedSearchFlatRequest = {
     IgnoreOrdering: payload.ignoreOrdering ?? 'Y',
     Loginid: payload.loginId,
-    SearchContext: payload.searchContext === 'orders' ? 'order' : payload.searchContext,
+    SearchContext:
+      payload.searchContext === 'orders' ? 'order' : payload.searchContext,
     SearchData: searchDataPayload,
     SearchName: payload.searchName,
     SearchViewId: payload.searchViewId ?? '',
@@ -64,10 +65,18 @@ export async function createSavedSearch(
   };
 
   const { data } = await apiClient.post<
-    BffCreateSavedSearchResponse | { SavedSearchKey: string; SearchName: string; SearchContext: string; SearchData: string; Loginid: string }
+    | BffCreateSavedSearchResponse
+    | {
+        SavedSearchKey: string;
+        SearchName: string;
+        SearchContext: string;
+        SearchData: string;
+        Loginid: string;
+      }
   >(API_ENDPOINTS.SAVED_SEARCHES.CREATE, body);
 
-  const apiOut = (data as BffCreateSavedSearchResponse).API?.Output?.SavedSearch;
+  const apiOut = (data as BffCreateSavedSearchResponse).API?.Output
+    ?.SavedSearch;
   const output = apiOut ?? (data as any);
 
   return {

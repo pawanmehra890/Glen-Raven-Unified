@@ -152,7 +152,10 @@ const Pagination: React.FC<PaginationProps> = ({
               className="w-18 rounded-[12px] border border-[#E4E4E7] bg-[#F4F4F5]"
             />
             <span className="text-sm text-gray-900 whitespace-nowrap">
-              of {cursorMode && cursorTotalPages !== undefined ? cursorTotalPages : totalPages}
+              of{' '}
+              {cursorMode && cursorTotalPages !== undefined
+                ? cursorTotalPages
+                : totalPages}
             </span>
           </div>
         )}

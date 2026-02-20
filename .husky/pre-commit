@@ -1,0 +1,7 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+# Run full repo format before commit, then stage any changes
+npx pnpm format
+git add -A
+

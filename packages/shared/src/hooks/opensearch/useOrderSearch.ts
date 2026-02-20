@@ -2,7 +2,10 @@ import { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '../../constants';
 import { searchOrderList } from '../../api/opensearch';
-import type { OrderSearchFilterItem, OrderSearchSortItem } from '../../types/search-api';
+import type {
+  OrderSearchFilterItem,
+  OrderSearchSortItem,
+} from '../../types/search-api';
 
 const DEFAULT_DEBOUNCE_MS = 500;
 const DEFAULT_MIN_CHARS = 3;
@@ -77,7 +80,9 @@ export function useOrderSearch({
     debouncedText,
     cursor,
     limit,
-    sort ? `${sort.map(s => s.field).join(',')}-${sort.map(s => s.direction).join(',')}` : undefined,
+    sort
+      ? `${sort.map(s => s.field).join(',')}-${sort.map(s => s.direction).join(',')}`
+      : undefined,
     filters ? JSON.stringify(filters) : undefined,
     returnFields
   );

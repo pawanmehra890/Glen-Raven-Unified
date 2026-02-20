@@ -20,6 +20,7 @@ import {
   type CarrierSelectionInput,
 } from '@glen-raven/shared/utils';
 import { mockOrderHeaderKey } from '@glen-raven/shared/mocks';
+import { useAuthStore } from '@glen-raven/shared';
 
 interface CarrierFormData {
   carrier: string;
@@ -183,6 +184,7 @@ const SelectCarrierModal: React.FC<ISelectCarrierModalProps> = ({
       );
 
       if (carrierItem && freightItem) {
+        const { loginId, userToken } = useAuthStore.getState();
         const carrierInput: CarrierSelectionInput = {
           scacAndServiceKey: carrierItem.CarrierServiceKey,
           scacAndService: carrierItem.SCACAndService,
@@ -194,6 +196,8 @@ const SelectCarrierModal: React.FC<ISelectCarrierModalProps> = ({
         const payload = buildChangeOrderCarrierPayload({
           orderHeaderKey,
           carrier: carrierInput,
+          loginid: loginId!,
+          token: userToken!,
         });
         await changeOrderMutateAsync(payload);
       }

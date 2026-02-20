@@ -88,7 +88,8 @@ const AddLineLevelDiscountsModal = ({
     }
   }, [open, initialDiscounts]);
 
-  const { mutateAsync: changeOrderMutateAsync } = useChangeOrder('line');
+  const { mutateAsync: changeOrderMutateAsync, isSubmitting: isApplying } =
+    useChangeOrder('line');
 
   const {
     mutate: fetchContactTypes,
@@ -194,8 +195,10 @@ const AddLineLevelDiscountsModal = ({
         contactType: contactInfo.contactType,
         contactDetails: contactInfo.contactDetails,
       },
+      loginid: loginId!,
+      token: userToken!,
     });
-    await changeOrderMutateAsync(payload);
+    // await changeOrderMutateAsync(payload);
     const toStore = discounts.map((c: any) => ({
       id: c.id,
       chargeCategory: c.chargeCategory,
@@ -271,6 +274,7 @@ const AddLineLevelDiscountsModal = ({
         onChargeRemoved={handleChargeRemoved}
         initialContactInfo={contactInfo}
         onContactInfoChange={handleContactInfoChange}
+        isApplying={isApplying}
       />
     </>
   );

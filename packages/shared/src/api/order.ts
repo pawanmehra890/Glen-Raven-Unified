@@ -125,7 +125,11 @@ export const getCompleteItemList = async (
   payload: OrderTypes.GetCompleteItemListPayload
 ): Promise<OrderTypes.GetCompleteItemListResponse> => {
   const { loginId, userToken } = useAuthStore.getState();
-  const fullPayload = { ...payload, loginid: loginId ?? '', token: userToken ?? '' };
+  const fullPayload = {
+    ...payload,
+    loginid: loginId ?? '',
+    token: userToken ?? '',
+  };
 
   const { data } = await apiClient.post<GetCompleteItemListRawResponse>(
     API_ENDPOINTS.ORDERS.GET_COMPLETE_ITEM_LIST,
@@ -138,7 +142,9 @@ export const getCompleteItemList = async (
   const items = (Array.isArray(rawItems) ? rawItems : []).map(
     (item: GetCompleteItemListRawItem) => {
       const primary = item.PrimaryInformation ?? {};
-      const imgBase = primary.ImageLocation || 'https://comqaitemfiles.glenraven.com:7080/images/sm/';
+      const imgBase =
+        primary.ImageLocation ||
+        'https://comqaitemfiles.glenraven.com:7080/images/sm/';
       const imgId = primary.ImageID || item.ItemID || '';
       const imageUrl = imgId ? `${imgBase}${imgId}` : undefined;
 
@@ -481,10 +487,6 @@ export const changeOrder = async (
   payload: OrderTypes.ChangeOrderPayload,
   level: OrderLevel = 'line'
 ): Promise<OrderTypes.ChangeOrderResponse> => {
-  if (USE_LINE_LEVEL_MOCK) {
-    await new Promise(resolve => setTimeout(resolve, 50));
-    return { ...payload };
-  }
   const endpoint =
     level === 'header'
       ? API_ENDPOINTS.ORDERS.CHANGE_ORDER_HEADER

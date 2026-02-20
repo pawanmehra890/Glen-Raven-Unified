@@ -86,7 +86,7 @@ export const API_ENDPOINTS = {
     GET_CHARGE_NAME_LIST_HEADER: '/BFF/orders/get-charge-name-list-header',
     CHANGE_ORDER_LINE: '/BFF/orders/change-order',
     CHANGE_ORDER_HEADER: '/BFF/orders/change-order-header',
-    GET_SPECIAL_SERVICES_LIST: '/BFF/orders/get-special-services-list',
+    GET_SPECIAL_SERVICES_LIST: '/BFF/GRBFFGetSpecialServicesList',
     GET_CARRIER_SERVICE_LIST: '/BFF/GRBFFGetCarrierServiceList',
     GET_FREIGHT_TERMS_LIST: '/BFF/orders/get-freight-terms-list',
     GET_ORDER_LIST: '/BFF/orders/get-order-list',

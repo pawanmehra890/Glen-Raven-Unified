@@ -78,7 +78,9 @@ const styles = (colors: any, r: any, isTablet?: boolean) => {
     },
     title: {
       color: '#fff',
-      fontSize: isTablet ? r?.typography?.fontSize?.['2xl'] ?? 24 : fontSize.xl,
+      fontSize: isTablet
+        ? (r?.typography?.fontSize?.['2xl'] ?? 24)
+        : fontSize.xl,
       fontWeight: fontWeight.bold,
     },
     iconCircle: {

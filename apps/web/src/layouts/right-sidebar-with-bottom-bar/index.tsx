@@ -19,7 +19,12 @@ const RightSideBarWithBottomBarLayout: React.FC<
   mainContentContainerClassName,
 }) => {
   return (
-    <div className={cn(['flex h-full min-w-0 flex-row', wrapperContainerClassName ?? ''])}>
+    <div
+      className={cn([
+        'flex h-full min-w-0 flex-row',
+        wrapperContainerClassName ?? '',
+      ])}
+    >
       {/* Left content area with bottom bar */}
       <div className="min-w-0 flex-1 flex flex-col overflow-hidden">
         {/* Main content - scrollable */}

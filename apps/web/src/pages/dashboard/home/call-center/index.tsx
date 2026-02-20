@@ -195,7 +195,7 @@ const CallCenterPersona = () => {
       ValidateItem: 'N',
       PriceInfo: { Currency: 'USD' },
       loginid: loginId ?? '',
-       token: userToken ?? ''
+      token: userToken ?? '',
     });
   };
 

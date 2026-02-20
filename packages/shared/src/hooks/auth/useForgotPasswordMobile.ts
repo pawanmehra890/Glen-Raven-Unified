@@ -17,7 +17,9 @@ interface UseForgotPasswordMobileOptions {
   onError?: (error: Error) => void;
 }
 
-export function useForgotPasswordMobile(options?: UseForgotPasswordMobileOptions) {
+export function useForgotPasswordMobile(
+  options?: UseForgotPasswordMobileOptions
+) {
   const setEnvToken = useAuthStore(state => state.setEnvToken);
 
   const { mutate: fetchEnvToken, isSubmitting: isFetchingToken } =

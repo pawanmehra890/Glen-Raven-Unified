@@ -31,8 +31,7 @@ const Search = ({
   const value = isControlled ? controlledValue : internalValue;
   const trimmed = value.trim();
   const canSubmit =
-    trimmed.length > 0 &&
-    (minLength == null || trimmed.length >= minLength);
+    trimmed.length > 0 && (minLength == null || trimmed.length >= minLength);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = e.target.value;

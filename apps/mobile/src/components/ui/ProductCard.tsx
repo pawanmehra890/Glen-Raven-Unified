@@ -4,7 +4,13 @@ import { Image } from 'expo-image';
 import { borderRadius } from '@glen-raven/ui';
 import { useAuthStore } from '@glen-raven/shared';
 import React from 'react';
-import { PixelRatio, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  PixelRatio,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import type { ResponsiveTokens } from '@glen-raven/ui';
 
 function rs(value: number, scale: number): number {

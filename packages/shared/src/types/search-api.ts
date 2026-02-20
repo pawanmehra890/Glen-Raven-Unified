@@ -150,9 +150,10 @@ export function toOrderSearchApiPayload(
 ): OrderSearchApiPayload {
   return {
     query: request.query,
-    ...(request.filters && Object.keys(request.filters).length > 0 && {
-      filters: request.filters,
-    }),
+    ...(request.filters &&
+      Object.keys(request.filters).length > 0 && {
+        filters: request.filters,
+      }),
     ...(request.context && { context: request.context }),
     pagination: request.pagination,
     ...(request.sort && request.sort.length > 0 && { sort: request.sort }),

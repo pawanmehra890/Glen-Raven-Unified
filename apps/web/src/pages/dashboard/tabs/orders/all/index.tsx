@@ -46,9 +46,12 @@ const exportColumns = [
 function mapOrderToRow(raw: any): OrderRow {
   return {
     'Order ID': raw.orderNo ?? raw.orderNumber ?? raw['Order ID'] ?? '',
-    'Customer ID': raw.customerId ?? raw.billToCustomerId ?? raw['Customer ID'] ?? '',
-    'Customer Name': raw.billToName ?? raw.companyName ?? raw['Customer Name'] ?? '',
-    'Preferred DC': raw.preferredDc ?? raw.shipNode ?? raw['Preferred DC'] ?? '',
+    'Customer ID':
+      raw.customerId ?? raw.billToCustomerId ?? raw['Customer ID'] ?? '',
+    'Customer Name':
+      raw.billToName ?? raw.companyName ?? raw['Customer Name'] ?? '',
+    'Preferred DC':
+      raw.preferredDc ?? raw.shipNode ?? raw['Preferred DC'] ?? '',
     'Order Total': raw.orderTotal ?? raw['Order Total'] ?? '',
     Status: raw.status ?? raw['Status'] ?? '',
     'Order Date': raw.orderDate ?? raw.indexedAt ?? raw['Order Date'] ?? '',
@@ -61,10 +64,8 @@ const AllOrders = () => {
   const updateTabData = useTabsStore(s => s.updateTabData);
 
   // Fetch filter fields from API
-  const {
-    data: filterFields = [],
-    isLoading: isLoadingFilters,
-  } = useFilterFields(tableType);
+  const { data: filterFields = [], isLoading: isLoadingFilters } =
+    useFilterFields(tableType);
 
   // Use table filters hook (manages search, pagination; filters not sent to OpenSearch)
   const tableFilters = useTableFilters(tableType);

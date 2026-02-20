@@ -3,7 +3,11 @@ import DashboardCard, {
   CardSecondaryText,
 } from '@/components/dashboard/DashboardCard';
 import Badge from '@/components/badge/badge';
-import { useAlertsAndExceptions, useTabsStore, EXCEPTION_TYPE_LABELS } from '@glen-raven/shared';
+import {
+  useAlertsAndExceptions,
+  useTabsStore,
+  EXCEPTION_TYPE_LABELS,
+} from '@glen-raven/shared';
 import { getTabContent } from '@/utils/tabContentMap';
 
 interface AlertsExceptionsCardProps {

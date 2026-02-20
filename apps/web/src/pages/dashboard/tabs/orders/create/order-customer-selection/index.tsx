@@ -17,7 +17,8 @@ const CreateOrder = () => {
     setFulfillmentMethodForOrder,
   } = useOrderDataStore();
   // Use OrderNo as store key (order store is keyed by OrderNo)
-  const orderKey = getTabData(activeTabId ?? '')?.OrderNo ?? currentOrderId ?? '';
+  const orderKey =
+    getTabData(activeTabId ?? '')?.OrderNo ?? currentOrderId ?? '';
   const customerSelect = orderKey ? getCustomerSelect(orderKey) : undefined;
   const addressData = customerSelect?.address as
     | {
@@ -48,7 +49,13 @@ const CreateOrder = () => {
   const deliverToDetailsData = {
     label: 'Deliver To',
     options: fullAddress
-      ? [{ value: 'ship-to', title: 'Ship to address', description: fullAddress }]
+      ? [
+          {
+            value: 'ship-to',
+            title: 'Ship to address',
+            description: fullAddress,
+          },
+        ]
       : [],
   };
 
@@ -69,9 +76,18 @@ const CreateOrder = () => {
           />
           <FulfillMethod
             data={defaultFulfillmentMethodData}
-            value={orderKey ? (getFulfillmentMethodForOrder(orderKey) as 'shipping' | 'pickup' | 'dropship') : undefined}
+            value={
+              orderKey
+                ? (getFulfillmentMethodForOrder(orderKey) as
+                    | 'shipping'
+                    | 'pickup'
+                    | 'dropship')
+                : undefined
+            }
             defaultValue="shipping"
-            onChange={v => orderKey && setFulfillmentMethodForOrder(orderKey, v)}
+            onChange={v =>
+              orderKey && setFulfillmentMethodForOrder(orderKey, v)
+            }
           />
         </div>
 

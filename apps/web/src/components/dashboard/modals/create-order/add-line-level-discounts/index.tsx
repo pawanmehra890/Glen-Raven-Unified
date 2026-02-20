@@ -26,16 +26,30 @@ type AddLineLevelDiscountsModalProps = {
   /** Called after Apply succeeds (before onClose). Use to e.g. show green dot on Discounts chip. */
   onSaveSuccess?: () => void;
   /** Persist line-level discounts to order store (e.g. setLineDiscountsForOrder). */
-  onSave?: (discounts: Record<string, unknown>[]) => void;
+  onSave?: (data: {
+    discounts: Record<string, unknown>[];
+    contactType: string;
+    contactDetails: string;
+  }) => void;
   /** Initial discounts from order store (e.g. getLineDiscountsForOrder). */
-  initialDiscounts?: Record<string, unknown>[];
+  initialDiscounts?: {
+    discounts: Record<string, unknown>[];
+    contactType: string;
+    contactDetails: string;
+  };
   orderHeaderKey?: string;
   orderLineKey?: string;
 };
 
-function toAddedChargeLike(
-  raw: Record<string, unknown>
-): { id: string; chargeCategory: string; chargeName: string; chargeAmount: string; note: string; highPriority: boolean; internal: boolean } {
+function toAddedChargeLike(raw: Record<string, unknown>): {
+  id: string;
+  chargeCategory: string;
+  chargeName: string;
+  chargeAmount: string;
+  note: string;
+  highPriority: boolean;
+  internal: boolean;
+} {
   return {
     id: (raw.id as string) ?? Date.now().toString(),
     chargeCategory: (raw.chargeCategory as string) ?? '',
@@ -52,7 +66,7 @@ const AddLineLevelDiscountsModal = ({
   onClose,
   onSaveSuccess,
   onSave,
-  initialDiscounts = [],
+  initialDiscounts = { discounts: [], contactType: '', contactDetails: '' },
   orderHeaderKey = mockOrderHeaderKey,
   orderLineKey = mockOrderLineKey,
 }: AddLineLevelDiscountsModalProps) => {
@@ -109,13 +123,17 @@ const AddLineLevelDiscountsModal = ({
       highPriority: c.highPriority,
       internal: c.internal,
     }));
-    onSave?.(toStore);
+    onSave?.({
+      discounts: toStore,
+      contactType: contactInfo.contactType,
+      contactDetails: contactInfo.contactDetails,
+    });
     onSaveSuccess?.();
     onClose();
   };
 
   const initialAddedCharges = useMemo(
-    () => initialDiscounts.map(toAddedChargeLike),
+    () => initialDiscounts.discounts.map(toAddedChargeLike),
     [initialDiscounts]
   );
 

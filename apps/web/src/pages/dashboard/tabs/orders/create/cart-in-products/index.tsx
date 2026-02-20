@@ -176,9 +176,9 @@ const CartInProducts = () => {
   const allocatedLineIds = getAllocatedLineIds(orderKey);
   const headerTasksDone = getHeaderTasksDone(orderKey);
   const hasLineCharges = (lineId: string) =>
-    (getLineChargesForOrder(orderKey, lineId)?.length ?? 0) > 0;
+    (getLineChargesForOrder(orderKey, lineId)?.charges?.length ?? 0) > 0;
   const hasLineDiscounts = (lineId: string) =>
-    (getLineDiscountsForOrder(orderKey, lineId)?.length ?? 0) > 0;
+    (getLineDiscountsForOrder(orderKey, lineId)?.discounts?.length ?? 0) > 0;
 
   const HEADER_TASK_IDS = [
     'special-services',
@@ -291,8 +291,8 @@ const CartInProducts = () => {
           <div className="flex flex-col overflow-hidden">
             <div className="flex-1 overflow-y-auto">
               {/* Search command + popover results */}
-              <div className="px-[24px] py-4 flex bg-white">
-                <div className="w-full max-w-[550px]">
+              <div className="px-6 py-4 flex bg-white">
+                <div className="w-full max-w-137.5">
                   <SearchCommand<ProductSearchItem>
                     items={products}
                     CardComponent={ProductSearchCommandCard}
@@ -326,9 +326,9 @@ const CartInProducts = () => {
               </div>
 
               {/* Cart line items */}
-              <div className="px-[24px] pb-6 space-y-4 bg-[#F9FAFB]">
+              <div className="px-6 pb-6 space-y-4 bg-[#F9FAFB]">
                 <div className="">
-                  <p className="text-[13px] pt-[12px] font-medium text-[#52525B] font-semibold">
+                  <p className="text-[13px] pt-3 text-[#52525B] font-semibold">
                     Add to Cart
                   </p>
                 </div>
@@ -402,7 +402,7 @@ const CartInProducts = () => {
             </div>
 
             {/* Bottom fixed footer for left section */}
-            <div className="border-t border-[#E5E7EB] bg-white px-[24px] py-3 flex justify-end gap-3">
+            <div className="border-t border-[#E5E7EB] bg-white px-6 py-3 flex justify-end gap-3">
               <Button variant="outline" className="h-9 px-4 text-sm">
                 Cancel
               </Button>
@@ -440,9 +440,7 @@ const CartInProducts = () => {
             onClose={() => setShowSpecialServices(false)}
             orderHeaderKey={orderKey || undefined}
             initialData={getHeaderSpecialServicesForOrder(orderKey)}
-            onSave={data =>
-              setHeaderSpecialServicesForOrder(orderKey, data)
-            }
+            onSave={data => setHeaderSpecialServicesForOrder(orderKey, data)}
             onSaveSuccess={() =>
               markHeaderTaskDoneForOrder(orderKey, 'special-services')
             }
@@ -454,8 +452,11 @@ const CartInProducts = () => {
             onClose={() => setShowHeaderCharges(false)}
             orderHeaderKey={orderKey || undefined}
             initialCharges={
-              (getHeaderChargesForOrder(orderKey) as { charges?: Record<string, unknown>[] })
-                ?.charges ?? []
+              (
+                getHeaderChargesForOrder(orderKey) as {
+                  charges?: Record<string, unknown>[];
+                }
+              )?.charges ?? []
             }
             onSave={data => setHeaderChargesForOrder(orderKey, data)}
             onSaveSuccess={() =>
@@ -469,8 +470,11 @@ const CartInProducts = () => {
             onClose={() => setShowHeaderDiscounts(false)}
             orderHeaderKey={orderKey || undefined}
             initialDiscounts={
-              (getHeaderDiscountsForOrder(orderKey) as { charges?: Record<string, unknown>[] })
-                ?.charges ?? []
+              (
+                getHeaderDiscountsForOrder(orderKey) as {
+                  charges?: Record<string, unknown>[];
+                }
+              )?.charges ?? []
             }
             onSave={data => setHeaderDiscountsForOrder(orderKey, data)}
             onSaveSuccess={() =>

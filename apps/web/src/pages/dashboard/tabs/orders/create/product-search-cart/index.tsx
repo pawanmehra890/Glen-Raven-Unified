@@ -115,7 +115,7 @@ const ProductSearchCart = () => {
 
         {/* Search command + popover results */}
         <div className="px-[24px] py-4 flex ">
-          <div className="w-full max-w-[550px]">
+          <div className="w-full max-w-137.5">
             <SearchCommand<ProductSearchItem>
               items={productList}
               CardComponent={ProductSearchCommandCard}

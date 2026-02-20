@@ -10,6 +10,7 @@ import { useState, useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { formatCurrency } from '@glen-raven/shared';
 
 interface ItemDetails {
   image?: string;
@@ -423,7 +424,7 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
                   headerClassName: 'text-left',
                   cellClassName: 'text-left',
                   width: 'flex-1',
-                  render: charge => `$${charge.chargeAmount}`,
+                  render: charge => formatCurrency(Number(charge.chargeAmount)),
                 },
                 {
                   header: 'Instruction Notes',

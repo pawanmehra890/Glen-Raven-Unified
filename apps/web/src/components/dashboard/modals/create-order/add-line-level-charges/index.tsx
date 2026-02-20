@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   useCommonCodeList,
   useChargeCategoryList,
@@ -12,7 +12,7 @@ import {
   mockOrderLineKey,
 } from '@glen-raven/shared/mocks';
 import AddChargesModal from '@/components/dashboard/modals/create-order/add-charges';
-import { useAuthStore, useOrderDataStore } from '@glen-raven/shared';
+import { useAuthStore } from '@glen-raven/shared';
 
 type AddLineLevelChargesModalProps = {
   open: boolean;
@@ -20,9 +20,17 @@ type AddLineLevelChargesModalProps = {
   /** Called after Apply succeeds (before onClose). Use to e.g. show green dot on Charge chip. */
   onSaveSuccess?: () => void;
   /** Persist line-level charges to order store (e.g. setLineChargesForOrder). */
-  onSave?: (charges: Record<string, unknown>[]) => void;
+  onSave?: (data: {
+    charges: Record<string, unknown>[];
+    contactType: string;
+    contactDetails: string;
+  }) => void;
   /** Initial charges from order store (e.g. getLineChargesForOrder). */
-  initialCharges?: Record<string, unknown>[];
+  initialCharges?: {
+    charges: Record<string, unknown>[];
+    contactType: string;
+    contactDetails: string;
+  };
   orderHeaderKey?: string;
   orderLineKey?: string;
 };
@@ -52,31 +60,33 @@ const AddLineLevelChargesModal = ({
   onClose,
   onSaveSuccess,
   onSave,
-  initialCharges = [],
+  initialCharges = { charges: [], contactType: '', contactDetails: '' },
   orderHeaderKey = mockOrderHeaderKey,
   orderLineKey = mockOrderLineKey,
 }: AddLineLevelChargesModalProps) => {
   const { loginId, userToken } = useAuthStore.getState();
-  const currentOrderId = useOrderDataStore(state => state.currentOrderId);
-  const setChargesForOrder = useOrderDataStore(
-    state => state.setChargesForOrder
-  );
-  const getChargesForOrder = useOrderDataStore(
-    state => state.getChargesForOrder
-  );
 
-  const lineLevelCharges = getChargesForOrder(
-    currentOrderId || '',
-    'lineLevel'
-  );
-  const selectedChargeCategory =
-    (lineLevelCharges.selectedCategory as string) || '';
-  const storedCharges =
-    (lineLevelCharges.charges as Record<string, unknown>[]) || [];
-  const storedContactInfo = (lineLevelCharges.contactInfo as {
-    contactType: string;
-    contactDetails: string;
-  }) || { contactType: '', contactDetails: '' };
+  // Local state - no zustand temp storage needed
+  const [selectedChargeCategory, setSelectedChargeCategory] = useState('');
+  const [workingCharges, setWorkingCharges] = useState<
+    Record<string, unknown>[]
+  >([]);
+  const [contactInfo, setContactInfo] = useState({
+    contactType: '',
+    contactDetails: '',
+  });
+
+  // Initialize working charges when modal opens or initialCharges changes
+  useEffect(() => {
+    if (open) {
+      setWorkingCharges(initialCharges.charges);
+      setSelectedChargeCategory('');
+      setContactInfo({
+        contactType: initialCharges.contactType,
+        contactDetails: initialCharges.contactDetails,
+      });
+    }
+  }, [open, initialCharges]);
 
   const { mutateAsync: changeOrderMutateAsync } = useChangeOrder('line');
 
@@ -195,33 +205,21 @@ const AddLineLevelChargesModal = ({
       highPriority: c.highPriority,
       internal: c.internal,
     }));
-    onSave?.(toStore);
-    // Clear order-level temporary storage after successful save
-    if (currentOrderId) {
-      setChargesForOrder(currentOrderId, 'lineLevel', {
-        selectedCategory: '',
-        charges: [],
-        contactInfo: { contactType: '', contactDetails: '' },
-      });
-    }
+    onSave?.({
+      charges: toStore,
+      contactType: contactInfo.contactType,
+      contactDetails: contactInfo.contactDetails,
+    });
     onSaveSuccess?.();
     onClose();
   };
 
   const initialAddedCharges = useMemo(() => {
-    // Use zustand stored charges if available, otherwise use prop
-    const chargesToUse =
-      storedCharges.length > 0 ? storedCharges : initialCharges;
-    return chargesToUse.map(toAddedChargeLike);
-  }, [storedCharges, initialCharges]);
+    return workingCharges.map(toAddedChargeLike);
+  }, [workingCharges]);
 
   const handleChargeCategoryChange = (category: string) => {
-    if (currentOrderId) {
-      setChargesForOrder(currentOrderId, 'lineLevel', {
-        ...lineLevelCharges,
-        selectedCategory: category,
-      });
-    }
+    setSelectedChargeCategory(category);
   };
 
   const handleChargeAdded = (charge: {
@@ -233,39 +231,22 @@ const AddLineLevelChargesModal = ({
     highPriority: boolean;
     internal: boolean;
   }) => {
-    if (currentOrderId) {
-      const updatedCharges = [...storedCharges, charge];
-      setChargesForOrder(currentOrderId, 'lineLevel', {
-        ...lineLevelCharges,
-        charges: updatedCharges,
-        selectedCategory: '',
-      });
-    }
+    setWorkingCharges(prev => [...prev, charge]);
+    setSelectedChargeCategory(''); // Clear selection after adding
   };
 
   const handleChargeRemoved = (chargeId: string) => {
-    if (currentOrderId) {
-      const updatedCharges = storedCharges.filter(
-        (charge: Record<string, unknown>) => charge.id !== chargeId
-      );
-      setChargesForOrder(currentOrderId, 'lineLevel', {
-        ...lineLevelCharges,
-        charges: updatedCharges,
-        selectedCategory: '',
-      });
-    }
+    setWorkingCharges(prev =>
+      prev.filter((charge: Record<string, unknown>) => charge.id !== chargeId)
+    );
+    setSelectedChargeCategory(''); // Clear selection after removing
   };
 
-  const handleContactInfoChange = (contactInfo: {
+  const handleContactInfoChange = (info: {
     contactType: string;
     contactDetails: string;
   }) => {
-    if (currentOrderId) {
-      setChargesForOrder(currentOrderId, 'lineLevel', {
-        ...lineLevelCharges,
-        contactInfo,
-      });
-    }
+    setContactInfo(info);
   };
 
   return (
@@ -288,7 +269,7 @@ const AddLineLevelChargesModal = ({
         isLoadingChargeNames={isLoadingChargeNames}
         onChargeAdded={handleChargeAdded}
         onChargeRemoved={handleChargeRemoved}
-        initialContactInfo={storedContactInfo}
+        initialContactInfo={contactInfo}
         onContactInfoChange={handleContactInfoChange}
       />
     </>

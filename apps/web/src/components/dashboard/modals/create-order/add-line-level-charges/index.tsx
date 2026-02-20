@@ -3,6 +3,7 @@ import {
   useCommonCodeList,
   useChargeCategoryList,
   useChangeOrder,
+  useChargeNameList,
 } from '@glen-raven/shared/hooks/orders';
 import { buildChangeOrderPayload } from '@glen-raven/shared/utils';
 import {
@@ -11,24 +12,7 @@ import {
   mockOrderLineKey,
 } from '@glen-raven/shared/mocks';
 import AddChargesModal from '@/components/dashboard/modals/create-order/add-charges';
-
-const CONTACT_TYPE_PAYLOAD = {
-  CodeType: 'CONTACT_TYPE',
-  DisplayLocalizedFieldInLocale: 'en_US_EST',
-  IgnoreOrdering: 'Y',
-  OrderBy: {
-    Attribute: { Desc: 'N', Name: 'CodeShortDescription' },
-  },
-} as const;
-
-const CHARGE_CATEGORY_PAYLOAD = {
-  CallingOrganizationCode: '',
-  DisplayLocalizedFieldInLocale: 'en_US_EST',
-  DocumentType: '',
-  IgnoreOrdering: 'Y',
-  MaximumRecords: '5000',
-  IsDiscount: 'N' as const,
-};
+import { useAuthStore, useOrderDataStore } from '@glen-raven/shared';
 
 type AddLineLevelChargesModalProps = {
   open: boolean;
@@ -43,9 +27,15 @@ type AddLineLevelChargesModalProps = {
   orderLineKey?: string;
 };
 
-function toAddedChargeLike(
-  raw: Record<string, unknown>
-): { id: string; chargeCategory: string; chargeName: string; chargeAmount: string; note: string; highPriority: boolean; internal: boolean } {
+function toAddedChargeLike(raw: Record<string, unknown>): {
+  id: string;
+  chargeCategory: string;
+  chargeName: string;
+  chargeAmount: string;
+  note: string;
+  highPriority: boolean;
+  internal: boolean;
+} {
   return {
     id: (raw.id as string) ?? Date.now().toString(),
     chargeCategory: (raw.chargeCategory as string) ?? '',
@@ -66,47 +56,117 @@ const AddLineLevelChargesModal = ({
   orderHeaderKey = mockOrderHeaderKey,
   orderLineKey = mockOrderLineKey,
 }: AddLineLevelChargesModalProps) => {
-  const { mutateAsync: changeOrderMutateAsync } = useChangeOrder('line', {
-    onError: error => console.error('Change order failed:', error),
-  });
+  const { loginId, userToken } = useAuthStore.getState();
+  const currentOrderId = useOrderDataStore(state => state.currentOrderId);
+  const setChargesForOrder = useOrderDataStore(
+    state => state.setChargesForOrder
+  );
+  const getChargesForOrder = useOrderDataStore(
+    state => state.getChargesForOrder
+  );
 
-  const { mutate: fetchContactTypes, data } = useCommonCodeList('line', {
-    onError: error => {
-      console.error('Failed to load contact types:', error);
-    },
-  });
+  const lineLevelCharges = getChargesForOrder(
+    currentOrderId || '',
+    'lineLevel'
+  );
+  const selectedChargeCategory =
+    (lineLevelCharges.selectedCategory as string) || '';
+  const storedCharges =
+    (lineLevelCharges.charges as Record<string, unknown>[]) || [];
+  const storedContactInfo = (lineLevelCharges.contactInfo as {
+    contactType: string;
+    contactDetails: string;
+  }) || { contactType: '', contactDetails: '' };
 
-  const { mutate: fetchChargeCategories, data: chargeCategoryData } =
-    useChargeCategoryList('line', {
-      onError: error => {
-        console.error('Failed to load charge categories:', error);
-      },
-    });
+  const { mutateAsync: changeOrderMutateAsync } = useChangeOrder('line');
+
+  const {
+    mutate: fetchContactTypes,
+    data: contactTypeData,
+    isSubmitting: isLoadingContactTypes,
+  } = useCommonCodeList('line');
+
+  const {
+    mutate: fetchChargeNames,
+    data: chargeNameData,
+    isSubmitting: isLoadingChargeNames,
+  } = useChargeNameList('line');
+
+  const {
+    mutate: fetchChargeCategories,
+    data: chargeCategoryData,
+    isSubmitting: isLoadingChargeCategories,
+  } = useChargeCategoryList('line');
 
   const contactTypeOptions = useMemo(() => {
-    const list = data?.CommonCode;
-    if (!list) return [];
+    const list = contactTypeData?.API?.Output?.CommonCodeList?.CommonCode ?? [];
+
     return list.map(item => ({
       value: item.CodeValue,
       label: item.CodeShortDescription,
     }));
-  }, [data]);
+  }, [contactTypeData]);
 
   const chargeCategoryOptions = useMemo(() => {
-    const list = chargeCategoryData?.ChargeCategory;
-    if (!list) return [];
+    const list =
+      chargeCategoryData?.API?.Output?.ChargeCategoryList?.ChargeCategory ?? [];
+
     return list.map(item => ({
       value: item.ChargeCategory,
-      label: item.Description,
+      label: item.ChargeCategory,
     }));
   }, [chargeCategoryData]);
 
+  const chargeNameOptions = useMemo(() => {
+    const list = chargeNameData?.API?.Output?.ChargeNameList?.ChargeName ?? [];
+
+    return list.map(item => ({
+      value: item.ChargeName,
+      label: item.ChargeName,
+    }));
+  }, [chargeNameData]);
+
   useEffect(() => {
     if (open) {
-      fetchContactTypes(CONTACT_TYPE_PAYLOAD);
-      fetchChargeCategories(CHARGE_CATEGORY_PAYLOAD);
+      fetchChargeCategories({
+        CallingOrganizationCode: '',
+        DisplayLocalizedFieldInLocale: 'en_US_EST',
+        DocumentType: '',
+        IgnoreOrdering: 'Y',
+        MaximumRecords: '5000',
+        IsDiscount: 'N',
+        loginid: loginId!,
+        token: userToken!,
+      });
     }
-  }, [open, fetchContactTypes, fetchChargeCategories]);
+  }, [open]);
+
+  useEffect(() => {
+    if (open) {
+      fetchContactTypes({
+        CodeType: 'CONTACT_TYPE',
+        DisplayLocalizedFieldInLocale: 'en_US_EST',
+        IgnoreOrdering: 'Y',
+        OrderBy: {
+          Attribute: { Desc: 'N', Name: 'CodeShortDescription' },
+        },
+        loginid: loginId!,
+        token: userToken!,
+      });
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (open && selectedChargeCategory) {
+      fetchChargeNames({
+        CallingOrganizationCode: 'TV',
+        ChargeCategory: selectedChargeCategory,
+        DocumentType: '0001',
+        loginid: loginId!,
+        token: userToken!,
+      });
+    }
+  }, [open, selectedChargeCategory]);
 
   const itemDetails = mockLineLevelItemDetails;
 
@@ -136,27 +196,102 @@ const AddLineLevelChargesModal = ({
       internal: c.internal,
     }));
     onSave?.(toStore);
+    // Clear order-level temporary storage after successful save
+    if (currentOrderId) {
+      setChargesForOrder(currentOrderId, 'lineLevel', {
+        selectedCategory: '',
+        charges: [],
+        contactInfo: { contactType: '', contactDetails: '' },
+      });
+    }
     onSaveSuccess?.();
     onClose();
   };
 
-  const initialAddedCharges = useMemo(
-    () => initialCharges.map(toAddedChargeLike),
-    [initialCharges]
-  );
+  const initialAddedCharges = useMemo(() => {
+    // Use zustand stored charges if available, otherwise use prop
+    const chargesToUse =
+      storedCharges.length > 0 ? storedCharges : initialCharges;
+    return chargesToUse.map(toAddedChargeLike);
+  }, [storedCharges, initialCharges]);
+
+  const handleChargeCategoryChange = (category: string) => {
+    if (currentOrderId) {
+      setChargesForOrder(currentOrderId, 'lineLevel', {
+        ...lineLevelCharges,
+        selectedCategory: category,
+      });
+    }
+  };
+
+  const handleChargeAdded = (charge: {
+    id: string;
+    chargeCategory: string;
+    chargeName: string;
+    chargeAmount: string;
+    note: string;
+    highPriority: boolean;
+    internal: boolean;
+  }) => {
+    if (currentOrderId) {
+      const updatedCharges = [...storedCharges, charge];
+      setChargesForOrder(currentOrderId, 'lineLevel', {
+        ...lineLevelCharges,
+        charges: updatedCharges,
+        selectedCategory: '',
+      });
+    }
+  };
+
+  const handleChargeRemoved = (chargeId: string) => {
+    if (currentOrderId) {
+      const updatedCharges = storedCharges.filter(
+        (charge: Record<string, unknown>) => charge.id !== chargeId
+      );
+      setChargesForOrder(currentOrderId, 'lineLevel', {
+        ...lineLevelCharges,
+        charges: updatedCharges,
+        selectedCategory: '',
+      });
+    }
+  };
+
+  const handleContactInfoChange = (contactInfo: {
+    contactType: string;
+    contactDetails: string;
+  }) => {
+    if (currentOrderId) {
+      setChargesForOrder(currentOrderId, 'lineLevel', {
+        ...lineLevelCharges,
+        contactInfo,
+      });
+    }
+  };
 
   return (
-    <AddChargesModal
-      open={open}
-      onClose={onClose}
-      title="Add Line Level Charges"
-      type="line-level"
-      itemDetails={itemDetails}
-      onApply={handleApply}
-      initialCharges={initialAddedCharges}
-      contactTypeOptions={contactTypeOptions}
-      chargeCategoryOptions={chargeCategoryOptions}
-    />
+    <>
+      <AddChargesModal
+        open={open}
+        onClose={onClose}
+        title="Add Line Level Charges"
+        type="line-level"
+        itemDetails={itemDetails}
+        onApply={handleApply}
+        initialCharges={initialAddedCharges}
+        contactTypeOptions={contactTypeOptions}
+        chargeCategoryOptions={chargeCategoryOptions}
+        chargeNameOptions={chargeNameOptions}
+        onChargeCategoryChange={handleChargeCategoryChange}
+        isChargeNameDisabled={!selectedChargeCategory}
+        isLoadingContactTypes={isLoadingContactTypes}
+        isLoadingChargeCategories={isLoadingChargeCategories}
+        isLoadingChargeNames={isLoadingChargeNames}
+        onChargeAdded={handleChargeAdded}
+        onChargeRemoved={handleChargeRemoved}
+        initialContactInfo={storedContactInfo}
+        onContactInfoChange={handleContactInfoChange}
+      />
+    </>
   );
 };
 

@@ -12,7 +12,6 @@ import { getMockFreightTermsListResponse } from '../mocks/freight-terms-data';
 import { getMockOrderListResponse } from '../mocks/order-list-data';
 
 import { apiClient } from './index';
-import { getBffAuthPayload } from './bff-auth';
 import { useAuthStore } from '../stores';
 
 /** Use mock data for line-level dropdowns (common code, charge category, charge name) until API is ready */
@@ -85,221 +84,89 @@ export const modifyFulfillmentOptions = async (
   } as OrderTypes.ModifyFulfillmentOptionsResponse;
 };
 
+/** Raw API response: { API: { Output: { ItemList: { Item: [...] } } } } */
+interface GetCompleteItemListRawItem {
+  ItemID?: string;
+  ItemKey?: string;
+  UnitOfMeasure?: string;
+  PrimaryInformation?: {
+    ExtendedDisplayDescription?: string;
+    ImageID?: string;
+    ImageLocation?: string;
+    IsPickupAllowed?: string;
+    IsDeliveryAllowed?: string;
+    IsShippingAllowed?: string;
+    IsValid?: string;
+    DefaultProductClass?: string;
+  };
+  [key: string]: unknown;
+}
+
+interface GetCompleteItemListRawResponse {
+  API?: {
+    Output?: {
+      ItemList?: { Item?: GetCompleteItemListRawItem[] };
+    };
+  };
+}
+
 /**
- * Gets complete item list
- * @param payload - The item list request payload
- * @returns The item list response
+ * Gets complete item list from GRBFFGetCompleteItemList API.
+ * Handles nested (API.Output.ItemList.Item) response and maps to UI format.
  */
 export const getCompleteItemList = async (
   payload: OrderTypes.GetCompleteItemListPayload
 ): Promise<OrderTypes.GetCompleteItemListResponse> => {
-  // TODO: Replace with actual API call when backend is ready
-  // const { data } = await apiClient.post<OrderTypes.GetCompleteItemListResponse>(
-  //   API_ENDPOINTS.ORDERS.GET_COMPLETE_ITEM_LIST,
-  //   payload
-  // );
-  // return data;
+  const { loginId, userToken } = useAuthStore.getState();
+  const fullPayload = { ...payload, loginid: loginId ?? '', token: userToken ?? '' };
 
-  // Ignore payload for mock data
-  void payload;
+  const { data } = await apiClient.post<GetCompleteItemListRawResponse>(
+    API_ENDPOINTS.ORDERS.GET_COMPLETE_ITEM_LIST,
+    fullPayload
+  );
 
-  // MOCK DATA - Return dummy product data for development
-  return new Promise(resolve => {
-    setTimeout(() => {
-      const mockData: OrderTypes.GetCompleteItemListResponse = {
-        totalCount: 15,
-        items: [
-          {
-            id: 'item-1',
-            itemId: 'SKU877355',
-            sku: 'SKU877355',
-            name: 'Sunbrella® Fusion Upholstery',
-            description:
-              'Sunbrella® Fusion Upholstery fabric offers lasting comfort and style for indoor and outdoor spaces.',
-            color: 'Black',
-            size: 'Standard pack of 43.745 yd',
-            packSize: '43.745 yd',
-            unitLabel: 'Yard',
-            uom: 'YD',
-            currentPrice: 110.56,
-            originalPrice: 229.99,
-            listPrice: 229.99,
-            salePrice: 110.56,
-            imageUrl:
-              'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=800&h=600&fit=crop',
-            images: [
-              'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=800&h=600&fit=crop',
-            ],
-            inStock: true,
-            availableQuantity: 150,
-            priceTiers: [
-              { range: '1 - 4', price: '$110.56 /Yard' },
-              { range: '5 - 9', price: '$105.03 /Yard' },
-              { range: '10+', price: '$99.50 /Yard' },
-            ],
-            sidemarks: [],
-          },
-          {
-            id: 'item-2',
-            itemId: 'SKU877356',
-            sku: 'SKU877356',
-            name: 'Premium Canvas Fabric',
-            description:
-              'Heavy-duty canvas fabric perfect for awnings and outdoor furniture.',
-            color: 'Navy',
-            size: 'Standard pack of 50.0 yd',
-            packSize: '50.0 yd',
-            unitLabel: 'Yard',
-            uom: 'YD',
-            currentPrice: 85.99,
-            originalPrice: 120.0,
-            listPrice: 120.0,
-            salePrice: 85.99,
-            imageUrl:
-              'https://images.unsplash.com/photo-1586953208270-e8ff7154a621?w=800&h=600&fit=crop',
-            images: [
-              'https://images.unsplash.com/photo-1586953208270-e8ff7154a621?w=800&h=600&fit=crop',
-            ],
-            inStock: true,
-            availableQuantity: 200,
-            priceTiers: [
-              { range: '1 - 4', price: '$85.99 /Yard' },
-              { range: '5 - 9', price: '$81.69 /Yard' },
-              { range: '10+', price: '$77.39 /Yard' },
-            ],
-            sidemarks: [],
-          },
-          {
-            id: 'item-3',
-            itemId: 'SKU877357',
-            sku: 'SKU877357',
-            name: 'Outdoor Performance Material',
-            description:
-              'Weather-resistant performance fabric with UV protection.',
-            color: 'Gray',
-            size: 'Standard pack of 45.5 yd',
-            packSize: '45.5 yd',
-            unitLabel: 'Yard',
-            uom: 'YD',
-            currentPrice: 95.5,
-            originalPrice: 140.0,
-            listPrice: 140.0,
-            salePrice: 95.5,
-            imageUrl:
-              'https://images.unsplash.com/photo-1586953208555-6f8e50c8e6be?w=800&h=600&fit=crop',
-            images: [
-              'https://images.unsplash.com/photo-1586953208555-6f8e50c8e6be?w=800&h=600&fit=crop',
-            ],
-            inStock: true,
-            availableQuantity: 120,
-            priceTiers: [
-              { range: '1 - 4', price: '$95.50 /Yard' },
-              { range: '5 - 9', price: '$90.72 /Yard' },
-              { range: '10+', price: '$85.95 /Yard' },
-            ],
-            sidemarks: [],
-          },
-          {
-            id: 'item-4',
-            itemId: 'SKU877358',
-            sku: 'SKU877358',
-            name: 'Textilene® Screen Fabric',
-            description:
-              'High-quality screen fabric for superior sun protection.',
-            color: 'Beige',
-            size: 'Standard pack of 40.0 yd',
-            packSize: '40.0 yd',
-            unitLabel: 'Yard',
-            uom: 'YD',
-            currentPrice: 125.0,
-            originalPrice: 165.0,
-            listPrice: 165.0,
-            salePrice: 125.0,
-            imageUrl:
-              'https://images.unsplash.com/photo-1586953208398-d044c193ce8d?w=800&h=600&fit=crop',
-            images: [
-              'https://images.unsplash.com/photo-1586953208398-d044c193ce8d?w=800&h=600&fit=crop',
-            ],
-            inStock: true,
-            availableQuantity: 80,
-            priceTiers: [
-              { range: '1 - 4', price: '$125.00 /Yard' },
-              { range: '5 - 9', price: '$118.75 /Yard' },
-              { range: '10+', price: '$112.50 /Yard' },
-            ],
-            sidemarks: [],
-          },
-          {
-            id: 'item-5',
-            itemId: 'SKU877359',
-            sku: 'SKU877359',
-            name: 'Acrylic Awning Fabric',
-            description:
-              'Solution-dyed acrylic fabric for awnings and canopies.',
-            color: 'Green',
-            size: 'Standard pack of 48.0 yd',
-            packSize: '48.0 yd',
-            unitLabel: 'Yard',
-            uom: 'YD',
-            currentPrice: 78.99,
-            originalPrice: 110.0,
-            listPrice: 110.0,
-            salePrice: 78.99,
-            imageUrl:
-              'https://images.unsplash.com/photo-1586953208497-fc2f315fe867?w=800&h=600&fit=crop',
-            images: [
-              'https://images.unsplash.com/photo-1586953208497-fc2f315fe867?w=800&h=600&fit=crop',
-            ],
-            inStock: true,
-            availableQuantity: 180,
-            priceTiers: [
-              { range: '1 - 4', price: '$78.99 /Yard' },
-              { range: '5 - 9', price: '$75.04 /Yard' },
-              { range: '10+', price: '$71.09 /Yard' },
-            ],
-            sidemarks: [],
-          },
-          {
-            id: 'item-6',
-            itemId: 'SKU877360',
-            sku: 'SKU877360',
-            name: 'Marine Grade Vinyl',
-            description:
-              'Durable marine-grade vinyl for boats and outdoor applications.',
-            color: 'White',
-            size: 'Standard pack of 35.0 yd',
-            packSize: '35.0 yd',
-            unitLabel: 'Yard',
-            uom: 'YD',
-            currentPrice: 145.0,
-            originalPrice: 195.0,
-            listPrice: 195.0,
-            salePrice: 145.0,
-            imageUrl:
-              'https://images.unsplash.com/photo-1586953208439-b0cdd4fae1c3?w=800&h=600&fit=crop',
-            images: [
-              'https://images.unsplash.com/photo-1586953208439-b0cdd4fae1c3?w=800&h=600&fit=crop',
-            ],
-            inStock: true,
-            availableQuantity: 95,
-            priceTiers: [
-              { range: '1 - 4', price: '$145.00 /Yard' },
-              { range: '5 - 9', price: '$137.75 /Yard' },
-              { range: '10+', price: '$130.50 /Yard' },
-            ],
-            sidemarks: [],
-          },
-        ],
+  const raw = data?.API?.Output?.ItemList?.Item;
+  const rawItems = Array.isArray(raw) ? raw : raw ? [raw] : [];
+
+  const items = (Array.isArray(rawItems) ? rawItems : []).map(
+    (item: GetCompleteItemListRawItem) => {
+      const primary = item.PrimaryInformation ?? {};
+      const imgBase = primary.ImageLocation || 'https://comqaitemfiles.glenraven.com:7080/images/sm/';
+      const imgId = primary.ImageID || item.ItemID || '';
+      const imageUrl = imgId ? `${imgBase}${imgId}` : undefined;
+
+      return {
+        id: item.ItemKey || item.ItemID || '',
+        itemId: item.ItemID || '',
+        sku: item.ItemID || '',
+        name: primary.ExtendedDisplayDescription || item.ItemID || 'Unknown',
+        description: primary.ExtendedDisplayDescription || '',
+        color: 'N/A',
+        size: 'Standard pack',
+        packSize: 'Standard pack',
+        unitLabel: item.UnitOfMeasure === 'EA' ? 'Each' : 'Yard',
+        uom: item.UnitOfMeasure || 'YD',
+        currentPrice: 0,
+        originalPrice: 0,
+        listPrice: 0,
+        salePrice: 0,
+        imageUrl,
+        images: imageUrl ? [imageUrl] : [],
+        inStock: primary.IsValid === 'Y',
+        availableQuantity: 0,
+        priceTiers: [],
+        sidemarks: [] as string[],
       };
-      resolve(mockData);
-    }, 50); // Simulate API delay
-  });
+    }
+  );
+
+  return { items, totalCount: items.length };
 };
 
 /**
  * GetFulfillmentOptionsWrapperService – Gets fulfillment options for add-to-cart.
  * Payload matches the old API structure (EvaluateOptions, PromiseLines, EvaluateOrder).
- * Auth (loginid, token) is merged from getBffAuthPayload.
+ * Auth (loginid, token) from useAuthStore.
  */
 export const getFulfillmentOptionsWrapperService = async (
   payload: OrderTypes.GetFulfillmentOptionsWrapperServicePayload
@@ -319,13 +186,13 @@ export const getFulfillmentOptionsWrapperService = async (
 /**
  * ReserveAvailableInventoryEx – Reserves inventory for the selected Tag/option.
  * Payload is dynamic (PromiseLines, ReservationParameters, ShipToAddress, etc.).
- * Auth (loginid, token) is merged from getBffAuthPayload.
+ * Auth (loginid, token) from useAuthStore.
  */
 export const reserveAvailableInventoryEx = async (
   payload: OrderTypes.ReserveAvailableInventoryExPayload
 ): Promise<OrderTypes.ReserveAvailableInventoryExResponse> => {
-  const auth = getBffAuthPayload();
-  const body = { ...payload, ...auth };
+  const { loginId, userToken } = useAuthStore.getState();
+  const body = { ...payload, loginid: loginId ?? '', token: userToken ?? '' };
 
   const { data } =
     await apiClient.post<OrderTypes.ReserveAvailableInventoryExResponse>(
@@ -338,13 +205,13 @@ export const reserveAvailableInventoryEx = async (
 /**
  * GetOrderLineDetailsforReservedQuantity – Gets existing reservations for an order line.
  * Payload is dynamic (OrderLineKey, PromiseLines, ShipNode, etc.).
- * Auth (loginid, token) is merged from getBffAuthPayload.
+ * Auth (loginid, token) from useAuthStore.
  */
 export const getOrderLineDetailsForReservedQuantity = async (
   payload: OrderTypes.GetOrderLineDetailsForReservedQuantityPayload
 ): Promise<OrderTypes.GetOrderLineDetailsForReservedQuantityResponse> => {
-  const auth = getBffAuthPayload();
-  const body = { ...payload, ...auth };
+  const { loginId, userToken } = useAuthStore.getState();
+  const body = { ...payload, loginid: loginId ?? '', token: userToken ?? '' };
 
   const { data } =
     await apiClient.post<OrderTypes.GetOrderLineDetailsForReservedQuantityResponse>(
@@ -362,9 +229,11 @@ export const findInventoryEx = async (
   payload: OrderTypes.FindInventoryExPayload
 ): Promise<OrderTypes.FindInventoryExResponse> => {
   try {
+    const { loginId, userToken } = useAuthStore.getState();
+    const body = { ...payload, loginid: loginId ?? '', token: userToken ?? '' };
     const { data } = await apiClient.post<OrderTypes.FindInventoryExResponse>(
       API_ENDPOINTS.ORDERS.FIND_INVENTORY_EX,
-      payload
+      body
     );
     return data;
   } catch {
@@ -469,9 +338,11 @@ export const addReservations = async (
   payload: OrderTypes.AddReservationsPayload
 ): Promise<OrderTypes.AddReservationsResponse> => {
   try {
+    const { loginId, userToken } = useAuthStore.getState();
+    const body = { ...payload, loginid: loginId ?? '', token: userToken ?? '' };
     const { data } = await apiClient.post<OrderTypes.AddReservationsResponse>(
       API_ENDPOINTS.ORDERS.ADD_RESERVATIONS,
-      payload
+      body
     );
     return data;
   } catch {

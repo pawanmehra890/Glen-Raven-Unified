@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
 import { useAuthStore, usePromoBannersQuery } from '@glen-raven/shared';
-import type {
-  PromoBanner,
-  PromoBannerSection,
-  CarouselSection,
-  CarouselItem,
-  GridItem,
+import {
+  parsePromoGridFromResponse,
+  type PromoBanner,
+  type PromoBannerSection,
+  type CarouselSection,
+  type CarouselItem,
+  type GridItem,
 } from '@glen-raven/shared';
 import { useTheme } from '@glen-raven/ui/themes';
 import PromoCarousel from './PromoCarousel';
@@ -19,15 +20,6 @@ export interface CarouselListItem {
   imageUrl: string;
   date: string;
 }
-
-/** Grid item ID → component type mapping. Extensible for future sections. */
-const GRID_ITEM_COMPONENT_MAP = {
-  card_new_fabric: 'wideBanner' as const,
-  card_select_hardware: 'selectHardware' as const,
-  card_marine_vinyls: 'marineVinyls' as const,
-} as const;
-
-type GridItemId = keyof typeof GRID_ITEM_COMPONENT_MAP;
 
 interface PromoBannersProps {
   /** Called when grid data is ready; HomeView renders WideBanner/CategoryCard using this */
@@ -72,18 +64,17 @@ const PromoBanners: React.FC<PromoBannersProps> = ({ onGridData }) => {
     wcToken: wcToken ?? undefined,
   });
 
-  // Extract and populate state from API response
+  // Extract carousel and grid from API response
   useEffect(() => {
     const promoData = data as PromoBanner | undefined;
-    if (!promoData || !promoData.sections?.length) {
+    if (!promoData?.sections?.length) {
       setCarouselData([]);
       onGridData?.(null, null, null);
       return;
     }
 
-    const sections = promoData.sections;
-    let foundGrid = false;
-    for (const section of sections as PromoBannerSection[]) {
+    const sections = promoData.sections as PromoBannerSection[];
+    for (const section of sections) {
       if (section.type === 'carousel') {
         const carouselSection = section as CarouselSection;
         const items: CarouselListItem[] = carouselSection.items.map(
@@ -96,29 +87,14 @@ const PromoBanners: React.FC<PromoBannersProps> = ({ onGridData }) => {
         );
         setCarouselData(items);
       }
+    }
 
-      if (section.type === 'grid') {
-        foundGrid = true;
-        const gridSection = section as {
-          type: 'grid';
-          id: string;
-          items: GridItem[];
-        };
-        let wb: GridItem | null = null;
-        let sh: GridItem | null = null;
-        let mv: GridItem | null = null;
-        for (const item of gridSection.items) {
-          const componentType = GRID_ITEM_COMPONENT_MAP[item.id as GridItemId];
-          if (componentType === 'wideBanner') wb = item;
-          else if (componentType === 'selectHardware') sh = item;
-          else if (componentType === 'marineVinyls') mv = item;
-        }
-        onGridData?.(wb, sh, mv);
-      }
-    }
-    if (!foundGrid) {
-      onGridData?.(null, null, null);
-    }
+    const grid = parsePromoGridFromResponse(promoData);
+    onGridData?.(
+      grid.wideBannerData,
+      grid.selectHardwareData,
+      grid.marineVinylsData
+    );
   }, [data, onGridData]);
 
   if (wcToken === undefined || isLoading) {

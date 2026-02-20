@@ -1,38 +1,30 @@
-import { Filter } from '@/assets/icons';
-import { useTheme, useResponsive } from '@glen-raven/ui/themes';
+
+import { useTheme, useResponsive, padding } from '@glen-raven/ui/themes';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   PixelRatio,
-  TouchableOpacity,
 } from 'react-native';
 import CategoryCard from './CategoryCard';
-import FeaturedDealWideBanner from './FeaturedDealWideBanner';
-import FeaturedDealSmallCard from './FeaturedDealSmallCard';
+import WideBanner from '@/src/components/ui/dashboardscreencomponent/WideBanner';
+import PromoCategoryCard from '@/src/components/ui/dashboardscreencomponent/CategoryCard';
 import BoughtFrequentlyCard from './BoughtFrequentlyCard';
-import FilterBySheet from './FilterBySheet';
-import FilterChip from './FilterChip';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import ProductCard from '@/src/components/ui/ProductCard';
 import BottomSheet from '@/src/components/ui/BottomSheet';
 import MyListView from '@/src/components/ui/MyListView';
 import { useRouter } from 'expo-router';
-import { Logger } from '@glen-raven/shared';
-import { useState, useCallback } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import type { ResponsiveTokens } from '@glen-raven/ui';
 import {
-  MOCK_SHOP_CATEGORIES,
-  MOCK_FEATURED_DEAL_WIDE,
-  MOCK_FEATURED_DEALS_SMALL,
-  MOCK_BOUGHT_FREQUENTLY,
-  MOCK_FEATURED_PRODUCTS,
-  MOCK_FILTER_CHIPS,
-  type ShopCategory,
-  type BoughtFrequentlyProduct,
-  type ShopProductCard,
-} from './mockData';
+  Logger,
+  useAuthStore,
+  usePromoBannersQuery,
+  parsePromoGridFromResponse,
+} from '@glen-raven/shared';
+import { useState, useCallback, useMemo } from 'react';
+import { Ionicons } from '@expo/vector-icons';
+import { MOCK_BOUGHT_FREQUENTLY, type BoughtFrequentlyProduct } from './mockData';
 
 function rs(value: number, scale: number): number {
   return PixelRatio.roundToNearestPixel(value * scale);
@@ -50,6 +42,17 @@ export default function ShopScreen() {
   const scale = responsive?.scaleFactor ?? 1;
   const dynamicStyles = styles(colors, responsive, isTablet);
   const router = useRouter();
+  const wcToken = useAuthStore(state => state.mobileAuthResponse?.WCToken ?? null);
+
+  const { data: promoData } = usePromoBannersQuery({
+    logResponse: false,
+    wcToken: wcToken ?? undefined,
+  });
+  const promoGrid = useMemo(
+    () => parsePromoGridFromResponse(promoData),
+    [promoData]
+  );
+  const { wideBannerData, selectHardwareData, marineVinylsData } = promoGrid;
 
   const [isAddressSheetOpen, setIsAddressSheetOpen] = useState(false);
   const [showSuccessPopup, setShowSuccessPopup] = useState(false);
@@ -58,7 +61,7 @@ export default function ShopScreen() {
 
   const numColumns = Math.max(2, suggestedColumns);
   const gridItemWidthPercent = (96 - 1) / numColumns; // ~49% for 2 cols, leaves gap
-  const horizontalPadding = isTablet ? rs(24, scale) : rs(20, scale);
+  const horizontalPadding = isTablet ? rs(24, scale) : rs(30, scale);
   const gap = isTablet ? rs(16, scale) : rs(3, scale);
 
   const movetoMaterialProduct = useCallback(
@@ -91,13 +94,6 @@ export default function ShopScreen() {
     setFilterSheetOpen(false);
   }, []);
 
-  const handleExploreNow = useCallback(() => {
-    router.push({
-      pathname: '/fabricView',
-      params: { title: 'New Fabric' },
-    });
-  }, [router]);
-
   const renderSuccessPopup = () => (
     <View style={dynamicStyles.popupOverlay}>
       <View style={dynamicStyles.popupContainer}>
@@ -126,7 +122,7 @@ export default function ShopScreen() {
         {/* Main categories 2x2 */}
         <View style={[dynamicStyles.section, { paddingHorizontal: horizontalPadding }]}>
           <View style={dynamicStyles.categoriesGrid}>
-            <View style={[dynamicStyles.categoryCell, { paddingRight: 10 }]}>
+            <View style={[dynamicStyles.categoryCell, { paddingRight: 11 }]}>
               <CategoryCard
                 title={"Fabric"}
                 image={require('@/assets/images/shop_product_01img.jpg')}
@@ -159,47 +155,71 @@ export default function ShopScreen() {
           </View>
         </View>
 
-        {/* Featured Deals: header */}
-        <View style={[dynamicStyles.featuredDealsHeader, { paddingHorizontal: horizontalPadding }]}>
-          <Text style={dynamicStyles.featuredDealsTitle}>Featured Deals</Text>
-        </View>
-
-        {/* Featured Deals: wide banner */}
-        <View style={[dynamicStyles.section, { paddingHorizontal: horizontalPadding }]}>
-          <FeaturedDealWideBanner
-            title={MOCK_FEATURED_DEAL_WIDE.title}
-            subtitle={MOCK_FEATURED_DEAL_WIDE.subtitle}
-            image={MOCK_FEATURED_DEAL_WIDE.image}
-            ctaText={MOCK_FEATURED_DEAL_WIDE.ctaText}
-            onPress={handleExploreNow}
-          />
-        </View>
-
-        {/* Featured Deals: two small cards */}
-        <View style={[dynamicStyles.section, { paddingHorizontal: horizontalPadding }]}>
-          <View style={dynamicStyles.smallDealsRow}>
-            {MOCK_FEATURED_DEALS_SMALL.map(deal => (
-              <FeaturedDealSmallCard
-                key={deal.id}
-                title={deal.title}
-                subtitle={deal.subtitle}
-                badgeText={deal.badgeText}
-                ctaBackgroundColor={deal.ctaBackgroundColor}
-                image={deal.image}
-                onPress={() =>
-                  router.push({
-                    pathname: '/fabricView',
-                    params: { title: deal.title },
-                  })
-                }
-              />
-            ))}
-          </View>
-        </View>
-
-        {/* Bought Frequently */}
+        {(wideBannerData || selectHardwareData || marineVinylsData) ? (
+          <>
+            <View style={[ { paddingHorizontal: horizontalPadding }]}>
+              <Text style={dynamicStyles.featuredDealsTitle}>Featured Deals</Text>
+            </View>
+            {wideBannerData && (
+              <View style={[dynamicStyles.section,]}>
+                <WideBanner
+                  title={wideBannerData.title}
+                  subtitle={wideBannerData.subtitle ?? ''}
+                  buttonText={wideBannerData.cta?.text ?? 'Explore Now'}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/fabricView',
+                      params: { title: 'New Fabric' },
+                    })
+                  }
+                  image={{ uri: wideBannerData.imageUrl }}
+                />
+              </View>
+            )}
+            <View style={[dynamicStyles.categoryRow]}>
+              {selectHardwareData && (
+                <PromoCategoryCard
+                  title="Select Hardware"
+                  subtitle={selectHardwareData.subtitle ?? ''}
+                  badgeText={
+                    selectHardwareData.badge?.text ??
+                    selectHardwareData.cta?.text ??
+                    'Upto 30% OFF'
+                  }
+                  subscriptionFlag={selectHardwareData.cta?.style === 'filledAccent'}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/fabricView',
+                      params: { title: 'Selected Hardware' },
+                    })
+                  }
+                  image={{ uri: selectHardwareData.imageUrl }}
+                />
+              )}
+              {marineVinylsData && (
+                <PromoCategoryCard
+                  title="Marine Vinyls"
+                  subtitle={marineVinylsData.subtitle ?? ''}
+                  badgeText={
+                    marineVinylsData.badge?.text ??
+                    marineVinylsData.cta?.text ??
+                    'Trivantage Plus'
+                  }
+                  subscriptionFlag={marineVinylsData.cta?.style === 'filledAccent'}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/fabricView',
+                      params: { title: "Marine Vinyl's" },
+                    })
+                  }
+                  image={{ uri: marineVinylsData.imageUrl }}
+                />
+              )}
+            </View>
+          </>
+        ) : null}
         <View style={dynamicStyles.section}>
-          <Text style={[dynamicStyles.sectionTitle, { paddingHorizontal: horizontalPadding }]}>
+          <Text style={[dynamicStyles.sectionTitle,]}>
             Bought Frequently
           </Text>
           <ScrollView
@@ -207,6 +227,7 @@ export default function ShopScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={[
               dynamicStyles.horizontalScroll,
+              { paddingHorizontal: padding.lg },
               // {  paddingRight: horizontalPadding },
             ]}>
             {MOCK_BOUGHT_FREQUENTLY.map((item: BoughtFrequentlyProduct) => (
@@ -224,19 +245,6 @@ export default function ShopScreen() {
           </ScrollView>
         </View>
 
-        {/* Shop by Products: filter chips + grid */}
-        {/* <View style={[dynamicStyles.section, { paddingHorizontal: horizontalPadding }]}>
-          <View style={dynamicStyles.shopByRow}>
-            <Text style={dynamicStyles.sectionTitle}>Shop by Products</Text>
-            <TouchableOpacity
-              onPress={() => setFilterSheetOpen(true)}
-              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-            >
-              <Filter width={24} height={24} />
-            </TouchableOpacity>
-          </View>
-
-        </View> */}
 
         <View style={{ height: isTablet ? rs(48, scale) : rs(40, scale) }} />
       </ScrollView>
@@ -250,19 +258,7 @@ export default function ShopScreen() {
         handleColor="#626262"
         maxHeightPct={0.78}
       >
-        <MyListView
-          productId=""
-          mockLists={MOCK_LISTS}
-          handleAddToMyList={handleAddToMyList}
-          onClose={onCloseAddressSheet}
-        />
       </BottomSheet>
-
-      {/* <FilterBySheet
-        visible={filterSheetOpen}
-        onClose={() => setFilterSheetOpen(false)}
-        onApply={handleFilterApply}
-      /> */}
     </SafeAreaView>
   );
 }
@@ -298,6 +294,7 @@ const styles = (
       marginBottom: isTablet ? rs(24, scale) : rs(15, scale),
     },
     sectionTitle: {
+      paddingHorizontal: r?.padding?.xl ?? 24,
       fontSize: isTablet ? rs(18, scale) : rs(16, scale),
       fontWeight: (r?.typography?.fontWeight?.medium as any) ?? '500',
       color: colors.foreground ?? '#1a1a1a',
@@ -313,8 +310,15 @@ const styles = (
       width: '50%',
       height: rs(250, scale),
     },
+    categoryRow: {
+      flexDirection: 'row',
+      gap: r?.margin?.md ?? 12,
+      // marginTop: r?.margin?.md ?? 12,
+      marginBottom: isTablet ? rs(24, scale) : rs(15, scale),
+      paddingHorizontal: r.padding['2xl']
+    },  
     featuredDealsHeader: {
-      marginBottom: rs(12, scale),
+      // marginBottom: rs(12, scale),
     },
     featuredDealsTitle: {
       fontSize: isTablet ? rs(20, scale) : rs(18, scale),

@@ -86,14 +86,15 @@ export const MOCK_FEATURED_DEAL_WIDE: FeaturedDealWide = {
   ctaText: 'Explore Now',
 };
 
-/** Featured Deals: two smaller cards */
-export const MOCK_FEATURED_DEALS_SMALL: FeaturedDealSmall[] = [
+/** Featured Deals: two smaller cards (white = white btn + pink text, filled = pink btn + white text) */
+export const MOCK_FEATURED_DEALS_SMALL: (FeaturedDealSmall & { ctaVariant?: 'white' | 'filled' })[] = [
   {
     id: 'deal-1',
     title: 'Select Hardware',
     subtitle: 'Great Deals',
     badgeText: 'Upto 30% OFF',
-    ctaBackgroundColor: '#d9706e',
+    ctaVariant: 'white',
+    ctaBackgroundColor: '#C1405D',
     image: require('@/assets/images/shop_product_03img.jpg'),
   },
   {
@@ -101,7 +102,8 @@ export const MOCK_FEATURED_DEALS_SMALL: FeaturedDealSmall[] = [
     title: 'Marine Vinyls',
     subtitle: 'Find the best here',
     badgeText: 'Trivantage Plus',
-    ctaBackgroundColor: '#8b2942',
+    ctaVariant: 'filled',
+    ctaBackgroundColor: '#C1405D',
     image: require('@/assets/images/shop_product_04img.jpg'),
   },
 ];
@@ -110,12 +112,12 @@ export const MOCK_FEATURED_DEALS_SMALL: FeaturedDealSmall[] = [
 export const MOCK_BOUGHT_FREQUENTLY: BoughtFrequentlyProduct[] = [
   {
     id: '#603125',
-    title: 'Sunbrella awning',
+    title: 'Sunbrella wining Black fabric',
     image: { uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/51/navy-blue-1747663_1280.jpg' },
   },
   {
     id: '#603126',
-    title: 'Sunbrella Marine',
+    title: 'Sunbrella Marine name',
     image: { uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/53/velvet-1747666_1280.jpg' },
   },
   {

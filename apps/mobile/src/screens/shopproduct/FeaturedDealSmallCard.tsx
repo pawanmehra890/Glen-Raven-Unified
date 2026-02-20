@@ -1,10 +1,8 @@
 import React from 'react';
 import {
-  View,
   Text,
   PixelRatio,
   StyleSheet,
-  ImageBackground,
   TouchableOpacity,
   ImageSourcePropType,
 } from 'react-native';
@@ -14,85 +12,81 @@ function rs(value: number, scale: number): number {
   return PixelRatio.roundToNearestPixel(value * scale);
 }
 
-/** CTA button background: light pink/salmon for deals like "Upto 30% OFF", dark red for "Trivantage Plus" */
+/** Solid gray card background to match design */
+const CARD_BG = '#8C969F';
+/** Reddish-pink for CTA (button bg or text) */
+const CTA_PINK = '#C1405D';
+
+/** 'white' = white button + pink text (e.g. Upto 30% OFF); 'filled' = pink button + white text (e.g. Trivantage Plus) */
+export type FeaturedDealCtaVariant = 'white' | 'filled';
+
 export interface FeaturedDealSmallCardProps {
   title: string;
   subtitle?: string;
-  /** Shown as the CTA button label (e.g. "Upto 30% OFF", "Trivantage Plus") */
   badgeText: string;
-  image: ImageSourcePropType;
-  /** CTA button background color (e.g. '#e07a7a' for salmon, '#8b2942' for maroon) */
+  image?: ImageSourcePropType;
+  /** Left card: white bg + pink text. Right card: pink bg + white text. */
+  ctaVariant?: FeaturedDealCtaVariant;
+  /** Deprecated: use ctaVariant. When ctaVariant not set, filled uses this as button bg. */
   ctaBackgroundColor?: string;
   onPress?: () => void;
 }
-
-const DEFAULT_CTA_BG = '#8b2942';
 
 const FeaturedDealSmallCard: React.FC<FeaturedDealSmallCardProps> = ({
   title,
   subtitle,
   badgeText,
-  image,
-  ctaBackgroundColor = DEFAULT_CTA_BG,
+  ctaVariant = 'filled',
+  ctaBackgroundColor = CTA_PINK,
   onPress,
 }) => {
   const { responsive } = useTheme();
   const { isTablet } = useResponsive();
   const scale = responsive?.scaleFactor ?? 1;
-  const cardHeight = isTablet ? rs(160, scale) : rs(125, scale);
-  const titleSize = isTablet ? rs(16, scale) : rs(15, scale);
+  const cardHeight = isTablet ? rs(150, scale) : rs(140, scale);
+  const titleSize = isTablet ? rs(17, scale) : rs(16, scale);
   const subtitleSize = titleSize - 2;
-  const ctaHeight = rs(35, scale);
-  const padding = rs(12, scale);
+  const ctaHeight = rs(36, scale);
+  const padding = rs(16, scale);
+
+  const isWhiteVariant = ctaVariant === 'white';
+  const buttonBg = isWhiteVariant ? '#FFFFFF' : ctaBackgroundColor;
+  const buttonTextColor = isWhiteVariant ? CTA_PINK : '#FFFFFF';
 
   return (
     <TouchableOpacity
       activeOpacity={0.9}
       onPress={onPress}
-      style={[styles.container, { height: cardHeight }]}
+      style={[styles.container, styles.card, { height: cardHeight, padding }]}
     >
-      <ImageBackground
-        source={image}
-        style={styles.image}
-        imageStyle={styles.radius}
+      <Text style={[styles.title, { fontSize: titleSize }]} numberOfLines={1}>
+        {title}
+      </Text>
+      {subtitle ? (
+        <Text
+          style={[styles.subtitle, { fontSize: subtitleSize }]}
+          numberOfLines={1}
+        >
+          {subtitle}
+        </Text>
+      ) : null}
+      <TouchableOpacity
+        activeOpacity={0.85}
+        onPress={onPress}
+        style={[
+          styles.ctaButton,
+          {
+            height: ctaHeight,
+            paddingHorizontal: rs(16, scale),
+            borderRadius: rs(18, scale),
+            backgroundColor: buttonBg,
+          },
+        ]}
       >
-        <View style={[styles.overlay, { borderRadius: styles.radius.borderRadius }]} />
-        <View style={[styles.content, { padding }]}>
-          <View style={{flex: 1}}>
-            <Text
-              style={[styles.title, { fontSize: titleSize }]}
-              numberOfLines={1}
-            >
-              {title}
-            </Text>
-            {subtitle ? (
-              <Text
-                style={[styles.subtitle, { fontSize: subtitleSize }]}
-                numberOfLines={1}
-              >
-                {subtitle}
-              </Text>
-            ) : null}
-          </View>
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={onPress}
-            style={[
-              styles.ctaButton,
-              {
-                height: ctaHeight,
-                paddingHorizontal: rs(14, scale),
-                borderRadius: ctaHeight / 2,
-                backgroundColor: ctaBackgroundColor,
-              },
-            ]}
-          >
-            <Text style={styles.ctaText} numberOfLines={1}>
-              {badgeText}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </ImageBackground>
+        <Text style={[styles.ctaText, { color: buttonTextColor }]} numberOfLines={1}>
+          {badgeText}
+        </Text>
+      </TouchableOpacity>
     </TouchableOpacity>
   );
 };
@@ -106,44 +100,26 @@ const styles = StyleSheet.create({
     marginHorizontal: 6,
     overflow: 'hidden',
   },
-  image: {
-    flex: 1,
+  card: {
+    backgroundColor: CARD_BG,
     justifyContent: 'space-between',
-  },
-  radius: {
     borderRadius: 18,
   },
-  overlay: {
-    flex: 1,
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.32)',
-  },
-  content: {
-    zIndex: 1,
-    height: '100%',
-    justifyContent: 'space-between',
-  },
   title: {
-    color: '#fff',
+    color: '#E8EAED',
     fontWeight: '700',
   },
   subtitle: {
-    color: 'rgba(255,255,255,0.92)',
-    marginTop: 5,
+    color: 'rgba(232,234,237,0.95)',
+    marginTop: 4,
   },
   ctaButton: {
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 3,
-    elevation: 3,
   },
   ctaText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 13,
+    fontWeight: '500',
   },
 });

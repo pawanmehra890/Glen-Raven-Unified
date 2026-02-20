@@ -7,4 +7,5 @@ export * from './tables';
 export * from './filter-options';
 export * from './profile';
 export * from './mobile-dashboard';
+export * from './promo-grid';
 export * from './dashboard-cards';

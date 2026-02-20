@@ -84,7 +84,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
 
   const displayId = typeof id === 'string' && id.trim() ? (id.startsWith('#') ? id : `#${id}`) : '—';
   const displayTitle = typeof title === 'string' && title.trim() ? title : '—';
-  const displayPrice = typeof price === 'string' && price.trim() ? price : '—';
+  const displayPrice =
+    isGuest
+      ? 'Login for Price'
+      : (typeof price === 'string' && price.trim() ? price : '—');
 
   return (
     <View
@@ -145,19 +148,22 @@ const ProductCard: React.FC<ProductCardProps> = ({
               numberOfLines={2}
               ellipsizeMode="tail"
             >
-              {displayPrice} <Text style={dynamicStyles.uomText}>/yard</Text>
+              {displayPrice}
+              {!isGuest && <Text style={dynamicStyles.uomText}> /yard</Text>}
             </Text>
-            <View style={{ height: rs(10, responsive.scaleFactor) }}>
-              {offer ? (
-                <Text
-                  style={dynamicStyles.offerText}
-                  numberOfLines={1}
-                  ellipsizeMode="tail"
-                >
-                  {offer} <Text style={dynamicStyles.pricecut}>$12,340</Text>
-                </Text>
-              ) : null}
-            </View>
+            {!isGuest && (
+              <View style={{ height: rs(10, responsive.scaleFactor) }}>
+                {offer ? (
+                  <Text
+                    style={dynamicStyles.offerText}
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                  >
+                    {offer} <Text style={dynamicStyles.pricecut}>$12,340</Text>
+                  </Text>
+                ) : null}
+              </View>
+            )}
           </View>
         </View>
         <TouchableOpacity

@@ -26,7 +26,7 @@ const FilterBySheet: React.FC<FilterBySheetProps> = ({
       title="Filter By"
       showHandle={true}
       handleColor="#626262"
-      maxHeightPct={0.78}
+      maxHeightPct={0.75}
       closeOnBackdropPress={true}
     >
       <View style={styles.content}>

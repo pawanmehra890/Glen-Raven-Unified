@@ -49,7 +49,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
   const dynamicStyles = styles(colors, responsive, isTablet);
   const displayId = formatProductId(id ?? '');
   const displayTitle = typeof title === 'string' && title.trim() ? title : '—';
-  const displayPrice = typeof price === 'string' && price.trim() ? price : '—';
+  const displayPrice =
+    isGuest
+      ? 'Login for Price'
+      : (typeof price === 'string' && price.trim() ? price : '—');
 
   const cardContent = (
     <>
@@ -88,9 +91,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
         </Text>
         <View style={dynamicStyles.priceContainer}>
           <Text style={dynamicStyles.productPrice}>
-            {displayPrice} <Text style={dynamicStyles.uomText}>/yard</Text>
+            {displayPrice}
+            {!isGuest && <Text style={dynamicStyles.uomText}> /yard</Text>}
           </Text>
-          {offer ? (
+          {!isGuest && offer ? (
             <Text style={dynamicStyles.offerText} numberOfLines={1} ellipsizeMode="tail">
               {offer} <Text style={dynamicStyles.priceCut}>$12,340</Text>
             </Text>

@@ -77,12 +77,19 @@ apiTokenforapplicationClient.interceptors.response.use(
   (error: AxiosError) => {
     const status = error.response?.status;
     if (status === 401 || status === 403) {
-      const { clearMobileAuth, clearAuth, setGuest, setSessionInvalid } =
-        useAuthStore.getState();
-      clearMobileAuth();
-      clearAuth();
-      setGuest(false);
-      setSessionInvalid(true);
+      const state = useAuthStore.getState();
+      const hadSession =
+        !!state.mobileAuthResponse ||
+        !!state.isAuthenticated ||
+        !!state.user;
+      // Only clear auth and redirect when we had a session; otherwise leave
+      // store untouched (e.g. keep env token for login) and avoid redirect loop
+      if (hadSession) {
+        state.clearMobileAuth();
+        state.clearAuth();
+        state.setGuest(false);
+        state.setSessionInvalid(true);
+      }
     }
     return Promise.reject(error);
   }
@@ -135,12 +142,20 @@ apiClient.interceptors.response.use(
   (error: AxiosError) => {
     const status = error.response?.status;
     if (status === 401 || status === 403) {
-      const { clearMobileAuth, clearAuth, setGuest, setSessionInvalid } =
-        useAuthStore.getState();
-      clearMobileAuth();
-      clearAuth();
-      setGuest(false);
-      setSessionInvalid(true);
+      const state = useAuthStore.getState();
+      const hadSession =
+        !!state.mobileAuthResponse ||
+        !!state.isAuthenticated ||
+        !!state.user;
+      // Only clear auth and redirect when we had a session; otherwise leave
+      // store untouched (e.g. keep env token for login/retry) and avoid clearing
+      // state on failed login or guest attempt
+      if (hadSession) {
+        state.clearMobileAuth();
+        state.clearAuth();
+        state.setGuest(false);
+        state.setSessionInvalid(true);
+      }
     }
     const message =
       (error.response?.data as any)?.message ||

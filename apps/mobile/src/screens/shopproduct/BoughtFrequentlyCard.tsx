@@ -32,7 +32,7 @@ const BoughtFrequentlyCard: React.FC<BoughtFrequentlyCardProps> = ({
   const iconSize = useIconSize('md');
   const scale = responsive?.scaleFactor ?? 1;
   const cardWidth = isTablet ? rs(140, scale) : rs(110, scale);
-  const imageSize = isTablet ? rs(100, scale) : rs(80, scale);
+  const imageSize = isTablet ? rs(100, scale) : rs(90, scale);
   const titleSize = isTablet ? rs(13, scale) : rs(12, scale);
 
   return (
@@ -47,16 +47,7 @@ const BoughtFrequentlyCard: React.FC<BoughtFrequentlyCardProps> = ({
           style={StyleSheet.absoluteFill}
           contentFit="cover"
         />
-        {/* <TouchableOpacity
-          activeOpacity={0.85}
-          onPress={e => {
-            e?.stopPropagation?.();
-            onAddToCart?.();
-          }}
-          style={[styles.cartIcon, { width: rs(28, scale), height: rs(28, scale), borderRadius: rs(14, scale) }]}
-        >
-          <Ionicons name="cart-outline" size={iconSize} color={colors['app-button-primary-dark'] ?? '#1e3a5f'} />
-        </TouchableOpacity> */}
+
       </View>
       <Text
         style={[styles.title, { fontSize: titleSize }]}

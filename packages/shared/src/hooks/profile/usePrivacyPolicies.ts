@@ -30,7 +30,9 @@ export function usePrivacyPolicies(options?: UsePrivacyPoliciesOptions) {
 
   useEffect(() => {
     if (options?.autoFetch === false) return;
-    fetchPrivacyPolicies();
+    fetchPrivacyPolicies().catch(() => {
+      // Error already stored in state; avoid uncaught rejection (e.g. 401 on login screen)
+    });
   }, [fetchPrivacyPolicies, options?.autoFetch]);
 
   return {

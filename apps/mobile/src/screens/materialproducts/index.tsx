@@ -9,14 +9,15 @@ import {
   ScrollView,
   PixelRatio,
 } from 'react-native';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useRouter, useLocalSearchParams, usePathname } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import ProductCard from '@/src/components/ui/ProductCard';
 import FeaturedDealWideBanner from '@/src/screens/shopproduct/FeaturedDealWideBanner';
 import FilterBySheet from '@/src/screens/shopproduct/FilterBySheet';
 import { useState, useCallback } from 'react';
-import { Logger } from '@glen-raven/shared';
+import { Logger, useAuthStore } from '@glen-raven/shared';
+import { captureGuestContextAndNavigateToLogin } from '@/src/services/guestContext';
 import type { ResponsiveTokens } from '@glen-raven/ui';
 
 function rs(value: number, scale: number): number {
@@ -91,6 +92,8 @@ const MOCK_FEATURED_PRODUCTS: MaterialProductItem[] = [
 export default function MaterialProductScreen() {
   const params = useLocalSearchParams<{ title?: string }>();
   const router = useRouter();
+  const pathname = usePathname();
+  const { isGuest } = useAuthStore();
   const { colors, responsive } = useTheme();
   const { isTablet, suggestedColumns } = useResponsive();
   const scale = responsive?.scaleFactor ?? 1;
@@ -108,7 +111,20 @@ export default function MaterialProductScreen() {
     router.push({ pathname: '/fabricView', params: { title: 'New Fabric' } });
   }, [router]);
 
-  const handleProductCardPress = useCallback(() => {}, []);
+  const handleProductCardPress = useCallback(() => {
+    if (isGuest) {
+      captureGuestContextAndNavigateToLogin(
+        {
+          pathname: (pathname as string) ?? '/materialproduct',
+          params: { title: screenTitle },
+        },
+        () => router.push('/login')
+      );
+      return;
+    }
+    // Logged-in: add to cart / list (extend as needed)
+    Logger.debug('MaterialProduct', 'Add to cart/list', screenTitle);
+  }, [isGuest, pathname, screenTitle, router]);
 
   const handleFilterPress = useCallback(() => {
     setFilterSheetOpen(true);

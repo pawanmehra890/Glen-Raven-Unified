@@ -66,6 +66,8 @@ export const API_ENDPOINTS = {
   PRODUCT: {
     PRODUCT_RECOMMENDATION: '/mobile/ProductRecommendation',
     SHIPPING_ADDRESS: '/mobile/ShippingAddress',
+    PICKUP_AVAILABLE: '/bff/v1/dev/findinventory-pickup',
+    DELIVERY_ESTIMATE: '/mobile/DeliveryEstimate',
   },
   CART: {
     ADD_TO_CART: '/mobile/AddToCart',

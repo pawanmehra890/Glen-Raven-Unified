@@ -108,8 +108,10 @@ export interface ProductRecommendationsResponse {
 }
 
 
-export type ShippingAddressPayload = Record<string, never>; // {}
-
+export type ShippingAddressPayload = {
+  WCToken: string;
+  WCTrustedToken: string;
+};
 export type ShippingAddressContactInfo = {
   country?: string;
   countryDisplayName?: string;
@@ -175,4 +177,124 @@ export type ShippingAddressResponse = {
 
   // allow extra keys without breaking
   [key: string]: any;
+};
+
+
+export type PickUpAvailablePayload = {
+  FlowName: string;
+  OrganizationCode: string;
+  AggregateSupplyOfNonRequestedTag: string;
+  SourcingClassification: string;
+  Promise_ShipToAddress_State: string;
+  Promise_ShipToAddress_ZipCode: string;
+  LineId: string;
+  ItemID: string;
+  ProductClass: string;
+  RequiredQty: string;
+  UnitOfMeasure: string;
+  PromiseLine_ShipToAddress_State: string;
+  PromiseLine_ShipToAddress_ZipCode: string;
+};
+
+export type PickUpAvailableResponse = {
+  MultiApi?: {
+    API?: {
+      Name?: string;
+      Output?: {
+        Promise?: {
+          InventorySupplies?: {
+            Items?: {
+              Item?: {
+                ItemID?: string;
+                OrganizationCode?: string;
+                ProductClass?: string;
+                UnitOfMeasure?: string;
+                Nodes?: {
+                  Node?:
+                    | {
+                        Node?: string;
+                        Description?: string;
+                        Supplies?: {
+                          Supply?:
+                            | { AvailableQuantity?: string }
+                            | Array<{ AvailableQuantity?: string }>;
+                        };
+                      }
+                    | Array<{
+                        Node?: string;
+                        Description?: string;
+                        Supplies?: {
+                          Supply?:
+                            | { AvailableQuantity?: string }
+                            | Array<{ AvailableQuantity?: string }>;
+                        };
+                      }>;
+                };
+              };
+            };
+          };
+        };
+      };
+    };
+  };
+};
+
+export type DeliveryEstimatePayload = {
+  Order: {
+    SCAC: string;
+    EnterpriseCode: string;
+    ReqShipDate: string;
+    RateGroup: string;
+    ShipNode: string;
+    DateShop: string;
+    OrderLines: {
+      OrderLine: Array<{
+        OrderedQty: string;
+        Item: {
+          ItemID: string;
+          UnitOfMeasure: string;
+        };
+        ItemDetails: {
+          PrimaryInformation: {
+            UnitWidth: string;
+            UnitLength: string;
+            UnitHeight: string;
+            UnitWeight: string;
+            UnitWeightUOM: string;
+            SinglePack: string;
+            StandardPack: string;
+            CoreSize: string;
+            CoreWeight: string;
+          };
+          ClassificationCodes: {
+            PickingType: string;
+          };
+        };
+      }>;
+    };
+    PersonInfoShipTo: {
+      City: string;
+      ZipCode: string;
+      State: string;
+      Country: string;
+    };
+  };
+};
+
+export type DeliveryEstimateResponse = {
+  Order?: {
+    CarrierServices?: {
+      CarrierService?:
+        | {
+            CarrierService?: string;
+            ChargeAmount?: string;
+            ExpectedArrivalDate?: string;
+          }
+        | Array<{
+            CarrierService?: string;
+            ChargeAmount?: string;
+            ExpectedArrivalDate?: string;
+          }>;
+    };
+  };
 };

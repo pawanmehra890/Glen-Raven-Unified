@@ -1,3 +1,5 @@
+// apps/mobile/src/screens/productdetails/ProductDetailsView.tsx
+
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuthStore } from '@glen-raven/shared';
 import {
@@ -117,8 +119,15 @@ interface Props {
   sampleQty: string;
   onChangeSampleQty: (v: string) => void;
 
-  // ✅ NEW: loading state for ShippingAddress API (ActivityIndicator inside Delivery card)
+  // ✅ loading state for Delivery card (shipping + delivery estimate combined in controller)
   isAddressLoading: boolean;
+
+  // ✅ loading state for Pickup card
+  isPickupLoading: boolean;
+
+  // ✅ stock labels (from API)
+  deliveryStockLabel: string; // "In Stock" | "Out of Stock" | "Checking"
+  pickupStockLabel: string;
 
   hasAddress: boolean;
   locationLabel: string;
@@ -272,7 +281,11 @@ export default function ProductDetailsView(props: Props) {
     sampleQty,
     onChangeSampleQty,
 
-    isAddressLoading, // ✅ NEW
+    isAddressLoading,
+    isPickupLoading,
+
+    deliveryStockLabel,
+    pickupStockLabel,
 
     hasAddress,
     locationLabel,
@@ -341,6 +354,12 @@ export default function ProductDetailsView(props: Props) {
 
     if (clamped !== selectedIndex) onSelectImage(clamped);
   };
+
+  const deliveryStockStyle =
+    deliveryStockLabel === 'In Stock' ? styles.stockIn : styles.stockOut;
+
+  const pickupStockStyle =
+    pickupStockLabel === 'In Stock' ? styles.stockIn : styles.stockOut;
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
@@ -520,64 +539,79 @@ export default function ProductDetailsView(props: Props) {
           </View>
         </View>
 
-        {/* ✅ Delivery card (spinner inside while addresses load) */}
+        {/* ✅ Delivery card (spinner while controller says loading) */}
         <View style={styles.deliveryCard}>
-          <View style={styles.deliveryTopRow}>
-            <Text style={styles.deliveryLeft}>Delivery</Text>
-            <Text style={styles.deliveryRight}>In Stock</Text>
-          </View>
-
-          <View style={styles.deliveryBottomRow}>
-            <View style={styles.locationLeft}>
-              <LocationIcon width={20} height={20} />
-              <Text style={styles.locationText} numberOfLines={1}>
-                {locationLabel}
-              </Text>
-            </View>
-
-            {isAddressLoading ? (
+          {isAddressLoading ? (
+            <View style={styles.deliveryLoadingWrap}>
               <ActivityIndicator />
-            ) : hasAddress ? (
-              <Pressable
-                onPress={onOpenAddressSheet}
-                hitSlop={10}
-                style={({ pressed }) => pressed && styles.pressed}
-              >
-                <EditLocationIcon width={14} height={14} />
-              </Pressable>
-            ) : (
-              <Pressable
-                onPress={onAddAddress}
-                hitSlop={10}
-                style={({ pressed }) => pressed && styles.pressed}
-              >
-                <AddAddressIcon width={18} height={18} />
-              </Pressable>
-            )}
-          </View>
-
-          <View style={styles.estRow}>
-            <View style={styles.estLeft}>
-              <TruckSmallIcon width={20} height={20} />
-              <Text style={styles.estLabel}>Est. Delivery : </Text>
-              <Text style={styles.estValue}>{estDeliveryValue}</Text>
             </View>
-          </View>
+          ) : (
+            <>
+              <View style={styles.deliveryTopRow}>
+                <Text style={styles.deliveryLeft}>Delivery</Text>
+                <Text style={deliveryStockStyle}>{deliveryStockLabel}</Text>
+              </View>
+
+              <View style={styles.deliveryBottomRow}>
+                <View style={styles.locationLeft}>
+                  <LocationIcon width={20} height={20} />
+                  <Text style={styles.locationText} numberOfLines={1}>
+                    {locationLabel}
+                  </Text>
+                </View>
+
+                {hasAddress ? (
+                  <Pressable
+                    onPress={onOpenAddressSheet}
+                    hitSlop={10}
+                    style={({ pressed }) => pressed && styles.pressed}
+                  >
+                    <EditLocationIcon width={14} height={14} />
+                  </Pressable>
+                ) : (
+                  <Pressable
+                    onPress={onAddAddress}
+                    hitSlop={10}
+                    style={({ pressed }) => pressed && styles.pressed}
+                  >
+                    <AddAddressIcon width={18} height={18} />
+                  </Pressable>
+                )}
+              </View>
+
+              <View style={styles.estRow}>
+                <View style={styles.estLeft}>
+                  <TruckSmallIcon width={20} height={20} />
+                  <Text style={styles.estLabel}>Est. Delivery : </Text>
+                  <Text style={styles.estValue}>{estDeliveryValue}</Text>
+                </View>
+              </View>
+            </>
+          )}
         </View>
 
+        {/* ✅ Pickup card (spinner while pickup API is loading) */}
         <View style={styles.deliveryCard}>
-          <View style={styles.deliveryTopRow}>
-            <Text style={styles.deliveryLeft}>Pick Up</Text>
-            <Text style={styles.deliveryRight}>In Stock</Text>
-          </View>
-
-          <View style={styles.pickupRow}>
-            <View style={styles.pickupLeft}>
-              <BoxIcon width={20} height={20} />
-              <Text style={styles.estLabel}>Pick Up At : </Text>
-              <Text style={styles.estValue}>{pickupAtValue}</Text>
+          {isPickupLoading ? (
+            <View style={styles.deliveryLoadingWrap}>
+              <ActivityIndicator />
             </View>
-          </View>
+          ) : (
+            <>
+              <View style={styles.deliveryTopRow}>
+                <Text style={styles.deliveryLeft}>Pick Up</Text>
+                <Text style={pickupStockStyle}>{pickupStockLabel}</Text>
+              </View>
+
+              <View style={styles.pickupRow}>
+                <View style={styles.pickupLeft}>
+                  <BoxIcon width={20} height={20} />
+                  <Text style={styles.estLabel}>Pick Up At : </Text>
+                  <Text style={styles.estValue}>{pickupAtValue}</Text>
+                </View>
+              </View>
+            </>
+          )}
         </View>
 
         <Text style={styles.sectionTitle}>You may also be interested In</Text>
@@ -992,6 +1026,14 @@ const makeStyles = (colors: any) =>
         android: { elevation: 4 },
       }),
     },
+
+    deliveryLoadingWrap: {
+      width: '100%',
+      minHeight: 86,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+
     deliveryTopRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -1003,11 +1045,22 @@ const makeStyles = (colors: any) =>
       fontWeight: typography.fontWeight.medium,
       color: colors['app-text-primary'] || '#000',
     },
-    deliveryRight: {
+
+    // ✅ stock styles
+    stockIn: {
       fontSize: typography.fontSize.sm,
       fontWeight: typography.fontWeight.medium,
       color: (colors['app-success-text'] as string) || '#00C40A',
     },
+    stockOut: {
+      fontSize: typography.fontSize.sm,
+      fontWeight: typography.fontWeight.medium,
+      color:
+        (colors['app-error-text'] as string) ||
+        (colors['app-danger-text'] as string) ||
+        '#EF4444',
+    },
+
     deliveryBottomRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -1148,7 +1201,6 @@ const makeStyles = (colors: any) =>
     },
     gridItem: { width: '50%' },
 
-    // ✅ Recently viewed horizontal scroller styles
     recentRow: {
       paddingVertical: 6,
       columnGap: 12,

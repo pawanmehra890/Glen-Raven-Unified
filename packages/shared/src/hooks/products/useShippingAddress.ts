@@ -14,7 +14,10 @@ export function useShippingAddress(options: Options = {}) {
   const [isLoading, setIsLoading] = useState<boolean>(autoFetch);
   const [error, setError] = useState<Error | null>(null);
 
-  const refetch = useCallback(async (payload: ShippingAddressPayload = {}) => {
+  const refetch = useCallback(async (payload: ShippingAddressPayload = {
+    WCToken:"98440%2CGnXmP5m2SHJ%2Fxuez7z3DDERaZNNDdvX54f6te6zl4P25SZl2KDWedRz8weneXSSpki5jnFeGSznq9J4w1joaKntjvPYWaJEPg%2Bu8tcj19seUE83o6RmAkh6GpnGLHq6naA8bZPi4X0qd4905H%2FYhjQ81qTn8%2Ftxu7XpLLCDzjOVwUN1EQJXYWbR8pj6kNF6MCOkJo2VKIFoJ4ut13N2hbWSVzR8fd2tl7o8s3oMVQzPC6OOVMTdtbeScUDCfrVIw",
+    WCTrustedToken:"98440%2CyKV2C9f4F9dqnFs%2BqBPXuxvBp9cFq2KcSGl3S3xVX3Q%3D"
+  }) => {
     setIsLoading(true);
     setError(null);
 

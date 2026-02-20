@@ -64,6 +64,7 @@ interface IAddChargesModalProps {
   onChargeRemoved?: (chargeId: string) => void;
   initialContactInfo?: ContactInfo;
   onContactInfoChange?: (contactInfo: ContactInfo) => void;
+  isApplying?: boolean;
 }
 
 // Validation schema
@@ -99,6 +100,7 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
   onChargeRemoved,
   initialContactInfo = { contactType: '', contactDetails: '' },
   onContactInfoChange,
+  isApplying = false,
 }) => {
   const [contactInfo, setContactInfo] =
     useState<ContactInfo>(initialContactInfo);
@@ -136,7 +138,6 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
   const handleApply = async () => {
     onContactInfoChange?.(contactInfo);
     await onApply(initialCharges, contactInfo);
-    handleClose();
   };
 
   const onAddCharge = (data: ChargeFormData) => {
@@ -169,6 +170,8 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
       confirmText="Apply"
       cancelText="Cancel"
       onConfirm={handleApply}
+      confirmLoading={isApplying}
+      confirmDisabled={isApplying}
     >
       <div className="space-y-6">
         <form

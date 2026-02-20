@@ -30,6 +30,8 @@ export function buildChangeOrderPayload(params: {
   contactInfo?: ContactInfoInput;
   displayLocalizedFieldInLocale?: string;
   ignoreOrdering?: string;
+  loginid: string;
+  token: string;
 }): ChangeOrderPayload {
   const {
     orderHeaderKey,
@@ -38,6 +40,8 @@ export function buildChangeOrderPayload(params: {
     contactInfo,
     displayLocalizedFieldInLocale = 'en_US_EST',
     ignoreOrdering = 'Y',
+    loginid,
+    token,
   } = params;
 
   const lineChargePayload = lineCharges.map(c => ({
@@ -71,6 +75,8 @@ export function buildChangeOrderPayload(params: {
     OrderHeaderKey: orderHeaderKey,
     DisplayLocalizedFieldInLocale: displayLocalizedFieldInLocale,
     IgnoreOrdering: ignoreOrdering,
+    loginid,
+    token,
     OrderLines: {
       OrderLine: [
         {
@@ -106,6 +112,8 @@ export function buildChangeOrderHeaderPayload(params: {
   contactInfo?: ContactInfoInput;
   displayLocalizedFieldInLocale?: string;
   ignoreOrdering?: string;
+  loginid: string;
+  token: string;
 }): ChangeOrderPayload {
   const {
     orderHeaderKey,
@@ -113,6 +121,8 @@ export function buildChangeOrderHeaderPayload(params: {
     contactInfo,
     displayLocalizedFieldInLocale = 'en_US_EST',
     ignoreOrdering = 'Y',
+    loginid,
+    token,
   } = params;
 
   const headerChargePayload = headerCharges.map(c => ({
@@ -145,6 +155,8 @@ export function buildChangeOrderHeaderPayload(params: {
     OrderHeaderKey: orderHeaderKey,
     DisplayLocalizedFieldInLocale: displayLocalizedFieldInLocale,
     IgnoreOrdering: ignoreOrdering,
+    loginid,
+    token,
     ...(headerChargePayload.length > 0 && {
       HeaderCharges: { HeaderCharge: headerChargePayload },
     }),
@@ -176,6 +188,8 @@ export function buildChangeOrderCarrierPayload(params: {
   override?: string;
   orderLineKeys?: string[];
   ignoreOrdering?: string;
+  loginid: string;
+  token: string;
 }): ChangeOrderPayload {
   const {
     orderHeaderKey,
@@ -183,6 +197,8 @@ export function buildChangeOrderCarrierPayload(params: {
     override = 'Y',
     orderLineKeys,
     ignoreOrdering = 'Y',
+    loginid,
+    token,
   } = params;
 
   const payload: ChangeOrderPayload = {
@@ -194,6 +210,8 @@ export function buildChangeOrderCarrierPayload(params: {
     ScacAndService: carrier.scacAndService,
     ScacAndServiceKey: carrier.scacAndServiceKey,
     isShippingChargeApplied: 'true',
+    loginid,
+    token,
     HeaderCharges: {
       HeaderCharge: [
         {
@@ -241,12 +259,22 @@ export function buildChangeOrderSpecialServicesPayload(params: {
     specialServicesCode: string;
   }>;
   ignoreOrdering?: string;
+  loginid: string;
+  token: string;
 }): ChangeOrderPayload {
-  const { orderHeaderKey, specialServices, ignoreOrdering = 'Y' } = params;
+  const {
+    orderHeaderKey,
+    specialServices,
+    ignoreOrdering = 'Y',
+    loginid,
+    token,
+  } = params;
 
   return {
     OrderHeaderKey: orderHeaderKey,
     IgnoreOrdering: ignoreOrdering,
+    loginid,
+    token,
     SpecialServices: {
       SpecialService: specialServices.map(s => ({
         Action: s.action,

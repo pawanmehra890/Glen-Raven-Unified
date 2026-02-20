@@ -873,11 +873,10 @@ export interface ChangeOrderSpecialService {
 
 /** Request body for GRBFFChangeOrder (root-level order object, no wrapper) */
 export interface ChangeOrderPayload {
-  OrderHeaderKey: string;
-  IgnoreOrdering?: string;
-  DisplayLocalizedFieldInLocale?: string;
   CarrierAccountNo?: string;
   FreightTerms?: string;
+  IgnoreOrdering?: string;
+  OrderHeaderKey: string;
   Override?: string;
   SCAC?: string;
   ScacAndService?: string;
@@ -889,13 +888,17 @@ export interface ChangeOrderPayload {
   OrderLines?: {
     OrderLine: ChangeOrderOrderLine[];
   };
+  Extn?: Record<string, string>;
+
+  DisplayLocalizedFieldInLocale?: string;
   Notes?: {
     Note: ChangeOrderNote[];
   };
   SpecialServices?: {
     SpecialService: ChangeOrderSpecialService[];
   };
-  Extn?: Record<string, string>;
+  loginid: string;
+  token: string;
 }
 
 export interface ChangeOrderResponse {

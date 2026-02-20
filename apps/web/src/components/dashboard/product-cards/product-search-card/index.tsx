@@ -156,7 +156,12 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
           batchNo,
         });
 
-        const addToCartAndNavigate = (qty: string, tn: string | undefined, sn: string | undefined, bn: string | undefined) => {
+        const addToCartAndNavigate = (
+          qty: string,
+          tn: string | undefined,
+          sn: string | undefined,
+          bn: string | undefined
+        ) => {
           if (orderNo) {
             addCartItemToOrder(orderNo, {
               lineId: Date.now().toString(),
@@ -168,7 +173,9 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
               unitOfMeasure: unitLabel,
               listPrice: currentPriceRange.from,
               currentPrice: currentPriceRange.to,
-              lineTotal: (parseFloat(currentPriceRange.to) * parseFloat(qty)).toFixed(2),
+              lineTotal: (
+                parseFloat(currentPriceRange.to) * parseFloat(qty)
+              ).toFixed(2),
               deliveryMethod: 'SHP',
               shipNode: sn || 'TE',
               tagNumber: tn || '',

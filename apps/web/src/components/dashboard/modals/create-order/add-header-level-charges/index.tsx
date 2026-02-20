@@ -10,6 +10,7 @@ import {
   mockOrderHeaderKey,
 } from '@glen-raven/shared/mocks';
 import AddChargesModal from '@/components/dashboard/modals/create-order/add-charges';
+import { useAuthStore } from '@glen-raven/shared';
 
 const CONTACT_TYPE_PAYLOAD = {
   CodeType: 'CONTACT_TYPE',
@@ -29,9 +30,15 @@ const CHARGE_CATEGORY_PAYLOAD = {
   IsDiscount: 'N' as const,
 };
 
-function toAddedChargeLike(
-  raw: Record<string, unknown>
-): { id: string; chargeCategory: string; chargeName: string; chargeAmount: string; note: string; highPriority: boolean; internal: boolean } {
+function toAddedChargeLike(raw: Record<string, unknown>): {
+  id: string;
+  chargeCategory: string;
+  chargeName: string;
+  chargeAmount: string;
+  note: string;
+  highPriority: boolean;
+  internal: boolean;
+} {
   return {
     id: (raw.id as string) ?? Date.now().toString(),
     chargeCategory: (raw.chargeCategory as string) ?? '',
@@ -50,7 +57,10 @@ type AddHeaderLevelChargesModalProps = {
   /** Called after Apply succeeds (before onClose). Use to e.g. show "Added" on the task. */
   onSaveSuccess?: () => void;
   /** Persist to order store (e.g. setHeaderChargesForOrder). Payload object from Apply. */
-  onSave?: (data: { charges: Record<string, unknown>[]; contactInfo?: Record<string, unknown> }) => void;
+  onSave?: (data: {
+    charges: Record<string, unknown>[];
+    contactInfo?: Record<string, unknown>;
+  }) => void;
   /** Initial charges from order store (e.g. getHeaderChargesForOrder().charges). */
   initialCharges?: Record<string, unknown>[];
 };
@@ -105,6 +115,7 @@ const AddHeaderLevelChargesModal = ({
   const itemDetails = mockLineLevelItemDetails;
 
   const handleApply = async (charges: any, contactInfo: any) => {
+    const { loginId, userToken } = useAuthStore.getState();
     const payload = buildChangeOrderHeaderPayload({
       orderHeaderKey,
       headerCharges: charges.map((c: any) => ({
@@ -117,6 +128,8 @@ const AddHeaderLevelChargesModal = ({
         contactType: contactInfo.contactType,
         contactDetails: contactInfo.contactDetails,
       },
+      loginid: loginId!,
+      token: userToken!,
     });
     await changeOrderMutateAsync(payload);
     const toStore = charges.map((c: any) => ({

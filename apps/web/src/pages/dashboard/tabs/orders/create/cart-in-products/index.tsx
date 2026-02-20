@@ -1,11 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { OrderPageHeader } from '@/components/dashboard/order-tracking';
 import SearchCommand from '@/components/dashboard/search/search-command';
 import {
   ProductSearchCommandCard,
   type ProductSearchItem,
 } from '@/components/dashboard/product-cards/product-search-card';
-import type { OrderProductDetailProps } from '@/components/dashboard/product-cards/product-cart-details';
 import CartInProduct, {
   type CartInProductItem,
 } from '@/components/dashboard/product-cards/cart-in-product';
@@ -15,7 +14,7 @@ import CreateOrderRightBar, {
 import type { OrderSummaryItem } from '@/components/dashboard/order-tracking/order-summary';
 import { useTabsStore, formatQuantityUS } from '@glen-raven/shared';
 import { useOrderDataStore } from '@glen-raven/shared/stores/order';
-
+import { useGetCompleteItemList } from '@glen-raven/shared/hooks/orders';
 import { getTabContent } from '@/utils/tabContentMap';
 
 import {
@@ -33,90 +32,7 @@ import AddHeaderLevelDiscountsModal from '@/components/dashboard/modals/create-o
 import SelectCarrierModal from '@/components/dashboard/modals/create-order/select-carrier';
 import SummaryModal from '@/components/dashboard/modals/create-order/summary';
 
-const productDetail: OrderProductDetailProps = {
-  title: 'Sunbrella® Fusion Upholstery',
-  sku: '877355',
-  description:
-    'Sunbrella® Fusion Upholstery fabric offers lasting comfort and style for indoor and outdoor spaces.',
-  sidemarks: [],
-  mainImage:
-    'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=800&h=600&fit=crop',
-  thumbnails: [
-    'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=200&h=200&fit=crop',
-  ],
-  priceTiers: [
-    { range: '1 - 4', price: '$47.57 /Yard' },
-    { range: '5 - 9', price: '$45.19 /Yard' },
-    { range: '10+', price: '$42.81 /Yard' },
-  ],
-  discountLabel: '-20%',
-  originalPriceRange: '$229.99 – $320.01',
-  currentPriceRange: '$110.56 – $129.99',
-  unitLabel: 'Yard',
-};
-
-const products: ProductSearchItem[] = [
-  {
-    id: '877355',
-    productId: '877355',
-    productName: 'Sunbrella® Fusion Upholstery',
-    size: 'Standard pack of 43.745 yd',
-    colour: 'Black',
-    currentPriceRange: {
-      from: '110.56',
-      to: '129.99',
-    },
-    originalPriceRange: {
-      from: '229.99',
-      to: '320.01',
-    },
-    saveAmount: '90',
-    savePercentage: '56',
-    unitLabel: 'Yard',
-    detail: productDetail,
-  },
-  // For now, same data repeated 2 more times to match design
-  {
-    id: '877355-2',
-    productId: '877355',
-    productName: 'Sunbrella® Fusion Upholstery',
-    size: 'Standard pack of 43.745 yd',
-    colour: 'Black',
-    currentPriceRange: {
-      from: '110.56',
-      to: '129.99',
-    },
-    originalPriceRange: {
-      from: '229.99',
-      to: '320.01',
-    },
-    saveAmount: '90',
-    savePercentage: '56',
-    unitLabel: 'Yard',
-    detail: productDetail,
-  },
-  {
-    id: '877355-3',
-    productId: '877355',
-    productName: 'Sunbrella® Fusion Upholstery',
-    size: 'Standard pack of 43.745 yd',
-    colour: 'Black',
-    currentPriceRange: {
-      from: '110.56',
-      to: '129.99',
-    },
-    originalPriceRange: {
-      from: '229.99',
-      to: '320.01',
-    },
-    saveAmount: '90',
-    savePercentage: '56',
-    unitLabel: 'Yard',
-    detail: productDetail,
-  },
-];
-
-// REMOVED: Static cart items - now using dynamic data from order store
+// REMOVED: Static productDetail/products - now using API-driven search (same as product-search-cart)
 
 // Base task definitions for right-bar (without behavior)
 const baseCreateOrderTasks: Omit<CreateOrderTaskItem, 'onAction'>[] = [
@@ -150,6 +66,7 @@ const CartInProducts = () => {
   const { activeTabId, updateTabContent, getTabData } = useTabsStore();
   const {
     currentOrderId,
+    getCustomerSelect,
     getCartForOrder,
     removeCartItemFromOrder,
     updateCartItemQuantityInOrder,
@@ -176,9 +93,9 @@ const CartInProducts = () => {
   const allocatedLineIds = getAllocatedLineIds(orderKey);
   const headerTasksDone = getHeaderTasksDone(orderKey);
   const hasLineCharges = (lineId: string) =>
-    (getLineChargesForOrder(orderKey, lineId)?.length ?? 0) > 0;
+    (getLineChargesForOrder(orderKey, lineId)?.charges?.length ?? 0) > 0;
   const hasLineDiscounts = (lineId: string) =>
-    (getLineDiscountsForOrder(orderKey, lineId)?.length ?? 0) > 0;
+    (getLineDiscountsForOrder(orderKey, lineId)?.discounts?.length ?? 0) > 0;
 
   const HEADER_TASK_IDS = [
     'special-services',
@@ -189,6 +106,111 @@ const CartInProducts = () => {
   const allHeaderTasksDone = HEADER_TASK_IDS.every(id =>
     headerTasksDone.includes(id)
   );
+
+  const customerSelect = currentOrderId
+    ? getCustomerSelect(currentOrderId)
+    : undefined;
+  const customerData = customerSelect?.customer as
+    | { customerId?: string }
+    | undefined;
+
+  const [productList, setProductList] = useState<ProductSearchItem[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const MIN_SEARCH_CHARS = 3;
+
+  const buildPayload = useCallback(
+    (barCodeData: string) => ({
+      GRBFFGetCompleteItem: {
+        CallingOrganizationCode: 'TV',
+        Currency: 'USD',
+        ItemIDQryType: 'FLIKE',
+        CustomerInformation: {
+          CustomerID: customerData?.customerId || '',
+        },
+        BarCode: {
+          BarCodeData: barCodeData,
+          BarCodeDataQryType: 'LIKE',
+          BarCodeType: 'Item',
+          ContextualInfo: {
+            EnterpriseCode: 'TV',
+            OrganizationCode: 'TV',
+          },
+        },
+      },
+    }),
+    [customerData?.customerId]
+  );
+
+  const { mutate: fetchProducts, isSubmitting: isLoadingProducts } =
+    useGetCompleteItemList({
+      onSuccess: response => {
+        const products = response.items.map(item => {
+          const savings = (item.originalPrice || 0) - (item.currentPrice || 0);
+          const savingsPercent =
+            item.originalPrice > 0
+              ? Math.round((savings / item.originalPrice) * 100)
+              : 0;
+          return {
+            id: item.id,
+            productId: item.itemId,
+            productName: item.name,
+            size: item.size || item.packSize || 'Standard pack',
+            colour: item.color || 'N/A',
+            currentPriceRange: {
+              from: item.currentPrice.toFixed(2),
+              to: item.currentPrice.toFixed(2),
+            },
+            originalPriceRange:
+              item.originalPrice > 0
+                ? {
+                    from: item.originalPrice.toFixed(2),
+                    to: item.originalPrice.toFixed(2),
+                  }
+                : undefined,
+            saveAmount: savingsPercent > 0 ? savings.toFixed(2) : undefined,
+            savePercentage:
+              savingsPercent > 0 ? savingsPercent.toString() : undefined,
+            unitLabel: item.unitLabel || item.uom,
+            detail: {
+              title: item.name,
+              sku: item.sku || item.itemId,
+              description: item.description,
+              sidemarks: item.sidemarks || [],
+              mainImage:
+                item.images?.[0] ||
+                item.imageUrl ||
+                'https://via.placeholder.com/800x600',
+              thumbnails: item.images || (item.imageUrl ? [item.imageUrl] : []),
+              priceTiers: item.priceTiers || [],
+              discountLabel:
+                savingsPercent > 0 ? `-${savingsPercent}%` : undefined,
+              originalPriceRange:
+                item.originalPrice > 0
+                  ? `$${item.originalPrice.toFixed(2)}`
+                  : undefined,
+              currentPriceRange: `$${item.currentPrice.toFixed(2)}`,
+              unitLabel: item.unitLabel || item.uom,
+            },
+          };
+        });
+        setProductList(products as any);
+      },
+      onError: error => {
+        console.error('Error fetching products:', error);
+      },
+    });
+
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (trimmed.length < MIN_SEARCH_CHARS) {
+      setProductList([]);
+      return;
+    }
+    const t = setTimeout(() => {
+      fetchProducts(buildPayload(trimmed));
+    }, 300);
+    return () => clearTimeout(t);
+  }, [searchQuery, customerData?.customerId, buildPayload]);
 
   const [editingLineId, setEditingLineId] = useState<string | null>(null);
   const [showSpecialServices, setShowSpecialServices] = useState(false);
@@ -291,15 +313,20 @@ const CartInProducts = () => {
           <div className="flex flex-col overflow-hidden">
             <div className="flex-1 overflow-y-auto">
               {/* Search command + popover results */}
-              <div className="px-[24px] py-4 flex bg-white">
-                <div className="w-full max-w-[550px]">
+              <div className="px-6 py-4 flex bg-white">
+                <div className="w-full max-w-137.5">
                   <SearchCommand<ProductSearchItem>
-                    items={products}
+                    items={productList}
                     CardComponent={ProductSearchCommandCard}
+                    value={searchQuery}
+                    onChange={setSearchQuery}
+                    minLength={MIN_SEARCH_CHARS}
+                    meetsMinChars={
+                      (searchQuery?.trim()?.length ?? 0) >= MIN_SEARCH_CHARS
+                    }
+                    isLoading={isLoadingProducts}
                     onSelect={item => {
                       console.log('Selected product', item);
-                      // When a product is selected, open product-cart-details
-                      // in the SAME tab (draft order), keeping the tab title.
                       const tabId = activeTabId || 'product-search-cart';
                       const content = getTabContent('product-cart-details');
 
@@ -307,18 +334,20 @@ const CartInProducts = () => {
                         updateTabContent(tabId, content);
                       }
                     }}
-                    filterFn={(item, query) => {
-                      const q = query.toLowerCase();
-                      return (
-                        item.productName.toLowerCase().includes(q) ||
-                        item.productId.toLowerCase().includes(q) ||
-                        item.size.toLowerCase().includes(q) ||
-                        item.colour.toLowerCase().includes(q)
-                      );
-                    }}
-                    placeholder="Search Product"
+                    filterFn={() => true}
+                    placeholder={
+                      isLoadingProducts
+                        ? 'Loading products...'
+                        : 'Search Product'
+                    }
                     title=""
-                    emptyMessage="Start typing to search products..."
+                    emptyMessage={
+                      isLoadingProducts
+                        ? 'Loading...'
+                        : (searchQuery?.trim()?.length ?? 0) >= MIN_SEARCH_CHARS
+                          ? 'No products found'
+                          : ''
+                    }
                     contentWidth={550}
                     buttonInside={true}
                   />
@@ -326,9 +355,9 @@ const CartInProducts = () => {
               </div>
 
               {/* Cart line items */}
-              <div className="px-[24px] pb-6 space-y-4 bg-[#F9FAFB]">
+              <div className="px-6 pb-6 space-y-4 bg-[#F9FAFB]">
                 <div className="">
-                  <p className="text-[13px] pt-[12px] font-medium text-[#52525B] font-semibold">
+                  <p className="text-[13px] pt-3 text-[#52525B] font-semibold">
                     Add to Cart
                   </p>
                 </div>
@@ -402,7 +431,7 @@ const CartInProducts = () => {
             </div>
 
             {/* Bottom fixed footer for left section */}
-            <div className="border-t border-[#E5E7EB] bg-white px-[24px] py-3 flex justify-end gap-3">
+            <div className="border-t border-[#E5E7EB] bg-white px-6 py-3 flex justify-end gap-3">
               <Button variant="outline" className="h-9 px-4 text-sm">
                 Cancel
               </Button>
@@ -440,9 +469,7 @@ const CartInProducts = () => {
             onClose={() => setShowSpecialServices(false)}
             orderHeaderKey={orderKey || undefined}
             initialData={getHeaderSpecialServicesForOrder(orderKey)}
-            onSave={data =>
-              setHeaderSpecialServicesForOrder(orderKey, data)
-            }
+            onSave={data => setHeaderSpecialServicesForOrder(orderKey, data)}
             onSaveSuccess={() =>
               markHeaderTaskDoneForOrder(orderKey, 'special-services')
             }
@@ -454,8 +481,11 @@ const CartInProducts = () => {
             onClose={() => setShowHeaderCharges(false)}
             orderHeaderKey={orderKey || undefined}
             initialCharges={
-              (getHeaderChargesForOrder(orderKey) as { charges?: Record<string, unknown>[] })
-                ?.charges ?? []
+              (
+                getHeaderChargesForOrder(orderKey) as {
+                  charges?: Record<string, unknown>[];
+                }
+              )?.charges ?? []
             }
             onSave={data => setHeaderChargesForOrder(orderKey, data)}
             onSaveSuccess={() =>
@@ -469,8 +499,11 @@ const CartInProducts = () => {
             onClose={() => setShowHeaderDiscounts(false)}
             orderHeaderKey={orderKey || undefined}
             initialDiscounts={
-              (getHeaderDiscountsForOrder(orderKey) as { charges?: Record<string, unknown>[] })
-                ?.charges ?? []
+              (
+                getHeaderDiscountsForOrder(orderKey) as {
+                  charges?: Record<string, unknown>[];
+                }
+              )?.charges ?? []
             }
             onSave={data => setHeaderDiscountsForOrder(orderKey, data)}
             onSaveSuccess={() =>

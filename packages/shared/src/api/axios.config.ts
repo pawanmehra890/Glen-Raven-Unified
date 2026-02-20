@@ -76,14 +76,17 @@ apiTokenforapplicationClient.interceptors.response.use(
   res => res,
   async (err: AxiosError) => {
     const status = err.response?.status;
-    const data = err.response?.data as { error?: string; error_description?: string } | undefined;
+    const data = err.response?.data as
+      | { error?: string; error_description?: string }
+      | undefined;
     const isTokenExpired =
       status === 401 ||
-      (typeof data?.error === 'string' &&
-        data.error === 'invalid_token') ||
-      (data?.error_description ?? '').toLowerCase().includes('jwt') &&
-        (data?.error_description ?? '').toLowerCase().includes('expired');
-    const cfg = err.config as typeof err.config & { _retriedTokenRefresh?: boolean };
+      (typeof data?.error === 'string' && data.error === 'invalid_token') ||
+      ((data?.error_description ?? '').toLowerCase().includes('jwt') &&
+        (data?.error_description ?? '').toLowerCase().includes('expired'));
+    const cfg = err.config as typeof err.config & {
+      _retriedTokenRefresh?: boolean;
+    };
     if (isTokenExpired && cfg && !cfg._retriedTokenRefresh) {
       cfg._retriedTokenRefresh = true;
       try {
@@ -159,7 +162,9 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
   response => response,
   async (error: AxiosError) => {
-    const config = error.config as AxiosRequestConfig & { __retriedDueTo401?: boolean };
+    const config = error.config as AxiosRequestConfig & {
+      __retriedDueTo401?: boolean;
+    };
     const status = error.response?.status;
     const isLoginRequest = config?.url?.includes('LoginPage') ?? false;
 
@@ -190,11 +195,15 @@ apiClient.interceptors.response.use(
       useAuthStore.getState().clearAuth();
       useAuthStore.getState().clearEnvToken();
       useTabsStore.getState().clearTabs();
-      useBreadcrumbStore.getState().setBreadcrumb([{ label: 'Home', tabId: null }]);
+      useBreadcrumbStore
+        .getState()
+        .setBreadcrumb([{ label: 'Home', tabId: null }]);
       onUnauthorized?.();
     }
 
-    const responseData = error.response?.data as Record<string, unknown> | undefined;
+    const responseData = error.response?.data as
+      | Record<string, unknown>
+      | undefined;
     const message =
       responseData?.message ||
       responseData?.error_description ||

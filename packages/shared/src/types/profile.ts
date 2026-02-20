@@ -47,7 +47,7 @@ export interface TermsAndConditionsResponse {
 }
 
 export interface CustomerCareDetailsResponse {
-  updatedAt: string; 
+  updatedAt: string;
   title: string;
 
   supportHours: Array<{
@@ -61,7 +61,7 @@ export interface CustomerCareDetailsResponse {
     value: string;
     ctaText: string;
     action: {
-      type: string; 
+      type: string;
       deeplink?: string;
     };
   }>;
@@ -69,10 +69,9 @@ export interface CustomerCareDetailsResponse {
   footerNote?: string;
 }
 
-
 export interface PrivacyPoliciesAttachment {
-  type: string; 
-  label?: string; 
+  type: string;
+  label?: string;
   url?: string;
 }
 
@@ -88,7 +87,7 @@ export interface PrivacyPoliciesItem {
 export interface PrivacyPoliciesResponse {
   docType: string;
   title: string;
-  lastUpdated: string; 
+  lastUpdated: string;
   searchEnabled?: boolean;
   items: PrivacyPoliciesItem[];
   footerNote?: string;

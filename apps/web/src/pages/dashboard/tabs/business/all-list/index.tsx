@@ -47,7 +47,13 @@ function mapCustomerToRow(
   raw: import('@glen-raven/shared').CustomerSearchHitSource
 ): CustomerRow {
   if (!raw) {
-    return { 'Customer ID': '', Organization: '', Phone: '', 'Email ID': '', Address: '' };
+    return {
+      'Customer ID': '',
+      Organization: '',
+      Phone: '',
+      'Email ID': '',
+      Address: '',
+    };
   }
   // Legacy shape: _source.personInfo
   if ('personInfo' in raw && raw.personInfo) {
@@ -77,10 +83,8 @@ const AllBusiness = () => {
   const updateTabData = useTabsStore(s => s.updateTabData);
 
   // Fetch filter fields from API
-  const {
-    data: filterFields = [],
-    isLoading: isLoadingFilters,
-  } = useFilterFields(tableType);
+  const { data: filterFields = [], isLoading: isLoadingFilters } =
+    useFilterFields(tableType);
 
   // Use table filters hook (filters not sent to OpenSearch)
   const tableFilters = useTableFilters(tableType);
@@ -128,7 +132,12 @@ const AllBusiness = () => {
       hasNext: tableFilters.page < totalPages,
       hasPrev: tableFilters.page > 1,
     };
-  }, [customerSearchItems, customerTotal, tableFilters.page, tableFilters.limit]);
+  }, [
+    customerSearchItems,
+    customerTotal,
+    tableFilters.page,
+    tableFilters.limit,
+  ]);
 
   // Active search state
   const [activeSearchId, setActiveSearchId] = useState<string | null>(null);

@@ -14,8 +14,10 @@ export const getPromoBanners = async (
   payload: {} | undefined
 ): Promise<PromoBanner> => {
   try {
-
-    const {data} = await apiTokenforapplicationClient.post<PromoBanner>(PROMO_BANNERS_ENDPOINT,payload);
+    const { data } = await apiTokenforapplicationClient.post<PromoBanner>(
+      PROMO_BANNERS_ENDPOINT,
+      payload
+    );
     return data;
   } catch (err) {
     throw err;

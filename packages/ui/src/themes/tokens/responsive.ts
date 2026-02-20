@@ -132,7 +132,7 @@ const FONT_SIZE_BASE: Record<string, number> = {
  */
 export function createResponsiveSpacing(screenWidth: number) {
   const sp: Record<number, number> = { 0: 0 };
-  (Object.keys(SPACING_BASE) as unknown as number[]).forEach((key) => {
+  (Object.keys(SPACING_BASE) as unknown as number[]).forEach(key => {
     if (key === 0) return;
     sp[key] = ResponsiveSize.spacing(SPACING_BASE[key], screenWidth);
   });
@@ -147,12 +147,12 @@ export function createResponsiveIconSizes(screenWidth: number) {
   const deviceType = getDeviceType(screenWidth);
   const tabletMultiplier = deviceType !== 'mobile' ? TABLET_ICON_SCALE : 1;
   const iconSizes: Record<string, number> = {};
-  (Object.entries(ICON_SIZE_BASE) as [keyof typeof ICON_SIZE_BASE, number][]).forEach(
-    ([key, value]) => {
-      const scaled = scale(value, screenWidth) * tabletMultiplier;
-      iconSizes[key] = PixelRatio.roundToNearestPixel(scaled);
-    }
-  );
+  (
+    Object.entries(ICON_SIZE_BASE) as [keyof typeof ICON_SIZE_BASE, number][]
+  ).forEach(([key, value]) => {
+    const scaled = scale(value, screenWidth) * tabletMultiplier;
+    iconSizes[key] = PixelRatio.roundToNearestPixel(scaled);
+  });
   return iconSizes as Record<keyof typeof ICON_SIZE_BASE, number>;
 }
 
@@ -161,11 +161,11 @@ export function createResponsiveIconSizes(screenWidth: number) {
  */
 export function createResponsiveFontSizes(screenWidth: number) {
   const fs: Record<string, number> = {};
-  (Object.entries(FONT_SIZE_BASE) as [keyof typeof FONT_SIZE_BASE, number][]).forEach(
-    ([key, value]) => {
-      fs[key] = ResponsiveSize.fontSize(value, screenWidth);
-    }
-  );
+  (
+    Object.entries(FONT_SIZE_BASE) as [keyof typeof FONT_SIZE_BASE, number][]
+  ).forEach(([key, value]) => {
+    fs[key] = ResponsiveSize.fontSize(value, screenWidth);
+  });
   return fs as Record<keyof typeof FONT_SIZE_BASE, number>;
 }
 

@@ -16,6 +16,8 @@ import AddHeaderLevelDiscountsModal from '../../modals/create-order/add-header-l
 import SelectCarrierModal from '../../modals/create-order/select-carrier';
 import { useState, useEffect } from 'react';
 import { useOrderDataStore } from '@glen-raven/shared/stores/order';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 
 export type CreateOrderTaskItem = {
   title: string;
@@ -235,7 +237,18 @@ const CreateOrderRightBar = ({
   };
 
   return (
-    <div className="bg-[#FFFFFF] overflow-y-auto space-y-6">
+    <div className="bg-[#FFFFFF] overflow-y-auto space-y-6 p-4 border-l border-border">
+      <>
+        <Label htmlFor="export-order" className="flex items-center gap-2">
+          <Checkbox
+            id="export-order"
+            checked={true}
+            onCheckedChange={() => {}}
+          />
+          Export Order
+        </Label>
+      </>
+
       {orderDetails && (
         <OrderDetailsCard
           payment={orderDetails.payment}

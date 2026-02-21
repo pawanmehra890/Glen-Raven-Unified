@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import PaymentModal from '@/components/dashboard/modals/payment';
 import { useOrderList } from '@glen-raven/shared/hooks/orders';
 import { mockOrderHeaderKey } from '@glen-raven/shared/mocks';
+import { useAuthStore } from '@glen-raven/shared';
 
 interface SummaryModalProps {
   open: boolean;
@@ -42,14 +43,9 @@ const SummaryModal = ({
   orderHeaderKey = mockOrderHeaderKey,
 }: SummaryModalProps) => {
   const [openPaymentModal, setOpenPaymentModal] = useState(false);
+  const { loginId, userToken } = useAuthStore.getState();
 
-  const {
-    mutate: fetchOrder,
-    data: orderData,
-    isSubmitting,
-  } = useOrderList({
-    onError: error => console.error('Failed to load order:', error),
-  });
+  const { mutate: fetchOrder, data: orderData, isSubmitting } = useOrderList();
 
   const lineItems = useMemo((): LineItem[] => {
     const order = orderData?.Order?.[0];
@@ -99,7 +95,11 @@ const SummaryModal = ({
 
   useEffect(() => {
     if (open && orderHeaderKey) {
-      fetchOrder({ OrderHeaderKey: orderHeaderKey });
+      fetchOrder({
+        OrderHeaderKey: orderHeaderKey,
+        loginid: loginId!,
+        token: userToken!,
+      });
     }
   }, [open, orderHeaderKey, fetchOrder]);
 

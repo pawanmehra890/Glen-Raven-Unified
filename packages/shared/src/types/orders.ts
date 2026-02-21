@@ -1023,6 +1023,8 @@ export interface OrderListPayload {
   LastOrderHeaderKey?: string;
   DocumentType?: string;
   EnterpriseCode?: string;
+  loginid: string;
+  token: string;
 }
 
 /** Line charge in order line */

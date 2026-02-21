@@ -54,9 +54,7 @@ const CartInProducts = () => {
     'discounts',
     'carrier-selection',
   ] as const;
-  const allHeaderTasksDone = HEADER_TASK_IDS.every(id =>
-    headerTasksDone.includes(id)
-  );
+  const allHeaderTasksDone = true;
 
   const customerSelect = currentOrderId
     ? getCustomerSelect(currentOrderId)

@@ -43,7 +43,7 @@ export default function SecurityView({ onChangePassword }: Props) {
   };
 
   const handleBack = () => {
-    router.replace('/profile');
+    router.back();
   };
 
   return (

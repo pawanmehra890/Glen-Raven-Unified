@@ -251,7 +251,6 @@ export const mob_logout_guest = async (
       API_ENDPOINTS.MOBILE_AUTH.MOB_LOGOUT_WITH_GUEST_USER,
       payload
     );
-    console.log('Mobile logout guest successful');
     return data ?? {};
   } catch (error: unknown) {
     if (error instanceof ApiError) throw error;

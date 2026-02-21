@@ -35,7 +35,7 @@ export default function PaymentMethodsController() {
       setEditingCard(null);
       return;
     }
-    router.replace('/profile');
+    router.back();
   };
 
   const handleAddNewCard = () => {

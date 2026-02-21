@@ -57,6 +57,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
   const iconSize = useIconSize('md');
   const dynamicStyles = styles(colors, responsive, isTablet);
   const [isAddressSheetOpen, setIsAddressSheetOpen] = useState(false);
+  const router = useRouter();
 
   const onCloseAddressSheet = () => {
     setIsAddressSheetOpen(false);

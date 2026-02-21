@@ -64,6 +64,15 @@ export const API_ENDPOINTS = {
     CUSTOMER_CARE_DETAILS: '/mobile/homescreen/customercaredetails',
     PRIVACY_POLICIES: '/mobile/homescreen/privacypolicies',
   },
+  PRODUCT: {
+    PRODUCT_RECOMMENDATION: '/mobile/ProductRecommendation',
+    SHIPPING_ADDRESS: '/mobile/ShippingAddress',
+    PICKUP_AVAILABLE: '/bff/v1/dev/findinventory-pickup',
+    DELIVERY_ESTIMATE: '/mobile/DeliveryEstimate',
+  },
+  CART: {
+    ADD_TO_CART: '/mobile/AddToCart',
+  },
 
   ORDERS: {
     CREATE_DRAFT_ORDER: '/BFF/GRBFFCreateDraftOrder',

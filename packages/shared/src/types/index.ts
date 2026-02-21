@@ -11,4 +11,6 @@ export * from './orders';
 export * from './profile';
 export * from './dashboard';
 export * from './dashboard-cards';
+export * from './product';
+export * from './cart';
 export * from './search-api';

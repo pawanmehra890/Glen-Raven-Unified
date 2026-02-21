@@ -157,10 +157,14 @@ const CreateOrderRightBar = ({
   // Get data from store
   const specialServicesData = getHeaderSpecialServicesForOrder(orderHeaderKey);
   const chargesData = getHeaderChargesForOrder(orderHeaderKey) as {
-    charges?: Record<string, unknown>[];
+    charges?: Record<string, unknown>;
+    contactType?: string;
+    contactDetails?: string;
   } | null;
   const discountsData = getHeaderDiscountsForOrder(orderHeaderKey) as {
-    charges?: Record<string, unknown>[];
+    discounts?: Record<string, unknown>;
+    contactType?: string;
+    contactDetails?: string;
   } | null;
   const carrierSelectionData = getCarrierSelectionForOrder(orderHeaderKey) as {
     carriers?: any[];
@@ -181,10 +185,10 @@ const CreateOrderRightBar = ({
     hasData(specialServicesData)
   );
   const [hasCharges, setHasCharges] = useState<boolean>(
-    !!(chargesData?.charges?.length ?? 0)
+    hasData(chargesData?.charges)
   );
   const [hasDiscounts, setHasDiscounts] = useState<boolean>(
-    !!(discountsData?.charges?.length ?? 0)
+    hasData(discountsData?.discounts)
   );
   const [hasCarrierSelection, setHasCarrierSelection] = useState<boolean>(
     !!(carrierSelectionData?.carriers?.length ?? 0)
@@ -195,11 +199,11 @@ const CreateOrderRightBar = ({
   }, [specialServicesData]);
 
   useEffect(() => {
-    setHasCharges(!!(chargesData?.charges?.length ?? 0));
+    setHasCharges(hasData(chargesData?.charges));
   }, [chargesData]);
 
   useEffect(() => {
-    setHasDiscounts(!!(discountsData?.charges?.length ?? 0));
+    setHasDiscounts(hasData(discountsData?.discounts));
   }, [discountsData]);
 
   useEffect(() => {
@@ -289,9 +293,11 @@ const CreateOrderRightBar = ({
           open={showCharges}
           onClose={() => setShowCharges(false)}
           orderHeaderKey={orderHeaderKey}
-          initialCharges={
-            (chargesData?.charges ?? []) as Record<string, unknown>[]
-          }
+          initialCharges={{
+            charges: (chargesData?.charges ?? {}) as Record<string, unknown>,
+            contactType: chargesData?.contactType ?? '',
+            contactDetails: chargesData?.contactDetails ?? '',
+          }}
           onSave={handleChargesSave}
           onSaveSuccess={() => setShowCharges(false)}
         />
@@ -301,9 +307,14 @@ const CreateOrderRightBar = ({
           open={showDiscounts}
           onClose={() => setShowDiscounts(false)}
           orderHeaderKey={orderHeaderKey}
-          initialDiscounts={
-            (discountsData?.charges ?? []) as Record<string, unknown>[]
-          }
+          initialDiscounts={{
+            discounts: (discountsData?.discounts ?? {}) as Record<
+              string,
+              unknown
+            >,
+            contactType: discountsData?.contactType ?? '',
+            contactDetails: discountsData?.contactDetails ?? '',
+          }}
           onSave={handleDiscountsSave}
           onSaveSuccess={() => setShowDiscounts(false)}
         />

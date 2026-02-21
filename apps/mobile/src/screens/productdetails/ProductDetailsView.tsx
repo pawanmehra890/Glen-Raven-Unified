@@ -440,8 +440,10 @@ export default function ProductDetailsView(props: Props) {
         <Text style={styles.productTitleText}>{title}</Text>
 
         <View style={styles.priceRow}>
-          <Text style={styles.priceText}>{priceRange}</Text>
-          <Text style={styles.unitText}>{unitLabel}</Text>
+          <Text style={styles.priceText}>
+            {isGuest ? 'Login for Price' : priceRange}
+          </Text>
+          {!isGuest && <Text style={styles.unitText}>{unitLabel}</Text>}
         </View>
 
         <View style={styles.discountRow}>
@@ -449,10 +451,12 @@ export default function ProductDetailsView(props: Props) {
             <Text style={styles.discountBadgeText}>{discountLabel}</Text>
           </View>
 
-          <View style={styles.originalPriceRow}>
-            <Text style={styles.originalPriceText}>{originalPriceRange}</Text>
-            <Text style={styles.originalUnitText}>{originalUnitLabel}</Text>
-          </View>
+          {!isGuest && (
+            <View style={styles.originalPriceRow}>
+              <Text style={styles.originalPriceText}>{originalPriceRange}</Text>
+              <Text style={styles.originalUnitText}>{originalUnitLabel}</Text>
+            </View>
+          )}
         </View>
 
         <View style={styles.qtyTable}>
@@ -481,7 +485,9 @@ export default function ProductDetailsView(props: Props) {
               </View>
 
               <View style={styles.priceCol}>
-                <Text style={styles.tableBodyText}>{r.priceLabel}</Text>
+                <Text style={styles.tableBodyText}>
+                  {isGuest ? 'Login for Price' : r.priceLabel}
+                </Text>
               </View>
             </View>
           ))}

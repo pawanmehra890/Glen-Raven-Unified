@@ -206,7 +206,16 @@ export const forgotPasswordMobile = async (
     console.error('ForgotPasswordMobile failed:', e.response?.status, message);
     throw new Error(message);
   }
-};
+    catch (error: any) {
+  const responseData = error.response?.data;
+  const serverMessage =
+    typeof responseData === 'object'
+      ? responseData?.message ?? responseData?.error ?? JSON.stringify(responseData)
+      : String(responseData ?? '');
+  console.error('Mobile login with guest user failed:', error.response?.status, serverMessage);
+  throw new Error(serverMessage || error.message || 'Guest login failed. Please try again.');
+} } 
+
 
 /**
  * Mobile logout (authenticated user)

@@ -40,11 +40,11 @@ await setLocalValue('featureFlags', '{"newOrdersUI":true,"enableChat":false}');
 
 // -------------------- 2) Check if key exists -------------------------------
 const hasToken = await localKeyExists('authToken');
-console.log('authToken exists?', hasToken);
+// Logger.debug('Storage', 'authToken exists?', hasToken);
 
 // -------------------- 3) Read secure data (string only) ---------------------
 const token = await getLocalValue('authToken'); // token is string | null
-console.log('token:', token);
+// Logger.debug('Storage', 'token', token);
 
 // -------------------- 4) Delete secure data --------------------------------
 await removeLocalValue('authToken');
@@ -57,16 +57,16 @@ await setCustomLocalValue('ui.breakpoint', { tablet: 768, desktop: 1024 });
 
 // Fetch custom key (auto-JSON parse if possible)
 const appSettings = await getCustomLocalValue('ui.appSettings');
-console.log('appSettings:', appSettings);
+// Logger.debug('Storage', 'appSettings', appSettings);
 
 // Fetch strictly JSON (null if stored value is not valid JSON)
 type AppSettings = { fontScale?: number; spacingMode?: 'compact' | 'comfortable' };
 const appSettingsJson = await getCustomLocalJsonValue<AppSettings>('ui.appSettings');
-console.log('appSettingsJson:', appSettingsJson);
+// Logger.debug('Storage', 'appSettingsJson', appSettingsJson);
 
 // Check + remove custom key
 const existsUi = await customLocalKeyExists('ui.appSettings');
-console.log('ui.appSettings exists?', existsUi);
+// Logger.debug('Storage', 'ui.appSettings exists?', existsUi);
 
 await removeCustomLocalValue('ui.appSettings');
 
@@ -74,5 +74,5 @@ await removeCustomLocalValue('ui.appSettings');
 // Your current StorageKey list has all keys as secure.
 // If later you add a non-secure known key, you can do:
 const anyJson = await getLocalJsonValue<any>('someNonSecureKnownKey' as StorageKey);
-console.log('anyJson:', anyJson);
+// Logger.debug('Storage', 'anyJson', anyJson);
  */

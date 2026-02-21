@@ -30,7 +30,9 @@ export function useTermsAndConditions(options?: UseTermsAndConditionsOptions) {
 
   useEffect(() => {
     if (options?.autoFetch === false) return;
-    fetchTermsAndConditions();
+    fetchTermsAndConditions().catch(() => {
+      // Error already stored in state; avoid uncaught rejection (e.g. 401 on login screen)
+    });
   }, [fetchTermsAndConditions, options?.autoFetch]);
 
   return {

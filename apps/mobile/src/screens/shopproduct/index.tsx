@@ -1,137 +1,104 @@
-import { Filter } from '@/assets/icons';
-import { useTheme, useResponsive } from '@glen-raven/ui/themes';
-import { View, Text, StyleSheet, FlatList, ScrollView } from 'react-native';
-import CategoryCard from './CategoryCard';
-import WideBannerCard from './WideBannerCard';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import ProductCard from '@/src/components/ui/dashboardscreencomponent/ProductCard';
-import { useRouter } from 'expo-router';
-import FilterChip from './FilterChip';
-import { useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
 
-const categories = [
-  { title: 'Awning', image: require('@/assets/images/shop_product_01img.jpg') },
-  {
-    title: 'Upholstery',
-    image: require('@/assets/images/shop_product_02img.jpg'),
-  },
-  { title: 'Marine', image: require('@/assets/images/shop_product_03img.jpg') },
-  {
-    title: 'Shade Sail',
-    image: require('@/assets/images/shop_product_04img.jpg'),
-  },
+import { useTheme, useResponsive, padding } from '@glen-raven/ui/themes';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  PixelRatio,
+} from 'react-native';
+import CategoryCard from './CategoryCard';
+import WideBanner from '@/src/components/ui/dashboardscreencomponent/WideBanner';
+import PromoCategoryCard from '@/src/components/ui/dashboardscreencomponent/CategoryCard';
+import BoughtFrequentlyCard from './BoughtFrequentlyCard';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import BottomSheet from '@/src/components/ui/BottomSheet';
+import MyListView from '@/src/components/ui/MyListView';
+import { useRouter } from 'expo-router';
+import type { ResponsiveTokens } from '@glen-raven/ui';
+import {
+  Logger,
+  useAuthStore,
+  usePromoBannersQuery,
+  parsePromoGridFromResponse,
+} from '@glen-raven/shared';
+import { useState, useCallback, useMemo } from 'react';
+import { Ionicons } from '@expo/vector-icons';
+import { MOCK_BOUGHT_FREQUENTLY, type BoughtFrequentlyProduct } from './mockData';
+
+function rs(value: number, scale: number): number {
+  return PixelRatio.roundToNearestPixel(value * scale);
+}
+
+const MOCK_LISTS = [
+  { id: '1', name: 'My list 01' },
+  { id: '2', name: 'My list 02' },
+  { id: '3', name: 'My list 03' },
 ];
 
-interface ShopScreenProps {}
-
-export default function ShopScreen({}: ShopScreenProps) {
+export default function ShopScreen() {
   const { colors, responsive } = useTheme();
-  const { suggestedColumns } = useResponsive();
-  const gridItemWidthPercent = 100 / suggestedColumns;
-  const dynamicStyles = styles(colors, responsive);
+  const { suggestedColumns, isTablet } = useResponsive();
+  const scale = responsive?.scaleFactor ?? 1;
+  const dynamicStyles = styles(colors, responsive, isTablet);
   const router = useRouter();
+  const wcToken = useAuthStore(state => state.mobileAuthResponse?.WCToken ?? null);
+
+  const { data: promoData } = usePromoBannersQuery({
+    logResponse: false,
+    wcToken: wcToken ?? undefined,
+  });
+  const promoGrid = useMemo(
+    () => parsePromoGridFromResponse(promoData),
+    [promoData]
+  );
+  const { wideBannerData, selectHardwareData, marineVinylsData } = promoGrid;
 
   const [isAddressSheetOpen, setIsAddressSheetOpen] = useState(false);
   const [showSuccessPopup, setShowSuccessPopup] = useState(false);
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const [activeFilterId, setActiveFilterId] = useState<string>('all');
 
-  const recommendedData = [
-    {
-      id: '#603125',
-      title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
-      price: '$1,000 - $1,000',
-      image:
-        'https://cdn.pixabay.com/photo/2016/10/17/13/51/navy-blue-1747663_1280.jpg',
-      hasNewBadge: true,
-      offer: '56% off',
+  const numColumns = Math.max(2, suggestedColumns);
+  const gridItemWidthPercent = (96 - 1) / numColumns; // ~49% for 2 cols, leaves gap
+  const horizontalPadding = isTablet ? rs(24, scale) : rs(30, scale);
+  const gap = isTablet ? rs(16, scale) : rs(3, scale);
+
+  const movetoMaterialProduct = useCallback(
+    (item: string) => {
+      router.push({
+        pathname: '/materialproduct',
+        params: { title: item },
+      });
     },
-    {
-      id: '#603126',
-      title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
-      price: '$17.24 - $19.03',
-      image:
-        'https://cdn.pixabay.com/photo/2016/10/17/13/53/velvet-1747666_1280.jpg',
-      hasPlusBadge: true,
-    },
-    {
-      id: '#603127',
-      title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
-      price: '$17.24 - $19.03',
-      image:
-        'https://cdn.pixabay.com/photo/2016/10/17/13/51/navy-blue-1747663_1280.jpg',
-      hasNewBadge: true,
-    },
-    {
-      id: '#603128',
-      title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
-      price: '$17.24 - $19.03',
-      image:
-        'https://cdn.pixabay.com/photo/2017/08/21/22/30/red-2667172_1280.jpg',
-    },
-    {
-      id: '#603125',
-      title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
-      price: '$1,000 - $1,000',
-      image:
-        'https://cdn.pixabay.com/photo/2016/10/17/13/53/velvet-1747666_1280.jpg',
-      hasPlusBadge: true,
-    },
-    {
-      id: '#603126',
-      title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
-      price: '$17.24 - $19.03',
-      image:
-        'https://cdn.pixabay.com/photo/2016/10/17/13/51/navy-blue-1747663_1280.jpg',
-      hasNewBadge: true,
-      offer: '56% off',
-    },
-  ];
+    [router]
+  );
 
-  const filter = [
-    'All',
-    'Fabric',
-    'Hardware',
-    'Trim & Cord',
-    'Clean, Protect, Adhere',
-  ];
 
-  const MOCK_LISTS = [
-    { id: '1', name: 'My list 01' },
-    { id: '2', name: 'My list 02' },
-    { id: '3', name: 'My list 03' },
-  ];
-
-  const movetoMaterialProduct = (item: any) => {
-    router.push({ pathname: '/materialproduct', params: item });
-  };
-
-  const handleProductCardPress = () => {
-    console.log('handleProductCardPress called');
-
-    console.log('Current isAddressSheetOpen:', isAddressSheetOpen);
-
-    console.log('Setting isAddressSheetOpen to true');
-    setShowSuccessPopup(false);
-    setIsAddressSheetOpen(true);
-  };
-  const onCloseAddressSheet = () => {
+  const onCloseAddressSheet = useCallback(() => {
     setShowSuccessPopup(false);
     setIsAddressSheetOpen(false);
-  };
+  }, []);
 
-  const handleAddToMyList = (listId: string) => {
-    console.log('Add to list:', listId);
+  const handleAddToMyList = useCallback((listId: string) => {
+    Logger.debug('ShopProduct', 'Add to list', listId);
     setShowSuccessPopup(true);
     setTimeout(() => {
-      onCloseAddressSheet();
+      setShowSuccessPopup(false);
+      setIsAddressSheetOpen(false);
     }, 2000);
-  };
+  }, []);
+
+  const handleFilterApply = useCallback((filters: Record<string, unknown>) => {
+    Logger.debug('ShopProduct', 'Filters applied', filters);
+    setFilterSheetOpen(false);
+  }, []);
 
   const renderSuccessPopup = () => (
     <View style={dynamicStyles.popupOverlay}>
       <View style={dynamicStyles.popupContainer}>
         <View style={dynamicStyles.checkCircle}>
-          <Ionicons name="checkmark" size={30} color="#FFF" />
+          <Ionicons name="checkmark" size={rs(30, scale)} color="#FFF" />
         </View>
         <Text style={dynamicStyles.popupText}>Item Added</Text>
         <Text style={dynamicStyles.popupText}>to List</Text>
@@ -141,153 +108,276 @@ export default function ShopScreen({}: ShopScreenProps) {
 
   return (
     <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
-      <Text style={dynamicStyles.header}>Shop Products</Text>
+      <View style={[dynamicStyles.headerRow, { paddingHorizontal: horizontalPadding }]}>
+        <Text style={dynamicStyles.header}>Shop Products</Text>
+      </View>
+
       {showSuccessPopup && renderSuccessPopup()}
+
       <ScrollView
-        style={dynamicStyles.container}
+        style={dynamicStyles.scrollView}
+        contentContainerStyle={dynamicStyles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={dynamicStyles.sectionShopTitle}>Shop By Market</Text>
-        <View style={dynamicStyles.productsHeaderRow}>
-          <FlatList
-            data={categories}
-            numColumns={2}
-            columnWrapperStyle={{
-              justifyContent: 'space-between',
-              paddingRight: responsive?.margin?.md ?? 12,
-            }}
-            scrollEnabled={false}
-            keyExtractor={item => item.title}
-            renderItem={({ item }) => (
+        {/* Main categories 2x2 */}
+        <View style={[dynamicStyles.section, { paddingHorizontal: horizontalPadding }]}>
+          <View style={dynamicStyles.categoriesGrid}>
+            <View style={[dynamicStyles.categoryCell, { paddingRight: 11 }]}>
               <CategoryCard
-                title={item.title}
-                image={item.image}
-                onPress={() => movetoMaterialProduct(item)}
-              />
-            )}
-          />
+                title={"Fabric"}
+                image={require('@/assets/images/shop_product_01img.jpg')}
+                onPress={() => movetoMaterialProduct('fabric')}
 
-          <WideBannerCard
-            title="Designer and workrooms"
-            image={require('@/assets/images/shop_product_05img.jpg')}
-          />
-          <View style={dynamicStyles.shopbytext}>
-            <Text style={dynamicStyles.sectionTitle}>Shop by Products</Text>
-            <Filter />
+              />
+            </View>
+            <View style={[dynamicStyles.categoryCell, { paddingLeft: 5 }]}>
+              <CategoryCard
+                title={"Trim and Cord"}
+                image={require('@/assets/images/shop_product_02img.jpg')}
+                onPress={() => movetoMaterialProduct('trim-cord')}
+
+              />
+              <CategoryCard
+                title={"Hardware"}
+                image={require('@/assets/images/shop_product_03img.jpg')}
+                onPress={() => movetoMaterialProduct('hardware')}
+
+              />
+            </View>
           </View>
+          <View style={dynamicStyles.categoriesGrid}>
+            <CategoryCard
+              title={"Clean, Protect, Adhere"}
+              image={require('@/assets/images/shop_product_04img.jpg')}
+              onPress={() => movetoMaterialProduct('fabric')}
+
+            />
+          </View>
+        </View>
+
+        {(wideBannerData || selectHardwareData || marineVinylsData) ? (
+          <>
+            <View style={[ { paddingHorizontal: horizontalPadding }]}>
+              <Text style={dynamicStyles.featuredDealsTitle}>Featured Deals</Text>
+            </View>
+            {wideBannerData && (
+              <View style={[dynamicStyles.section,]}>
+                <WideBanner
+                  title={wideBannerData.title}
+                  subtitle={wideBannerData.subtitle ?? ''}
+                  buttonText={wideBannerData.cta?.text ?? 'Explore Now'}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/fabricView',
+                      params: { title: 'New Fabric' },
+                    })
+                  }
+                  image={{ uri: wideBannerData.imageUrl }}
+                />
+              </View>
+            )}
+            <View style={[dynamicStyles.categoryRow]}>
+              {selectHardwareData && (
+                <PromoCategoryCard
+                  title="Select Hardware"
+                  subtitle={selectHardwareData.subtitle ?? ''}
+                  badgeText={
+                    selectHardwareData.badge?.text ??
+                    selectHardwareData.cta?.text ??
+                    'Upto 30% OFF'
+                  }
+                  subscriptionFlag={selectHardwareData.cta?.style === 'filledAccent'}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/fabricView',
+                      params: { title: 'Selected Hardware' },
+                    })
+                  }
+                  image={{ uri: selectHardwareData.imageUrl }}
+                />
+              )}
+              {marineVinylsData && (
+                <PromoCategoryCard
+                  title="Marine Vinyls"
+                  subtitle={marineVinylsData.subtitle ?? ''}
+                  badgeText={
+                    marineVinylsData.badge?.text ??
+                    marineVinylsData.cta?.text ??
+                    'Trivantage Plus'
+                  }
+                  subscriptionFlag={marineVinylsData.cta?.style === 'filledAccent'}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/fabricView',
+                      params: { title: "Marine Vinyl's" },
+                    })
+                  }
+                  image={{ uri: marineVinylsData.imageUrl }}
+                />
+              )}
+            </View>
+          </>
+        ) : null}
+        <View style={dynamicStyles.section}>
+          <Text style={[dynamicStyles.sectionTitle,]}>
+            Bought Frequently
+          </Text>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}
-          >
-            {/* {filter.map((item, index) => ( */}
-            <FilterChip label={'All'} active />
-            <FilterChip label={'Fabric'} />
-            <FilterChip label={'Hardware'} />
-            <FilterChip label={'Trim & Cord'} />
-            <FilterChip label={'Clean, Protect, Adhere'} />
-            {/* ))} */}
-          </ScrollView>
-          <View style={dynamicStyles.recommendedGrid}>
-            {recommendedData.map((item, index) => (
-              <View
-                key={index}
-                style={[
-                  dynamicStyles.gridItem,
-                  { width: `${gridItemWidthPercent}%` },
-                ]}
-              >
-                <ProductCard
-                  key={index}
-                  {...item}
-                  flag={false}
-                  mockLists={MOCK_LISTS}
-                  onPress={handleProductCardPress}
-                  handleAddToMyList={handleAddToMyList}
-                />
-              </View>
+            contentContainerStyle={[
+              dynamicStyles.horizontalScroll,
+              { paddingHorizontal: padding.lg },
+              // {  paddingRight: horizontalPadding },
+            ]}>
+            {MOCK_BOUGHT_FREQUENTLY.map((item: BoughtFrequentlyProduct) => (
+              <BoughtFrequentlyCard
+                key={item.id}
+                id={item.id}
+                title={item.title}
+                image={item.image}
+                onPress={() =>
+                  router.push({
+                    pathname: '/productdetails',
+                    params: { productId: item.id },
+                  }) }  />
             ))}
-          </View>
+          </ScrollView>
         </View>
-        <View style={{ height: 50 }}></View>
+
+
+        <View style={{ height: isTablet ? rs(48, scale) : rs(40, scale) }} />
       </ScrollView>
+
+      <BottomSheet
+        visible={isAddressSheetOpen}
+        onClose={onCloseAddressSheet}
+        title=""
+        leftActionLabel=""
+        onLeftActionPress={onCloseAddressSheet}
+        handleColor="#626262"
+        maxHeightPct={0.78}
+      >
+      </BottomSheet>
     </SafeAreaView>
   );
 }
 
-const styles = (colors: any, r: any) =>
-  StyleSheet.create({
+const styles = (
+  colors: Record<string, string>,
+  r: { scaleFactor?: number; margin?: Record<string, number>; typography?: { fontSize?: Record<string, number>; fontWeight?: Record<string, string> } },
+  isTablet?: boolean
+) => {
+  const scale = r?.scaleFactor ?? 1;
+  return StyleSheet.create({
     safeArea: {
       flex: 1,
       backgroundColor: colors['app-bg'],
-      marginBottom: r?.margin?.xl ?? 24,
     },
-    container: {
-      flex: 1,
-      backgroundColor: colors.background,
+    headerRow: {
+      paddingTop: isTablet ? rs(16, scale) : rs(12, scale),
+      paddingBottom: isTablet ? rs(16, scale) : rs(12, scale),
     },
     header: {
-      fontSize: r?.typography?.fontSize?.['2xl'] ?? 20,
-      fontWeight: r?.typography?.fontWeight?.medium ?? '500',
+      fontSize: isTablet ? rs(24, scale) : rs(20, scale),
+      fontWeight: (r?.typography?.fontWeight?.medium as any) ?? '500',
+      color: colors.foreground ?? '#1a1a1a',
       textAlign: 'center',
-      marginBottom: r?.margin?.lg ?? 16,
-      marginTop: r?.margin?.lg ?? 16,
     },
-    sectionShopTitle: {
-      fontSize: r?.typography?.fontSize?.lg ?? 18,
-      fontWeight: r?.typography?.fontWeight?.medium ?? '500',
-      marginBottom: r?.margin?.lg ?? 16,
-      marginTop: r?.margin?.['2xl'] ?? 24,
-      marginLeft: r?.margin?.['2xl'] ?? 24,
+    scrollView: {
+      flex: 1,
+    },
+    scrollContent: {
+      paddingBottom: r?.margin?.xl ?? 24,
+    },
+    section: {
+      marginBottom: isTablet ? rs(24, scale) : rs(15, scale),
     },
     sectionTitle: {
-      fontSize: r?.typography?.fontSize?.lg ?? 18,
-      fontWeight: r?.typography?.fontWeight?.medium ?? '500',
-      marginBottom: r?.margin?.lg ?? 16,
-      marginTop: r?.margin?.['2xl'] ?? 24,
+      paddingHorizontal: r?.padding?.xl ?? 24,
+      fontSize: isTablet ? rs(18, scale) : rs(16, scale),
+      fontWeight: (r?.typography?.fontWeight?.medium as any) ?? '500',
+      color: colors.foreground ?? '#1a1a1a',
+      marginBottom: rs(12, scale),
+      marginTop: rs(12, scale),
     },
-    productsHeaderRow: {
-      paddingLeft: r?.padding?.xl ?? 20,
-    },
-    shopbytext: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      marginRight: r?.margin?.['2xl'] ?? 24,
-      alignItems: 'center',
-    },
-    recommendedGrid: {
+    categoriesGrid: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      paddingRight: r?.padding?.md ?? 12,
-      paddingHorizontal: r?.padding?.xs ?? 4,
+      marginHorizontal: -rs(6, scale),
+    },
+    categoryCell: {
+      width: '50%',
+      height: rs(250, scale),
+    },
+    categoryRow: {
+      flexDirection: 'row',
+      gap: r?.margin?.md ?? 12,
+      // marginTop: r?.margin?.md ?? 12,
+      marginBottom: isTablet ? rs(24, scale) : rs(15, scale),
+      paddingHorizontal: r.padding['2xl']
+    },  
+    featuredDealsHeader: {
+      // marginBottom: rs(12, scale),
+    },
+    featuredDealsTitle: {
+      fontSize: isTablet ? rs(20, scale) : rs(18, scale),
+      fontWeight: (r?.typography?.fontWeight?.bold as any) ?? '700',
+      color: colors.foreground ?? '#1a1a1a',
+    },
+    smallDealsRow: {
+      flexDirection: 'row',
+      marginHorizontal: -rs(6, scale),
+    },
+    horizontalScroll: {
+      paddingVertical: rs(8, scale),
+    },
+    shopByRow: {
+      flexDirection: 'row',
       justifyContent: 'space-between',
-      marginTop: r?.margin?.xl ?? 20,
+      alignItems: 'center',
+      marginBottom: rs(12, scale),
+      marginTop: rs(12, scale),
+    },
+    chipsScroll: {
+      marginHorizontal: -rs(4, scale),
+    },
+    chipsContent: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: rs(8, scale),
+      marginBottom: rs(16, scale),
+    },
+    productsGrid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'space-between',
+      width: '100%',
+
     },
     gridItem: {
-      paddingHorizontal: r?.padding?.xs ?? 4,
+      width: '100%',
+      marginBottom: rs(12, scale),
     },
     popupOverlay: {
       ...StyleSheet.absoluteFillObject,
-      backgroundColor: 'rgba(0,0,0,0.1)', // Light blur effect
+      backgroundColor: 'rgba(0,0,0,0.15)',
       justifyContent: 'center',
       alignItems: 'center',
       zIndex: 10,
-      flex: 1,
-      // width: '100%',
-      // height: "40%"
     },
     popupContainer: {
-      backgroundColor: 'rgba(169, 169, 169, 0.9)', // Grayish transparency
-      width: 150,
-      height: 150,
+      backgroundColor: 'rgba(80,80,80,0.92)',
+      width: rs(150, scale),
+      height: rs(150, scale),
       borderRadius: 20,
       justifyContent: 'center',
       alignItems: 'center',
     },
     checkCircle: {
-      width: 60,
-      height: 60,
-      borderRadius: 30,
+      width: rs(60, scale),
+      height: rs(60, scale),
+      borderRadius: rs(30, scale),
       borderWidth: 2,
       borderColor: '#FFF',
       justifyContent: 'center',
@@ -296,8 +386,9 @@ const styles = (colors: any, r: any) =>
     },
     popupText: {
       color: '#FFF',
-      fontSize: 16,
+      fontSize: rs(16, scale),
       fontWeight: '600',
       textAlign: 'center',
     },
   });
+};

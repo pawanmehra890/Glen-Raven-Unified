@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import PoliciesView from './PoliciesView';
+import { Logger } from '@glen-raven/shared';
 import { usePrivacyPolicies } from '@glen-raven/shared/hooks/profile/usePrivacyPolicies';
 
 export default function PoliciesController() {
@@ -15,7 +16,7 @@ export default function PoliciesController() {
 
   useEffect(() => {
     if (!error) return;
-    console.error('❌ Policies API failed:', error);
+    Logger.error('Policies', 'Policies API failed', error);
     Alert.alert('Error', error.message || 'Failed to fetch policies');
   }, [error]);
 

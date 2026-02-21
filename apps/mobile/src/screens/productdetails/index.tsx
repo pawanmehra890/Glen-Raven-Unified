@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { Logger } from '@glen-raven/shared';
 
 import AddAddressView from './AddAddressView';
 import ProductDetailsView, {
@@ -739,7 +740,7 @@ export default function ProductDetailsScreen() {
   const onSelectImage = useCallback((idx: number) => setSelectedIndex(idx), []);
 
   const onShare = useCallback(() => {
-    Logger.info('[PDP] share pressed');
+    Logger.debug('ProductDetails', 'Share pressed');
   }, []);
 
   const onChangeMode = useCallback((next: PurchaseMode) => setMode(next), []);

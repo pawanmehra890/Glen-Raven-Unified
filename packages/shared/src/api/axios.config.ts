@@ -123,6 +123,32 @@ apiTokenforapplicationClient.interceptors.request.use(
 );
 
 /**
+ * Response interceptor for app token client: on 401/403, clear auth and set sessionInvalid.
+ */
+apiTokenforapplicationClient.interceptors.response.use(
+  response => response,
+  (error: AxiosError) => {
+    const status = error.response?.status;
+    if (status === 401 || status === 403) {
+      const state = useAuthStore.getState();
+      const hadSession =
+        !!state.mobileAuthResponse ||
+        !!state.isAuthenticated ||
+        !!state.user;
+      // Only clear auth and redirect when we had a session; otherwise leave
+      // store untouched (e.g. keep env token for login) and avoid redirect loop
+      if (hadSession) {
+        state.clearMobileAuth();
+        state.clearAuth();
+        state.setGuest(false);
+        state.setSessionInvalid(true);
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
+/**
  * Get stored access token
  * Note: Implementation differs between web (localStorage) and mobile (EncryptedSP)
  * This is a placeholder - override in platform-specific code

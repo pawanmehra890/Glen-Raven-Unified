@@ -1,11 +1,7 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { clearSession } from '@/src/services/session';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import {
-  useAuthStore,
-  useMobileLogout,
-  STORAGE_KEYS,
-} from '@glen-raven/shared';
+import { useAuthStore, useMobileLogout, Logger } from '@glen-raven/shared';
 import ProfileView from './ProfileView';
 
 export type ProfileData = {
@@ -15,41 +11,31 @@ export type ProfileData = {
   phone: string;
 };
 
-const clearLocalSession = async () => {
-  await AsyncStorage.removeItem(STORAGE_KEYS.MOBILE_AUTH_RESPONSE);
-  useAuthStore.getState().clearAuth();
-  useAuthStore.getState().setGuest(false);
-};
-
 export default function ProfileController() {
   const router = useRouter();
   const [profile, setProfile] = useState<ProfileData | null>(null);
 
   const { mutate: logoutUser, isSubmitting: isLoggingOut } = useMobileLogout({
     onSuccess: async () => {
-      await clearLocalSession();
+      await clearSession();
       router.replace('/login');
     },
     onError: error => {
-      console.error('Mobile logout failed:', error);
-      // Clear local session even on API error so user can re-login
-      clearLocalSession().then(() => router.replace('/login'));
+      Logger.error('Profile', 'Mobile logout failed', error);
+      clearSession().then(() => router.replace('/login'));
     },
   });
 
   const handleLogout = async () => {
     try {
-      const raw = await AsyncStorage.getItem(STORAGE_KEYS.MOBILE_AUTH_RESPONSE);
-      const authResponse = raw
-        ? (JSON.parse(raw) as { WCTrustedToken?: string })
-        : null;
-      const WCTrustedToken = authResponse?.WCTrustedToken ?? '';
+      const mobileAuth = useAuthStore.getState().mobileAuthResponse;
+      const WCTrustedToken = mobileAuth?.WCTrustedToken ?? '';
       const isGuest = useAuthStore.getState().isGuest;
 
       logoutUser({ WCTrustedToken, isGuest });
     } catch (err) {
-      console.error('Failed to prepare logout:', err);
-      await clearLocalSession();
+      Logger.error('Profile', 'Failed to prepare logout', err);
+      await clearSession();
       router.replace('/login');
     }
   };

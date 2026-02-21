@@ -21,7 +21,7 @@ import { useTheme } from '@glen-raven/ui/themes';
 
 // ✅ Preferred import if you exported from packages/shared/src/api/index.ts
 import type { TermsAndConditionsResponse } from '@glen-raven/shared';
-import { getTermsAndConditions } from '@glen-raven/shared';
+import { getTermsAndConditions, Logger } from '@glen-raven/shared';
 
 // If the above imports are not available in your current setup yet,
 // use direct imports like this instead (uncomment if needed):
@@ -73,7 +73,7 @@ export default function TermsAndConditionsScreen() {
       return res;
     } catch (e: any) {
       const err = e instanceof Error ? e : new Error(String(e));
-      console.error('❌ Terms & Conditions API failed:', err);
+      Logger.error('TermsAndConditions', 'Terms & Conditions API failed', err);
       setError(err);
       Alert.alert(
         'Unable to load Terms & Conditions',
@@ -97,7 +97,7 @@ export default function TermsAndConditionsScreen() {
       } catch (e: any) {
         if (!mounted) return;
         const err = e instanceof Error ? e : new Error(String(e));
-        console.error('❌ Terms & Conditions API failed:', err);
+        Logger.error('TermsAndConditions', 'Terms & Conditions API failed', err);
         setError(err);
         Alert.alert(
           'Unable to load Terms & Conditions',

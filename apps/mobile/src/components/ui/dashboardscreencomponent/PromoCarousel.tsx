@@ -54,7 +54,7 @@ const PromoCarousel = ({ carouselList }: PromoCarouselProps) => {
   };
 
   const bannerHeight = rs(110, responsive.scaleFactor);
-  const bannerWidth = width * 1;
+  const bannerWidth = width * 0.95;
 
   return (
     <View style={dynamicStyles.container}>

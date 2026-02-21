@@ -8,21 +8,15 @@ import CategoryCard from '@/src/components/ui/dashboardscreencomponent/CategoryC
 import AddQuantityPopup from '@/src/components/ui/AddQuantityPopup';
 import BottomSheet from '@/src/components/ui/BottomSheet';
 import React, { useState, useCallback } from 'react';
-import {
-  PixelRatio,
-  ScrollView,
-  StyleSheet,
-  View,
-  Text,
-  TouchableOpacity,
-} from 'react-native';
-import { useAuthStore } from '@glen-raven/shared';
+import { PixelRatio, ScrollView, StyleSheet, View, Text, TouchableOpacity} from 'react-native';
+import { useAuthStore, Logger } from '@glen-raven/shared';
 function rs(value: number, scale: number): number {
   return PixelRatio.roundToNearestPixel(value * scale);
 }
 import { useTheme, useResponsive } from '@glen-raven/ui/themes';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, usePathname } from 'expo-router';
+import { captureGuestContextAndNavigateToLogin } from '@/src/services/guestContext';
 import { Ionicons } from '@expo/vector-icons';
 import type { ResponsiveTokens } from '@glen-raven/ui';
 
@@ -34,6 +28,7 @@ const HomeView: React.FC<HomeViewProps> = () => {
   const { suggestedColumns } = useResponsive();
   const dynamicStyles = styles(colors, responsive);
   const router = useRouter();
+  const pathname = usePathname();
   const gridItemWidthPercent = 100 / suggestedColumns;
 
   const [isAddressSheetOpen, setIsAddressSheetOpen] = useState(false);
@@ -151,14 +146,13 @@ const HomeView: React.FC<HomeViewProps> = () => {
 
   const handleProductCardPress = () => {
     if (isGuest) {
-      router.push('/login');
+      captureGuestContextAndNavigateToLogin(
+        { pathname: pathname ?? '/(tabs)/home' },
+        () => router.push('/login')
+      );
       return;
     }
-    console.log('handleProductCardPress called');
-
-    console.log('Current isAddressSheetOpen:', isAddressSheetOpen);
-
-    console.log('Setting isAddressSheetOpen to true');
+    Logger.debug('HomeView', 'handleProductCardPress called');
     setShowSuccessPopup(false);
     setIsAddressSheetOpen(true);
   };
@@ -166,7 +160,7 @@ const HomeView: React.FC<HomeViewProps> = () => {
     router.push('/addaddress');
   };
   const handleAddToMyList = (listId: string) => {
-    console.log('Add to list:', listId);
+    Logger.debug('HomeView', 'Add to list', listId);
     setShowSuccessPopup(true);
     setTimeout(() => {
       onCloseAddressSheet();
@@ -294,6 +288,7 @@ const HomeView: React.FC<HomeViewProps> = () => {
               ]}
             >
               <ProductCard
+               key={index}
                 {...item}
                 flag={false}
                 mockLists={MOCK_LISTS}

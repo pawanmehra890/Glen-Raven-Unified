@@ -16,8 +16,7 @@ import { StepIndicator } from '@/src/components/ui/StepIndicator';
 // ✅ ForgotPasswordMobile stays as-is (your current integration)
 import { forgotPasswordMobile } from '@glen-raven/shared/api/auth';
 import { forgotPasswordMobileSchema } from '@glen-raven/shared/schemas';
-
-// ✅ NEW: hook for reset password
+import { Logger } from '@glen-raven/shared';
 import { useResetPasswordMobile } from '@glen-raven/shared/hooks/auth';
 
 export type ForgotPasswordStep = 'email' | 'otp' | 'verifying' | 'reset';
@@ -56,16 +55,18 @@ export default function ForgotPasswordController() {
     'zT6UrJRlNZvqXCKUNjkDIJlMuUn60HEqg3nKv4FDcxyd3RtX263ogzaBSpIZW1nAqQFYI1LMt5f56MB0F1x.rnqtuKIX.pRrUtZ.yqWvHmJq3k1TQZkw8GrjCsGUXZ0hURxpygH_OQQs_WDxScKToA--';
 
   // ✅ Hook usage (logs + stores response)
-  const { submit: submitResetPassword, isSubmitting: isResettingPassword } =
-    useResetPasswordMobile({
-      onSuccess: response => {
-        console.log('✅ ResetPasswordMobile response:', response);
-        setResetPasswordApiResponse(response);
-      },
-      onError: error => {
-        console.log('❌ ResetPasswordMobile error:', error);
-      },
-    });
+  const {
+    submit: submitResetPassword,
+    isSubmitting: isResettingPassword,
+  } = useResetPasswordMobile({
+    onSuccess: response => {
+      Logger.info('ForgotPassword', 'ResetPasswordMobile response', response);
+      setResetPasswordApiResponse(response);
+    },
+    onError: error => {
+      Logger.error('ForgotPassword', 'ResetPasswordMobile error', error);
+    },
+  });
 
   const handleBack = () => {
     if (step === 'otp') {
@@ -116,7 +117,7 @@ export default function ForgotPasswordController() {
     try {
       setIsSendingOtp(true);
       const response = await forgotPasswordMobile(parsed.data);
-      console.log('✅ ForgotPasswordMobile response:', response);
+      Logger.info('ForgotPassword', 'ForgotPasswordMobile response', response);
       setForgotPasswordApiResponse(response);
 
       setOtp('');
@@ -124,10 +125,8 @@ export default function ForgotPasswordController() {
       setOtpTimer(30);
       setStep('otp');
     } catch (err: any) {
-      console.log('❌ ForgotPasswordMobile error:', err);
-      setEmailError(
-        err?.message || 'Forgot password failed. Please try again.'
-      );
+      Logger.error('ForgotPassword', 'ForgotPasswordMobile error', err);
+      setEmailError(err?.message || 'Forgot password failed. Please try again.');
     } finally {
       setIsSendingOtp(false);
     }

@@ -8,6 +8,7 @@ import {
   ScrollView,
   Platform,
 } from 'react-native';
+import { Logger } from '@glen-raven/shared';
 import { useTheme } from '@glen-raven/ui/themes';
 import { typography, padding, margin, borderRadius } from '@glen-raven/ui';
 import { Ionicons } from '@expo/vector-icons';
@@ -33,7 +34,7 @@ const MyListView: React.FC<MyListViewProps> = ({
   const [privacy, setPrivacy] = useState('Private');
 
   const handleCreateList = () => {
-    console.log('Create list:', newListName, privacy);
+    Logger.info('MyListView', 'Create list', { newListName, privacy });
     onClose && onClose();
   };
 

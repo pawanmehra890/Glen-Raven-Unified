@@ -1,5 +1,16 @@
 // Shared constants
 
+declare const process: { env: Record<string, string | undefined> } | undefined;
+
+/**
+ * API base URL - override via EXPO_PUBLIC_API_URL (mobile/tablet) or VITE_API_URL (web)
+ * so different builds can point to the correct API.
+ */
+const _baseUrl =
+  (typeof process !== 'undefined' && process?.env?.EXPO_PUBLIC_API_URL) ||
+  (typeof process !== 'undefined' && process?.env?.VITE_API_URL) ||
+  'https://aekyam-gr-qa-api-gw.acuverinnovation.com/grdev';
+
 /**
  * API Configuration
  * VITE_API_BASE_URL for direct API calls (no proxy).
@@ -59,6 +70,7 @@ export const API_ENDPOINTS = {
     FORGOT_PASSWORD: '/BFF/auth/forgot-password',
     RESET_PASSWORD: '/BFF/auth/reset-password',
   },
+  
   PROFILE: {
     TERMS_AND_CONDITIONS: '/mobile/homescreen/termsconditions',
     CUSTOMER_CARE_DETAILS: '/mobile/homescreen/customercaredetails',
@@ -109,7 +121,7 @@ export const API_ENDPOINTS = {
     MOB_LOGOUT: '/mobile/LogoutPage',
     MOB_LOGOUT_WITH_GUEST_USER: '/mobile/LogoutPage/guest',
     FORGOT_PASSWORD_MOBILE: '/mobile/ForgetPassword',
-    RESET_PASSWORD: '/mobile/ResetPassword',
+    RESET_PASSWORD: '/mobile/ResetPassword'
   },
 
   DASHBOARD: {

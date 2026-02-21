@@ -4,6 +4,7 @@ import {
   type OrderProductDetailProps,
   QuantityAndActions,
 } from '@/components/dashboard/product-cards/product-cart-details';
+import ProductImage from '@/components/dashboard/product-cards/product-image';
 import { cn } from '@/lib/utils';
 import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 import { useTabsStore, formatCurrency } from '@glen-raven/shared';
@@ -409,13 +410,11 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       {/* Thumbnail + meta */}
       <div className="flex justify-between">
         <div className="flex gap-4">
-          <div className="shrink-0 w-[70px] h-[70px] rounded-[12px] overflow-hidden bg-background-muted">
-            <img
-              src={detail.mainImage}
-              alt={productName}
-              className="w-full h-full object-cover"
-            />
-          </div>
+          <ProductImage
+            src={detail?.mainImage}
+            alt={productName}
+            containerClassName="shrink-0 w-[70px] h-[70px] rounded-[12px] overflow-hidden bg-background-muted border border-border flex items-center justify-center"
+          />
 
           {/* Middle content */}
           <div className="flex-1 flex flex-col justify-between gap-2">

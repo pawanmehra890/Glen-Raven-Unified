@@ -20,8 +20,6 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import SummaryModal from '@/components/dashboard/modals/create-order/summary';
 
-// REMOVED: Static productDetail/products - now using API-driven search (same as product-search-cart)
-
 const CartInProducts = () => {
   const { activeTabId, updateTabContent, getTabData } = useTabsStore();
   const {
@@ -31,7 +29,6 @@ const CartInProducts = () => {
     removeCartItemFromOrder,
     updateCartItemQuantityInOrder,
     getAllocatedLineIds,
-    getHeaderTasksDone,
     setAllocationLine,
     getLineChargesForOrder,
     getLineDiscountsForOrder,
@@ -42,19 +39,10 @@ const CartInProducts = () => {
   const orderKey = tabOrderKey ?? currentOrderId ?? '';
   const cartItems = getCartForOrder(orderKey) ?? [];
   const allocatedLineIds = getAllocatedLineIds(orderKey);
-  const headerTasksDone = getHeaderTasksDone(orderKey);
   const hasLineCharges = (lineId: string) =>
     (getLineChargesForOrder(orderKey, lineId)?.charges?.length ?? 0) > 0;
   const hasLineDiscounts = (lineId: string) =>
     (getLineDiscountsForOrder(orderKey, lineId)?.discounts?.length ?? 0) > 0;
-
-  const HEADER_TASK_IDS = [
-    'special-services',
-    'charges',
-    'discounts',
-    'carrier-selection',
-  ] as const;
-  const allHeaderTasksDone = true;
 
   const customerSelect = currentOrderId
     ? getCustomerSelect(currentOrderId)
@@ -359,12 +347,9 @@ const CartInProducts = () => {
               <Button
                 className={cn(
                   'h-9 px-5 text-sm text-white disabled:opacity-50 disabled:pointer-events-none',
-                  allHeaderTasksDone
-                    ? 'bg-tertiary hover:bg-tertiary/90'
-                    : 'bg-[#4B5563] hover:bg-[#374151]'
+                  'bg-tertiary hover:bg-tertiary/90'
                 )}
                 onClick={() => setShowSummary(true)}
-                disabled={!allHeaderTasksDone}
               >
                 Next
               </Button>

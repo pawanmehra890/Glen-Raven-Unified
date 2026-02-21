@@ -8,59 +8,17 @@ import {
 import CartInProduct, {
   type CartInProductItem,
 } from '@/components/dashboard/product-cards/cart-in-product';
-import CreateOrderRightBar, {
-  type CreateOrderTaskItem,
-} from '@/components/dashboard/product-cards/create-order-right-bar';
+import CreateOrderRightBar from '@/components/dashboard/product-cards/create-order-right-bar';
 import type { OrderSummaryItem } from '@/components/dashboard/order-tracking/order-summary';
 import { useTabsStore, formatQuantityUS } from '@glen-raven/shared';
 import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 import { useGetCompleteItemList } from '@glen-raven/shared/hooks/orders';
 import { getTabContent } from '@/utils/tabContentMap';
 
-import {
-  DocumentAddIcon,
-  GridIcon,
-  DollarIcon,
-  DiscountIcon,
-  Truck2Icon,
-} from '@/assets/icons';
+import { DocumentAddIcon } from '@/assets/icons';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import SpecialServicesModalBase from '@/components/dashboard/modals/create-order/special-services';
-import AddHeaderLevelChargesModal from '@/components/dashboard/modals/create-order/add-header-level-charges';
-import AddHeaderLevelDiscountsModal from '@/components/dashboard/modals/create-order/add-header-level-discounts';
-import SelectCarrierModal from '@/components/dashboard/modals/create-order/select-carrier';
 import SummaryModal from '@/components/dashboard/modals/create-order/summary';
-
-// REMOVED: Static productDetail/products - now using API-driven search (same as product-search-cart)
-
-// Base task definitions for right-bar (without behavior)
-const baseCreateOrderTasks: Omit<CreateOrderTaskItem, 'onAction'>[] = [
-  {
-    id: 'special-services',
-    title: 'Special Services',
-    status: 'Not started',
-    icon: <GridIcon className="w-4 h-4" />,
-  },
-  {
-    id: 'charges',
-    title: 'Charges',
-    status: 'Not started',
-    icon: <DollarIcon className="w-4 h-4" />,
-  },
-  {
-    id: 'discounts',
-    title: 'Discounts',
-    status: 'Not started',
-    icon: <DiscountIcon className="w-4 h-4" />,
-  },
-  {
-    id: 'carrier-selection',
-    title: 'Carrier Selection',
-    status: 'Not started',
-    icon: <Truck2Icon className="w-4 h-4" />,
-  },
-];
 
 const CartInProducts = () => {
   const { activeTabId, updateTabContent, getTabData } = useTabsStore();
@@ -71,19 +29,9 @@ const CartInProducts = () => {
     removeCartItemFromOrder,
     updateCartItemQuantityInOrder,
     getAllocatedLineIds,
-    getHeaderTasksDone,
     setAllocationLine,
-    markHeaderTaskDoneForOrder,
     getLineChargesForOrder,
     getLineDiscountsForOrder,
-    getHeaderSpecialServicesForOrder,
-    setHeaderSpecialServicesForOrder,
-    getHeaderChargesForOrder,
-    setHeaderChargesForOrder,
-    getHeaderDiscountsForOrder,
-    setHeaderDiscountsForOrder,
-    getCarrierSelectionForOrder,
-    setCarrierSelectionForOrder,
   } = useOrderDataStore();
 
   // Use OrderNo as store key (order store is keyed by OrderNo)
@@ -91,21 +39,10 @@ const CartInProducts = () => {
   const orderKey = tabOrderKey ?? currentOrderId ?? '';
   const cartItems = getCartForOrder(orderKey) ?? [];
   const allocatedLineIds = getAllocatedLineIds(orderKey);
-  const headerTasksDone = getHeaderTasksDone(orderKey);
   const hasLineCharges = (lineId: string) =>
     (getLineChargesForOrder(orderKey, lineId)?.charges?.length ?? 0) > 0;
   const hasLineDiscounts = (lineId: string) =>
     (getLineDiscountsForOrder(orderKey, lineId)?.discounts?.length ?? 0) > 0;
-
-  const HEADER_TASK_IDS = [
-    'special-services',
-    'charges',
-    'discounts',
-    'carrier-selection',
-  ] as const;
-  const allHeaderTasksDone = HEADER_TASK_IDS.every(id =>
-    headerTasksDone.includes(id)
-  );
 
   const customerSelect = currentOrderId
     ? getCustomerSelect(currentOrderId)
@@ -213,10 +150,6 @@ const CartInProducts = () => {
   }, [searchQuery, customerData?.customerId, buildPayload]);
 
   const [editingLineId, setEditingLineId] = useState<string | null>(null);
-  const [showSpecialServices, setShowSpecialServices] = useState(false);
-  const [showHeaderCharges, setShowHeaderCharges] = useState(false);
-  const [showHeaderDiscounts, setShowHeaderDiscounts] = useState(false);
-  const [showCarrierSelection, setShowCarrierSelection] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
 
   type CartItemShape = {
@@ -280,30 +213,6 @@ const CartInProducts = () => {
     { label: 'Tax', value: `$${tax.toFixed(2)}` },
   ];
 
-  // Map base tasks to tasks with behavior; show "Added" + Edit when saved, enable Next only when all done
-  const createOrderTasks: CreateOrderTaskItem[] = baseCreateOrderTasks.map(
-    task => {
-      const isDone = headerTasksDone.includes(task.id);
-      const base = {
-        ...task,
-        status: isDone ? 'Added' : 'Not started',
-        actionLabel: isDone ? 'Edit' : 'Add',
-      };
-      if (task.id === 'special-services') {
-        return { ...base, onAction: () => setShowSpecialServices(true) };
-      }
-      if (task.id === 'charges') {
-        return { ...base, onAction: () => setShowHeaderCharges(true) };
-      }
-      if (task.id === 'discounts') {
-        return { ...base, onAction: () => setShowHeaderDiscounts(true) };
-      }
-      if (task.id === 'carrier-selection') {
-        return { ...base, onAction: () => setShowCarrierSelection(true) };
-      }
-      return base;
-    }
-  );
   return (
     <>
       <div className="w-full min-h-screen bg-splashbg flex flex-col">
@@ -438,12 +347,9 @@ const CartInProducts = () => {
               <Button
                 className={cn(
                   'h-9 px-5 text-sm text-white disabled:opacity-50 disabled:pointer-events-none',
-                  allHeaderTasksDone
-                    ? 'bg-tertiary hover:bg-tertiary/90'
-                    : 'bg-[#4B5563] hover:bg-[#374151]'
+                  'bg-tertiary hover:bg-tertiary/90'
                 )}
                 onClick={() => setShowSummary(true)}
-                disabled={!allHeaderTasksDone}
               >
                 Next
               </Button>
@@ -454,79 +360,15 @@ const CartInProducts = () => {
           <CreateOrderRightBar
             summaryItems={orderSummaryItems}
             summaryTotal="$300.56"
-            tasks={createOrderTasks}
             orderDetails={{
               payment: 'Net 30',
               paymentAccount: 'Corporate Gear',
             }}
+            orderHeaderKey={orderKey}
           />
         </div>
 
-        {/* Modals triggered from right-bar tasks */}
-        {showSpecialServices && (
-          <SpecialServicesModalBase
-            open={showSpecialServices}
-            onClose={() => setShowSpecialServices(false)}
-            orderHeaderKey={orderKey || undefined}
-            initialData={getHeaderSpecialServicesForOrder(orderKey)}
-            onSave={data => setHeaderSpecialServicesForOrder(orderKey, data)}
-            onSaveSuccess={() =>
-              markHeaderTaskDoneForOrder(orderKey, 'special-services')
-            }
-          />
-        )}
-        {showHeaderCharges && (
-          <AddHeaderLevelChargesModal
-            open={showHeaderCharges}
-            onClose={() => setShowHeaderCharges(false)}
-            orderHeaderKey={orderKey || undefined}
-            initialCharges={
-              (
-                getHeaderChargesForOrder(orderKey) as {
-                  charges?: Record<string, unknown>[];
-                }
-              )?.charges ?? []
-            }
-            onSave={data => setHeaderChargesForOrder(orderKey, data)}
-            onSaveSuccess={() =>
-              markHeaderTaskDoneForOrder(orderKey, 'charges')
-            }
-          />
-        )}
-        {showHeaderDiscounts && (
-          <AddHeaderLevelDiscountsModal
-            open={showHeaderDiscounts}
-            onClose={() => setShowHeaderDiscounts(false)}
-            orderHeaderKey={orderKey || undefined}
-            initialDiscounts={
-              (
-                getHeaderDiscountsForOrder(orderKey) as {
-                  charges?: Record<string, unknown>[];
-                }
-              )?.charges ?? []
-            }
-            onSave={data => setHeaderDiscountsForOrder(orderKey, data)}
-            onSaveSuccess={() =>
-              markHeaderTaskDoneForOrder(orderKey, 'discounts')
-            }
-          />
-        )}
-        {showCarrierSelection && (
-          <SelectCarrierModal
-            open={showCarrierSelection}
-            onClose={() => setShowCarrierSelection(false)}
-            orderHeaderKey={orderKey || undefined}
-            initialCarriers={
-              (getCarrierSelectionForOrder(orderKey)?.carriers as any[]) ?? []
-            }
-            onApply={(carriers, deliveryInfo) =>
-              setCarrierSelectionForOrder(orderKey, { carriers, deliveryInfo })
-            }
-            onSaveSuccess={() =>
-              markHeaderTaskDoneForOrder(orderKey, 'carrier-selection')
-            }
-          />
-        )}
+        {/* Summary Modal triggered from Next button */}
         {showSummary && (
           <SummaryModal
             open={showSummary}

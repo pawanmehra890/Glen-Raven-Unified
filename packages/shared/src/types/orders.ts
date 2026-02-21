@@ -952,6 +952,8 @@ export interface CarrierServiceListPayload {
       Desc?: string;
     };
   };
+  loginid: string;
+  token: string;
 }
 
 /** Single carrier service item in the list response */
@@ -963,15 +965,22 @@ export interface CarrierServiceItem {
   SCACDesc: string;
   SCACAndService: string;
   SCACAndServiceDesc: string;
-  MaximumTransitDays?: string;
-  MinimumTransitDays?: string;
-  UsedForOrdering?: string;
-  OrganizationCode?: string;
+  MaximumTransitDays: string;
+  MinimumTransitDays: string;
+  UsedForOrdering: string;
+  OrganizationCode: string;
 }
 
 /** Response (CarrierService array at top level) */
 export interface CarrierServiceListResponse {
-  CarrierService: CarrierServiceItem[];
+  API: {
+    Name: string;
+    Output: {
+      CarrierServiceList: {
+        CarrierService: CarrierServiceItem[];
+      };
+    };
+  };
 }
 
 // Freight Terms List Types (GRBFFGetFreightTermsList)
@@ -979,6 +988,8 @@ export interface CarrierServiceListResponse {
 export interface FreightTermsListPayload {
   EnterpriseCode?: string;
   MaximumRecords?: string;
+  loginid: string;
+  token: string;
 }
 
 /** Single freight terms item in the list response */
@@ -994,7 +1005,14 @@ export interface FreightTermsItem {
 
 /** Response (FreightTerms array at top level) */
 export interface FreightTermsListResponse {
-  FreightTerms: FreightTermsItem[];
+  API: {
+    Name: string;
+    Output: {
+      FreightTermsList: {
+        FreightTerms: FreightTermsItem[];
+      };
+    };
+  };
 }
 
 // Order List Types (GRBFFGetOrderList)
@@ -1005,6 +1023,8 @@ export interface OrderListPayload {
   LastOrderHeaderKey?: string;
   DocumentType?: string;
   EnterpriseCode?: string;
+  loginid: string;
+  token: string;
 }
 
 /** Line charge in order line */

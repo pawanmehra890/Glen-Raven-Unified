@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import DataTableList from '@/components/dashboard/table/data-table-list';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -46,7 +46,7 @@ interface IAddChargesModalProps {
   onClose: () => void;
   title?: string;
   type: 'line-level' | 'header-level';
-  itemDetails: ItemDetails;
+  itemDetails?: ItemDetails;
   onApply: (
     charges: AddedCharge[],
     contactInfo: ContactInfo
@@ -104,18 +104,17 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
 }) => {
   const [contactInfo, setContactInfo] =
     useState<ContactInfo>(initialContactInfo);
-
-  // Sync local state with zustand when modal opens
-  useEffect(() => {
-    if (open) {
-      setContactInfo(initialContactInfo);
-    }
-  }, [open, initialContactInfo]);
+  const [editingChargeId, setEditingChargeId] = useState<string | null>(null);
+  const [editingCharge, setEditingCharge] = useState<AddedCharge | null>(null);
+  const prevOpenRef = useRef(open);
+  const hasPopulatedHeaderChargesRef = useRef(false);
 
   const {
     control,
     handleSubmit,
     reset,
+    getValues,
+    watch,
     formState: { errors },
   } = useForm<ChargeFormData>({
     resolver: zodResolver(chargeSchema),
@@ -129,23 +128,73 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
     },
   });
 
+  const watchedChargeCategory = watch('chargeCategory');
+  const watchedChargeName = watch('chargeName');
+
+  // Sync local state with zustand when modal first opens
+  useEffect(() => {
+    const wasOpen = prevOpenRef.current;
+    prevOpenRef.current = open;
+
+    if (open && !wasOpen) {
+      setContactInfo(initialContactInfo);
+      setEditingChargeId(null);
+      setEditingCharge(null);
+      hasPopulatedHeaderChargesRef.current = false;
+    }
+
+    if (!open) {
+      hasPopulatedHeaderChargesRef.current = false;
+    }
+
+    // For header-level, populate form with the single charge when we have data
+    // (run on open transition or when initialCharges becomes available after open)
+    if (
+      open &&
+      type === 'header-level' &&
+      initialCharges.length > 0 &&
+      !hasPopulatedHeaderChargesRef.current
+    ) {
+      const charge = initialCharges[0];
+      setContactInfo(initialContactInfo);
+      reset({
+        chargeCategory: charge.chargeCategory ?? '',
+        chargeName: charge.chargeName ?? '',
+        chargeAmount: charge.chargeAmount ?? '',
+        note: charge.note ?? '',
+        highPriority: charge.highPriority ?? true,
+        internal: charge.internal ?? true,
+      });
+      hasPopulatedHeaderChargesRef.current = true;
+    }
+  }, [open, initialContactInfo, type, initialCharges, reset]);
+
   const handleClose = () => {
     reset();
     setContactInfo(initialContactInfo);
+    setEditingChargeId(null);
+    setEditingCharge(null);
     onClose();
   };
 
-  const handleApply = async () => {
-    onContactInfoChange?.(contactInfo);
-    await onApply(initialCharges, contactInfo);
-  };
-
   const onAddCharge = (data: ChargeFormData) => {
-    const newCharge: AddedCharge = {
-      ...data,
-      id: Date.now().toString(),
-    };
-    onChargeAdded?.(newCharge);
+    if (editingChargeId) {
+      // Update existing charge
+      const updatedCharge: AddedCharge = {
+        ...data,
+        id: editingChargeId,
+      };
+      onChargeAdded?.(updatedCharge);
+      setEditingChargeId(null);
+      setEditingCharge(null);
+    } else {
+      // Add new charge
+      const newCharge: AddedCharge = {
+        ...data,
+        id: Date.now().toString(),
+      };
+      onChargeAdded?.(newCharge);
+    }
     reset({
       chargeCategory: '',
       chargeName: '',
@@ -156,8 +205,150 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
     });
   };
 
+  const handleApply = async () => {
+    // For header-level: validate and save the single charge from form
+    if (type === 'header-level') {
+      let formIsValid = false;
+      let validatedData: ChargeFormData | undefined;
+
+      await handleSubmit(
+        async data => {
+          formIsValid = true;
+          validatedData = data;
+        },
+        errors => {
+          // Validation failed, errors will be shown in the form
+          console.log('Form validation errors:', errors);
+        }
+      )();
+
+      // If validation failed, don't proceed
+      if (!formIsValid || !validatedData) {
+        return;
+      }
+
+      // For header-level, save as a single charge
+      const charge: AddedCharge = {
+        ...(validatedData as ChargeFormData),
+        id: initialCharges[0]?.id || Date.now().toString(),
+      };
+
+      onContactInfoChange?.(contactInfo);
+      await onApply([charge], contactInfo);
+      return;
+    }
+
+    // For line-level: existing behavior
+    const formValues = getValues();
+    const hasFormValues =
+      formValues.chargeCategory ||
+      formValues.chargeName ||
+      formValues.chargeAmount ||
+      formValues.note;
+
+    // If form has values, validate and add the charge first
+    if (hasFormValues) {
+      // Trigger validation to show errors
+      let formIsValid = false;
+      let validatedData: ChargeFormData | undefined;
+
+      await handleSubmit(
+        async data => {
+          formIsValid = true;
+          validatedData = data;
+        },
+        errors => {
+          // Validation failed, errors will be shown in the form
+          console.log('Form validation errors:', errors);
+        }
+      )();
+
+      // If validation failed, don't proceed
+      if (!formIsValid || !validatedData) {
+        return;
+      }
+
+      // Add the charge to the list
+      const newCharge: AddedCharge = {
+        ...(validatedData as ChargeFormData),
+        id: Date.now().toString(),
+      };
+
+      // Update parent with the new charge
+      onChargeAdded?.(newCharge);
+
+      // Reset form
+      reset({
+        chargeCategory: '',
+        chargeName: '',
+        chargeAmount: '',
+        note: '',
+        highPriority: false,
+        internal: false,
+      });
+
+      // Apply with all charges including the new one
+      onContactInfoChange?.(contactInfo);
+      await onApply([...initialCharges, newCharge], contactInfo);
+      return;
+    }
+
+    // No form values - check if there are charges added
+    if (initialCharges.length === 0) {
+      // No charges at all - trigger validation to show errors
+      await handleSubmit(() => {})();
+      return;
+    }
+
+    // Has charges and no form values - proceed with apply
+    onContactInfoChange?.(contactInfo);
+    await onApply(initialCharges, contactInfo);
+  };
+
   const handleRemoveCharge = (id: string) => {
     onChargeRemoved?.(id);
+  };
+
+  const handleEditCharge = (charge: AddedCharge) => {
+    // Store the original charge for potential cancellation
+    setEditingCharge(charge);
+
+    // Remove the charge from the list
+    onChargeRemoved?.(charge.id);
+
+    // Set editing mode
+    setEditingChargeId(charge.id);
+
+    // Populate the form with the charge data
+    reset({
+      chargeCategory: charge.chargeCategory,
+      chargeName: charge.chargeName,
+      chargeAmount: charge.chargeAmount,
+      note: charge.note,
+      highPriority: charge.highPriority,
+      internal: charge.internal,
+    });
+  };
+
+  const handleCancelEdit = () => {
+    // Restore the original charge back to the list
+    if (editingCharge) {
+      onChargeAdded?.(editingCharge);
+    }
+
+    // Clear editing mode
+    setEditingChargeId(null);
+    setEditingCharge(null);
+
+    // Reset form to empty
+    reset({
+      chargeCategory: '',
+      chargeName: '',
+      chargeAmount: '',
+      note: '',
+      highPriority: false,
+      internal: false,
+    });
   };
 
   return (
@@ -179,7 +370,7 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
           onSubmit={handleSubmit(onAddCharge)}
         >
           {/* item details */}
-          {type === 'line-level' && (
+          {type === 'line-level' && itemDetails && (
             <div className="col-span-12">
               <div className="px-4 py-4 bg-gray-50 rounded-md border border-gray-200 flex flex-col gap-2.5">
                 <div className="flex justify-between items-center">
@@ -280,6 +471,12 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
                   id="charge-amount"
                   placeholder="Enter Value"
                   {...field}
+                  disabled={
+                    !watchedChargeCategory ||
+                    !watchedChargeName ||
+                    isLoadingChargeCategories ||
+                    isLoadingChargeNames
+                  }
                 />
               )}
             />
@@ -291,18 +488,24 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
           </div>
 
           <div className="col-span-12 space-y-2">
-            <div className="text-Neutral-Foreground-1-Rest text-sm font-semibold leading-5">
-              Add Note
-            </div>
-            <div className="text-Neutral-Foreground-1-Rest text-sm font-semibold leading-5">
+            <p className="text-zinc-700 text-sm font-semibold leading-5">
               Note
               <span className="text-destructive-foreground">*</span>
-            </div>
+            </p>
             <Controller
               name="note"
               control={control}
               render={({ field }) => (
-                <Textarea placeholder="Type instructions here..." {...field} />
+                <Textarea
+                  placeholder="Type instructions here..."
+                  {...field}
+                  disabled={
+                    !watchedChargeCategory ||
+                    !watchedChargeName ||
+                    isLoadingChargeCategories ||
+                    isLoadingChargeNames
+                  }
+                />
               )}
             />
             {errors.note && (
@@ -351,9 +554,20 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
 
           {type === 'line-level' && (
             <div className="col-span-12 space-y-2 text-end">
-              <Button type="submit" variant={'outline'}>
-                Add Charge
-              </Button>
+              <div className="flex gap-2 justify-end">
+                {editingChargeId && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleCancelEdit}
+                  >
+                    Cancel
+                  </Button>
+                )}
+                <Button type="submit" variant={'outline'}>
+                  {editingChargeId ? 'Update Charge' : 'Add Charge'}
+                </Button>
+              </div>
             </div>
           )}
         </form>
@@ -390,10 +604,11 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
                   contactDetails: e.target.value,
                 }))
               }
+              disabled={!contactInfo.contactType || isLoadingContactTypes}
             />
           </div>
 
-          {/* added items list - show for both line-level and header-level */}
+          {/* added items list - show only for line-level */}
           {type === 'line-level' && (
             <DataTableList<AddedCharge>
               title="Added"
@@ -470,6 +685,8 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
               }
               removeButtonText="Remove"
               showRemoveButton
+              onEdit={handleEditCharge}
+              showEditButton
             />
           )}
         </div>

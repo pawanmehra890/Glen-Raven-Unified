@@ -1,21 +1,9 @@
 import { API_ENDPOINTS } from '../constants';
 import * as OrderTypes from '../types/orders';
 import type { OrderLevel } from '../types/orders';
-import {
-  getMockCommonCodeListResponse,
-  getMockChargeCategoryListResponse,
-  getMockChargeNameListResponse,
-} from '../mocks/line-level-data';
-import { getMockSpecialServicesListResponse } from '../mocks/special-services-data';
-import { getMockCarrierServiceListResponse } from '../mocks/carrier-services-data';
-import { getMockFreightTermsListResponse } from '../mocks/freight-terms-data';
-import { getMockOrderListResponse } from '../mocks/order-list-data';
 
 import { apiClient } from './index';
 import { useAuthStore } from '../stores';
-
-/** Use mock data for line-level dropdowns (common code, charge category, charge name) until API is ready */
-const USE_LINE_LEVEL_MOCK = true;
 
 /** Raw API response shape: { API: { Output: { Order: {...} } } } */
 interface CreateDraftOrderRawResponse {
@@ -521,10 +509,6 @@ export const getSpecialServicesList = async (
 export const getCarrierServiceList = async (
   payload: OrderTypes.CarrierServiceListPayload
 ): Promise<OrderTypes.CarrierServiceListResponse> => {
-  if (USE_LINE_LEVEL_MOCK) {
-    await new Promise(resolve => setTimeout(resolve, 50));
-    return getMockCarrierServiceListResponse();
-  }
   const { data } = await apiClient.post<OrderTypes.CarrierServiceListResponse>(
     API_ENDPOINTS.ORDERS.GET_CARRIER_SERVICE_LIST,
     payload
@@ -540,10 +524,6 @@ export const getCarrierServiceList = async (
 export const getFreightTermsList = async (
   payload: OrderTypes.FreightTermsListPayload
 ): Promise<OrderTypes.FreightTermsListResponse> => {
-  if (USE_LINE_LEVEL_MOCK) {
-    await new Promise(resolve => setTimeout(resolve, 50));
-    return getMockFreightTermsListResponse();
-  }
   const { data } = await apiClient.post<OrderTypes.FreightTermsListResponse>(
     API_ENDPOINTS.ORDERS.GET_FREIGHT_TERMS_LIST,
     payload
@@ -559,12 +539,6 @@ export const getFreightTermsList = async (
 export const getOrderList = async (
   payload: OrderTypes.OrderListPayload
 ): Promise<OrderTypes.OrderListResponse> => {
-  if (USE_LINE_LEVEL_MOCK) {
-    await new Promise(resolve => setTimeout(resolve, 50));
-    return getMockOrderListResponse(
-      payload?.OrderHeaderKey ?? payload?.FirstOrderHeaderKey
-    );
-  }
   const { data } = await apiClient.post<OrderTypes.OrderListResponse>(
     API_ENDPOINTS.ORDERS.GET_ORDER_LIST,
     payload

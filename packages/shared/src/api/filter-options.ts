@@ -8,7 +8,7 @@ import type { FilterField, FilterFieldOption } from '../types';
  * Returns empty array until filter-fields API is ready.
  */
 export async function getFilterFields(
-  tableType: string
+  _tableType: string
 ): Promise<FilterField[]> {
   // TODO: Uncomment when API is ready
   // const { data } = await apiClient.get<ApiResponse<FilterField[]>>(

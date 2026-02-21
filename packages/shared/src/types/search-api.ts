@@ -172,6 +172,9 @@ export function toOrderSearchRequest(
 export function toOrderSearchApiPayload(
   request: OrderSearchRequest
 ): OrderSearchApiPayload {
+  const pagination: OrderSearchPaginationCursor = {
+    limit: request.pagination.size,
+  };
   return {
     query: request.query,
     ...(request.filters &&
@@ -179,7 +182,7 @@ export function toOrderSearchApiPayload(
         filters: request.filters,
       }),
     ...(request.context && { context: request.context }),
-    pagination: request.pagination,
+    pagination,
     ...(request.sort && request.sort.length > 0 && { sort: request.sort }),
     ...(request.returnFields &&
       request.returnFields.length > 0 && {

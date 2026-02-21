@@ -1,8 +1,42 @@
 #!/usr/bin/env sh
 # Pre-push affected build: run only builds for changed areas (shared, web, or mobile).
 # Reads refs from stdin (local_ref local_sha remote_ref remote_sha per line).
+# Works on both Mac and Windows (Git Bash / MSYS2).
 
 set -e
+
+# Convert Windows path to Unix style for Git Bash (e.g. C:\Users\x -> /c/Users/x)
+to_unix_path() {
+  echo "$1" | sed 's|\\|/|g' | sed 's|^\([A-Za-z]\):|\1|' | sed 's|^\([A-Za-z]\)|/\1/|'
+}
+
+# Ensure pnpm is on PATH when hook runs with minimal env (Mac and Windows)
+if ! command -v pnpm >/dev/null 2>&1; then
+  # Windows (Git Bash): use LOCALAPPDATA / USERPROFILE / APPDATA when set
+  if [ -n "$LOCALAPPDATA" ]; then
+    dir=$(to_unix_path "$LOCALAPPDATA/pnpm")
+    [ -d "$dir" ] && export PATH="$dir:$PATH"
+  fi
+  if ! command -v pnpm >/dev/null 2>&1 && [ -n "$USERPROFILE" ]; then
+    dir=$(to_unix_path "$USERPROFILE/AppData/Local/pnpm")
+    [ -d "$dir" ] && export PATH="$dir:$PATH"
+  fi
+  if ! command -v pnpm >/dev/null 2>&1 && [ -n "$APPDATA" ]; then
+    dir=$(to_unix_path "$APPDATA/npm")
+    [ -d "$dir" ] && export PATH="$dir:$PATH"
+  fi
+  # Mac / Unix: common pnpm and node locations
+  if ! command -v pnpm >/dev/null 2>&1; then
+    for dir in \
+      "$HOME/.local/share/pnpm" \
+      "$HOME/.npm-global/bin" \
+      /usr/local/bin \
+      /opt/homebrew/bin
+    do
+      [ -n "$dir" ] && [ -d "$dir" ] && export PATH="$dir:$PATH" && command -v pnpm >/dev/null 2>&1 && break
+    done
+  fi
+fi
 
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"

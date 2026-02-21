@@ -1,23 +1,13 @@
 // Shared constants
 
-declare const process: { env: Record<string, string | undefined> } | undefined;
-
-/**
- * API base URL - override via EXPO_PUBLIC_API_URL (mobile/tablet) or VITE_API_URL (web)
- * so different builds can point to the correct API.
- */
-const _baseUrl =
-  (typeof process !== 'undefined' && process?.env?.EXPO_PUBLIC_API_URL) ||
-  (typeof process !== 'undefined' && process?.env?.VITE_API_URL) ||
-  'https://aekyam-gr-qa-api-gw.acuverinnovation.com/grdev';
-
 /**
  * API Configuration
  * VITE_API_BASE_URL for direct API calls (no proxy).
+ * EXPO_PUBLIC_API_URL (mobile) / VITE_API_URL (web) can override in build env.
  */
-declare const process: { env?: Record<string, string | undefined> };
+declare const process: { env?: Record<string, string | undefined> } | undefined;
 const envBase =
-  typeof process !== 'undefined' && process.env?.VITE_API_BASE_URL;
+  typeof process !== 'undefined' && process?.env?.VITE_API_BASE_URL;
 export const API_CONFIG = {
   BASE_URL: envBase || 'https://aekyam-gr-qa-api-gw.acuverinnovation.com/grdev',
   TIMEOUT: 30000,

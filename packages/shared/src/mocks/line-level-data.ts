@@ -11,10 +11,14 @@ import type {
 
 // Contact types (CommonCodeList CONTACT_TYPE)
 export const mockContactTypes: CommonCodeItem[] = [
-  { CodeShortDescription: 'Phone', CodeValue: 'PHONE' },
-  { CodeShortDescription: 'E-Mail', CodeValue: 'EMAIL' },
-  { CodeShortDescription: 'E-Commerce', CodeValue: 'ECOMMERCE' },
-  { CodeShortDescription: 'Fax', CodeValue: 'FAX' },
+  { CodeName: 'Phone', CodeShortDescription: 'Phone', CodeValue: 'PHONE' },
+  { CodeName: 'E-Mail', CodeShortDescription: 'E-Mail', CodeValue: 'EMAIL' },
+  {
+    CodeName: 'E-Commerce',
+    CodeShortDescription: 'E-Commerce',
+    CodeValue: 'ECOMMERCE',
+  },
+  { CodeName: 'Fax', CodeShortDescription: 'Fax', CodeValue: 'FAX' },
 ];
 
 // Charge categories (charges - IsDiscount N)

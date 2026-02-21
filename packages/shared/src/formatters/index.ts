@@ -1,4 +1,4 @@
-import { format, isValid } from 'date-fns';
+import { format } from 'date-fns';
 
 /**
  * Formats a number as USD currency.
@@ -77,15 +77,6 @@ export const formatName = (
 
   return `${formattedFirst} ${formattedLast}`;
 };
-
-/**
- * Normalizes epoch to milliseconds (handles microseconds from API: values > 1e15).
- */
-function epochToMs(date: Date | string | number): number {
-  const num = typeof date === 'number' ? date : Number(date);
-  if (Number.isNaN(num)) return NaN;
-  return num > 1e15 ? num / 1000 : num;
-}
 
 /**
  * Formats a date to US standard month(short) date, year.

@@ -1,5 +1,23 @@
 #!/bin/sh
 . "$(dirname "$0")/_/husky.sh"
 
+# Ensure pnpm is on PATH when Git runs with minimal env (Mac and Windows)
+if ! command -v pnpm >/dev/null 2>&1; then
+  # Windows: USERPROFILE/AppData/Local/pnpm
+  if [ -n "$USERPROFILE" ]; then
+    pnpm_dir="$USERPROFILE/AppData/Local/pnpm"
+    case "$pnpm_dir" in
+      *\\*|[A-Za-z]:*) pnpm_dir=$(echo "$pnpm_dir" | sed 's|\\|/|g' | sed 's|^\([A-Za-z]\):|\1|' | sed 's|^\([A-Za-z]\)|/\1/|') ;;
+    esac
+    [ -d "$pnpm_dir" ] && export PATH="$pnpm_dir:$PATH"
+  fi
+  # Mac / Unix: common locations
+  if ! command -v pnpm >/dev/null 2>&1; then
+    for dir in "$HOME/.local/share/pnpm" /usr/local/bin /opt/homebrew/bin; do
+      [ -d "$dir" ] && export PATH="$dir:$PATH" && break
+    done
+  fi
+fi
+
 # Run affected builds based on changed paths (stdin has ref list)
 "$(dirname "$0")/../scripts/affected-build.sh"

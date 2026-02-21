@@ -3,4 +3,4 @@
  * Re-export common types used by mobile; add mobile-specific types here.
  */
 
-export type { User, UserRole } from './common';
+export type { User, UserRole } from './user';

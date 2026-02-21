@@ -46,7 +46,7 @@ export function useShippingAddress(options: Options = {}) {
 
   useEffect(() => {
     if (!autoFetch) return;
-    refetch({}).catch(() => {});
+    refetch().catch(() => {});
   }, [autoFetch, refetch]);
 
   return { data, isLoading, error, refetch };

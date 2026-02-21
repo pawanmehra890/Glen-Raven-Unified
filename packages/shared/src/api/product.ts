@@ -30,7 +30,7 @@ export const getProductRecommendations = async (
 };
 
 export const fetchShippingAddress = async (
-  payload: ShippingAddressPayload = {}
+  payload: ShippingAddressPayload
 ): Promise<ShippingAddressResponse> => {
   try {
     const { data } =

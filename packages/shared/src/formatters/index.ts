@@ -31,6 +31,31 @@ export const formatPhoneNumber = (phone: string): string => {
 };
 
 /**
+ * Capitalizes the first letter and lowercases the rest.
+ * Safe for null/undefined/empty. Use for status, labels, etc.
+ * @example capitalizeFirst("AUTHORIZED") -> "Authorized", capitalizeFirst("pending") -> "Pending"
+ */
+export const capitalizeFirst = (value: string | null | undefined): string => {
+  if (value == null || value === '') return '';
+  const s = String(value);
+  return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+};
+
+/**
+ * Formats status for display: replace underscores with spaces and title-case each word.
+ * Safe for null/undefined/empty.
+ * @example formatStatus("partially_paid") -> "Partially Paid", formatStatus("pending") -> "Pending"
+ */
+export const formatStatus = (value: string | null | undefined): string => {
+  if (value == null || value === '') return '';
+  const s = String(value).replace(/_/g, ' ').trim();
+  return s
+    .split(/\s+/)
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
+};
+
+/**
  * Formats a full name to Title Case.
  * @example formatName("john", "doe") -> "John Doe"
  */
@@ -79,7 +104,17 @@ export const formatDate = (
   if (date instanceof Date) {
     d = date;
   } else {
-    d = new Date(date); // 👈 this handles ISO string directly
+    const num = typeof date === 'number' ? date : Number(date);
+    // Epoch (ms or microseconds): normalize to ms so new Date(ms) works
+    if (
+      !Number.isNaN(num) &&
+      (typeof date === 'number' || /^\d+$/.test(String(date)))
+    ) {
+      const ms = num > 1e15 ? num / 1000 : num;
+      d = new Date(ms);
+    } else {
+      d = new Date(date); // ISO string or other
+    }
   }
 
   if (isNaN(d.getTime())) return options?.fallback ?? '';

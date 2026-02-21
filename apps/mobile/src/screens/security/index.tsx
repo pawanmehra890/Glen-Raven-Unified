@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Logger } from '@glen-raven/shared';
 import PasswordChangeView from './PasswordChangeView';
 import SecurityView from './SecurityView';
 
@@ -27,7 +28,7 @@ export default function SecurityController() {
   };
 
   const submitPassword = () => {
-    console.log('[Security] Password changed to:', password);
+    Logger.info('Security', 'Password changed', { length: password?.length });
     setActiveView('security');
   };
 

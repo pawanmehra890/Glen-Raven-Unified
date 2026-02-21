@@ -4,12 +4,10 @@ import {
   useChangeOrder,
 } from '@glen-raven/shared/hooks/orders';
 import { buildChangeOrderSpecialServicesPayload } from '@glen-raven/shared/utils';
-import { mockOrderHeaderKey } from '@glen-raven/shared/mocks';
 import Modal from '@/components/dashboard/Modal';
 import Select from '@/components/input/select';
 import { Label } from '@/components/ui/label';
-
-const SPECIAL_SERVICES_PAYLOAD = { IgnoreOrdering: 'Y' } as const;
+import { useAuthStore } from '@glen-raven/shared';
 
 export type SpecialServicesModalBaseProps = {
   open: boolean;
@@ -27,16 +25,19 @@ export type SpecialServicesModalBaseProps = {
 const SpecialServicesModalBase = ({
   open,
   onClose,
-  orderHeaderKey = mockOrderHeaderKey,
+  orderHeaderKey,
   onSaveSuccess,
   onSave,
   initialData = {},
 }: SpecialServicesModalBaseProps) => {
+  const { loginId, userToken } = useAuthStore.getState();
   const [selectedServiceCode, setSelectedServiceCode] = useState('');
 
-  const { mutate: fetchSpecialServices, data } = useSpecialServicesList({
-    onError: error => console.error('Failed to load special services:', error),
-  });
+  const {
+    mutate: fetchSpecialServices,
+    data: specialServicesData,
+    isSubmitting: isLoadingSpecialServices,
+  } = useSpecialServicesList();
 
   const {
     mutateAsync: changeOrderMutateAsync,
@@ -46,19 +47,25 @@ const SpecialServicesModalBase = ({
   });
 
   const specialServicesOptions = useMemo(() => {
-    const list = data?.SpecialServices;
-    if (!list) return [];
+    const list =
+      specialServicesData?.API?.Output?.SpecialServicesList?.SpecialServices ??
+      [];
+
     return list.map(item => ({
       value: item.SpecialServicesCode,
       label: item.SpecialServicesDescription,
     }));
-  }, [data]);
+  }, [specialServicesData]);
 
   useEffect(() => {
     if (open) {
-      fetchSpecialServices(SPECIAL_SERVICES_PAYLOAD);
+      fetchSpecialServices({
+        IgnoreOrdering: 'Y',
+        loginid: loginId!,
+        token: userToken!,
+      });
     }
-  }, [open, fetchSpecialServices]);
+  }, [open]);
 
   useEffect(() => {
     if (open && initialData?.specialServicesCode != null) {
@@ -68,13 +75,16 @@ const SpecialServicesModalBase = ({
 
   const handleApply = async () => {
     if (!selectedServiceCode || isChangeOrderSubmitting) return;
+    const { loginId, userToken } = useAuthStore.getState();
     const payload = buildChangeOrderSpecialServicesPayload({
-      orderHeaderKey,
+      orderHeaderKey: orderHeaderKey || '',
       specialServices: [
         { action: 'CREATE', specialServicesCode: selectedServiceCode },
       ],
+      loginid: loginId!,
+      token: userToken!,
     });
-    await changeOrderMutateAsync(payload);
+    // await changeOrderMutateAsync(payload);
     onSave?.({ specialServicesCode: selectedServiceCode });
     setSelectedServiceCode('');
     onSaveSuccess?.();
@@ -93,7 +103,11 @@ const SpecialServicesModalBase = ({
       confirmText="Apply"
       cancelText="Cancel"
       onConfirm={handleApply}
-      confirmDisabled={!selectedServiceCode || isChangeOrderSubmitting}
+      confirmDisabled={
+        !selectedServiceCode ||
+        isChangeOrderSubmitting ||
+        isLoadingSpecialServices
+      }
       maxWidth="max-w-md"
     >
       <div className="space-y-2">
@@ -104,8 +118,11 @@ const SpecialServicesModalBase = ({
           options={specialServicesOptions}
           value={selectedServiceCode}
           onChange={setSelectedServiceCode}
-          placeholder="Select option"
+          placeholder={
+            isLoadingSpecialServices ? 'Loading...' : 'Select option'
+          }
           showSearch
+          disabled={isLoadingSpecialServices}
         />
       </div>
     </Modal>

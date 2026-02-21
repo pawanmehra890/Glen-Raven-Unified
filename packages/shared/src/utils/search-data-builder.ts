@@ -52,6 +52,8 @@ export function buildOrderSearchDataFromFilters(
     CustomerEMailID: '',
     CustomerEMailIDQryType: '',
     StatusQryType: '',
+    CustomerPhoneNo: '',
+    CustomerPhoneNoQryType: '',
     ToStatus: '',
   };
 
@@ -76,6 +78,60 @@ export function buildOrderSearchDataFromFilters(
       SearchViewID: searchViewId,
     },
   };
+}
+
+/** Order element attribute names in the same order as typical API XML */
+const ORDER_XML_ATTRS = [
+  'BuyerOrganizationCode',
+  'BuyerOrganizationCodeQryType',
+  'DocumentType',
+  'DraftOrderFlag',
+  'EnterpriseCode',
+  'FromStatus',
+  'HoldFlag',
+  'OrderComplete',
+  'OrderNo',
+  'OrderNoQryType',
+  'OrderPurpose',
+  'PaymentStatus',
+  'Radiobinding',
+  'ReadFromHistory',
+  'SellerOrganizationCode',
+  'SellerOrganizationCodeQryType',
+  'CustomerEMailID',
+  'CustomerEMailIDQryType',
+  'StatusQryType',
+  'CustomerPhoneNo',
+  'CustomerPhoneNoQryType',
+  'ToStatus',
+] as const;
+
+function escapeXmlAttr(value: string | undefined): string {
+  if (value == null) return '';
+  const s = String(value);
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+/**
+ * Serialize OrderSearchDataJson to the XML string format expected by
+ * /BFF/landingpage/savedsearches/create (order list screen).
+ */
+export function orderSearchDataToXml(data: OrderSearchDataJson): string {
+  const order = data.Order as Record<string, string | undefined>;
+  const parts: string[] = [];
+  for (const attr of ORDER_XML_ATTRS) {
+    const val = order[attr];
+    parts.push(`${attr}="${escapeXmlAttr(val ?? '')}"`);
+  }
+  const orderAttrs = parts.join('\n        ');
+  const info = data.SearchInfo;
+  const searchInfo = `AutoExec="${escapeXmlAttr(info?.AutoExec ?? 'false')}" MaxRecords="${escapeXmlAttr(info?.MaxRecords ?? '200')}" SearchViewID="${escapeXmlAttr(info?.SearchViewID ?? 'TVYOMS010')}"`;
+  return `<SearchWrapper>\n    <Order ${orderAttrs}\n        />\n    <SearchInfo ${searchInfo}/>\n</SearchWrapper>\n`;
 }
 
 /**

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { PencilIcon, Trash2Icon } from '@/assets/icons';
 import Badge from '@/components/badge/badge';
+import ProductImage from '@/components/dashboard/product-cards/product-image';
 import {
   QuantityAndActions,
   SidemarkList,
@@ -190,14 +191,7 @@ const CartInProduct = ({
       <div className="flex flex-wrap items-start justify-between gap-4">
         {/* Image + basic details */}
         <div className="flex items-start gap-4 flex-1 min-w-0">
-          <div className="w-[112px] h-[108px] rounded-lg overflow-hidden bg-background-muted flex-shrink-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={item.imageUrl}
-              alt={item.title}
-              className="w-full h-full object-cover"
-            />
-          </div>
+          <ProductImage src={item.imageUrl} alt={item.title} />
 
           <div className="min-w-0 space-y-1">
             <h3
@@ -268,14 +262,14 @@ const CartInProduct = ({
             <>
               <button
                 type="button"
-                className="text-[#2563EB] font-medium hover:underline flex items-center gap-[3px]"
+                className="text-[#2563EB] font-medium hover:underline flex items-center gap-0.75"
                 onClick={handleSaveQty}
               >
                 Save
               </button>
               <button
                 type="button"
-                className="text-[#6B7280] font-medium hover:underline flex items-center gap-[3px]"
+                className="text-[#6B7280] font-medium hover:underline flex items-center gap-0.75"
                 onClick={onCancelEdit}
               >
                 Cancel
@@ -285,7 +279,7 @@ const CartInProduct = ({
             <>
               <button
                 type="button"
-                className="text-[#2563EB] font-medium hover:underline flex items-center gap-[3px]"
+                className="text-[#2563EB] font-medium hover:underline flex items-center gap-0.75"
                 onClick={() => onEdit?.(item)}
               >
                 <PencilIcon className="w-4 h-4" width={8} height={8} />
@@ -293,7 +287,7 @@ const CartInProduct = ({
               </button>
               <button
                 type="button"
-                className="text-[#EF4444] font-medium hover:underline flex items-center gap-[3px]"
+                className="text-[#EF4444] font-medium hover:underline flex items-center gap-0.75"
                 onClick={() => onDelete?.(item)}
               >
                 <Trash2Icon width={14} height={14} />

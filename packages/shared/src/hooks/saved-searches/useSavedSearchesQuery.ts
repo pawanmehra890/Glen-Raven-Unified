@@ -6,6 +6,7 @@ import {
   createSavedSearchFromFilters,
   updateSavedSearch,
   deleteSavedSearch,
+  getLandingPageSavedSearchList,
   type CreateSavedSearchDto,
   type UpdateSavedSearchDto,
 } from '../../api/saved-searches';
@@ -347,5 +348,26 @@ export function useDeleteSavedSearchMutation() {
         );
       }
     },
+  });
+}
+
+export const landingPageSavedSearchesKeys = {
+  all: [QUERY_KEYS.LANDING_PAGE_SAVED_SEARCHES] as const,
+  list: () => [...landingPageSavedSearchesKeys.all, 'list'] as const,
+};
+
+/**
+ * Hook to fetch saved search list for the landing page card.
+ * Same pattern as useAlertsAndExceptions: auth (loginId, userToken) is read inside the API.
+ */
+export function useLandingPageSavedSearches() {
+  const loginId = useAuthStore(state => state.loginId);
+  const userToken = useAuthStore(state => state.userToken);
+
+  return useQuery({
+    queryKey: landingPageSavedSearchesKeys.list(),
+    queryFn: () => getLandingPageSavedSearchList(),
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    enabled: !!loginId && !!userToken,
   });
 }

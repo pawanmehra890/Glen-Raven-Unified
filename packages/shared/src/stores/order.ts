@@ -11,7 +11,7 @@ export interface CustomerNoteItem {
 }
 
 export interface CartData {
-  cartItems: Record<string, unknown>[]; // each item may have allocated, allocatedIds (string[]), lineLevelCharges, lineLevelDiscounts
+  cartItems: Record<string, unknown>[]; // each item has: lineId, lineLevelCharges, lineLevelDiscounts
 }
 
 export interface OrderItemData {
@@ -19,7 +19,6 @@ export interface OrderItemData {
   customerSelect: Record<string, unknown>;
   customerNotes: CustomerNoteItem[];
   cart: CartData;
-  headerTasksDone: string[];
   /** Header-level modal data (persisted). Object format from form/apply. */
   headerSpecialServices?: Record<string, unknown>;
   /** { charges: [], contactInfo?: {} } from Apply */
@@ -48,7 +47,6 @@ const defaultOrderData = (): OrderItemData => ({
   customerSelect: {},
   customerNotes: [],
   cart: defaultCartData(),
-  headerTasksDone: [],
 });
 
 interface OrderState {
@@ -90,27 +88,41 @@ interface OrderState {
     allocationIds?: string[]
   ) => void;
   getLineAllocationIdsForOrder: (orderId: string, lineId: string) => string[];
-  markHeaderTaskDoneForOrder: (orderId: string, taskId: string) => void;
   getAllocatedLineIds: (orderId: string) => string[];
-  getHeaderTasksDone: (orderId: string) => string[];
   setLineChargesForOrder: (
     orderId: string,
     lineId: string,
-    charges: Record<string, unknown>[]
+    data: {
+      charges: Record<string, unknown>[];
+      contactType: string;
+      contactDetails: string;
+    }
   ) => void;
   setLineDiscountsForOrder: (
     orderId: string,
     lineId: string,
-    discounts: Record<string, unknown>[]
+    data: {
+      discounts: Record<string, unknown>[];
+      contactType: string;
+      contactDetails: string;
+    }
   ) => void;
   getLineChargesForOrder: (
     orderId: string,
     lineId: string
-  ) => Record<string, unknown>[];
+  ) => {
+    charges: Record<string, unknown>[];
+    contactType: string;
+    contactDetails: string;
+  };
   getLineDiscountsForOrder: (
     orderId: string,
     lineId: string
-  ) => Record<string, unknown>[];
+  ) => {
+    discounts: Record<string, unknown>[];
+    contactType: string;
+    contactDetails: string;
+  };
   setHeaderSpecialServicesForOrder: (
     orderId: string,
     data: Record<string, unknown>
@@ -317,23 +329,6 @@ export const useOrderDataStore = create<OrderState>()(
         return Array.isArray(ids) ? ids : [];
       },
 
-      markHeaderTaskDoneForOrder: (orderId, taskId) =>
-        set(state => ({
-          orderdata: state.orderdata.map(o => {
-            if (o.orderId !== orderId) return o;
-            const list = o.data.headerTasksDone;
-            return {
-              ...o,
-              data: {
-                ...o.data,
-                headerTasksDone: list.includes(taskId)
-                  ? list
-                  : [...list, taskId],
-              },
-            };
-          }),
-        })),
-
       getAllocatedLineIds: orderId => {
         if (!orderId) return [];
         const cart = get().orderdata.find(o => o.orderId === orderId)?.data
@@ -347,11 +342,8 @@ export const useOrderDataStore = create<OrderState>()(
           )
           .map((i: Record<string, unknown>) => i.lineId as string);
       },
-      getHeaderTasksDone: orderId =>
-        get().orderdata.find(o => o.orderId === orderId)?.data
-          .headerTasksDone ?? [],
 
-      setLineChargesForOrder: (orderId, lineId, charges) =>
+      setLineChargesForOrder: (orderId, lineId, data) =>
         set(state => ({
           orderdata: state.orderdata.map(o => {
             if (o.orderId !== orderId) return o;
@@ -359,7 +351,7 @@ export const useOrderDataStore = create<OrderState>()(
             const cartItems = c.cartItems.map(
               (item: Record<string, unknown>) =>
                 item.lineId === lineId
-                  ? { ...item, lineLevelCharges: charges }
+                  ? { ...item, lineLevelCharges: data }
                   : item
             );
             return {
@@ -371,7 +363,7 @@ export const useOrderDataStore = create<OrderState>()(
             };
           }),
         })),
-      setLineDiscountsForOrder: (orderId, lineId, discounts) =>
+      setLineDiscountsForOrder: (orderId, lineId, data) =>
         set(state => ({
           orderdata: state.orderdata.map(o => {
             if (o.orderId !== orderId) return o;
@@ -379,7 +371,7 @@ export const useOrderDataStore = create<OrderState>()(
             const cartItems = c.cartItems.map(
               (item: Record<string, unknown>) =>
                 item.lineId === lineId
-                  ? { ...item, lineLevelDiscounts: discounts }
+                  ? { ...item, lineLevelDiscounts: data }
                   : item
             );
             return {
@@ -397,9 +389,19 @@ export const useOrderDataStore = create<OrderState>()(
         const item = cart?.cartItems?.find(
           (i: Record<string, unknown>) => i.lineId === lineId
         ) as Record<string, unknown> | undefined;
+        const data = item?.lineLevelCharges as
+          | {
+              charges: Record<string, unknown>[];
+              contactType: string;
+              contactDetails: string;
+            }
+          | undefined;
         return (
-          (item?.lineLevelCharges as Record<string, unknown>[] | undefined) ??
-          []
+          data ?? {
+            charges: [],
+            contactType: '',
+            contactDetails: '',
+          }
         );
       },
       getLineDiscountsForOrder: (orderId, lineId) => {
@@ -408,9 +410,19 @@ export const useOrderDataStore = create<OrderState>()(
         const item = cart?.cartItems?.find(
           (i: Record<string, unknown>) => i.lineId === lineId
         ) as Record<string, unknown> | undefined;
+        const data = item?.lineLevelDiscounts as
+          | {
+              discounts: Record<string, unknown>[];
+              contactType: string;
+              contactDetails: string;
+            }
+          | undefined;
         return (
-          (item?.lineLevelDiscounts as Record<string, unknown>[] | undefined) ??
-          []
+          data ?? {
+            discounts: [],
+            contactType: '',
+            contactDetails: '',
+          }
         );
       },
 

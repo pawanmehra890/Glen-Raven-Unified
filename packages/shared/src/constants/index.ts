@@ -1,5 +1,16 @@
 // Shared constants
 
+declare const process: { env: Record<string, string | undefined> } | undefined;
+
+/**
+ * API base URL - override via EXPO_PUBLIC_API_URL (mobile/tablet) or VITE_API_URL (web)
+ * so different builds can point to the correct API.
+ */
+const _baseUrl =
+  (typeof process !== 'undefined' && process?.env?.EXPO_PUBLIC_API_URL) ||
+  (typeof process !== 'undefined' && process?.env?.VITE_API_URL) ||
+  'https://aekyam-gr-qa-api-gw.acuverinnovation.com/grdev';
+
 /**
  * API Configuration
  * VITE_API_BASE_URL for direct API calls (no proxy).
@@ -59,10 +70,20 @@ export const API_ENDPOINTS = {
     FORGOT_PASSWORD: '/BFF/auth/forgot-password',
     RESET_PASSWORD: '/BFF/auth/reset-password',
   },
+  
   PROFILE: {
     TERMS_AND_CONDITIONS: '/mobile/homescreen/termsconditions',
     CUSTOMER_CARE_DETAILS: '/mobile/homescreen/customercaredetails',
     PRIVACY_POLICIES: '/mobile/homescreen/privacypolicies',
+  },
+  PRODUCT: {
+    PRODUCT_RECOMMENDATION: '/mobile/ProductRecommendation',
+    SHIPPING_ADDRESS: '/mobile/ShippingAddress',
+    PICKUP_AVAILABLE: '/bff/v1/dev/findinventory-pickup',
+    DELIVERY_ESTIMATE: '/mobile/DeliveryEstimate',
+  },
+  CART: {
+    ADD_TO_CART: '/mobile/AddToCart',
   },
 
   ORDERS: {
@@ -77,20 +98,18 @@ export const API_ENDPOINTS = {
       '/BFF/GetOrderLineDetailsforReservedQuantity',
     FIND_INVENTORY_EX: '/BFF/FindInventoryEx',
     ADD_RESERVATIONS: '/BFF/ReserveAvailableInventoryEx',
-    GET_COMMON_CODE_LIST_LINE: '/BFF/orders/get-common-code-list',
-    GET_COMMON_CODE_LIST_HEADER: '/BFF/orders/get-common-code-list-header',
-    GET_CHARGE_CATEGORY_LIST_LINE: '/BFF/orders/get-charge-category-list',
-    GET_CHARGE_CATEGORY_LIST_HEADER:
-      '/BFF/orders/get-charge-category-list-header',
-    GET_CHARGE_NAME_LIST_LINE: '/BFF/orders/get-charge-name-list',
-    GET_CHARGE_NAME_LIST_HEADER: '/BFF/orders/get-charge-name-list-header',
-    CHANGE_ORDER_LINE: '/BFF/orders/change-order',
-    CHANGE_ORDER_HEADER: '/BFF/orders/change-order-header',
-    GET_SPECIAL_SERVICES_LIST: '/BFF/orders/get-special-services-list',
+    GET_COMMON_CODE_LIST_LINE: '/BFF/GRBFFGetCommonCodeList',
+    GET_COMMON_CODE_LIST_HEADER: '/BFF/GRBFFGetCommonCodeList',
+    GET_CHARGE_CATEGORY_LIST_LINE: '/BFF/GRBFFGetChargeCategoryList',
+    GET_CHARGE_CATEGORY_LIST_HEADER: '/BFF/GRBFFGetChargeCategoryList',
+    GET_CHARGE_NAME_LIST_LINE: '/BFF/GRBFFGetChargeNameList',
+    GET_CHARGE_NAME_LIST_HEADER: '/BFF/GRBFFGetChargeNameList',
+    CHANGE_ORDER_LINE: '/BFF/GRBFFChangeOrder',
+    CHANGE_ORDER_HEADER: '/BFF/GRBFFChangeOrder',
+    GET_SPECIAL_SERVICES_LIST: '/BFF/GRBFFGetSpecialServicesList',
     GET_CARRIER_SERVICE_LIST: '/BFF/GRBFFGetCarrierServiceList',
-    GET_FREIGHT_TERMS_LIST: '/BFF/orders/get-freight-terms-list',
-    GET_ORDER_LIST: '/BFF/orders/get-order-list',
-    ADD_LINE_ITEM: '/BFF/orders/add-line-item',
+    GET_FREIGHT_TERMS_LIST: '/BFF/GRBFFGetFreightTermsList',
+    GET_ORDER_LIST: '/BFF/GRBFFGetOrderList',
   },
 
   // MOBILE AUTH END POINTS
@@ -114,6 +133,9 @@ export const API_ENDPOINTS = {
     GET_LIST: '/BFF/landingpage/savedsearches/getlist',
     MODIFY: '/BFF/landingpage/savedsearches/modify',
   },
+  LANDING_PAGE_SAVED_SEARCH: {
+    GET_LIST: '/BFF/landingpage/savedsearch/getlist',
+  },
   LANDING_PAGE: {
     ALERTS_AND_EXCEPTION: '/BFF/landingpage/alertsandexception',
   },
@@ -134,6 +156,7 @@ export const QUERY_KEYS = {
   ORDERS: 'orders',
   SAVED_SEARCHES: 'saved-searches',
   SAVED_SEARCH: 'saved-search',
+  LANDING_PAGE_SAVED_SEARCHES: 'landing-page-saved-searches',
   TABLES: 'tables',
   FILTER_FIELDS: 'filter-fields',
   FILTER_OPTIONS: 'filter-options',

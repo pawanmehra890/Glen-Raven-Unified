@@ -15,10 +15,30 @@ export interface PaginationOffsetLimit {
   limit: number;
 }
 
-/** Pagination: from/size (ORDER) */
+/** Pagination: from/size (ORDER) – legacy offset-based */
 export interface PaginationFromSize {
   from: number;
   size: number;
+}
+
+/** Cursor-based pagination for order search (stateless server). No page/offset. */
+export interface OrderSearchPaginationCursor {
+  limit: number;
+  /** Cursor from last record's sort array of previous response. Omit for first page. */
+  cursor?: (string | number)[];
+}
+
+/** Filter item for order search: field, operator, value */
+export interface OrderSearchFilterItem {
+  field: string;
+  op: 'eq' | 'neq' | 'in';
+  value: string | string[];
+}
+
+/** Sort item for order search: field + direction (backend format) */
+export interface OrderSearchSortItem {
+  field: string;
+  direction: 'asc' | 'desc';
 }
 
 export type Pagination = PaginationOffsetLimit | PaginationFromSize;
@@ -57,17 +77,21 @@ export interface CustomerSearchRequest extends SearchRequestBase {
 }
 
 export interface OrderSearchQuery {
+  /** Plain text; backend auto-detects order/phone/email/name. No UI detection. */
+  text?: string;
   orderNo?: string;
   [key: string]: unknown;
 }
 
-/** Body sent to POST /BFF/OPENSEARCH/ORDER (matches Postman: query, filters, context, pagination, sort, returnFields) */
+/** Body sent to POST /BFF/OPENSEARCH/ORDER – cursor-based (query.text, pagination.limit/cursor, sort, filters) */
 export interface OrderSearchApiPayload {
   query: OrderSearchQuery;
-  filters?: Record<string, string>;
+  /** Structured filters: [{ field, op: 'eq'|'neq'|'in', value }] */
+  filters?: OrderSearchFilterItem[];
   context?: { includeClosedOrders?: boolean };
-  pagination: PaginationFromSize;
-  sort?: Array<{ field: string; order: 'asc' | 'desc' }>;
+  pagination: OrderSearchPaginationCursor;
+  /** Sort: [{ field, direction: 'asc'|'desc' }]. When sort changes, cursor must be cleared. */
+  sort?: OrderSearchSortItem[];
   returnFields?: string[];
 }
 
@@ -257,18 +281,39 @@ export interface CustomerSearchResponse {
 
 // ---------- Order OpenSearch response ----------
 
-/** Order hit _source from Order OpenSearch (hits.hits[]._source) */
+/** Nested billTo/shipTo person info in order _source */
+export interface OrderPersonInfo {
+  personInfoKey?: string;
+  firstName?: string;
+  lastName?: string;
+  fullName?: string;
+  emailId?: string;
+  dayPhone?: string;
+  eveningPhone?: string | null;
+  mobilePhone?: string | null;
+  company?: string;
+  addressLine1?: string;
+  city?: string;
+  state?: string;
+  zipCode?: string;
+  country?: string;
+}
+
+/** Order hit _source from Order OpenSearch (hits.hits[]._source). Supports flat fields and/or nested billTo/shipTo. */
 export interface OrderSearchHitSource {
   orderHeaderKey?: string;
   orderNo?: string;
   orderNumber?: string;
   enterpriseKey?: string;
   documentType?: string;
-  orderDate?: string;
-  status?: string | null;
+  /** Order date (string epoch ms or microseconds, or ISO string) */
+  orderDate?: string | number;
+  reqDeliveryDate?: string | null;
   orderType?: string;
   totalAmount?: number | null;
   currency?: string;
+  paymentStatus?: string;
+  status?: string | null;
   sellerOrganizationCode?: string;
   buyerOrganizationCode?: string;
   billToKey?: string;
@@ -286,8 +331,15 @@ export interface OrderSearchHitSource {
   shipToCity?: string;
   shipToState?: string;
   shipToCompany?: string;
-  billTo?: Record<string, unknown>;
-  shipTo?: Record<string, unknown>;
+  /** Nested bill-to (API may return this instead of flat billToName etc.) */
+  billTo?: OrderPersonInfo;
+  /** Nested ship-to */
+  shipTo?: OrderPersonInfo;
+  customer?: { customerId?: string | null };
+  customerFirstName?: string;
+  customerLastName?: string;
+  customerEmailId?: string;
+  customerPhoneNo?: string;
   indexedAt?: number;
   searchableText?: string;
   [key: string]: unknown;

@@ -146,12 +146,28 @@ const CustomerSelectModal = ({
       const soldToAddress =
         contact.DefaultSoldToAddress || customer.DefaultSoldToAddress;
 
+      const addrFields = (addr: any) => addr?.PersonInfo ?? addr ?? {};
+      const billToFields = billToAddress ? addrFields(billToAddress) : null;
+      const billingAddressStr = billToFields
+        ? [
+            billToFields.AddressLine1,
+            billToFields.City,
+            billToFields.State,
+            billToFields.ZipCode,
+          ]
+            .filter(Boolean)
+            .join(', ') || 'N/A'
+        : 'N/A';
+
+      const emailVal = contact.EmailID ?? (contact as any).EMailID ?? '';
+      const phoneVal = contact.DayPhone ?? (contact as any).DayPhone ?? '';
+
       const customerPayload = {
         customerName:
           `${contact.FirstName || ''} ${contact.LastName || ''}`.trim() ||
           customer.OrganizationName,
-        customerEmail: contact.EmailID || '',
-        customerPhone: contact.DayPhone || '',
+        customerEmail: emailVal,
+        customerPhone: phoneVal,
         customerId: customer.CustomerID,
         organizationCode: customer.OrganizationCode,
         organizationName: customer.OrganizationName,
@@ -160,14 +176,9 @@ const CustomerSelectModal = ({
           { label: 'Active', variant: 'active' as const },
         ],
         contactDetails: [
-          { label: 'Email ID', value: contact.EmailID || 'N/A' },
-          { label: 'Contact No', value: contact.DayPhone || 'N/A' },
-          {
-            label: 'Billing Address',
-            value: billToAddress
-              ? `${billToAddress.AddressLine1}, ${billToAddress.City}, ${billToAddress.State} ${billToAddress.ZipCode}`
-              : 'N/A',
-          },
+          { label: 'Email ID', value: emailVal || 'N/A' },
+          { label: 'Contact No', value: phoneVal || 'N/A' },
+          { label: 'Billing Address', value: billingAddressStr },
           { label: 'Customer Since', value: '10-10-2022' },
         ],
         customerNotes: [
@@ -184,35 +195,42 @@ const CustomerSelectModal = ({
         ],
       };
 
+      const billToF = billToAddress ? addrFields(billToAddress) : {};
+      const shipToF = shipToAddress ? addrFields(shipToAddress) : {};
+      const soldToF = soldToAddress ? addrFields(soldToAddress) : {};
+
       const addressPayload =
         billToAddress && shipToAddress && soldToAddress
           ? {
               billToAddress: {
-                addressLine1: billToAddress.AddressLine1,
-                addressLine2: billToAddress.AddressLine2,
-                city: billToAddress.City,
-                state: billToAddress.State,
-                zipCode: billToAddress.ZipCode,
-                country: billToAddress.Country,
-                personInfoKey: billToAddress.PersonInfoKey,
+                addressLine1: billToF.AddressLine1,
+                addressLine2: billToF.AddressLine2,
+                city: billToF.City,
+                state: billToF.State,
+                zipCode: billToF.ZipCode,
+                country: billToF.Country,
+                personInfoKey:
+                  billToF.PersonInfoKey ?? billToAddress.PersonInfoKey,
               },
               shipToAddress: {
-                addressLine1: shipToAddress.AddressLine1,
-                addressLine2: shipToAddress.AddressLine2,
-                city: shipToAddress.City,
-                state: shipToAddress.State,
-                zipCode: shipToAddress.ZipCode,
-                country: shipToAddress.Country,
-                personInfoKey: shipToAddress.PersonInfoKey,
+                addressLine1: shipToF.AddressLine1,
+                addressLine2: shipToF.AddressLine2,
+                city: shipToF.City,
+                state: shipToF.State,
+                zipCode: shipToF.ZipCode,
+                country: shipToF.Country,
+                personInfoKey:
+                  shipToF.PersonInfoKey ?? shipToAddress.PersonInfoKey,
               },
               soldToAddress: {
-                addressLine1: soldToAddress.AddressLine1,
-                addressLine2: soldToAddress.AddressLine2,
-                city: soldToAddress.City,
-                state: soldToAddress.State,
-                zipCode: soldToAddress.ZipCode,
-                country: soldToAddress.Country,
-                personInfoKey: soldToAddress.PersonInfoKey,
+                addressLine1: soldToF.AddressLine1,
+                addressLine2: soldToF.AddressLine2,
+                city: soldToF.City,
+                state: soldToF.State,
+                zipCode: soldToF.ZipCode,
+                country: soldToF.Country,
+                personInfoKey:
+                  soldToF.PersonInfoKey ?? soldToAddress.PersonInfoKey,
               },
             }
           : null;

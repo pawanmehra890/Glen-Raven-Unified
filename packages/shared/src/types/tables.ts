@@ -9,16 +9,30 @@ export interface TableComponentProps<T = any> {
   data: T[];
   loading?: boolean;
   error?: Error | null;
-  pagination?: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-    hasNext: boolean;
-    hasPrev: boolean;
-    onPageChange: (page: number) => void;
-    onLimitChange?: (limit: number) => void;
-  };
+  pagination?:
+    | {
+        page: number;
+        limit: number;
+        total: number;
+        totalPages: number;
+        hasNext: boolean;
+        hasPrev: boolean;
+        onPageChange: (page: number) => void;
+        onLimitChange?: (limit: number) => void;
+      }
+    | {
+        /** Cursor-based: use onNext/onPrev; optional page display (e.g. 0 of 0 when empty) */
+        cursorMode: true;
+        limit: number;
+        hasNext: boolean;
+        hasPrev: boolean;
+        onNext: () => void;
+        onPrev: () => void;
+        onLimitChange?: (limit: number) => void;
+        /** When 0, show dropdown "0" and "of 0" instead of "No more records" */
+        cursorTotalPages?: number;
+        cursorCurrentPage?: number;
+      };
   onRowClick?: (row: T) => void;
   onCellClick?: (row: T, field: string) => void;
 }

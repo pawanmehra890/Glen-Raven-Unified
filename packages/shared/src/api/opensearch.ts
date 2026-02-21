@@ -67,6 +67,22 @@ export const ORDER_TABLE_FIELDS = [
   'indexedAt',
 ] as const;
 
+/** Map UI column / sortBy key to order search sort field (API) */
+export const ORDER_SORT_FIELD_MAP: Record<string, string> = {
+  'Order ID': 'orderNo',
+  orderId: 'orderNo',
+  'Customer Name': 'billToName',
+  customerName: 'billToName',
+  'Ship To Name': 'shipToName',
+  shipToName: 'shipToName',
+  City: 'shipToCity',
+  city: 'shipToCity',
+  Organization: 'sellerOrganizationCode',
+  organization: 'sellerOrganizationCode',
+  'Order Date': 'indexedAt',
+  orderDate: 'indexedAt',
+};
+
 /**
  * POST /BFF/OPENSEARCH/CUSTOMER
  * Sends flat body (search, filters, pagination, fields). Returns typed Customer OpenSearch response.
@@ -114,17 +130,25 @@ export async function searchOrder(
 }
 
 /**
- * Fetch order search results and return typed items (_source) and total.
+ * Fetch order search results (cursor-based). Returns items and nextCursor from last hit's sort.
+ * UI must store and resend cursor for Next; reset cursor when search/filter/sort/refresh changes.
  */
-export async function searchOrderList(
-  payload: OrderSearchApiPayload
-): Promise<{ items: OrderSearchHitSource[]; total: number }> {
+export async function searchOrderList(payload: OrderSearchApiPayload): Promise<{
+  items: OrderSearchHitSource[];
+  total: number;
+  /** Cursor from last record (hit.sort) for next page. Undefined if no more or empty. */
+  nextCursor: (string | number)[] | undefined;
+}> {
   const response = await searchOrder(payload);
-  const items: OrderSearchHitSource[] = (response.hits?.hits ?? []).map(
-    hit => hit._source
-  );
+  const hits = response.hits?.hits ?? [];
+  const items: OrderSearchHitSource[] = hits.map(hit => hit._source);
   const total = response.hits?.total?.value ?? items.length;
-  return { items, total };
+  const lastHit = hits[hits.length - 1];
+  const nextCursor =
+    lastHit?.sort && Array.isArray(lastHit.sort)
+      ? [...lastHit.sort]
+      : undefined;
+  return { items, total, nextCursor };
 }
 
 /**

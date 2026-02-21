@@ -2,7 +2,8 @@ import { API_ENDPOINTS } from '../constants';
 import * as AuthTypes from '../types/auth';
 import type { User, UserRole } from '../types';
 import { useAuthStore } from '../stores/auth.store';
-import { apiClient } from './index';
+import { apiClient } from './axios.config';
+import { ApiError, getBackendErrorMessage } from './errors';
 
 /**
  * Web login – BFF/LoginPage.
@@ -45,12 +46,14 @@ export const web_login = async (
       userToken: loginOutput.UserToken,
       loginId: loginOutput.LoginID,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Login failed:', error);
+    if (error instanceof ApiError) throw error;
+    const e = error as { response?: { data?: unknown }; message?: string };
     const message =
-      error.response?.data?.message ??
-      (typeof error.response?.data === 'string' ? error.response.data : null) ??
-      error.message ??
+      getBackendErrorMessage(e.response?.data) ??
+      (typeof e.response?.data === 'string' ? e.response.data : null) ??
+      e.message ??
       'Login failed. Please try again.';
     throw new Error(message);
   }
@@ -70,8 +73,9 @@ export const web_logout = async (
       { headers: { Accept: 'application/json' } }
     );
     return data ?? { API: { Output: {}, Name: '' } };
-  } catch (error) {
+  } catch (error: unknown) {
     console.error('Logout failed:', error);
+    if (error instanceof ApiError) throw error;
     throw error;
   }
 };
@@ -136,22 +140,18 @@ export const mob_login = async (
       payload
     );
     return data;
-  } catch (error: any) {
-    const responseData = error.response?.data;
-    const serverMessage =
-      typeof responseData === 'object'
-        ? (responseData?.message ??
-          responseData?.error ??
-          JSON.stringify(responseData))
-        : String(responseData ?? '');
-    console.error(
-      'Mobile login failed:',
-      error.response?.status,
-      serverMessage
-    );
-    throw new Error(
-      serverMessage || error.message || 'Login failed. Please try again.'
-    );
+  } catch (error: unknown) {
+    if (error instanceof ApiError) throw error;
+    const e = error as {
+      response?: { data?: unknown; status?: number };
+      message?: string;
+    };
+    const message =
+      getBackendErrorMessage(e.response?.data) ??
+      e.message ??
+      'Login failed. Please try again.';
+    console.error('Mobile login failed:', e.response?.status, message);
+    throw new Error(message);
   }
 };
 
@@ -164,24 +164,22 @@ export const mob_login_with_guest_user =
       );
       console.log('Mobile login with guest user successful:', data);
       return data;
-    } catch (error: any) {
-      const responseData = error.response?.data;
-      const serverMessage =
-        typeof responseData === 'object'
-          ? (responseData?.message ??
-            responseData?.error ??
-            JSON.stringify(responseData))
-          : String(responseData ?? '');
+    } catch (error: unknown) {
+      if (error instanceof ApiError) throw error;
+      const e = error as {
+        response?: { data?: unknown; status?: number };
+        message?: string;
+      };
+      const message =
+        getBackendErrorMessage(e.response?.data) ??
+        e.message ??
+        'Guest login failed. Please try again.';
       console.error(
         'Mobile login with guest failed:',
-        error.response?.status,
-        serverMessage
+        e.response?.status,
+        message
       );
-      throw new Error(
-        serverMessage ||
-          error.message ||
-          'Guest login failed. Please try again.'
-      );
+      throw new Error(message);
     }
   };
 
@@ -195,26 +193,29 @@ export const forgotPasswordMobile = async (
         payload
       );
     return data;
-  } catch (error: any) {
-    const responseData = error.response?.data;
-    const serverMessage =
-      typeof responseData === 'object'
-        ? (responseData?.message ??
-          responseData?.error ??
-          JSON.stringify(responseData))
-        : String(responseData ?? '');
-    console.error(
-      'ForgotPasswordMobile failed:',
-      error.response?.status,
-      serverMessage
-    );
-    throw new Error(
-      serverMessage ||
-        error.message ||
-        'Forgot password failed. Please try again.'
-    );
+  } catch (error: unknown) {
+    if (error instanceof ApiError) throw error;
+    const e = error as {
+      response?: { data?: unknown; status?: number };
+      message?: string;
+    };
+    const message =
+      getBackendErrorMessage(e.response?.data) ??
+      e.message ??
+      'Forgot password failed. Please try again.';
+    console.error('ForgotPasswordMobile failed:', e.response?.status, message);
+    throw new Error(message);
   }
-};
+    catch (error: any) {
+  const responseData = error.response?.data;
+  const serverMessage =
+    typeof responseData === 'object'
+      ? responseData?.message ?? responseData?.error ?? JSON.stringify(responseData)
+      : String(responseData ?? '');
+  console.error('Mobile login with guest user failed:', error.response?.status, serverMessage);
+  throw new Error(serverMessage || error.message || 'Guest login failed. Please try again.');
+} } 
+
 
 /**
  * Mobile logout (authenticated user)
@@ -231,22 +232,18 @@ export const mob_logout = async (
     );
     console.log('Mobile logout successful');
     return data ?? {};
-  } catch (error: any) {
-    const responseData = error.response?.data;
-    const serverMessage =
-      typeof responseData === 'object'
-        ? (responseData?.message ??
-          responseData?.error ??
-          JSON.stringify(responseData))
-        : String(responseData ?? '');
-    console.error(
-      'Mobile logout failed:',
-      error.response?.status,
-      serverMessage
-    );
-    throw new Error(
-      serverMessage || error.message || 'Logout failed. Please try again.'
-    );
+  } catch (error: unknown) {
+    if (error instanceof ApiError) throw error;
+    const e = error as {
+      response?: { data?: unknown; status?: number };
+      message?: string;
+    };
+    const message =
+      getBackendErrorMessage(e.response?.data) ??
+      e.message ??
+      'Logout failed. Please try again.';
+    console.error('Mobile logout failed:', e.response?.status, message);
+    throw new Error(message);
   }
 };
 
@@ -263,24 +260,19 @@ export const mob_logout_guest = async (
       API_ENDPOINTS.MOBILE_AUTH.MOB_LOGOUT_WITH_GUEST_USER,
       payload
     );
-    console.log('Mobile logout guest successful');
     return data ?? {};
-  } catch (error: any) {
-    const responseData = error.response?.data;
-    const serverMessage =
-      typeof responseData === 'object'
-        ? (responseData?.message ??
-          responseData?.error ??
-          JSON.stringify(responseData))
-        : String(responseData ?? '');
-    console.error(
-      'Mobile logout guest failed:',
-      error.response?.status,
-      serverMessage
-    );
-    throw new Error(
-      serverMessage || error.message || 'Guest logout failed. Please try again.'
-    );
+  } catch (error: unknown) {
+    if (error instanceof ApiError) throw error;
+    const e = error as {
+      response?: { data?: unknown; status?: number };
+      message?: string;
+    };
+    const message =
+      getBackendErrorMessage(e.response?.data) ??
+      e.message ??
+      'Guest logout failed. Please try again.';
+    console.error('Mobile logout guest failed:', e.response?.status, message);
+    throw new Error(message);
   }
 };
 
@@ -294,23 +286,17 @@ export const resetPasswordMobile = async (
         payload
       );
     return data;
-  } catch (error: any) {
-    const responseData = error.response?.data;
-    const serverMessage =
-      typeof responseData === 'object'
-        ? (responseData?.message ??
-          responseData?.error ??
-          JSON.stringify(responseData))
-        : String(responseData ?? '');
-    console.error(
-      'ResetPasswordMobile failed:',
-      error.response?.status,
-      serverMessage
-    );
-    throw new Error(
-      serverMessage ||
-        error.message ||
-        'Reset password failed. Please try again.'
-    );
+  } catch (error: unknown) {
+    if (error instanceof ApiError) throw error;
+    const e = error as {
+      response?: { data?: unknown; status?: number };
+      message?: string;
+    };
+    const message =
+      getBackendErrorMessage(e.response?.data) ??
+      e.message ??
+      'Reset password failed. Please try again.';
+    console.error('ResetPasswordMobile failed:', e.response?.status, message);
+    throw new Error(message);
   }
 };

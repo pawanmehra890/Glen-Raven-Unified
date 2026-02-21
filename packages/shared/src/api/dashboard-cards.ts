@@ -64,10 +64,10 @@ export async function getAlertsAndExceptions(options?: {
   const rawItems: AlertsExceptionInboxItem[] = inboxList?.Inbox ?? [];
 
   const items: AlertExceptionItem[] = rawItems.map(item => ({
-    orderNo: item.OrderNo ?? item.Order?.OrderNo ?? '',
+    orderNo: item.Order?.OrderNo ?? '',
     orderHeaderKey: item.OrderHeaderKey ?? '',
     exceptionType: item.ExceptionType ?? '',
-    createdAt: item.CreatedAt ?? item.CreatedDate ?? undefined,
+    createdAt: item.GeneratedOn ?? '',
   }));
 
   return {

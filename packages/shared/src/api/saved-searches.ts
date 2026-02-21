@@ -1,44 +1,30 @@
 import { apiClient } from './axios.config';
+import { useAuthStore } from '../stores/auth.store';
 import type {
   SavedSearch,
   FilterValues,
   CreateSavedSearchPayload,
   CreateSavedSearchResponse,
+  CreateSavedSearchFlatRequest,
   BffCreateSavedSearchOutput,
   BffSavedSearchListItem,
-  SearchData,
+  LandingPageSavedSearchListRequest,
+  LandingPageSavedSearchListResponse,
+  LandingPageSavedSearchItem,
 } from '../types';
+import type { OrderSearchDataJson } from '../types/saved-search';
 import { API_ENDPOINTS } from '../constants';
 import {
   buildOrderSearchDataFromFilters,
   searchDataToFilters,
+  orderSearchDataToXml,
 } from '../utils/search-data-builder';
 
 // ---------------------------------------------------------------------------
-// BFF Create Saved Search (GRBFFCreateSavedSearch)
+// BFF Create Saved Search (order list – flat body with XML SearchData)
 // ---------------------------------------------------------------------------
 
-/** BFF API flow item for create (SearchData is JSON) */
-interface BffCreateSavedSearchFlow {
-  FlowName: 'GRBFFCreateSavedSearch';
-  Input: {
-    SavedSearch: {
-      IgnoreOrdering?: string;
-      Loginid: string;
-      SearchContext: string;
-      SearchData: SearchData;
-      SearchName: string;
-      SearchViewId?: string;
-    };
-  };
-}
-
-/** Request payload for /BFF/landingpage/savedsearches/create */
-interface BffCreateSavedSearchRequest {
-  API: BffCreateSavedSearchFlow[];
-}
-
-/** Response from /BFF/landingpage/savedsearches/create */
+/** Response from /BFF/landingpage/savedsearches/create (wrapped or flat) */
 interface BffCreateSavedSearchResponse {
   API: {
     Output: { SavedSearch: BffCreateSavedSearchOutput };
@@ -47,43 +33,58 @@ interface BffCreateSavedSearchResponse {
 }
 
 /**
- * Create saved search via BFF API.
- * Accepts CreateSavedSearchPayload (JSON SearchData) and returns CreateSavedSearchResponse.
+ * Create saved search via BFF API (order list screen).
+ * Sends flat body to match Postman: IgnoreOrdering, Loginid, SearchContext,
+ * SearchData (XML string for order), SearchName, SearchViewId, token.
+ * Uses apiClient (Authorization: Bearer + body token).
  */
 export async function createSavedSearch(
   payload: CreateSavedSearchPayload
 ): Promise<CreateSavedSearchResponse> {
-  const bffPayload: BffCreateSavedSearchRequest = {
-    API: [
-      {
-        FlowName: 'GRBFFCreateSavedSearch',
-        Input: {
-          SavedSearch: {
-            IgnoreOrdering: payload.ignoreOrdering ?? 'Y',
-            Loginid: payload.loginId,
-            SearchContext: payload.searchContext,
-            SearchData: payload.searchData,
-            SearchName: payload.searchName,
-            SearchViewId: payload.searchViewId ?? '',
-          },
-        },
-      },
-    ],
+  const { userToken } = useAuthStore.getState();
+  const token = userToken ?? '';
+
+  const isOrderContext =
+    payload.searchContext === 'order' || payload.searchContext === 'orders';
+  const searchDataPayload =
+    isOrderContext && 'Order' in payload.searchData
+      ? orderSearchDataToXml(payload.searchData as OrderSearchDataJson)
+      : typeof payload.searchData === 'string'
+        ? payload.searchData
+        : JSON.stringify(payload.searchData);
+
+  const body: CreateSavedSearchFlatRequest = {
+    IgnoreOrdering: payload.ignoreOrdering ?? 'Y',
+    Loginid: payload.loginId,
+    SearchContext:
+      payload.searchContext === 'orders' ? 'order' : payload.searchContext,
+    SearchData: searchDataPayload,
+    SearchName: payload.searchName,
+    SearchViewId: payload.searchViewId ?? '',
+    token,
   };
 
-  const { data } = await apiClient.post<BffCreateSavedSearchResponse>(
-    API_ENDPOINTS.SAVED_SEARCHES.CREATE,
-    bffPayload
-  );
+  const { data } = await apiClient.post<
+    | BffCreateSavedSearchResponse
+    | {
+        SavedSearchKey: string;
+        SearchName: string;
+        SearchContext: string;
+        SearchData: string;
+        Loginid: string;
+      }
+  >(API_ENDPOINTS.SAVED_SEARCHES.CREATE, body);
 
-  const output = data.API.Output.SavedSearch;
+  const apiOut = (data as BffCreateSavedSearchResponse).API?.Output
+    ?.SavedSearch;
+  const output = apiOut ?? (data as any);
 
   return {
     savedSearchKey: output.SavedSearchKey,
     searchName: output.SearchName,
     searchContext: output.SearchContext,
-    searchData: output.SearchData,
-    loginId: output.Loginid,
+    searchData: output.SearchData ?? payload.searchData,
+    loginId: output.Loginid ?? payload.loginId,
   };
 }
 
@@ -194,7 +195,7 @@ export interface UpdateSavedSearchDto {
 }
 
 /** Use BFF API for create when true; mock when false */
-const USE_BFF_CREATE = false;
+const USE_BFF_CREATE = true;
 
 /** Use BFF API for get list when true; mock when false */
 const USE_BFF_GET_LIST = false;
@@ -516,4 +517,35 @@ export async function deleteSavedSearch(id: string): Promise<void> {
 
   const filteredSearches = allSearches.filter(s => s.id !== id);
   localStorage.setItem(storageKey, JSON.stringify(filteredSearches));
+}
+
+// ---------------------------------------------------------------------------
+// Landing Page Saved Search API (same pattern as getAlertsAndExceptions)
+// ---------------------------------------------------------------------------
+
+/**
+ * Fetch saved search list from landing page API.
+ * Matches Postman/curl contract:
+ *   - URL: /grdev/BFF/landingpage/savedsearch/getlist
+ *   - Header: Authorization: Bearer <env JWT> (added by apiClient)
+ *   - Body: { "Loginid": "<from BFF login>", "token": "<UserToken from BFF login>" }
+ * loginId and userToken come from auth store (set after BFF/LoginPage).
+ */
+export async function getLandingPageSavedSearchList(): Promise<
+  LandingPageSavedSearchItem[]
+> {
+  const { loginId, userToken } = useAuthStore.getState();
+
+  const body: LandingPageSavedSearchListRequest = {
+    ...(loginId != null && loginId !== '' && { Loginid: loginId }),
+    ...(userToken != null && userToken !== '' && { token: userToken }),
+  };
+
+  const { data } = await apiClient.post<LandingPageSavedSearchListResponse>(
+    API_ENDPOINTS.LANDING_PAGE_SAVED_SEARCH.GET_LIST,
+    body
+  );
+
+  const list = data.API?.Output?.SavedSearchList?.SavedSearch ?? [];
+  return list;
 }

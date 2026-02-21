@@ -16,6 +16,7 @@ import { Header } from '@/src/components/ui/Header';
 import { Button } from '@/src/components/ui/Button';
 import { EmptyBoxIcon } from '@/assets/icons';
 
+import { Logger } from '@glen-raven/shared';
 import {
   borderRadius,
   margin,
@@ -38,12 +39,12 @@ export default function EmptyOrderView() {
   };
 
   const onContactSales = () => {
-    console.log('[Orders] Contact Sales Representative');
+    Logger.info('EmptyOrderView', 'Contact Sales Representative');
   };
 
   const onBannerPress = () => {
     // optional: navigate to shop / new arrivals category later
-    router.replace('/shop');
+    router.push('/shop');
   };
 
   return (

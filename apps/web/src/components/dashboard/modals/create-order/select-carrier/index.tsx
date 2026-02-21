@@ -20,6 +20,7 @@ import {
   type CarrierSelectionInput,
 } from '@glen-raven/shared/utils';
 import { mockOrderHeaderKey } from '@glen-raven/shared/mocks';
+import { useAuthStore } from '@glen-raven/shared';
 
 interface CarrierFormData {
   carrier: string;
@@ -37,18 +38,11 @@ interface DeliveryInfo {
   deliveryInstructions: string;
 }
 
-interface SelectOption {
-  value: string;
-  label: string;
-}
-
 interface ISelectCarrierModalProps {
   open: boolean;
   onClose: () => void;
   onApply?: (carriers: AddedCarrier[], deliveryInfo: DeliveryInfo) => void;
   initialCarriers?: AddedCarrier[];
-  carrierOptions?: SelectOption[];
-  freightTermsOptions?: SelectOption[];
   /** When provided, Confirm will call GRBFFChangeOrder; otherwise mock key is used for demo */
   orderHeaderKey?: string;
   /** Called after Confirm/Apply succeeds (before onClose). Use to e.g. show "Added" on the task. */
@@ -66,77 +60,15 @@ const carrierSchema = z.object({
   saturdayDelivery: z.boolean(),
 });
 
-const CARRIER_SERVICE_PAYLOAD = {
-  DisplayLocalizedFieldInLocale: 'en_US_EST',
-  IgnoreOrdering: 'Y',
-  MaximumRecords: '5000',
-  OrderBy: {
-    Attribute: { Name: 'CarrierServiceDesc' },
-  },
-} as const;
-
-const FREIGHT_TERMS_PAYLOAD = {
-  EnterpriseCode: 'DEFAULT',
-  MaximumRecords: '5000',
-} as const;
-
-const defaultCarrierOptions: SelectOption[] = [];
-const defaultFreightTermsOptions: SelectOption[] = [];
-
 const SelectCarrierModal: React.FC<ISelectCarrierModalProps> = ({
   open,
   onClose,
   onApply,
   initialCarriers = [],
-  carrierOptions: carrierOptionsProp,
-  freightTermsOptions: freightTermsOptionsProp,
   orderHeaderKey = mockOrderHeaderKey,
   onSaveSuccess,
 }) => {
-  const { mutateAsync: changeOrderMutateAsync } = useChangeOrder('header', {
-    onError: error => console.error('Change order failed:', error),
-  });
-
-  const { mutate: fetchCarrierServices, data: carrierServiceData } =
-    useCarrierServiceList({
-      onError: error =>
-        console.error('Failed to load carrier services:', error),
-    });
-
-  const { mutate: fetchFreightTerms, data: freightTermsData } =
-    useFreightTermsList({
-      onError: error => console.error('Failed to load freight terms:', error),
-    });
-
-  const carrierOptionsFromApi = useMemo(() => {
-    const list = carrierServiceData?.CarrierService;
-    if (!list) return defaultCarrierOptions;
-    return list.map(item => ({
-      value: item.CarrierServiceKey,
-      label: item.SCACAndServiceDesc,
-    }));
-  }, [carrierServiceData]);
-
-  const carrierOptions = carrierOptionsProp ?? carrierOptionsFromApi;
-
-  const freightTermsOptionsFromApi = useMemo(() => {
-    const list = freightTermsData?.FreightTerms;
-    if (!list) return defaultFreightTermsOptions;
-    return list.map(item => ({
-      value: item.FreightTermsKey,
-      label: item.Description,
-    }));
-  }, [freightTermsData]);
-
-  const freightTermsOptions =
-    freightTermsOptionsProp ?? freightTermsOptionsFromApi;
-
-  useEffect(() => {
-    if (open) {
-      fetchCarrierServices(CARRIER_SERVICE_PAYLOAD);
-      fetchFreightTerms(FREIGHT_TERMS_PAYLOAD);
-    }
-  }, [open, fetchCarrierServices, fetchFreightTerms]);
+  const { loginId, userToken } = useAuthStore.getState();
 
   const [addedCarriers, setAddedCarriers] =
     useState<AddedCarrier[]>(initialCarriers);
@@ -145,10 +77,62 @@ const SelectCarrierModal: React.FC<ISelectCarrierModalProps> = ({
     deliveryInstructions: '',
   });
 
+  const { mutateAsync: changeOrderMutateAsync } = useChangeOrder('header');
+
+  const {
+    mutate: fetchCarrierServices,
+    data: carrierServiceData,
+    isSubmitting: isLoadingCarrierServices,
+  } = useCarrierServiceList();
+
+  const {
+    mutate: fetchFreightTerms,
+    data: freightTermsData,
+    isSubmitting: isLoadingFreightTerms,
+  } = useFreightTermsList();
+
+  const carrierOptions = useMemo(() => {
+    const list =
+      carrierServiceData?.API?.Output?.CarrierServiceList?.CarrierService ?? [];
+
+    return list.map(item => ({
+      value: item.CarrierServiceKey,
+      label: item.SCACAndServiceDesc,
+    }));
+  }, [carrierServiceData]);
+
+  const freightTermsOptions = useMemo(() => {
+    const list =
+      freightTermsData?.API?.Output?.FreightTermsList?.FreightTerms ?? [];
+
+    return list.map(item => ({
+      value: item.FreightTermsKey,
+      label: item.Description,
+    }));
+  }, [freightTermsData]);
+
+  // 1) Fetch carrier services when modal opens (like charge categories in AddLineLevelChargesModal)
+  useEffect(() => {
+    if (open) {
+      fetchCarrierServices({
+        DisplayLocalizedFieldInLocale: 'en_US_EST',
+        IgnoreOrdering: 'Y',
+        MaximumRecords: '5000',
+        OrderBy: {
+          Attribute: { Name: 'CarrierServiceDesc' },
+        },
+        loginid: loginId!,
+        token: userToken!,
+      });
+    }
+  }, [open]);
+
   const {
     control,
     handleSubmit,
     reset,
+    setValue,
+    watch,
     formState: { errors },
   } = useForm<CarrierFormData>({
     resolver: zodResolver(carrierSchema),
@@ -160,6 +144,25 @@ const SelectCarrierModal: React.FC<ISelectCarrierModalProps> = ({
     },
   });
 
+  const watchedCarrier = watch('carrier');
+
+  // 2) Fetch freight terms only after a carrier is selected (like charge names after category in AddLineLevelChargesModal)
+  useEffect(() => {
+    if (open && watchedCarrier) {
+      fetchFreightTerms({
+        EnterpriseCode: 'DEFAULT',
+        MaximumRecords: '5000',
+        loginid: loginId!,
+        token: userToken!,
+      });
+    }
+  }, [open, watchedCarrier]);
+
+  // Clear freight terms when carrier selection changes
+  useEffect(() => {
+    setValue('freightTerms', '');
+  }, [watchedCarrier, setValue]);
+
   const handleClose = () => {
     reset();
     setAddedCarriers([]);
@@ -169,37 +172,18 @@ const SelectCarrierModal: React.FC<ISelectCarrierModalProps> = ({
   };
 
   const handleApply = async () => {
-    if (onApply) {
-      onApply(addedCarriers, deliveryInfo);
-    }
+    // 1) Persist to store via callback (same pattern as AddLineLevelChargesModal: onSave first)
+    onApply?.(addedCarriers, deliveryInfo);
 
-    if (orderHeaderKey && addedCarriers.length > 0) {
-      const first = addedCarriers[0];
-      const carrierItem = carrierServiceData?.CarrierService?.find(
-        c => c.CarrierServiceKey === first.carrier
-      );
-      const freightItem = freightTermsData?.FreightTerms?.find(
-        f => f.FreightTermsKey === first.freightTerms
-      );
+    // const payload = buildChangeOrderCarrierPayload({
+    //   orderHeaderKey,
+    //   carrier: {},
+    //   loginid: loginId!,
+    //   token: userToken!,
+    // });
+    // await changeOrderMutateAsync(payload);
 
-      if (carrierItem && freightItem) {
-        const carrierInput: CarrierSelectionInput = {
-          scacAndServiceKey: carrierItem.CarrierServiceKey,
-          scacAndService: carrierItem.SCACAndService,
-          scac: carrierItem.SCAC,
-          freightTerms: freightItem.FreightTerms,
-          chargeAmount: first.carrierAmount,
-          saturdayDelivery: first.saturdayDelivery,
-        };
-        const payload = buildChangeOrderCarrierPayload({
-          orderHeaderKey,
-          carrier: carrierInput,
-        });
-        await changeOrderMutateAsync(payload);
-      }
-    }
-
-    // Show green check / "Added" whenever user clicks Confirm (so tick shows and Next can enable)
+    // 3) Notify success then close (same order as AddLineLevelChargesModal)
     onSaveSuccess?.();
     handleClose();
   };
@@ -255,8 +239,11 @@ const SelectCarrierModal: React.FC<ISelectCarrierModalProps> = ({
                     options={carrierOptions}
                     value={field.value}
                     onChange={v => field.onChange(v)}
-                    placeholder={'Select option'}
+                    placeholder={
+                      isLoadingCarrierServices ? 'Loading...' : 'Select option'
+                    }
                     showSearch
+                    disabled={isLoadingCarrierServices}
                   />
                 )}
               />
@@ -280,8 +267,15 @@ const SelectCarrierModal: React.FC<ISelectCarrierModalProps> = ({
                     options={freightTermsOptions}
                     value={field.value}
                     onChange={v => field.onChange(v)}
-                    placeholder={'Select option'}
+                    placeholder={
+                      isLoadingFreightTerms
+                        ? 'Loading...'
+                        : !watchedCarrier
+                          ? 'Select carrier first'
+                          : 'Select option'
+                    }
                     showSearch
+                    disabled={!watchedCarrier || isLoadingFreightTerms}
                   />
                 )}
               />

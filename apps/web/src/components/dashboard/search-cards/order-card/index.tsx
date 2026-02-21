@@ -2,18 +2,16 @@
 // import arrowIcon from "@/assets/icons/arrow-up-right.svg";
 import { ArrowOutwardIcon, CartIcon } from '@/assets/icons';
 import SearchCard from '@/components/dashboard/search/search-card';
-import { formatPhoneNumber } from '@glen-raven/shared';
+import { formatDate, formatPhoneNumber } from '@glen-raven/shared';
+
 export type OrderCardItem = {
-  id?: string | number;
-  title?: string;
-  orderNumber?: string | number;
-  date?: string;
-  customerId?: string;
+  orderNo?: string | number;
+  createdTimestamp?: number;
+  customerId?: string | null;
   companyName?: string;
-  phone?: string;
-  contactName?: string;
-  email?: string;
-  address?: string;
+  customerEmailId?: string;
+  customerPhoneNo?: string;
+  customer?: { customerId?: string | null };
   [key: string]: any;
 };
 
@@ -26,7 +24,36 @@ type Props = {
 const OrderCard = ({ item, onClick, searchQuery = '' }: Props) => {
   const handleClick = () => onClick?.(item);
 
-  const orderNum = item.orderNumber?.toString() ?? item.id?.toString() ?? '';
+  const orderNum = item.orderNo?.toString() ?? '';
+  const displayDate =
+    item.createdTimestamp != null
+      ? formatDate(item.createdTimestamp ?? '', {
+          format: 'd MMM, yyyy',
+          fallback: '',
+        }) || null
+      : null;
+  const displayEmail = item.customerEmailId ?? '';
+  const displayPhone = item.customerPhoneNo ?? '';
+  const displayCustomerId = item.customer?.customerId ?? '';
+  const displayCompanyName = item.companyName ?? '';
+  const displayContactName =
+    [item.customerFirstName, item.customerLastName]
+      .filter(Boolean)
+      .join(' ')
+      .trim() || '';
+
+  const renderValue = (value: string, formatter?: (s: string) => string) => {
+    const text = value ? (formatter ? formatter(value) : value) : '—';
+    return (
+      <span
+        className="font-semibold text-[#3F4560] truncate min-w-0"
+        title={typeof text === 'string' ? text : undefined}
+      >
+        {text}
+      </span>
+    );
+  };
+
   const renderOrderNumber = () => {
     if (!searchQuery || !orderNum.includes(searchQuery)) {
       return <span className="text-tertiary">{orderNum || '—'}</span>;
@@ -53,10 +80,13 @@ const OrderCard = ({ item, onClick, searchQuery = '' }: Props) => {
             <CartIcon width={20} height={20} color="#036FED" />
           </div>
           <div className="text-base font-semibold text-[#333333] min-w-0 truncate">
-            Order ID {renderOrderNumber()}
+            Order ID: {renderOrderNumber()}
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
+          <span className="text-sm text-gray-500 shrink-0">
+            {displayDate ?? '—'}
+          </span>
           <button
             onClick={e => {
               e.stopPropagation();
@@ -75,54 +105,30 @@ const OrderCard = ({ item, onClick, searchQuery = '' }: Props) => {
         <div className="grid grid-cols-2 gap-6 text-xs flex-1 min-w-0">
           {/* Left Column */}
           <div className="space-y-1 min-w-0">
-            {item.companyName && (
-              <div className="flex items-center min-w-0 gap-1 text-[#5C6288]">
-                <span className="shrink-0 text-gray-500">Company Name :</span>
-                <span
-                  className="font-semibold text-[#3F4560] truncate min-w-0"
-                  title={item.companyName}
-                >
-                  {item.companyName}
-                </span>
-              </div>
-            )}
-            {item.phone && (
-              <div className="flex items-center min-w-0 gap-1 text-[#5C6288]">
-                <span className="shrink-0 text-gray-500">Phone Number :</span>
-                <span
-                  className="font-semibold text-[#3F4560] truncate min-w-0"
-                  title={formatPhoneNumber(item.phone)}
-                >
-                  {formatPhoneNumber(item.phone)}
-                </span>
-              </div>
-            )}
+            <div className="flex items-center min-w-0 gap-1 text-[#5C6288]">
+              <span className="shrink-0 text-gray-500">Customer ID :</span>
+              {renderValue(String(displayCustomerId))}
+            </div>
+            <div className="flex items-center min-w-0 gap-1 text-[#5C6288]">
+              <span className="shrink-0 text-gray-500">Company Name :</span>
+              {renderValue(displayCompanyName)}
+            </div>
+            <div className="flex items-center min-w-0 gap-1 text-[#5C6288]">
+              <span className="shrink-0 text-gray-500">Phone Number :</span>
+              {renderValue(displayPhone ?? '', formatPhoneNumber)}
+            </div>
           </div>
 
           {/* Right Column */}
           <div className="space-y-1 min-w-0">
-            {item.contactName && (
-              <div className="flex items-center min-w-0 gap-1 text-[#5C6288]">
-                <span className="shrink-0 text-gray-500">Contact Name :</span>
-                <span
-                  className="font-semibold text-[#3F4560] truncate min-w-0"
-                  title={item.contactName}
-                >
-                  {item.contactName}
-                </span>
-              </div>
-            )}
-            {item.email && (
-              <div className="flex items-center min-w-0 gap-1 text-[#5C6288]">
-                <span className="shrink-0 text-gray-500">Email :</span>
-                <span
-                  className="font-semibold text-[#3F4560] truncate min-w-0"
-                  title={item.email}
-                >
-                  {item.email}
-                </span>
-              </div>
-            )}
+            <div className="flex items-center min-w-0 gap-1 text-[#5C6288]">
+              <span className="shrink-0 text-gray-500">Contact Name :</span>
+              {renderValue(displayContactName)}
+            </div>
+            <div className="flex items-center min-w-0 gap-1 text-[#5C6288]">
+              <span className="shrink-0 text-gray-500">Customer Email :</span>
+              {renderValue(displayEmail ?? '')}
+            </div>
           </div>
         </div>
       </div>

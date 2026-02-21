@@ -9,6 +9,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { Logger } from '@glen-raven/shared';
 import { useTheme } from '@glen-raven/ui/themes';
 import { typography, padding, margin, borderRadius } from '@glen-raven/ui';
 import { Filter } from '@/assets/icons';
@@ -86,7 +87,7 @@ const ProductList = () => {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   const handleApplyFilters = (filters: any) => {
-    console.log('Filters applied:', filters);
+    Logger.debug('ProductList', 'Filters applied', filters);
     setIsFilterOpen(false);
   };
 
@@ -165,7 +166,7 @@ const ProductList = () => {
       >
         <FilterBy
           onApply={handleApplyFilters}
-          onReset={() => console.log('Reset filters')}
+          onReset={() => Logger.debug('ProductList', 'Reset filters')}
         />
       </BottomSheet>
     </SafeAreaView>

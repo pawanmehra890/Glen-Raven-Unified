@@ -17,6 +17,7 @@ import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { Header } from '@/src/components/ui/Header';
 import { Toggle } from '@/src/components/ui/Toggle';
 
+import { Logger } from '@glen-raven/shared';
 import {
   borderRadius,
   margin,
@@ -39,11 +40,11 @@ export default function SecurityView({ onChangePassword }: Props) {
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
 
   const onLogoutAllDevices = () => {
-    console.log('[Security] Logout all devices pressed');
+    Logger.info('SecurityView', 'Logout all devices pressed');
   };
 
   const handleBack = () => {
-    router.replace('/profile');
+    router.back();
   };
 
   return (
@@ -133,7 +134,7 @@ export default function SecurityView({ onChangePassword }: Props) {
 
         <View style={dynamicStyles.card}>
           <Pressable
-            onPress={() => console.log('[Security] Active Sessions pressed')}
+            onPress={() => Logger.info('SecurityView', 'Active Sessions pressed')}
             style={({ pressed }) => [
               dynamicStyles.cardPressArea,
               pressed && dynamicStyles.pressed,

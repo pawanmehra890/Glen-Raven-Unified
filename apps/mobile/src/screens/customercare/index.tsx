@@ -23,7 +23,7 @@ import { useTheme } from '@glen-raven/ui/themes';
 
 // ✅ Preferred (if exported from shared index)
 import type { CustomerCareDetailsResponse } from '@glen-raven/shared';
-import { getCustomerCareDetails } from '@glen-raven/shared';
+import { getCustomerCareDetails, Logger } from '@glen-raven/shared';
 
 // ❗ If above import fails, use deep import (uncomment)
 // import type { CustomerCareDetailsResponse } from '@glen-raven/shared/src/types/profile';
@@ -51,7 +51,7 @@ export default function CustomerCareController() {
       setData(res);
     } catch (e: any) {
       const err = e instanceof Error ? e : new Error(String(e));
-      console.error('❌ Customer Care API failed:', err);
+      Logger.error('CustomerCare', 'Customer Care API failed', err);
       setError(err);
 
       Alert.alert(
@@ -74,7 +74,7 @@ export default function CustomerCareController() {
       } catch (e: any) {
         if (!mounted) return;
         const err = e instanceof Error ? e : new Error(String(e));
-        console.error('❌ Customer Care API failed:', err);
+        Logger.error('CustomerCare', 'Customer Care API failed', err);
         setError(err);
 
         Alert.alert(

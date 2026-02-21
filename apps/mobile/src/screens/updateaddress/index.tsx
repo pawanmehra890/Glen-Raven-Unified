@@ -1,4 +1,5 @@
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import { Logger } from '@glen-raven/shared';
 import { useEffect, useState, useCallback } from 'react';
 
 import UpdateAddressView from './UpdateAddressView';
@@ -44,7 +45,7 @@ export default function UpdateAddressScreen() {
           zipPostalCode: parsedAddress.zipPostalCode || '',
         });
       } catch (e) {
-        console.error('Failed to parse address data', e);
+        Logger.error('UpdateAddress', 'Failed to parse address data', e);
       }
     }
     // If no addressData, keep address as null (add mode - empty form)
@@ -54,7 +55,7 @@ export default function UpdateAddressScreen() {
 
   const handleSubmit = useCallback(
     (values: UpdateAddressData) => {
-      console.log('[UpdateAddress] Submit pressed', values);
+      Logger.info('UpdateAddress', 'Submit pressed', values);
       // TODO: In a real app, you would:
       // 1. Send the data to your backend API
       // 2. Use state management (Context, Redux, Zustand) to update parent

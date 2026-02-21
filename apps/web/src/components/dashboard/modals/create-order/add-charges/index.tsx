@@ -107,12 +107,14 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
   const [editingChargeId, setEditingChargeId] = useState<string | null>(null);
   const [editingCharge, setEditingCharge] = useState<AddedCharge | null>(null);
   const prevOpenRef = useRef(open);
+  const hasPopulatedHeaderChargesRef = useRef(false);
 
   const {
     control,
     handleSubmit,
     reset,
     getValues,
+    watch,
     formState: { errors },
   } = useForm<ChargeFormData>({
     resolver: zodResolver(chargeSchema),
@@ -126,29 +128,44 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
     },
   });
 
+  const watchedChargeCategory = watch('chargeCategory');
+  const watchedChargeName = watch('chargeName');
+
   // Sync local state with zustand when modal first opens
   useEffect(() => {
     const wasOpen = prevOpenRef.current;
     prevOpenRef.current = open;
 
-    // Only reset when modal transitions from closed to open
     if (open && !wasOpen) {
       setContactInfo(initialContactInfo);
       setEditingChargeId(null);
       setEditingCharge(null);
+      hasPopulatedHeaderChargesRef.current = false;
+    }
 
-      // For header-level, populate form with the single charge data
-      if (type === 'header-level' && initialCharges.length > 0) {
-        const charge = initialCharges[0];
-        reset({
-          chargeCategory: charge.chargeCategory,
-          chargeName: charge.chargeName,
-          chargeAmount: charge.chargeAmount,
-          note: charge.note,
-          highPriority: charge.highPriority,
-          internal: charge.internal,
-        });
-      }
+    if (!open) {
+      hasPopulatedHeaderChargesRef.current = false;
+    }
+
+    // For header-level, populate form with the single charge when we have data
+    // (run on open transition or when initialCharges becomes available after open)
+    if (
+      open &&
+      type === 'header-level' &&
+      initialCharges.length > 0 &&
+      !hasPopulatedHeaderChargesRef.current
+    ) {
+      const charge = initialCharges[0];
+      setContactInfo(initialContactInfo);
+      reset({
+        chargeCategory: charge.chargeCategory ?? '',
+        chargeName: charge.chargeName ?? '',
+        chargeAmount: charge.chargeAmount ?? '',
+        note: charge.note ?? '',
+        highPriority: charge.highPriority ?? true,
+        internal: charge.internal ?? true,
+      });
+      hasPopulatedHeaderChargesRef.current = true;
     }
   }, [open, initialContactInfo, type, initialCharges, reset]);
 
@@ -455,8 +472,8 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
                   placeholder="Enter Value"
                   {...field}
                   disabled={
-                    !getValues('chargeCategory') ||
-                    !getValues('chargeName') ||
+                    !watchedChargeCategory ||
+                    !watchedChargeName ||
                     isLoadingChargeCategories ||
                     isLoadingChargeNames
                   }
@@ -483,8 +500,8 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
                   placeholder="Type instructions here..."
                   {...field}
                   disabled={
-                    !getValues('chargeCategory') ||
-                    !getValues('chargeName') ||
+                    !watchedChargeCategory ||
+                    !watchedChargeName ||
                     isLoadingChargeCategories ||
                     isLoadingChargeNames
                   }
@@ -587,6 +604,7 @@ const AddChargesModal: React.FC<IAddChargesModalProps> = ({
                   contactDetails: e.target.value,
                 }))
               }
+              disabled={!contactInfo.contactType || isLoadingContactTypes}
             />
           </div>
 

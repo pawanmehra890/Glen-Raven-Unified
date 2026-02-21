@@ -54,25 +54,19 @@ const AddHeaderLevelDiscountsModal = ({
   onSaveSuccess,
   onSave,
   initialDiscounts = { discounts: {}, contactType: '', contactDetails: '' },
-  orderHeaderKey,
+  orderHeaderKey: _orderHeaderKey,
 }: AddHeaderLevelDiscountsModalProps) => {
   const { loginId, userToken } = useAuthStore.getState();
 
-  // Local state - no zustand temp storage needed
+  // Local state for charge name fetch (category drives API call)
   const [selectedChargeCategory, setSelectedChargeCategory] = useState('');
-  const [contactInfo, setContactInfo] = useState({
-    contactType: '',
-    contactDetails: '',
-  });
 
-  // Initialize contact info when modal opens
+  // Initialize selected category when modal opens (so charge names load for stored discount)
   useEffect(() => {
     if (open) {
-      setSelectedChargeCategory('');
-      setContactInfo({
-        contactType: initialDiscounts.contactType,
-        contactDetails: initialDiscounts.contactDetails,
-      });
+      const storedCategory =
+        (initialDiscounts.discounts?.chargeCategory as string) ?? '';
+      setSelectedChargeCategory(storedCategory);
     }
   }, [open, initialDiscounts]);
 
@@ -189,13 +183,6 @@ const AddHeaderLevelDiscountsModal = ({
     return [toAddedChargeLike(initialDiscounts.discounts)];
   }, [initialDiscounts.discounts]);
 
-  const handleContactInfoChange = (info: {
-    contactType: string;
-    contactDetails: string;
-  }) => {
-    setContactInfo(info);
-  };
-
   return (
     <>
       <AddChargesModal
@@ -213,8 +200,10 @@ const AddHeaderLevelDiscountsModal = ({
         isLoadingContactTypes={isLoadingContactTypes}
         isLoadingChargeCategories={isLoadingChargeCategories}
         isLoadingChargeNames={isLoadingChargeNames}
-        initialContactInfo={contactInfo}
-        onContactInfoChange={handleContactInfoChange}
+        initialContactInfo={{
+          contactType: initialDiscounts.contactType ?? '',
+          contactDetails: initialDiscounts.contactDetails ?? '',
+        }}
         isApplying={isApplying}
       />
     </>

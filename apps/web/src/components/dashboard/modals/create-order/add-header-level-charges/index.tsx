@@ -54,25 +54,19 @@ const AddHeaderLevelChargesModal = ({
   onSaveSuccess,
   onSave,
   initialCharges = { charges: {}, contactType: '', contactDetails: '' },
-  orderHeaderKey,
+  orderHeaderKey: _orderHeaderKey,
 }: AddHeaderLevelChargesModalProps) => {
   const { loginId, userToken } = useAuthStore.getState();
 
-  // Local state - no zustand temp storage needed
+  // Local state for charge name fetch (category drives API call)
   const [selectedChargeCategory, setSelectedChargeCategory] = useState('');
-  const [contactInfo, setContactInfo] = useState({
-    contactType: '',
-    contactDetails: '',
-  });
 
-  // Initialize contact info when modal opens
+  // Initialize selected category when modal opens (so charge names load for stored charge)
   useEffect(() => {
     if (open) {
-      setSelectedChargeCategory('');
-      setContactInfo({
-        contactType: initialCharges.contactType,
-        contactDetails: initialCharges.contactDetails,
-      });
+      const storedCategory =
+        (initialCharges.charges?.chargeCategory as string) ?? '';
+      setSelectedChargeCategory(storedCategory);
     }
   }, [open, initialCharges]);
 
@@ -189,13 +183,6 @@ const AddHeaderLevelChargesModal = ({
     return [toAddedChargeLike(initialCharges.charges)];
   }, [initialCharges.charges]);
 
-  const handleContactInfoChange = (info: {
-    contactType: string;
-    contactDetails: string;
-  }) => {
-    setContactInfo(info);
-  };
-
   return (
     <>
       <AddChargesModal
@@ -213,8 +200,10 @@ const AddHeaderLevelChargesModal = ({
         isLoadingContactTypes={isLoadingContactTypes}
         isLoadingChargeCategories={isLoadingChargeCategories}
         isLoadingChargeNames={isLoadingChargeNames}
-        initialContactInfo={contactInfo}
-        onContactInfoChange={handleContactInfoChange}
+        initialContactInfo={{
+          contactType: initialCharges.contactType ?? '',
+          contactDetails: initialCharges.contactDetails ?? '',
+        }}
         isApplying={isApplying}
       />
     </>

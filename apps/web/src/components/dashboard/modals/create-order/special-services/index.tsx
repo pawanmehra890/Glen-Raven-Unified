@@ -33,8 +33,11 @@ const SpecialServicesModalBase = ({
   const { loginId, userToken } = useAuthStore.getState();
   const [selectedServiceCode, setSelectedServiceCode] = useState('');
 
-  const { mutate: fetchSpecialServices, data: specialServicesData } =
-    useSpecialServicesList();
+  const {
+    mutate: fetchSpecialServices,
+    data: specialServicesData,
+    isSubmitting: isLoadingSpecialServices,
+  } = useSpecialServicesList();
 
   const {
     mutateAsync: changeOrderMutateAsync,
@@ -100,7 +103,11 @@ const SpecialServicesModalBase = ({
       confirmText="Apply"
       cancelText="Cancel"
       onConfirm={handleApply}
-      confirmDisabled={!selectedServiceCode || isChangeOrderSubmitting}
+      confirmDisabled={
+        !selectedServiceCode ||
+        isChangeOrderSubmitting ||
+        isLoadingSpecialServices
+      }
       maxWidth="max-w-md"
     >
       <div className="space-y-2">
@@ -111,8 +118,11 @@ const SpecialServicesModalBase = ({
           options={specialServicesOptions}
           value={selectedServiceCode}
           onChange={setSelectedServiceCode}
-          placeholder="Select option"
+          placeholder={
+            isLoadingSpecialServices ? 'Loading...' : 'Select option'
+          }
           showSearch
+          disabled={isLoadingSpecialServices}
         />
       </div>
     </Modal>

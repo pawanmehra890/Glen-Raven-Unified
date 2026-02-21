@@ -70,7 +70,7 @@ export const API_ENDPOINTS = {
     FORGOT_PASSWORD: '/BFF/auth/forgot-password',
     RESET_PASSWORD: '/BFF/auth/reset-password',
   },
-  
+
   PROFILE: {
     TERMS_AND_CONDITIONS: '/mobile/homescreen/termsconditions',
     CUSTOMER_CARE_DETAILS: '/mobile/homescreen/customercaredetails',

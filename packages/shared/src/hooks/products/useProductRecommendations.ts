@@ -8,7 +8,9 @@ type UseProductRecommendationsOptions = {
   autoFetch?: boolean; // default true
 };
 
-export function useProductRecommendations(options?: UseProductRecommendationsOptions) {
+export function useProductRecommendations(
+  options?: UseProductRecommendationsOptions
+) {
   const [data, setData] = useState<ProductRecommendationsResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<Error | null>(null);

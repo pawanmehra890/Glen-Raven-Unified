@@ -68,7 +68,10 @@ export async function localKeyExists(key: StorageKey): Promise<boolean> {
  * - Non-secure keys: can be string OR JSON (object/array/number/boolean)
  *   - stored as string (JSON.stringify if not string)
  */
-export async function setLocalValue(key: StorageKey, value: unknown): Promise<void> {
+export async function setLocalValue(
+  key: StorageKey,
+  value: unknown
+): Promise<void> {
   // dont store null or undefined values
   if (value === null || value === undefined) {
     await removeLocalValue(key);
@@ -151,7 +154,9 @@ export async function removeLocalValue(key: StorageKey): Promise<void> {
 /**
  * Check if a custom key exists in AsyncStorage.
  */
-export async function customLocalKeyExists(customKey: string): Promise<boolean> {
+export async function customLocalKeyExists(
+  customKey: string
+): Promise<boolean> {
   assertCustomKeyAllowed(customKey);
   const v = await AsyncStorage.getItem(customKey);
   return v !== null && v !== undefined;

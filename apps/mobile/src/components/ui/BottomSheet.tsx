@@ -115,7 +115,9 @@ export const Dropdown: React.FC<DropdownProps> = ({
                     <FontAwesome
                       name="check"
                       size={14}
-                      color={colors['app-primary-dark'] ?? colors['app-primary']}
+                      color={
+                        colors['app-primary-dark'] ?? colors['app-primary']
+                      }
                     />
                   )}
                 </TouchableOpacity>

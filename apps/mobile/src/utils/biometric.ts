@@ -23,7 +23,10 @@ export async function handleBiometricAuthentication(
     const hasHardware = await LocalAuthentication.hasHardwareAsync();
     Logger.debug('Biometric', 'hasHardware', hasHardware);
     if (!hasHardware) {
-      Logger.debug('Biometric', 'No biometric hardware available (e.g. emulator)');
+      Logger.debug(
+        'Biometric',
+        'No biometric hardware available (e.g. emulator)'
+      );
       return false;
     }
 

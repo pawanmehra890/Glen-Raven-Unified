@@ -134,7 +134,9 @@ export default function SecurityView({ onChangePassword }: Props) {
 
         <View style={dynamicStyles.card}>
           <Pressable
-            onPress={() => Logger.info('SecurityView', 'Active Sessions pressed')}
+            onPress={() =>
+              Logger.info('SecurityView', 'Active Sessions pressed')
+            }
             style={({ pressed }) => [
               dynamicStyles.cardPressArea,
               pressed && dynamicStyles.pressed,

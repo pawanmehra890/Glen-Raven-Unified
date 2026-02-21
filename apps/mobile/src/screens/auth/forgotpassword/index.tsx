@@ -55,18 +55,16 @@ export default function ForgotPasswordController() {
     'zT6UrJRlNZvqXCKUNjkDIJlMuUn60HEqg3nKv4FDcxyd3RtX263ogzaBSpIZW1nAqQFYI1LMt5f56MB0F1x.rnqtuKIX.pRrUtZ.yqWvHmJq3k1TQZkw8GrjCsGUXZ0hURxpygH_OQQs_WDxScKToA--';
 
   // ✅ Hook usage (logs + stores response)
-  const {
-    submit: submitResetPassword,
-    isSubmitting: isResettingPassword,
-  } = useResetPasswordMobile({
-    onSuccess: response => {
-      Logger.info('ForgotPassword', 'ResetPasswordMobile response', response);
-      setResetPasswordApiResponse(response);
-    },
-    onError: error => {
-      Logger.error('ForgotPassword', 'ResetPasswordMobile error', error);
-    },
-  });
+  const { submit: submitResetPassword, isSubmitting: isResettingPassword } =
+    useResetPasswordMobile({
+      onSuccess: response => {
+        Logger.info('ForgotPassword', 'ResetPasswordMobile response', response);
+        setResetPasswordApiResponse(response);
+      },
+      onError: error => {
+        Logger.error('ForgotPassword', 'ResetPasswordMobile error', error);
+      },
+    });
 
   const handleBack = () => {
     if (step === 'otp') {
@@ -126,7 +124,9 @@ export default function ForgotPasswordController() {
       setStep('otp');
     } catch (err: any) {
       Logger.error('ForgotPassword', 'ForgotPasswordMobile error', err);
-      setEmailError(err?.message || 'Forgot password failed. Please try again.');
+      setEmailError(
+        err?.message || 'Forgot password failed. Please try again.'
+      );
     } finally {
       setIsSendingOtp(false);
     }

@@ -4,4 +4,3 @@
 # Run full repo format before commit, then stage any changes
 npx pnpm format
 git add -A
-

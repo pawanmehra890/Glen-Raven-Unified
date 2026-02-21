@@ -1,14 +1,14 @@
 //helpers to convert data types (json to string and so on)
 
 export type JsonPrimitive = string | number | boolean | null;
-export type JsonValue = JsonPrimitive | JsonValue[] | { [key: string]: JsonValue };
-
+export type JsonValue =
+  | JsonPrimitive
+  | JsonValue[]
+  | { [key: string]: JsonValue };
 
 //f1 converts string to json
-//f2 converts string to json if string is a stringified json or else returns string  
+//f2 converts string to json if string is a stringified json or else returns string
 //f3 converts string to json or a null value
-
-
 
 /**
  * Converts input to a storable string.

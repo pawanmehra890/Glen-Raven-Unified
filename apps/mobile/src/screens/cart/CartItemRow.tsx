@@ -69,7 +69,9 @@ const CartItemRow: React.FC<CartItemRowProps> = ({
         <View style={dynamicStyles.quantityRow}>
           <View style={dynamicStyles.quantitySelector}>
             <TouchableOpacity
-              onPress={() => canDecrease && onQuantityChange(item.id, item.quantity - 1)}
+              onPress={() =>
+                canDecrease && onQuantityChange(item.id, item.quantity - 1)
+              }
               style={[
                 dynamicStyles.qtyBtn,
                 !canDecrease && dynamicStyles.qtyBtnDisabled,
@@ -80,7 +82,11 @@ const CartItemRow: React.FC<CartItemRowProps> = ({
               <Ionicons
                 name="remove"
                 size={rs(18, scale)}
-                color={canDecrease ? colors['app-button-primary-dark'] ?? '#1e3a5f' : '#9CA3AF'}
+                color={
+                  canDecrease
+                    ? (colors['app-button-primary-dark'] ?? '#1e3a5f')
+                    : '#9CA3AF'
+                }
               />
             </TouchableOpacity>
             <Text style={dynamicStyles.qtyValue}>{item.quantity}</Text>

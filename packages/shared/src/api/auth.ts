@@ -5,6 +5,7 @@ import { useAuthStore } from '../stores/auth.store';
 import { apiClient } from './axios.config';
 import { ApiError, getBackendErrorMessage } from './errors';
 
+//husky test
 /**
  * Web login – BFF/LoginPage.
  * Sends flat payload { LoginID, Password, Timeout }; response is flat { UserToken, LoginID, UserName, User_key, ... }.
@@ -206,16 +207,7 @@ export const forgotPasswordMobile = async (
     console.error('ForgotPasswordMobile failed:', e.response?.status, message);
     throw new Error(message);
   }
-    catch (error: any) {
-  const responseData = error.response?.data;
-  const serverMessage =
-    typeof responseData === 'object'
-      ? responseData?.message ?? responseData?.error ?? JSON.stringify(responseData)
-      : String(responseData ?? '');
-  console.error('Mobile login with guest user failed:', error.response?.status, serverMessage);
-  throw new Error(serverMessage || error.message || 'Guest login failed. Please try again.');
-} } 
-
+};
 
 /**
  * Mobile logout (authenticated user)

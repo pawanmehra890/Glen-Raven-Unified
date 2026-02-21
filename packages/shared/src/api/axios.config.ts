@@ -132,9 +132,7 @@ apiTokenforapplicationClient.interceptors.response.use(
     if (status === 401 || status === 403) {
       const state = useAuthStore.getState();
       const hadSession =
-        !!state.mobileAuthResponse ||
-        !!state.isAuthenticated ||
-        !!state.user;
+        !!state.mobileAuthResponse || !!state.isAuthenticated || !!state.user;
       // Only clear auth and redirect when we had a session; otherwise leave
       // store untouched (e.g. keep env token for login) and avoid redirect loop
       if (hadSession) {

@@ -28,7 +28,9 @@ export const MOCK_CART_ITEMS: CartItemType[] = [
     productId: '#503125',
     title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
     subtitle: '#503125',
-    image: { uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/51/navy-blue-1747663_1280.jpg' },
+    image: {
+      uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/51/navy-blue-1747663_1280.jpg',
+    },
     pricePerUnit: '17.24',
     quantity: 2,
     uom: 'yard',
@@ -38,7 +40,9 @@ export const MOCK_CART_ITEMS: CartItemType[] = [
     productId: '#503126',
     title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
     subtitle: '#503126',
-    image: { uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/53/velvet-1747666_1280.jpg' },
+    image: {
+      uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/53/velvet-1747666_1280.jpg',
+    },
     pricePerUnit: '19.03',
     quantity: 1,
     uom: 'yard',

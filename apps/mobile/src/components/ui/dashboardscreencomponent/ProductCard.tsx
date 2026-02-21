@@ -82,12 +82,18 @@ const ProductCard: React.FC<ProductCardProps> = ({
     onPress?.();
   };
 
-  const displayId = typeof id === 'string' && id.trim() ? (id.startsWith('#') ? id : `#${id}`) : '—';
+  const displayId =
+    typeof id === 'string' && id.trim()
+      ? id.startsWith('#')
+        ? id
+        : `#${id}`
+      : '—';
   const displayTitle = typeof title === 'string' && title.trim() ? title : '—';
-  const displayPrice =
-    isGuest
-      ? 'Login for Price'
-      : (typeof price === 'string' && price.trim() ? price : '—');
+  const displayPrice = isGuest
+    ? 'Login for Price'
+    : typeof price === 'string' && price.trim()
+      ? price
+      : '—';
 
   return (
     <View
@@ -133,49 +139,50 @@ const ProductCard: React.FC<ProductCardProps> = ({
         </View>
 
         <View style={dynamicStyles.infoContainer}>
-        <View style={dynamicStyles.infoContent}>
-          <Text style={dynamicStyles.productId}>{displayId}</Text>
-          <Text
-            style={dynamicStyles.productTitle}
-            numberOfLines={3}
-            ellipsizeMode="tail"
-          >
-            {displayTitle}
-          </Text>
-          <View style={dynamicStyles.priceContainer}>
+          <View style={dynamicStyles.infoContent}>
+            <Text style={dynamicStyles.productId}>{displayId}</Text>
             <Text
-              style={dynamicStyles.productPrice}
-              numberOfLines={2}
+              style={dynamicStyles.productTitle}
+              numberOfLines={3}
               ellipsizeMode="tail"
             >
-              {displayPrice}
-              {!isGuest && <Text style={dynamicStyles.uomText}> /yard</Text>}
+              {displayTitle}
             </Text>
-            {!isGuest && (
-              <View style={{ height: rs(10, responsive.scaleFactor) }}>
-                {offer ? (
-                  <Text
-                    style={dynamicStyles.offerText}
-                    numberOfLines={1}
-                    ellipsizeMode="tail"
-                  >
-                    {offer} <Text style={dynamicStyles.pricecut}>$12,340</Text>
-                  </Text>
-                ) : null}
-              </View>
-            )}
+            <View style={dynamicStyles.priceContainer}>
+              <Text
+                style={dynamicStyles.productPrice}
+                numberOfLines={2}
+                ellipsizeMode="tail"
+              >
+                {displayPrice}
+                {!isGuest && <Text style={dynamicStyles.uomText}> /yard</Text>}
+              </Text>
+              {!isGuest && (
+                <View style={{ height: rs(10, responsive.scaleFactor) }}>
+                  {offer ? (
+                    <Text
+                      style={dynamicStyles.offerText}
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
+                    >
+                      {offer}{' '}
+                      <Text style={dynamicStyles.pricecut}>$12,340</Text>
+                    </Text>
+                  ) : null}
+                </View>
+              )}
+            </View>
           </View>
+          <TouchableOpacity
+            onPress={handleAddToCartPress}
+            style={dynamicStyles.addToCartButton}
+            activeOpacity={0.85}
+          >
+            <Text style={dynamicStyles.addToCartText} numberOfLines={1}>
+              {isGuest ? 'Login for Price' : 'ADD TO CART +'}
+            </Text>
+          </TouchableOpacity>
         </View>
-        <TouchableOpacity
-          onPress={handleAddToCartPress}
-          style={dynamicStyles.addToCartButton}
-          activeOpacity={0.85}
-        >
-          <Text style={dynamicStyles.addToCartText} numberOfLines={1}>
-            {isGuest ? 'Login for Price' : 'ADD TO CART +'}
-          </Text>
-        </TouchableOpacity>
-      </View>
       </Pressable>
       <BottomSheet
         visible={isAddressSheetOpen}

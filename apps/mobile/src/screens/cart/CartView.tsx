@@ -69,7 +69,9 @@ export default function CartView() {
     <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
       <View style={dynamicStyles.header}>
         <Text style={dynamicStyles.headerTitle}>Cart</Text>
-        <Text style={dynamicStyles.itemCount}>{items.length} item{items.length !== 1 ? 's' : ''}</Text>
+        <Text style={dynamicStyles.itemCount}>
+          {items.length} item{items.length !== 1 ? 's' : ''}
+        </Text>
       </View>
 
       <ScrollView

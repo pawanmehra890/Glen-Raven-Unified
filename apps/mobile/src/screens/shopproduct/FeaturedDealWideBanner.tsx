@@ -59,7 +59,14 @@ const FeaturedDealWideBanner: React.FC<FeaturedDealWideBannerProps> = ({
       <TouchableOpacity
         activeOpacity={0.85}
         onPress={onPress}
-        style={[styles.ctaButton, { height: ctaHeight, paddingHorizontal: rs(24, scale), borderRadius: rs(20, scale) }]}
+        style={[
+          styles.ctaButton,
+          {
+            height: ctaHeight,
+            paddingHorizontal: rs(24, scale),
+            borderRadius: rs(20, scale),
+          },
+        ]}
       >
         <Text style={styles.ctaText}>{ctaText}</Text>
       </TouchableOpacity>

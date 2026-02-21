@@ -2,7 +2,12 @@
  * Parses promo banner API response and returns grid items for wide banner and category cards.
  * Used by Home and Shop Product screens.
  */
-import type { PromoBanner, PromoBannerSection, GridItem, GridSection } from '../types/dashboard';
+import type {
+  PromoBanner,
+  PromoBannerSection,
+  GridItem,
+  GridSection,
+} from '../types/dashboard';
 
 const GRID_ITEM_IDS = {
   WIDE_BANNER: 'card_new_fabric',

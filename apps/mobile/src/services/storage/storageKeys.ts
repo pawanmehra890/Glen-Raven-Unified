@@ -5,7 +5,7 @@ export type StorageKey =
   | 'authToken'
   | 'logonId'
   | 'featureFlags'
-  | 'mobileAuthResponse';
+  | 'mobileAuthResponse'
   | 'recentlyViewedProducts';
 
 // these keys will be stored in encrypted format Strictly <2k data so use only for tokens.

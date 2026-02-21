@@ -107,7 +107,6 @@ export interface ProductRecommendationsResponse {
   resourceName?: string;
 }
 
-
 export type ShippingAddressPayload = {
   WCToken: string;
   WCTrustedToken: string;
@@ -178,7 +177,6 @@ export type ShippingAddressResponse = {
   // allow extra keys without breaking
   [key: string]: any;
 };
-
 
 export type PickUpAvailablePayload = {
   FlowName: string;

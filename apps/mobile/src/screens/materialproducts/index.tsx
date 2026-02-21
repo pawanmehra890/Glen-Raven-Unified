@@ -62,7 +62,9 @@ const MOCK_FEATURED_PRODUCTS: MaterialProductItem[] = [
     id: '#603125',
     title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
     price: '$1,000 - $1,000',
-    image: { uri: 'https://cdn.pixabay.com/photo/2017/08/21/22/30/red-2667172_1280.jpg' },
+    image: {
+      uri: 'https://cdn.pixabay.com/photo/2017/08/21/22/30/red-2667172_1280.jpg',
+    },
     hasNewBadge: true,
     offer: '56% off',
   },
@@ -70,21 +72,27 @@ const MOCK_FEATURED_PRODUCTS: MaterialProductItem[] = [
     id: '#603126',
     title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
     price: '$17.24 - $19.03',
-    image: { uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/53/velvet-1747666_1280.jpg' },
+    image: {
+      uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/53/velvet-1747666_1280.jpg',
+    },
     hasPlusBadge: true,
   },
   {
     id: '#603127',
     title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
     price: '$17.24 - $19.03',
-    image: { uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/20/fabric-5259680_1280.jpg' },
+    image: {
+      uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/20/fabric-5259680_1280.jpg',
+    },
     hasNewBadge: true,
   },
   {
     id: '#603128',
     title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
     price: '$17.24 - $19.03',
-    image: { uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/21/fabric-5259683_1280.jpg' },
+    image: {
+      uri: 'https://cdn.pixabay.com/photo/2020/06/04/17/21/fabric-5259683_1280.jpg',
+    },
     hasNewBadge: true,
   },
 ];
@@ -141,20 +149,22 @@ export default function MaterialProductScreen() {
 
   return (
     <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
-      <Header
-        title={screenTitle}
-        onBack={() => router.back()}
-      />
+      <Header title={screenTitle} onBack={() => router.back()} />
       <ScrollView
         style={dynamicStyles.scrollView}
         contentContainerStyle={dynamicStyles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
         {/* Categories – collapsible card */}
-        <View style={[dynamicStyles.section, { paddingHorizontal: horizontalPadding }]}>
+        <View
+          style={[
+            dynamicStyles.section,
+            { paddingHorizontal: horizontalPadding },
+          ]}
+        >
           <TouchableOpacity
             activeOpacity={0.85}
-            onPress={() => setCategoriesExpanded((e) => !e)}
+            onPress={() => setCategoriesExpanded(e => !e)}
             style={dynamicStyles.categoriesCard}
           >
             <View style={dynamicStyles.categoriesHeader}>
@@ -171,7 +181,7 @@ export default function MaterialProductScreen() {
                 showsVerticalScrollIndicator={true}
                 nestedScrollEnabled
               >
-                {MOCK_CATEGORIES.map((cat) => (
+                {MOCK_CATEGORIES.map(cat => (
                   <TouchableOpacity
                     key={cat.name}
                     activeOpacity={0.7}
@@ -188,7 +198,12 @@ export default function MaterialProductScreen() {
         </View>
 
         {/* Promo banner */}
-        <View style={[dynamicStyles.section, { paddingHorizontal: horizontalPadding }]}>
+        <View
+          style={[
+            dynamicStyles.section,
+            { paddingHorizontal: horizontalPadding },
+          ]}
+        >
           <FeaturedDealWideBanner
             title={MOCK_PROMO.title}
             subtitle={MOCK_PROMO.subtitle}
@@ -199,7 +214,12 @@ export default function MaterialProductScreen() {
         </View>
 
         {/* Featured Fabrics */}
-        <View style={[dynamicStyles.section, { paddingHorizontal: horizontalPadding }]}>
+        <View
+          style={[
+            dynamicStyles.section,
+            { paddingHorizontal: horizontalPadding },
+          ]}
+        >
           <View style={dynamicStyles.featuredHeader}>
             <Text style={dynamicStyles.sectionTitle}>Featured Fabrics</Text>
             <TouchableOpacity
@@ -211,7 +231,7 @@ export default function MaterialProductScreen() {
             </TouchableOpacity>
           </View>
           <View style={dynamicStyles.productsGrid}>
-            {MOCK_FEATURED_PRODUCTS.map((item) => (
+            {MOCK_FEATURED_PRODUCTS.map(item => (
               <View
                 key={item.id}
                 style={[
@@ -293,7 +313,9 @@ const styles = (
       alignItems: 'center',
     },
     categoriesTitle: {
-      fontSize: isTablet ? r.typography.fontSize.lg : r.typography.fontSize.base,
+      fontSize: isTablet
+        ? r.typography.fontSize.lg
+        : r.typography.fontSize.base,
       fontWeight: r.typography.fontWeight.bold,
       color: colors['app-primary'] ?? '#1a1a1a',
     },

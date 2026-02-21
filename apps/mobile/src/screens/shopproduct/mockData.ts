@@ -87,7 +87,9 @@ export const MOCK_FEATURED_DEAL_WIDE: FeaturedDealWide = {
 };
 
 /** Featured Deals: two smaller cards (white = white btn + pink text, filled = pink btn + white text) */
-export const MOCK_FEATURED_DEALS_SMALL: (FeaturedDealSmall & { ctaVariant?: 'white' | 'filled' })[] = [
+export const MOCK_FEATURED_DEALS_SMALL: (FeaturedDealSmall & {
+  ctaVariant?: 'white' | 'filled';
+})[] = [
   {
     id: 'deal-1',
     title: 'Select Hardware',
@@ -113,27 +115,37 @@ export const MOCK_BOUGHT_FREQUENTLY: BoughtFrequentlyProduct[] = [
   {
     id: '#603125',
     title: 'Sunbrella wining Black fabric',
-    image: { uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/51/navy-blue-1747663_1280.jpg' },
+    image: {
+      uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/51/navy-blue-1747663_1280.jpg',
+    },
   },
   {
     id: '#603126',
     title: 'Sunbrella Marine name',
-    image: { uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/53/velvet-1747666_1280.jpg' },
+    image: {
+      uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/53/velvet-1747666_1280.jpg',
+    },
   },
   {
     id: '#603127',
     title: 'Equate Cashmere',
-    image: { uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/51/navy-blue-1747663_1280.jpg' },
+    image: {
+      uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/51/navy-blue-1747663_1280.jpg',
+    },
   },
   {
     id: '#603128',
     title: 'Marine 46"',
-    image: { uri: 'https://cdn.pixabay.com/photo/2017/08/21/22/30/red-2667172_1280.jpg' },
+    image: {
+      uri: 'https://cdn.pixabay.com/photo/2017/08/21/22/30/red-2667172_1280.jpg',
+    },
   },
   {
     id: '#603129',
     title: 'Sunbrella awning',
-    image: { uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/53/velvet-1747666_1280.jpg' },
+    image: {
+      uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/53/velvet-1747666_1280.jpg',
+    },
   },
 ];
 
@@ -143,7 +155,9 @@ export const MOCK_FEATURED_PRODUCTS: ShopProductCard[] = [
     id: '#603125',
     title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
     price: '$1,000 - $1,000',
-    image: { uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/51/navy-blue-1747663_1280.jpg' },
+    image: {
+      uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/51/navy-blue-1747663_1280.jpg',
+    },
     hasNewBadge: true,
     offer: '56% off',
   },
@@ -151,34 +165,44 @@ export const MOCK_FEATURED_PRODUCTS: ShopProductCard[] = [
     id: '#603126',
     title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
     price: '$17.24 - $19.03',
-    image: { uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/53/velvet-1747666_1280.jpg' },
+    image: {
+      uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/53/velvet-1747666_1280.jpg',
+    },
     hasPlusBadge: true,
   },
   {
     id: '#603127',
     title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
     price: '$17.24 - $19.03',
-    image: { uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/51/navy-blue-1747663_1280.jpg' },
+    image: {
+      uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/51/navy-blue-1747663_1280.jpg',
+    },
     hasNewBadge: true,
   },
   {
     id: '#603128',
     title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
     price: '$17.24 - $19.03',
-    image: { uri: 'https://cdn.pixabay.com/photo/2017/08/21/22/30/red-2667172_1280.jpg' },
+    image: {
+      uri: 'https://cdn.pixabay.com/photo/2017/08/21/22/30/red-2667172_1280.jpg',
+    },
   },
   {
     id: '#603129',
     title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
     price: '$1,000 - $1,000',
-    image: { uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/53/velvet-1747666_1280.jpg' },
+    image: {
+      uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/53/velvet-1747666_1280.jpg',
+    },
     hasPlusBadge: true,
   },
   {
     id: '#603130',
     title: 'Sunbrella Awning / Marine 46" Equate Cashmere 4709-0000',
     price: '$17.24 - $19.03',
-    image: { uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/51/navy-blue-1747663_1280.jpg' },
+    image: {
+      uri: 'https://cdn.pixabay.com/photo/2016/10/17/13/51/navy-blue-1747663_1280.jpg',
+    },
     hasNewBadge: true,
     offer: '56% off',
   },

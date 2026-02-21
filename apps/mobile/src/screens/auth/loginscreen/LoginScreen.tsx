@@ -1,9 +1,16 @@
 import { FaceIcon, LogoIcon, Profile, Password } from '@/assets/icons';
-import {  BIOMETRIC_CREDENTIALS_KEY, BIOMETRIC_ENABLED_KEY, type BiometricStoredCredentials, } from '@/src/constants/biometric';
+import {
+  BIOMETRIC_CREDENTIALS_KEY,
+  BIOMETRIC_ENABLED_KEY,
+  type BiometricStoredCredentials,
+} from '@/src/constants/biometric';
 import { Button } from '@/src/components/ui/Button';
 import { CheckBox } from '@/src/components/ui/CheckBox';
 import { TextInput } from '@/src/components/ui/TextInput';
-import { getBiometricButtonLabel, handleBiometricAuthentication} from '@/src/utils/biometric';
+import {
+  getBiometricButtonLabel,
+  handleBiometricAuthentication,
+} from '@/src/utils/biometric';
 import { setLocalValue } from '@/src/services/storage';
 import { getAndClearGuestContext } from '@/src/services/guestContext';
 import { useTheme } from '@glen-raven/ui/themes';
@@ -64,10 +71,7 @@ export const LoginScreen: React.FC = () => {
       useAuthStore.getState().setMobileAuth(response);
       useAuthStore.getState().setGuest(false);
       if (variables.rememberMe) {
-        await setLocalValue(
-          'mobileAuthResponse',
-          JSON.stringify(response)
-        );
+        await setLocalValue('mobileAuthResponse', JSON.stringify(response));
       }
       await AsyncStorage.setItem(
         BIOMETRIC_CREDENTIALS_KEY,
@@ -282,17 +286,15 @@ export const LoginScreen: React.FC = () => {
           <Text style={dynamicStyles.termsText}>
             By clicking the "Continue", I have read and agree with the
           </Text>
-          <View style={{flexDirection: 'row', justifyContent: 'center'}}>
-          <TouchableOpacity onPress={() => router.push('/termsandconditions')}>
-            <Text style={dynamicStyles.termsLink}>
-              Terms sheet,
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => router.push('/policies')}>
-            <Text style={dynamicStyles.termsLink}>
-               Privacy Policy
-            </Text>
-          </TouchableOpacity>
+          <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
+            <TouchableOpacity
+              onPress={() => router.push('/termsandconditions')}
+            >
+              <Text style={dynamicStyles.termsLink}>Terms sheet,</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push('/policies')}>
+              <Text style={dynamicStyles.termsLink}>Privacy Policy</Text>
+            </TouchableOpacity>
           </View>
         </View>
       </ScrollView>

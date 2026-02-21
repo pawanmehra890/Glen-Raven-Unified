@@ -1,7 +1,10 @@
 // packages/shared/src/hooks/products/useDeliveryEstimate.ts
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { DeliveryEstimatePayload, DeliveryEstimateResponse } from '../../types/product';
+import type {
+  DeliveryEstimatePayload,
+  DeliveryEstimateResponse,
+} from '../../types/product';
 import { fetchDeliveryEstimate } from '../../api/product';
 
 type UseDeliveryEstimateArgs = {
@@ -9,7 +12,10 @@ type UseDeliveryEstimateArgs = {
   payload: DeliveryEstimatePayload;
 };
 
-export function useDeliveryEstimate({ autoFetch = true, payload }: UseDeliveryEstimateArgs) {
+export function useDeliveryEstimate({
+  autoFetch = true,
+  payload,
+}: UseDeliveryEstimateArgs) {
   const [data, setData] = useState<DeliveryEstimateResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<unknown>(null);

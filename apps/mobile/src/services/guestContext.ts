@@ -74,8 +74,7 @@ function sanitizeString(value: unknown): string {
 }
 
 function sanitizeParams(obj: unknown): Record<string, string> {
-  if (obj == null || typeof obj !== 'object' || Array.isArray(obj))
-    return {};
+  if (obj == null || typeof obj !== 'object' || Array.isArray(obj)) return {};
   const record = obj as Record<string, unknown>;
   const out: Record<string, string> = {};
   const keys = Object.keys(record).slice(0, MAX_PARAMS_KEYS);
@@ -88,7 +87,9 @@ function sanitizeParams(obj: unknown): Record<string, string> {
   return out;
 }
 
-function sanitizeOptionalObject(obj: unknown): Record<string, unknown> | undefined {
+function sanitizeOptionalObject(
+  obj: unknown
+): Record<string, unknown> | undefined {
   if (obj == null || typeof obj !== 'object' || Array.isArray(obj))
     return undefined;
   const record = obj as Record<string, unknown>;
@@ -116,17 +117,16 @@ export async function captureGuestContext(
 ): Promise<void> {
   try {
     if (!isAllowedPathname(context.pathname)) {
-      Logger.debug(
-        'GuestContext',
-        'Capture skipped: pathname not allowed',
-        { pathname: context.pathname }
-      );
+      Logger.debug('GuestContext', 'Capture skipped: pathname not allowed', {
+        pathname: context.pathname,
+      });
       return;
     }
     const payload: StoredGuestContext = {
       pathname: context.pathname,
       params: sanitizeParams(context.params),
-      search: context.search != null ? sanitizeString(context.search) : undefined,
+      search:
+        context.search != null ? sanitizeString(context.search) : undefined,
       filters: sanitizeOptionalObject(context.filters),
       selections: sanitizeOptionalObject(context.selections),
       formData: sanitizeOptionalObject(context.formData),
@@ -183,8 +183,7 @@ export async function getAndClearGuestContext(): Promise<GuestContextPayload | n
     const restored: GuestContextPayload = {
       pathname: parsed.pathname,
       params: sanitizeParams(parsed.params),
-      search:
-        parsed.search != null ? sanitizeString(parsed.search) : undefined,
+      search: parsed.search != null ? sanitizeString(parsed.search) : undefined,
       filters: sanitizeOptionalObject(parsed.filters),
       selections: sanitizeOptionalObject(parsed.selections),
       formData: sanitizeOptionalObject(parsed.formData),

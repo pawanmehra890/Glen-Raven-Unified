@@ -4,7 +4,14 @@ import { Image } from 'expo-image';
 import { borderRadius } from '@glen-raven/ui';
 import { useAuthStore } from '@glen-raven/shared';
 import React from 'react';
-import { PixelRatio, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  PixelRatio,
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import type { ResponsiveTokens } from '@glen-raven/ui';
 
 function rs(value: number, scale: number): number {
@@ -27,7 +34,11 @@ interface ProductCardProps {
 }
 
 const formatProductId = (id: string) =>
-  typeof id === 'string' && id.trim() ? (id.startsWith('#') ? id : `#${id}`) : '—';
+  typeof id === 'string' && id.trim()
+    ? id.startsWith('#')
+      ? id
+      : `#${id}`
+    : '—';
 
 const ProductCard: React.FC<ProductCardProps> = ({
   id,
@@ -49,10 +60,11 @@ const ProductCard: React.FC<ProductCardProps> = ({
   const dynamicStyles = styles(colors, responsive, isTablet);
   const displayId = formatProductId(id ?? '');
   const displayTitle = typeof title === 'string' && title.trim() ? title : '—';
-  const displayPrice =
-    isGuest
-      ? 'Login for Price'
-      : (typeof price === 'string' && price.trim() ? price : '—');
+  const displayPrice = isGuest
+    ? 'Login for Price'
+    : typeof price === 'string' && price.trim()
+      ? price
+      : '—';
 
   const cardContent = (
     <>
@@ -95,7 +107,11 @@ const ProductCard: React.FC<ProductCardProps> = ({
             {!isGuest && <Text style={dynamicStyles.uomText}> /yard</Text>}
           </Text>
           {!isGuest && offer ? (
-            <Text style={dynamicStyles.offerText} numberOfLines={1} ellipsizeMode="tail">
+            <Text
+              style={dynamicStyles.offerText}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
               {offer} <Text style={dynamicStyles.priceCut}>$12,340</Text>
             </Text>
           ) : null}
@@ -126,7 +142,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
     return (
       <Pressable
         onPress={onCardPress}
-        style={({ pressed }) => [containerStyle, pressed && dynamicStyles.pressed]}
+        style={({ pressed }) => [
+          containerStyle,
+          pressed && dynamicStyles.pressed,
+        ]}
       >
         {cardContent}
       </Pressable>
@@ -178,7 +197,8 @@ const styles = (colors: any, r: ResponsiveTokens, isTablet?: boolean) => {
       position: 'absolute',
       top: r.padding.xl,
       left: 0,
-      backgroundColor: colors['trivantage-bg'] ?? colors['destructive-foreground'],
+      backgroundColor:
+        colors['trivantage-bg'] ?? colors['destructive-foreground'],
       paddingHorizontal: r.padding.md,
       paddingVertical: r.padding.xs,
       borderTopRightRadius: borderRadius.md,
@@ -231,13 +251,17 @@ const styles = (colors: any, r: ResponsiveTokens, isTablet?: boolean) => {
       paddingHorizontal: r.padding.md,
     },
     productId: {
-      fontSize: isTablet ? r.typography.fontSize.base : r.typography.fontSize.sm,
+      fontSize: isTablet
+        ? r.typography.fontSize.base
+        : r.typography.fontSize.sm,
       fontWeight: r.typography.fontWeight.semibold,
       color: colors['app-button-primary-dark'],
     },
     productTitle: {
       width: '100%',
-      fontSize: isTablet ? r.typography.fontSize.base : r.typography.fontSize.sm,
+      fontSize: isTablet
+        ? r.typography.fontSize.base
+        : r.typography.fontSize.sm,
       color: colors['app-button-primary-dark'],
       fontWeight: r.typography.fontWeight.semibold,
       marginBottom: r.margin.sm,
@@ -246,7 +270,9 @@ const styles = (colors: any, r: ResponsiveTokens, isTablet?: boolean) => {
       marginBottom: r.margin.md,
     },
     productPrice: {
-      fontSize: isTablet ? r.typography.fontSize.base : r.typography.fontSize.sm,
+      fontSize: isTablet
+        ? r.typography.fontSize.base
+        : r.typography.fontSize.sm,
       fontWeight: r.typography.fontWeight.bold,
       color: '#000',
     },
@@ -277,7 +303,9 @@ const styles = (colors: any, r: ResponsiveTokens, isTablet?: boolean) => {
     },
     addToCartText: {
       color: colors['app-bg'],
-      fontSize: isTablet ? r.typography.fontSize.base : r.typography.fontSize.sm,
+      fontSize: isTablet
+        ? r.typography.fontSize.base
+        : r.typography.fontSize.sm,
       fontWeight: r.typography.fontWeight.semibold,
     },
   });

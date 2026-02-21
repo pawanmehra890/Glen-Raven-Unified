@@ -38,7 +38,9 @@ const SplashScreen: React.FC = () => {
           String(parsed.WCToken).trim().length > 0;
 
         if (hasValidSession) {
-          useAuthStore.getState().setMobileAuth(parsed as unknown as MobileLoginResponse);
+          useAuthStore
+            .getState()
+            .setMobileAuth(parsed as unknown as MobileLoginResponse);
           useAuthStore.getState().setGuest(false);
           const elapsed = Date.now() - start;
           const delay = Math.max(0, MIN_SPLASH_MS - elapsed);

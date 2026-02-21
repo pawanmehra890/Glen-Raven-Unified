@@ -47,12 +47,8 @@ const BoughtFrequentlyCard: React.FC<BoughtFrequentlyCardProps> = ({
           style={StyleSheet.absoluteFill}
           contentFit="cover"
         />
-
       </View>
-      <Text
-        style={[styles.title, { fontSize: titleSize }]}
-        numberOfLines={2}
-      >
+      <Text style={[styles.title, { fontSize: titleSize }]} numberOfLines={2}>
         {title}
       </Text>
     </TouchableOpacity>

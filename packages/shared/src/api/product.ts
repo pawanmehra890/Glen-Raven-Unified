@@ -33,10 +33,11 @@ export const fetchShippingAddress = async (
   payload: ShippingAddressPayload = {}
 ): Promise<ShippingAddressResponse> => {
   try {
-    const { data } = await apiTokenforapplicationClient.post<ShippingAddressResponse>(
-      '/mobile/ShippingAddress',
-      payload
-    );
+    const { data } =
+      await apiTokenforapplicationClient.post<ShippingAddressResponse>(
+        '/mobile/ShippingAddress',
+        payload
+      );
     return data;
   } catch (error: any) {
     throw error;
@@ -47,10 +48,11 @@ export const fetchPickUpAvailable = async (
   payload: PickUpAvailablePayload
 ): Promise<PickUpAvailableResponse> => {
   try {
-    const { data } = await apiTokenforapplicationClient.post<PickUpAvailableResponse>(
-      API_ENDPOINTS.PRODUCT.PICKUP_AVAILABLE,
-      payload
-    );
+    const { data } =
+      await apiTokenforapplicationClient.post<PickUpAvailableResponse>(
+        API_ENDPOINTS.PRODUCT.PICKUP_AVAILABLE,
+        payload
+      );
     return data;
   } catch (error: any) {
     throw error;
@@ -61,10 +63,11 @@ export const fetchDeliveryEstimate = async (
   payload: DeliveryEstimatePayload
 ): Promise<DeliveryEstimateResponse> => {
   try {
-    const { data } = await apiTokenforapplicationClient.post<DeliveryEstimateResponse>(
-      API_ENDPOINTS.PRODUCT.DELIVERY_ESTIMATE,
-      payload
-    );
+    const { data } =
+      await apiTokenforapplicationClient.post<DeliveryEstimateResponse>(
+        API_ENDPOINTS.PRODUCT.DELIVERY_ESTIMATE,
+        payload
+      );
     return data;
   } catch (error: any) {
     throw error;

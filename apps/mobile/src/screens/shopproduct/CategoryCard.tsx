@@ -25,8 +25,7 @@ function rs(value: number, scale: number): number {
   return PixelRatio.roundToNearestPixel(value * scale);
 }
 
-
-const CategoryCard: React.FC<Props> = ({ title, image, onPress, }) => {
+const CategoryCard: React.FC<Props> = ({ title, image, onPress }) => {
   const { colors, responsive } = useTheme();
   const { isTablet } = useResponsive();
   const iconSize = useIconSize('lg');

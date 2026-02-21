@@ -1,7 +1,10 @@
 // packages/shared/src/hooks/products/usePickUpAvailable.ts
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { PickUpAvailablePayload, PickUpAvailableResponse } from '../../types/product';
+import type {
+  PickUpAvailablePayload,
+  PickUpAvailableResponse,
+} from '../../types/product';
 import { fetchPickUpAvailable } from '../../api/product';
 
 type UsePickUpAvailableArgs = {
@@ -9,7 +12,10 @@ type UsePickUpAvailableArgs = {
   payload: PickUpAvailablePayload;
 };
 
-export function usePickUpAvailable({ autoFetch = true, payload }: UsePickUpAvailableArgs) {
+export function usePickUpAvailable({
+  autoFetch = true,
+  payload,
+}: UsePickUpAvailableArgs) {
   const [data, setData] = useState<PickUpAvailableResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<unknown>(null);

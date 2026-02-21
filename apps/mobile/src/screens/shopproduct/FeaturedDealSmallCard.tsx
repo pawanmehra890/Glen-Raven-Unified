@@ -83,7 +83,10 @@ const FeaturedDealSmallCard: React.FC<FeaturedDealSmallCardProps> = ({
           },
         ]}
       >
-        <Text style={[styles.ctaText, { color: buttonTextColor }]} numberOfLines={1}>
+        <Text
+          style={[styles.ctaText, { color: buttonTextColor }]}
+          numberOfLines={1}
+        >
           {badgeText}
         </Text>
       </TouchableOpacity>

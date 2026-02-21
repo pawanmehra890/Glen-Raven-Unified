@@ -1,12 +1,5 @@
-
 import { useTheme, useResponsive, padding } from '@glen-raven/ui/themes';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  PixelRatio,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, PixelRatio } from 'react-native';
 import CategoryCard from './CategoryCard';
 import WideBanner from '@/src/components/ui/dashboardscreencomponent/WideBanner';
 import PromoCategoryCard from '@/src/components/ui/dashboardscreencomponent/CategoryCard';
@@ -24,7 +17,10 @@ import {
 } from '@glen-raven/shared';
 import { useState, useCallback, useMemo } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { MOCK_BOUGHT_FREQUENTLY, type BoughtFrequentlyProduct } from './mockData';
+import {
+  MOCK_BOUGHT_FREQUENTLY,
+  type BoughtFrequentlyProduct,
+} from './mockData';
 
 function rs(value: number, scale: number): number {
   return PixelRatio.roundToNearestPixel(value * scale);
@@ -42,7 +38,9 @@ export default function ShopScreen() {
   const scale = responsive?.scaleFactor ?? 1;
   const dynamicStyles = styles(colors, responsive, isTablet);
   const router = useRouter();
-  const wcToken = useAuthStore(state => state.mobileAuthResponse?.WCToken ?? null);
+  const wcToken = useAuthStore(
+    state => state.mobileAuthResponse?.WCToken ?? null
+  );
 
   const { data: promoData } = usePromoBannersQuery({
     logResponse: false,
@@ -73,7 +71,6 @@ export default function ShopScreen() {
     },
     [router]
   );
-
 
   const onCloseAddressSheet = useCallback(() => {
     setShowSuccessPopup(false);
@@ -108,7 +105,12 @@ export default function ShopScreen() {
 
   return (
     <SafeAreaView style={dynamicStyles.safeArea} edges={['top']}>
-      <View style={[dynamicStyles.headerRow, { paddingHorizontal: horizontalPadding }]}>
+      <View
+        style={[
+          dynamicStyles.headerRow,
+          { paddingHorizontal: horizontalPadding },
+        ]}
+      >
         <Text style={dynamicStyles.header}>Shop Products</Text>
       </View>
 
@@ -120,48 +122,51 @@ export default function ShopScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Main categories 2x2 */}
-        <View style={[dynamicStyles.section, { paddingHorizontal: horizontalPadding }]}>
+        <View
+          style={[
+            dynamicStyles.section,
+            { paddingHorizontal: horizontalPadding },
+          ]}
+        >
           <View style={dynamicStyles.categoriesGrid}>
             <View style={[dynamicStyles.categoryCell, { paddingRight: 11 }]}>
               <CategoryCard
-                title={"Fabric"}
+                title={'Fabric'}
                 image={require('@/assets/images/shop_product_01img.jpg')}
                 onPress={() => movetoMaterialProduct('fabric')}
-
               />
             </View>
             <View style={[dynamicStyles.categoryCell, { paddingLeft: 5 }]}>
               <CategoryCard
-                title={"Trim and Cord"}
+                title={'Trim and Cord'}
                 image={require('@/assets/images/shop_product_02img.jpg')}
                 onPress={() => movetoMaterialProduct('trim-cord')}
-
               />
               <CategoryCard
-                title={"Hardware"}
+                title={'Hardware'}
                 image={require('@/assets/images/shop_product_03img.jpg')}
                 onPress={() => movetoMaterialProduct('hardware')}
-
               />
             </View>
           </View>
           <View style={dynamicStyles.categoriesGrid}>
             <CategoryCard
-              title={"Clean, Protect, Adhere"}
+              title={'Clean, Protect, Adhere'}
               image={require('@/assets/images/shop_product_04img.jpg')}
               onPress={() => movetoMaterialProduct('fabric')}
-
             />
           </View>
         </View>
 
-        {(wideBannerData || selectHardwareData || marineVinylsData) ? (
+        {wideBannerData || selectHardwareData || marineVinylsData ? (
           <>
-            <View style={[ { paddingHorizontal: horizontalPadding }]}>
-              <Text style={dynamicStyles.featuredDealsTitle}>Featured Deals</Text>
+            <View style={[{ paddingHorizontal: horizontalPadding }]}>
+              <Text style={dynamicStyles.featuredDealsTitle}>
+                Featured Deals
+              </Text>
             </View>
             {wideBannerData && (
-              <View style={[dynamicStyles.section,]}>
+              <View style={[dynamicStyles.section]}>
                 <WideBanner
                   title={wideBannerData.title}
                   subtitle={wideBannerData.subtitle ?? ''}
@@ -186,7 +191,9 @@ export default function ShopScreen() {
                     selectHardwareData.cta?.text ??
                     'Upto 30% OFF'
                   }
-                  subscriptionFlag={selectHardwareData.cta?.style === 'filledAccent'}
+                  subscriptionFlag={
+                    selectHardwareData.cta?.style === 'filledAccent'
+                  }
                   onPress={() =>
                     router.push({
                       pathname: '/fabricView',
@@ -205,7 +212,9 @@ export default function ShopScreen() {
                     marineVinylsData.cta?.text ??
                     'Trivantage Plus'
                   }
-                  subscriptionFlag={marineVinylsData.cta?.style === 'filledAccent'}
+                  subscriptionFlag={
+                    marineVinylsData.cta?.style === 'filledAccent'
+                  }
                   onPress={() =>
                     router.push({
                       pathname: '/fabricView',
@@ -219,9 +228,7 @@ export default function ShopScreen() {
           </>
         ) : null}
         <View style={dynamicStyles.section}>
-          <Text style={[dynamicStyles.sectionTitle,]}>
-            Bought Frequently
-          </Text>
+          <Text style={[dynamicStyles.sectionTitle]}>Bought Frequently</Text>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -229,7 +236,8 @@ export default function ShopScreen() {
               dynamicStyles.horizontalScroll,
               { paddingHorizontal: padding.lg },
               // {  paddingRight: horizontalPadding },
-            ]}>
+            ]}
+          >
             {MOCK_BOUGHT_FREQUENTLY.map((item: BoughtFrequentlyProduct) => (
               <BoughtFrequentlyCard
                 key={item.id}
@@ -240,11 +248,12 @@ export default function ShopScreen() {
                   router.push({
                     pathname: '/productdetails',
                     params: { productId: item.id },
-                  }) }  />
+                  })
+                }
+              />
             ))}
           </ScrollView>
         </View>
-
 
         <View style={{ height: isTablet ? rs(48, scale) : rs(40, scale) }} />
       </ScrollView>
@@ -257,15 +266,21 @@ export default function ShopScreen() {
         onLeftActionPress={onCloseAddressSheet}
         handleColor="#626262"
         maxHeightPct={0.78}
-      >
-      </BottomSheet>
+      ></BottomSheet>
     </SafeAreaView>
   );
 }
 
 const styles = (
   colors: Record<string, string>,
-  r: { scaleFactor?: number; margin?: Record<string, number>; typography?: { fontSize?: Record<string, number>; fontWeight?: Record<string, string> } },
+  r: {
+    scaleFactor?: number;
+    margin?: Record<string, number>;
+    typography?: {
+      fontSize?: Record<string, number>;
+      fontWeight?: Record<string, string>;
+    };
+  },
   isTablet?: boolean
 ) => {
   const scale = r?.scaleFactor ?? 1;
@@ -315,8 +330,8 @@ const styles = (
       gap: r?.margin?.md ?? 12,
       // marginTop: r?.margin?.md ?? 12,
       marginBottom: isTablet ? rs(24, scale) : rs(15, scale),
-      paddingHorizontal: r.padding['2xl']
-    },  
+      paddingHorizontal: r.padding['2xl'],
+    },
     featuredDealsHeader: {
       // marginBottom: rs(12, scale),
     },
@@ -353,7 +368,6 @@ const styles = (
       flexWrap: 'wrap',
       justifyContent: 'space-between',
       width: '100%',
-
     },
     gridItem: {
       width: '100%',

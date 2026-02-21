@@ -117,43 +117,42 @@ const mapRecommendationsToProductItems = (
   const origin = getOriginFromResourceId(res?.resourceId);
 
   const activities: BaseMarketingSpotActivityDataItem[] =
-    res?.MarketingSpotData?.flatMap(s => s?.baseMarketingSpotActivityData ?? []) ??
-    [];
+    res?.MarketingSpotData?.flatMap(
+      s => s?.baseMarketingSpotActivityData ?? []
+    ) ?? [];
 
-  return activities
-    .filter(Boolean)
-    .map((a, idx) => {
-      const desc0 = a?.description?.[0];
+  return activities.filter(Boolean).map((a, idx) => {
+    const desc0 = a?.description?.[0];
 
-      const title =
-        desc0?.productName ||
-        desc0?.shortDescription ||
-        a?.baseMarketingSpotActivityName ||
-        'Recommended Product';
+    const title =
+      desc0?.productName ||
+      desc0?.shortDescription ||
+      a?.baseMarketingSpotActivityName ||
+      'Recommended Product';
 
-      const rawId =
-        (a?.productPartNumber ||
-          a?.productId ||
-          a?.baseMarketingSpotActivityID ||
-          `${idx}`) + '';
+    const rawId =
+      (a?.productPartNumber ||
+        a?.productId ||
+        a?.baseMarketingSpotActivityID ||
+        `${idx}`) + '';
 
-      const id = `# ${rawId.trim()}`;
+    const id = `# ${rawId.trim()}`;
 
-      const price = formatPrice(
-        a?.standardPrice,
-        a?.standardPriceCurrency || a?.listPriceCurrency
-      );
+    const price = formatPrice(
+      a?.standardPrice,
+      a?.standardPriceCurrency || a?.listPriceCurrency
+    );
 
-      const imagePath = desc0?.fullImage || desc0?.thumbnail || '';
-      const imageUrl = toAbsoluteImageUrl(imagePath, origin);
+    const imagePath = desc0?.fullImage || desc0?.thumbnail || '';
+    const imageUrl = toAbsoluteImageUrl(imagePath, origin);
 
-      return {
-        id,
-        title,
-        price,
-        imageUrl,
-      };
-    });
+    return {
+      id,
+      title,
+      price,
+      imageUrl,
+    };
+  });
 };
 
 /* -------------------------------------------------------------------------- */
@@ -205,7 +204,9 @@ async function upsertRecentlyViewed(item: ProductItem): Promise<ProductItem[]> {
 /* ShippingAddress API (via Shared Hook + Shared Models)                       */
 /* -------------------------------------------------------------------------- */
 
-function toAddAddressDataFromApi(a: ShippingAddressContactInfo): AddAddressData {
+function toAddAddressDataFromApi(
+  a: ShippingAddressContactInfo
+): AddAddressData {
   return {
     companyName: a.organizationName || '',
     firstName: a.firstName || '',
@@ -233,7 +234,9 @@ function parseShippingAddressToItems(
   }
 
   if (Array.isArray(r?.addressBook)) {
-    raw.push(...(r.addressBook as ShippingAddressContactInfo[]).filter(Boolean));
+    raw.push(
+      ...(r.addressBook as ShippingAddressContactInfo[]).filter(Boolean)
+    );
   }
 
   // If response is the small "entitledOrganizations" response, raw will be empty -> show Add icon in UI.
@@ -269,12 +272,16 @@ function pickPrimaryAddressId(
   const r = (resp || {}) as ShippingAddressResponse;
 
   const apiList: ShippingAddressContactInfo[] = [];
-  if (r?.contactInfo && (r.contactInfo as any).addressId) apiList.push(r.contactInfo);
+  if (r?.contactInfo && (r.contactInfo as any).addressId)
+    apiList.push(r.contactInfo);
   if (Array.isArray(r?.addressBook))
-    apiList.push(...(r.addressBook as ShippingAddressContactInfo[]).filter(Boolean));
+    apiList.push(
+      ...(r.addressBook as ShippingAddressContactInfo[]).filter(Boolean)
+    );
 
   const primaryApi = apiList.find(
-    a => String((a as any)?.primary ?? '') === '1' && (a as any)?.addressId != null
+    a =>
+      String((a as any)?.primary ?? '') === '1' && (a as any)?.addressId != null
   );
 
   if ((primaryApi as any)?.addressId != null) {
@@ -285,17 +292,23 @@ function pickPrimaryAddressId(
   return items[0]?.id ?? null;
 }
 
-function summarizeShippingResponse(resp: ShippingAddressResponse | null | undefined) {
+function summarizeShippingResponse(
+  resp: ShippingAddressResponse | null | undefined
+) {
   const r = (resp || {}) as ShippingAddressResponse;
 
   const entitledCount = Array.isArray(r?.entitledOrganizations)
     ? r.entitledOrganizations.length
     : 0;
 
-  const addressBookCount = Array.isArray(r?.addressBook) ? r.addressBook.length : 0;
+  const addressBookCount = Array.isArray(r?.addressBook)
+    ? r.addressBook.length
+    : 0;
 
   const contactAddressId =
-    (r?.contactInfo as any)?.addressId != null ? String((r.contactInfo as any).addressId) : '';
+    (r?.contactInfo as any)?.addressId != null
+      ? String((r.contactInfo as any).addressId)
+      : '';
 
   return {
     entitledOrganizations: entitledCount,
@@ -320,9 +333,12 @@ const toNum = (v?: string) => {
   return Number.isFinite(n) ? n : 0;
 };
 
-function parsePickUpAvailability(resp: PickUpAvailableResponse | null | undefined) {
+function parsePickUpAvailability(
+  resp: PickUpAvailableResponse | null | undefined
+) {
   const item =
-    resp?.MultiApi?.API?.Output?.Promise?.InventorySupplies?.Items?.Item ?? null;
+    resp?.MultiApi?.API?.Output?.Promise?.InventorySupplies?.Items?.Item ??
+    null;
 
   const nodes = asArray(item?.Nodes?.Node);
   let totalQty = 0;
@@ -333,7 +349,10 @@ function parsePickUpAvailability(resp: PickUpAvailableResponse | null | undefine
     const nodeCode = (n as any)?.Node ? String((n as any).Node) : '';
     const supplies = asArray((n as any)?.Supplies?.Supply);
 
-    const nodeQty = supplies.reduce((sum, s) => sum + toNum((s as any)?.AvailableQuantity), 0);
+    const nodeQty = supplies.reduce(
+      (sum, s) => sum + toNum((s as any)?.AvailableQuantity),
+      0
+    );
 
     totalQty += nodeQty;
 
@@ -346,11 +365,15 @@ function parsePickUpAvailability(resp: PickUpAvailableResponse | null | undefine
   return { totalQty, bestNode, bestQty };
 }
 
-function parseExpectedArrival(resp: DeliveryEstimateResponse | null | undefined) {
+function parseExpectedArrival(
+  resp: DeliveryEstimateResponse | null | undefined
+) {
   const cs = resp?.Order?.CarrierServices?.CarrierService;
   const first = asArray(cs)[0] as any;
 
-  const expected = first?.ExpectedArrivalDate ? String(first.ExpectedArrivalDate) : '';
+  const expected = first?.ExpectedArrivalDate
+    ? String(first.ExpectedArrivalDate)
+    : '';
   const charge = first?.ChargeAmount ? String(first.ChargeAmount) : '';
 
   return { expectedArrivalDate: expected, chargeAmount: charge };
@@ -367,7 +390,18 @@ function formatMmDdYyyy(input: string) {
   const yyyy = Number(m[3]);
 
   const monthNames = [
-    'Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
 
   const mon = monthNames[Math.min(Math.max(mm - 1, 0), 11)];
@@ -389,7 +423,9 @@ export default function ProductDetailsScreen() {
 
   // ✅ Shipping address state (from API)
   const [addresses, setAddresses] = useState<AddressItem[]>([]);
-  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(
+    null
+  );
   const [isAddressSheetOpen, setIsAddressSheetOpen] = useState(false);
 
   // Optional "Add New Address" local form (until backend add-address is wired)
@@ -400,8 +436,10 @@ export default function ProductDetailsScreen() {
   const didStoreViewedRef = useRef(false);
 
   // ✅ API response stored (debug)
-  const [productRecommendationsApiResponse, setProductRecommendationsApiResponse] =
-    useState<any>(null);
+  const [
+    productRecommendationsApiResponse,
+    setProductRecommendationsApiResponse,
+  ] = useState<any>(null);
 
   const { refetch: refetchProductRecommendations } = useProductRecommendations({
     autoFetch: false,
@@ -491,7 +529,10 @@ export default function ProductDetailsScreen() {
     data: deliveryEstimateApiResponse,
     isLoading: isDeliveryEstimateLoading,
     error: deliveryEstimateError,
-  } = useDeliveryEstimate({ autoFetch: true, payload: deliveryEstimatePayload });
+  } = useDeliveryEstimate({
+    autoFetch: true,
+    payload: deliveryEstimatePayload,
+  });
 
   const { addToCart: addToCartApi } = useAddToCart();
 
@@ -581,7 +622,9 @@ export default function ProductDetailsScreen() {
   }, [isAddressLoading]);
 
   useEffect(() => {
-    Logger.info(`[PDP][DeliveryEstimate] loading=${String(isDeliveryEstimateLoading)}`);
+    Logger.info(
+      `[PDP][DeliveryEstimate] loading=${String(isDeliveryEstimateLoading)}`
+    );
   }, [isDeliveryEstimateLoading]);
 
   useEffect(() => {
@@ -644,14 +687,18 @@ export default function ProductDetailsScreen() {
     );
 
     const items = parseShippingAddressToItems(shippingAddressApiResponse);
-    Logger.info(`[PDP][ShippingAddress] parsed addresses count=${items.length}`);
+    Logger.info(
+      `[PDP][ShippingAddress] parsed addresses count=${items.length}`
+    );
 
     setAddresses(items);
 
     setSelectedAddressId(prevSelected => {
       // keep current selection if still valid after refresh
       if (prevSelected && items.some(it => it.id === prevSelected)) {
-        Logger.info(`[PDP][ShippingAddress] keep selectedAddressId=${prevSelected}`);
+        Logger.info(
+          `[PDP][ShippingAddress] keep selectedAddressId=${prevSelected}`
+        );
         return prevSelected;
       }
 
@@ -687,7 +734,9 @@ export default function ProductDetailsScreen() {
     if (pickUpError) {
       Logger.error(
         `[PDP][PickUpAvailable] error: ${
-          pickUpError instanceof Error ? pickUpError.message : String(pickUpError)
+          pickUpError instanceof Error
+            ? pickUpError.message
+            : String(pickUpError)
         }`
       );
     }
@@ -722,7 +771,9 @@ export default function ProductDetailsScreen() {
           setData(prev => (prev ? { ...prev, youMayAlsoLike: mapped } : prev));
         }
 
-        Logger.info(`[PDP][Recommendations] loaded count=${mapped?.length ?? 0}`);
+        Logger.info(
+          `[PDP][Recommendations] loaded count=${mapped?.length ?? 0}`
+        );
       } catch (e: any) {
         Logger.warn(
           `[PDP][Recommendations] failed: ${
@@ -767,7 +818,9 @@ export default function ProductDetailsScreen() {
 
   // Add Address flow (local draft for now)
   const onAddAddress = useCallback(() => {
-    Logger.info('[PDP][ShippingAddress] add address pressed (open add-address view)');
+    Logger.info(
+      '[PDP][ShippingAddress] add address pressed (open add-address view)'
+    );
     setDraftAddress(null);
     setActiveView('addAddress');
   }, []);
@@ -779,7 +832,9 @@ export default function ProductDetailsScreen() {
 
   const onSubmitAddAddress = useCallback(() => {
     if (!draftAddress) {
-      Logger.warn('[PDP][ShippingAddress] submit add-address without draftAddress');
+      Logger.warn(
+        '[PDP][ShippingAddress] submit add-address without draftAddress'
+      );
       setActiveView('details');
       return;
     }
@@ -824,7 +879,9 @@ export default function ProductDetailsScreen() {
   }, []);
 
   const onPressAddNewFromSheet = useCallback(() => {
-    Logger.info('[PDP][ShippingAddress] add new from sheet (open add-address view)');
+    Logger.info(
+      '[PDP][ShippingAddress] add new from sheet (open add-address view)'
+    );
     setIsAddressSheetOpen(false);
     setDraftAddress(null);
     setActiveView('addAddress');
@@ -885,9 +942,14 @@ export default function ProductDetailsScreen() {
         ? formatMmDdYyyy(parsed.expectedArrivalDate)
         : (data?.estDeliveryValue ?? ''),
     };
-  }, [isDeliveryEstimateLoading, deliveryEstimateApiResponse, data?.estDeliveryValue]);
+  }, [
+    isDeliveryEstimateLoading,
+    deliveryEstimateApiResponse,
+    data?.estDeliveryValue,
+  ]);
 
-  const combinedDeliveryCardLoading = isAddressLoading || isDeliveryEstimateLoading;
+  const combinedDeliveryCardLoading =
+    isAddressLoading || isDeliveryEstimateLoading;
 
   const onAddToList = useCallback(() => {
     Logger.info('[PDP] add to list pressed');

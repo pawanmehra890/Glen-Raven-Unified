@@ -97,7 +97,11 @@ export default function TermsAndConditionsScreen() {
       } catch (e: any) {
         if (!mounted) return;
         const err = e instanceof Error ? e : new Error(String(e));
-        Logger.error('TermsAndConditions', 'Terms & Conditions API failed', err);
+        Logger.error(
+          'TermsAndConditions',
+          'Terms & Conditions API failed',
+          err
+        );
         setError(err);
         Alert.alert(
           'Unable to load Terms & Conditions',

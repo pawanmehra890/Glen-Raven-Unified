@@ -71,7 +71,7 @@ export const RightSideDrawerAccordion: React.FC<IRightSideDrawerAccordion> = ({
         <div className="text-gray-700 text-sm font-semibold leading-3">
           {title}
         </div>
-        <ChevronDownIcon />
+        <ChevronDownIcon className="w-4 h-4" />
       </div>
 
       {isOpen && <div>{children}</div>}

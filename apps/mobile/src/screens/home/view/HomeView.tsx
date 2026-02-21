@@ -8,7 +8,14 @@ import CategoryCard from '@/src/components/ui/dashboardscreencomponent/CategoryC
 import AddQuantityPopup from '@/src/components/ui/AddQuantityPopup';
 import BottomSheet from '@/src/components/ui/BottomSheet';
 import React, { useState, useCallback } from 'react';
-import { PixelRatio, ScrollView, StyleSheet, View, Text, TouchableOpacity} from 'react-native';
+import {
+  PixelRatio,
+  ScrollView,
+  StyleSheet,
+  View,
+  Text,
+  TouchableOpacity,
+} from 'react-native';
 import { useAuthStore } from '@glen-raven/shared';
 function rs(value: number, scale: number): number {
   return PixelRatio.roundToNearestPixel(value * scale);
@@ -192,7 +199,6 @@ const HomeView: React.FC<HomeViewProps> = () => {
         contentContainerStyle={dynamicStyles.contentContainer}
         showsVerticalScrollIndicator={false}
       >
-   
         <PromoBanners onGridData={handlePromoGridData} />
         <View style={dynamicStyles.sectionHeader}>
           <Text style={dynamicStyles.sectionTitle}>Continue shopping</Text>

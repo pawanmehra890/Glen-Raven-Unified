@@ -5,7 +5,8 @@ import DropdownMenu, {
 } from '@/components/ui/DropdownMenu';
 import { cn } from '@/lib/utils';
 import Badge, { type BadgeVariant } from '@/components/badge/badge';
-import { formatDate } from '@glen-raven/shared';
+import { formatDate, useTabsStore } from '@glen-raven/shared';
+import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 
 export type OrderStatus =
   | 'draft'
@@ -63,11 +64,43 @@ interface IOrderInfoProps {
   className?: string;
 }
 
+const isValidOrderDate = (
+  d: Date | string | null | undefined
+): d is Date | string => {
+  if (d == null) return false;
+  const parsed =
+    typeof d === 'object' && d instanceof Date ? d : new Date(d as string);
+  return !Number.isNaN(parsed.getTime());
+};
+
 const OrderInfo: React.FC<IOrderInfoProps> = ({
   data,
   onOrderNotesClick,
   className,
 }) => {
+  const { currentOrderId, getCustomerSelect, getDraftOrderResponseForOrder } =
+    useOrderDataStore();
+  const { activeTabId, getTabData } = useTabsStore();
+  const orderIdForLookup =
+    currentOrderId ??
+    (activeTabId
+      ? (getTabData(activeTabId)?.OrderNo as string | undefined)
+      : undefined);
+  const customerSelect = orderIdForLookup
+    ? getCustomerSelect(orderIdForLookup)
+    : undefined;
+  const draftResponse = orderIdForLookup
+    ? getDraftOrderResponseForOrder(orderIdForLookup)
+    : undefined;
+  const orderDateFromStore =
+    (customerSelect?.orderDate as string | undefined) ??
+    (draftResponse?.OrderDate as string | undefined);
+  const displayDate = isValidOrderDate(data.orderDate)
+    ? data.orderDate
+    : orderDateFromStore
+      ? new Date(orderDateFromStore)
+      : new Date();
+
   const status = statusConfig[data.orderStatus] || statusConfig.draft;
   // const formattedDate =
   //   typeof data.orderDate === 'string'
@@ -106,8 +139,9 @@ const OrderInfo: React.FC<IOrderInfoProps> = ({
               </span>
             </div>
             <span className="text-[14px] text-input-placeholder">
-              {formatDate(data.orderDate, {
-                includeTime: true,
+              {formatDate(displayDate, {
+                format: 'EEE, d MMM h:mm a',
+                fallback: '—',
               })}
             </span>
           </div>

@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import RightSideBarWithBottomBarLayout from '@/layouts/right-sidebar-with-bottom-bar';
-import { Check, Pencil, X } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import {
   useTabsStore,
@@ -17,6 +17,7 @@ import {
   useFindInventoryEx,
   useAddReservations,
 } from '@glen-raven/shared';
+import { PencilIcon, CheckIcon, XIcon } from '@/assets/icons';
 import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 import { getTabContent } from '@/utils/tabContentMap';
 import { useAllocationStore } from '@/stores/allocation.store';
@@ -62,6 +63,15 @@ function formatLengthForDisplay(s: string): string {
   return `${number} ${unit}`;
 }
 
+/** Sum allocateLength (numeric part) of selected rolls. */
+function totalAllocateQuantity(rolls: { allocateLength: string }[]): number {
+  return rolls.reduce(
+    (sum, r) =>
+      sum + (parseFloat(parseAllocateLength(r.allocateLength).number) || 0),
+    0
+  );
+}
+
 type RollAllocationTableProps = {
   data: RollData[];
   nodeName: string;
@@ -86,8 +96,10 @@ type AccordionNode = {
 type RightSideBarContentProps = {
   selectedRolls: SelectedRoll[];
   quantityRequired: string;
+  totalSelectedQuantity: number;
   overrideOrderedQuantity: boolean;
   onOverrideChange: (checked: boolean) => void;
+  unit?: string;
 };
 
 /** Map FindInventoryEx response to nodes/rolls for the allocation UI */
@@ -279,7 +291,7 @@ const RollAllocationTable = ({
                     }
                     className="w-6 h-6 bg-zinc-800/10 rounded-sm flex items-center justify-center hover:bg-zinc-800/20 transition-colors"
                   >
-                    <Pencil className="w-3 h-3 text-zinc-800" />
+                    <PencilIcon className="w-3 h-3 text-zinc-800" />
                   </button>
                 ) : (
                   <>
@@ -287,13 +299,13 @@ const RollAllocationTable = ({
                       onClick={handleSave}
                       className="w-6 h-6 bg-green-800/10 rounded-sm flex items-center justify-center hover:bg-green-800/20 text-green-800 transition-colors"
                     >
-                      <Check className="size-3" />
+                      <CheckIcon className="size-3" />
                     </button>
                     <button
                       onClick={handleCancel}
                       className="w-6 h-6 bg-red-800/10 rounded-sm flex items-center justify-center hover:bg-red-800/20 text-red-800 transition-colors"
                     >
-                      <X className="size-3" />
+                      <XIcon className="size-3" />
                     </button>
                   </>
                 )}
@@ -314,11 +326,12 @@ const Allocation = () => {
     allocationLine,
     setAllocationLine,
     markLineAllocatedForOrder,
+    getLineAllocationIdsForOrder,
   } = useOrderDataStore();
-  const orderHeaderKey = getTabData(activeTabId ?? '')?.OrderHeaderKey ?? currentOrderId ?? '';
-  const customerSelect = orderHeaderKey
-    ? getCustomerSelect(orderHeaderKey)
-    : undefined;
+  const tabData = getTabData(activeTabId ?? '');
+  const orderNo = tabData?.OrderNo ?? currentOrderId ?? '';
+  const orderHeaderKey = tabData?.OrderHeaderKey ?? '';
+  const customerSelect = orderNo ? getCustomerSelect(orderNo) : undefined;
   const addressData = customerSelect?.address as
     | {
         shipToAddress?: { state?: string };
@@ -347,14 +360,66 @@ const Allocation = () => {
       onSuccess: (response, variables) => {
         const uom =
           variables?.PromiseLines?.PromiseLine?.[0]?.UnitOfMeasure ?? 'YD';
-        const nextNodes = mapInventoryToNodes(response as any, uom);
+        let nextNodes = mapInventoryToNodes(response as any, uom);
+        let initialSelectedRolls: SelectedRoll[] = [];
+        let initialAccordion = nextNodes.length > 0 ? nextNodes[0].id : '';
+
+        const line = useOrderDataStore.getState().allocationLine;
+        const orderKey =
+          useTabsStore
+            .getState()
+            .getTabData(useTabsStore.getState().activeTabId ?? '')
+            ?.OrderHeaderKey ??
+          useOrderDataStore.getState().currentOrderId ??
+          '';
+        const existingAllocationIds =
+          line && orderKey
+            ? getLineAllocationIdsForOrder(orderKey, line.lineId)
+            : [];
+
+        if (existingAllocationIds.length > 0) {
+          const idSet = new Set(
+            existingAllocationIds.map(id => String(id).trim()).filter(Boolean)
+          );
+          nextNodes = nextNodes.map(node => ({
+            ...node,
+            rolls: node.rolls.map(roll => {
+              const matches =
+                idSet.has(String(roll.rollId).trim()) ||
+                (roll.tagNumber != null &&
+                  idSet.has(String(roll.tagNumber).trim()));
+              if (matches) {
+                initialSelectedRolls.push({
+                  ...roll,
+                  allocate: true,
+                  nodeName: node.name,
+                });
+                return { ...roll, allocate: true };
+              }
+              return roll;
+            }),
+          }));
+          const firstSelectedNodeId = initialSelectedRolls[0]
+            ? nextNodes.find(n =>
+                n.rolls.some(
+                  r =>
+                    r.rollId === initialSelectedRolls[0].rollId ||
+                    r.tagNumber === initialSelectedRolls[0].tagNumber
+                )
+              )?.id
+            : undefined;
+          if (firstSelectedNodeId) initialAccordion = firstSelectedNodeId;
+        }
+
         setNodes(nextNodes);
-        setActiveAccordion(nextNodes.length > 0 ? nextNodes[0].id : '');
-        if (lineCacheKey) {
-          setAllocationState(lineCacheKey, {
+        setSelectedRolls(initialSelectedRolls);
+        setActiveAccordion(initialAccordion);
+        const cacheKey = line?.lineId ?? '';
+        if (cacheKey) {
+          setAllocationState(cacheKey, {
             nodes: nextNodes,
-            selectedRolls: [],
-            activeAccordion: nextNodes[0]?.id ?? '',
+            selectedRolls: initialSelectedRolls,
+            activeAccordion: initialAccordion,
             overrideOrderedQuantity: false,
           });
         }
@@ -365,10 +430,15 @@ const Allocation = () => {
     useAddReservations({
       onSuccess: () => {
         const tabsState = useTabsStore.getState();
-        const orderKey = tabsState.getTabData(tabsState.activeTabId ?? '')?.OrderHeaderKey ?? useOrderDataStore.getState().currentOrderId ?? '';
+        const orderKey =
+          tabsState.getTabData(tabsState.activeTabId ?? '')?.OrderNo ??
+          useOrderDataStore.getState().currentOrderId ??
+          '';
         const line = useOrderDataStore.getState().allocationLine;
         if (line && orderKey) {
-          const allocationIds = selectedRollsRef.current.map(r => r.rollId ?? r.tagNumber ?? '').filter(Boolean);
+          const allocationIds = selectedRollsRef.current
+            .map(r => r.rollId ?? r.tagNumber ?? '')
+            .filter(Boolean);
           markLineAllocatedForOrder(orderKey, line.lineId, allocationIds);
           clearAllocationState(line.lineId);
         }
@@ -518,6 +588,21 @@ const Allocation = () => {
     checked: boolean,
     nodeName: string
   ) => {
+    if (checked && !overrideOrderedQuantity) {
+      const roll = nodes
+        .find(n => n.name === nodeName)
+        ?.rolls.find(r => r.rollId === rollId);
+      if (roll) {
+        const orderedQtyNum =
+          parseFloat(allocationLine?.orderedQty ?? '0') || 0;
+        const currentTotal = totalAllocateQuantity(selectedRolls);
+        const rollQty =
+          parseFloat(parseAllocateLength(roll.allocateLength).number) || 0;
+        if (currentTotal + rollQty > orderedQtyNum) {
+          return;
+        }
+      }
+    }
     setNodes(prevNodes => {
       const nextNodes = prevNodes.map(node =>
         node.name === nodeName
@@ -590,99 +675,137 @@ const Allocation = () => {
     );
   }
 
+  const activeNodeName = nodes.find(n => n.id === activeAccordion)?.name ?? '';
+  const orderedQtyNum = parseFloat(allocationLine?.orderedQty ?? '0') || 0;
+  const totalSelectedQty = totalAllocateQuantity(selectedRolls);
+  const totalWithinOrdered =
+    overrideOrderedQuantity || totalSelectedQty <= orderedQtyNum;
+  const canConfirm =
+    selectedRolls.length > 0 &&
+    !!activeAccordion &&
+    selectedRolls.every(r => r.nodeName === activeNodeName) &&
+    totalWithinOrdered;
+
   return (
     <>
       <OrderPageHeader showDeliverToRow={false} />
-      <RightSideBarWithBottomBarLayout
-        rightSidebar={
-          <RightSideBarContent
-            selectedRolls={selectedRolls}
-            quantityRequired={allocationLine.orderedQty}
-            overrideOrderedQuantity={overrideOrderedQuantity}
-            onOverrideChange={setOverrideOrderedQuantity}
-          />
-        }
-        bottomBar={
-          <>
-            <Button
-              variant="outline"
-              onClick={goBackToCart}
-              disabled={confirming}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="tertiary"
-              onClick={handleConfirmAllocation}
-              disabled={confirming || selectedRolls.length === 0}
-            >
-              {confirming ? 'Confirming…' : 'Confirm Allocation'}
-            </Button>
-          </>
-        }
-      >
-        <div className="bg-background p-6 rounded-lg shadow-sm space-y-4">
-          <div className="space-y-1">
-            <p className="text-neutral-800 text-md font-semibold">
-              Node &amp; Roll Selection
-            </p>
-            <p className="text-gray-500 text-sm font-normal">
-              Select exact node and roll(s) manually.
-            </p>
-          </div>
-
-          {loadingInventory ? (
-            <div className="py-8 text-center text-gray-500 text-sm">
-              Loading inventory…
+      <div className="relative flex flex-1 flex-row min-h-0 w-full overflow-hidden">
+        <RightSideBarWithBottomBarLayout
+          wrapperContainerClassName="flex-1 min-w-0"
+          rightSidebar={
+            <RightSideBarContent
+              selectedRolls={selectedRolls}
+              quantityRequired={allocationLine.orderedQty}
+              totalSelectedQuantity={totalSelectedQty}
+              overrideOrderedQuantity={overrideOrderedQuantity}
+              onOverrideChange={setOverrideOrderedQuantity}
+              unit={normalizeUnit(allocationLine.unitOfMeasure)}
+            />
+          }
+          bottomBar={
+            <>
+              <Button
+                variant="outline"
+                onClick={goBackToCart}
+                disabled={confirming}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="tertiary"
+                onClick={handleConfirmAllocation}
+                disabled={confirming || !canConfirm}
+              >
+                {confirming ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Confirming…
+                  </>
+                ) : (
+                  'Confirm Allocation'
+                )}
+              </Button>
+            </>
+          }
+        >
+          <div className="bg-background p-6 rounded-lg shadow-sm space-y-4">
+            <div className="space-y-1">
+              <p className="text-neutral-800 text-md font-semibold">
+                Node &amp; Roll Selection
+              </p>
+              <p className="text-gray-500 text-sm font-normal">
+                Select exact node and roll(s) manually.
+              </p>
             </div>
-          ) : (
-            <Accordion
-              type="single"
-              collapsible
-              value={activeAccordion}
-              onValueChange={setActiveAccordion}
-              className="space-y-4"
-            >
-              {nodes.map(node => (
-                <AccordionItem
-                  key={node.id}
-                  value={node.id}
-                  className="border border-zinc-100 rounded-lg"
-                >
-                  <AccordionTrigger className="bg-zinc-100 px-4 rounded-lg hover:no-underline">
-                    <div className="flex-1 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        {activeAccordion === node.id ? (
-                          <div className="w-5 h-5 bg-blue-900 border border-blue-900 rounded-full flex items-center justify-center">
-                            <div className="w-2 h-2 bg-white rounded-full" />
-                          </div>
-                        ) : (
-                          <div className="w-5 h-5 bg-white border border-zinc-100 rounded-full flex items-center justify-center" />
-                        )}
-                        <span>{node.name}</span>
-                        <span className="bg-green-100 text-green-700 text-xs font-semibold px-2 py-1 rounded">
-                          Allocated
-                        </span>
+
+            {loadingInventory ? (
+              <div className="py-8 text-center text-gray-500 text-sm">
+                Loading inventory…
+              </div>
+            ) : (
+              <Accordion
+                type="single"
+                collapsible
+                value={activeAccordion}
+                onValueChange={setActiveAccordion}
+                className="space-y-4"
+              >
+                {nodes.map(node => (
+                  <AccordionItem
+                    key={node.id}
+                    value={node.id}
+                    className="border border-zinc-100 rounded-lg"
+                  >
+                    <AccordionTrigger className="bg-zinc-100 px-4 rounded-lg hover:no-underline">
+                      <div className="flex-1 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          {activeAccordion === node.id ? (
+                            <div className="w-5 h-5 bg-blue-900 border border-blue-900 rounded-full flex items-center justify-center">
+                              <div className="w-2 h-2 bg-white rounded-full" />
+                            </div>
+                          ) : (
+                            <div className="w-5 h-5 bg-white border border-zinc-100 rounded-full flex items-center justify-center" />
+                          )}
+                          <span>{node.name}</span>
+                          <span className="bg-green-100 text-green-700 text-xs font-semibold px-2 py-1 rounded">
+                            Allocated
+                          </span>
+                        </div>
+                        <p className="text-gray-700 text-sm font-semibold pr-4">
+                          {allocationLine.orderedQty}{' '}
+                          {normalizeUnit(allocationLine.unitOfMeasure)}
+                        </p>
                       </div>
-                      <p className="text-gray-700 text-sm font-semibold pr-4">
-                        820 YD
-                      </p>
-                    </div>
-                  </AccordionTrigger>
-                  <AccordionContent className="p-4">
-                    <RollAllocationTable
-                      data={node.rolls}
-                      nodeName={node.name}
-                      onAllocateChange={handleAllocateChange}
-                      onAllocateLengthChange={handleAllocateLengthChange}
-                    />
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          )}
-        </div>
-      </RightSideBarWithBottomBarLayout>
+                    </AccordionTrigger>
+                    <AccordionContent className="p-4">
+                      <RollAllocationTable
+                        data={node.rolls}
+                        nodeName={node.name}
+                        onAllocateChange={handleAllocateChange}
+                        onAllocateLengthChange={handleAllocateLengthChange}
+                      />
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            )}
+          </div>
+        </RightSideBarWithBottomBarLayout>
+        {confirming && (
+          <div
+            className="absolute inset-0 z-10 flex items-center justify-center bg-background/80"
+            aria-live="polite"
+            aria-busy="true"
+          >
+            <div className="flex flex-col items-center gap-3">
+              <Loader2 className="h-10 w-10 animate-spin text-primary" />
+              <span className="text-sm font-medium text-muted-foreground">
+                Processing reservation…
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
     </>
   );
 };
@@ -690,9 +813,16 @@ const Allocation = () => {
 const RightSideBarContent = ({
   selectedRolls,
   quantityRequired,
+  totalSelectedQuantity,
   overrideOrderedQuantity,
   onOverrideChange,
+  unit = 'YD',
 }: RightSideBarContentProps) => {
+  const orderedQtyNum = parseFloat(quantityRequired) || 0;
+  const quantityRemaining = Math.max(0, orderedQtyNum - totalSelectedQuantity);
+  const exceedsOrdered =
+    !overrideOrderedQuantity && totalSelectedQuantity > orderedQtyNum;
+
   // Group selected rolls by node name
   const groupedRolls = selectedRolls.reduce(
     (acc, roll) => {
@@ -719,7 +849,7 @@ const RightSideBarContent = ({
       {/* Quantity Summary Card */}
       <div className="px-4 py-2 bg-gray-50 rounded border border-gray-300 flex justify-between items-center">
         <div className="flex flex-col gap-1.5">
-          <div className="text-gray-700 text-xs font-semibold">
+          <div className="text-gray-700 text-[10px] font-semibold">
             Quantity Required
           </div>
           <div className="text-green-700 text-xs font-bold">
@@ -727,10 +857,12 @@ const RightSideBarContent = ({
           </div>
         </div>
         <div className="flex flex-col gap-1.5 items-end">
-          <div className="text-gray-700 text-xs font-semibold">
+          <div className="text-gray-700 text-[10px] font-semibold">
             Quantity Remaining
           </div>
-          <div className="text-red-600 text-xs font-bold">—</div>
+          <div className="text-[#EA4646] text-xs font-bold">
+            {quantityRemaining.toFixed(2)}
+          </div>
         </div>
       </div>
 
@@ -749,6 +881,12 @@ const RightSideBarContent = ({
           Override ordered quantity with reserved quantity
         </Label>
       </div>
+      {exceedsOrdered && (
+        <p className="text-amber-700 text-xs font-medium bg-amber-50 border border-amber-200 rounded px-3 py-2">
+          Total selected exceeds ordered quantity. Enable override to allow, or
+          reduce selected quantity.
+        </p>
+      )}
 
       {/* Selected Nodes Section */}
       {/* Header */}

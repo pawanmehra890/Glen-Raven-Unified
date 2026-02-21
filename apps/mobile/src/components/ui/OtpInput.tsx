@@ -69,7 +69,13 @@ export default function OtpInput({ value, onChange, length = 4 }: Props) {
 
 const styles = (colors: any) =>
   StyleSheet.create({
-    row: { flexDirection: 'row', justifyContent: 'center', marginBottom: 16 ,height: '35%',width: '100%'},
+    row: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      marginBottom: 16,
+      height: '35%',
+      width: '100%',
+    },
     input: {
       width: '16%',
       height: '100%',

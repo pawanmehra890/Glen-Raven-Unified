@@ -1,29 +1,63 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { AlertCircle, SearchX } from 'lucide-react';
 import DashboardCard, {
   CardSecondaryText,
 } from '@/components/dashboard/DashboardCard';
-
-interface SavedItem {
-  id: string;
-  label: string;
-}
-
-const ORDERS: SavedItem[] = [
-  { id: '1', label: 'Customers in California' },
-  { id: '2', label: 'Orders > $500 (Last 30 Days)' },
-  { id: '3', label: 'SKU: HD-TV-55-2023' },
-  { id: '4', label: 'Backordered Shipments' },
-];
-
-const CUSTOMERS: SavedItem[] = [
-  { id: '1', label: 'Top 50 Customers' },
-  { id: '2', label: 'Inactive > 90 days' },
-];
+import {
+  useLandingPageSavedSearches,
+  searchDataToFilters,
+} from '@glen-raven/shared';
 
 const SavedSearches = () => {
+  const navigate = useNavigate();
   const [tab, setTab] = useState<'orders' | 'customers'>('orders');
+  const {
+    data: savedSearches,
+    isLoading,
+    error,
+    refetch,
+  } = useLandingPageSavedSearches();
 
-  const items = tab === 'orders' ? ORDERS : CUSTOMERS;
+  const processedItems =
+    savedSearches?.map(item => ({
+      id: item.SavedSearchKey,
+      label: item.SearchName,
+      context: item.SearchContext,
+      searchData: item.SearchData,
+    })) ?? [];
+
+  const orders = processedItems.filter(item => item.context === 'order');
+  const customers = processedItems.filter(item => item.context === 'customer');
+
+  const items = tab === 'orders' ? orders : customers;
+
+  const handleRunSearch = (item: (typeof items)[0]) => {
+    try {
+      const filters = searchDataToFilters(item.searchData);
+
+      // Navigate to the appropriate page with the filters
+      const searchParams = new URLSearchParams();
+      if (item.context === 'order') {
+        // Add filters as query params
+        Object.entries(filters).forEach(([key, value]) => {
+          if (value) {
+            searchParams.set(key, String(value));
+          }
+        });
+        navigate(`/dashboard/orders/all?${searchParams.toString()}`);
+      } else if (item.context === 'customer') {
+        Object.entries(filters).forEach(([key, value]) => {
+          if (value) {
+            searchParams.set(key, String(value));
+          }
+        });
+        navigate(`/dashboard/customers/all?${searchParams.toString()}`);
+      }
+    } catch (err) {
+      console.error('Failed to parse saved search:', err);
+    }
+  };
 
   return (
     <DashboardCard
@@ -59,23 +93,55 @@ const SavedSearches = () => {
         </div>
 
         <div className="w-full">
-          <ul className="flex flex-col gap-4">
-            {items.map(it => (
-              <li key={it.id} className="flex items-center justify-between">
-                <div className="flex-1">
-                  <CardSecondaryText color="text-grey-500 text-sm">
-                    {it.label}
-                  </CardSecondaryText>
-                </div>
-                <button
-                  onClick={() => console.log('run', it.label)}
-                  className="text-sm text-tertiary cursor-pointer hover:underline"
-                >
-                  Run
-                </button>
-              </li>
-            ))}
-          </ul>
+          {isLoading ? (
+            <div className="flex items-center justify-center py-8">
+              <div className="w-6 h-6 border-2 border-gray-200 border-t-tertiary rounded-full animate-spin" />
+              <span className="ml-2 text-sm text-gray-500"></span>
+            </div>
+          ) : error ? (
+            <div className="flex flex-col items-center justify-center py-8 px-4 text-center">
+              <div className="flex items-center justify-center w-12 h-12 rounded-full bg-red-50 text-red-600 mb-3">
+                <AlertCircle className="w-6 h-6" aria-hidden />
+              </div>
+              <p className="text-sm font-medium text-gray-900 mb-4">
+                Couldn’t load saved searches
+              </p>
+              <button
+                type="button"
+                onClick={() => refetch()}
+                className="text-sm font-medium text-tertiary hover:underline focus:outline-none focus:ring-2 focus:ring-tertiary/20 rounded cursor-pointer"
+              >
+                Try again
+              </button>
+            </div>
+          ) : items.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-8 px-4 text-center">
+              <div className="flex items-center justify-center w-12 h-12 rounded-full bg-gray-100 text-gray-400 mb-3">
+                <SearchX className="w-6 h-6" aria-hidden />
+              </div>
+              <p className="text-sm font-medium text-gray-900 mb-1">
+                No saved searches
+              </p>
+            </div>
+          ) : (
+            <ul className="flex flex-col gap-4">
+              {items.map(it => (
+                <li key={it.id} className="flex items-center justify-between">
+                  <div className="flex-1">
+                    <CardSecondaryText color="text-grey-500 text-sm">
+                      {it.label}
+                    </CardSecondaryText>
+                  </div>
+                  <button
+                    onClick={() => handleRunSearch(it)}
+                    className="text-sm text-tertiary cursor-pointer hover:underline focus:outline-none"
+                  >
+                    Run
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     </DashboardCard>

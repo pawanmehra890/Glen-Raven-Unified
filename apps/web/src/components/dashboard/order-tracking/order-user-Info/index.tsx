@@ -66,10 +66,6 @@ const OrderUserInfo: React.FC<OrderHeaderLeftProps> = ({
       {} as Record<string, string>
     );
   }, [additionalInputs]);
-  {
-    console.log(customerNotes, 'customerNotes');
-  }
-
   return (
     <div className={cn('flex-1 flex items-start gap-4 ', className)}>
       <div

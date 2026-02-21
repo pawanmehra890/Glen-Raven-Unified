@@ -25,7 +25,11 @@ import {
   DollarIcon,
 } from '@/assets/icons';
 import { DoubleTickIcon } from '@/assets/icons/DoubleTick';
-import { useCreateDraftOrder } from '@glen-raven/shared/hooks/orders';
+import {
+  getBffAuthPayload,
+  useAuthStore,
+  useCreateDraftOrder,
+} from '@glen-raven/shared';
 import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 import { getTabContent } from '@/utils/tabContentMap';
 
@@ -33,9 +37,7 @@ import { getTabContent } from '@/utils/tabContentMap';
 const CreateBusiness = lazy(
   () => import('@/pages/dashboard/tabs/business/create')
 );
-const AllOrders = lazy(
-  () => import('@/pages/dashboard/tabs/orders/create/order-table')
-);
+const AllOrders = lazy(() => import('@/pages/dashboard/tabs/orders/all'));
 const AllBusiness = lazy(
   () => import('@/pages/dashboard/tabs/business/all-list')
 );
@@ -52,10 +54,34 @@ const SearchProduct = lazy(
  * Hook for create order item
  * @param asChild - If true, returns child menu format (no icon, simple name)
  */
+function buildCreateDraftOrderPayload() {
+  const { loginId, userToken } = useAuthStore.getState();
+
+  return {
+    DisplayLocalizedFieldInLocale: 'en_US_EST',
+    DocumentType: '0001',
+    DraftOrderFlag: 'Y',
+    EnterpriseCode: 'TV',
+    EntryType: 'Call Center',
+    IgnoreOrdering: 'Y',
+    ValidateItem: 'N',
+    PriceInfo: { Currency: 'USD' as const },
+    loginid: loginId ?? '',
+    token: userToken ?? '',
+  };
+}
+
 export const useCreateOrderItem = (asChild = false): INavigationItem => {
   const { mutateAsync: createDraftOrder, isSubmitting: isCreatingOrder } =
     useCreateDraftOrder();
   const addOrder = useOrderDataStore(s => s.addOrder);
+  const setCurrentOrderId = useOrderDataStore(s => s.setCurrentOrderId);
+  const setCustomerSelectForOrder = useOrderDataStore(
+    s => s.setCustomerSelectForOrder
+  );
+  const setDraftOrderResponseForOrder = useOrderDataStore(
+    s => s.setDraftOrderResponseForOrder
+  );
 
   return {
     id: 'create-order',
@@ -65,25 +91,71 @@ export const useCreateOrderItem = (asChild = false): INavigationItem => {
     disabled: isCreatingOrder,
     onClick: async addTab => {
       try {
-        const response = await createDraftOrder({});
-        const tabId = `draft-order-${response.Order.OrderNo}`;
+        const response = await createDraftOrder(buildCreateDraftOrderPayload());
+        const order = response.Order;
+        const orderHeaderKey = order.OrderHeaderKey ?? '';
+        const orderNo = order.OrderNo ?? orderHeaderKey;
+        const tabId = `draft-order-${orderNo}`;
         const tabContent = getTabContent(tabId);
 
-        addOrder(response.Order.OrderHeaderKey);
+        addOrder(orderNo);
+        setCustomerSelectForOrder(orderNo, {}); // customer data only; order metadata in draftOrderApiResponse
+        setDraftOrderResponseForOrder(
+          orderNo,
+          order as Record<string, unknown>
+        );
+        setCurrentOrderId(orderNo);
 
         addTab({
           id: tabId,
-          title: `Draft Order ID #${response.Order.OrderNo}`,
+          title: `Draft Order #${orderNo}`,
           content: tabContent || undefined,
           data: {
-            DraftOrderFlag: response.Order.DraftOrderFlag,
-            OrderDate: response.Order.OrderDate,
-            OrderHeaderKey: response.Order.OrderHeaderKey,
-            OrderNo: response.Order.OrderNo,
+            OrderHeaderKey: orderHeaderKey,
+            OrderNo: orderNo,
+            OrderDate: order.OrderDate,
+            DocumentType: order.DocumentType ?? '0001',
+            EnterpriseCode: order.EnterpriseCode ?? 'TV',
+            DraftOrderFlag: order.DraftOrderFlag ?? 'Y',
           },
         });
       } catch (error) {
         console.error('Failed to create draft order:', error);
+        if (shouldBypassApiOnFailure()) {
+          const ts = Date.now();
+          const orderNo = `Y${ts.toString().slice(-9)}`;
+          const orderHeaderKey = `DRAFT-${ts}`;
+          const tabId = `draft-order-${orderNo}`;
+          const tabContent = getTabContent(tabId);
+          const fallbackOrder = {
+            OrderHeaderKey: orderHeaderKey,
+            OrderNo: orderNo,
+            OrderDate: new Date().toISOString(),
+            DocumentType: '0001',
+            EnterpriseCode: 'TV',
+            DraftOrderFlag: 'Y',
+          };
+          addOrder(orderNo);
+          setCustomerSelectForOrder(orderNo, {});
+          setDraftOrderResponseForOrder(
+            orderNo,
+            fallbackOrder as Record<string, unknown>
+          );
+          setCurrentOrderId(orderNo);
+          addTab({
+            id: tabId,
+            title: `Draft Order #${orderNo}`,
+            content: tabContent || undefined,
+            data: {
+              OrderHeaderKey: orderHeaderKey,
+              OrderNo: orderNo,
+              OrderDate: fallbackOrder.OrderDate,
+              DocumentType: fallbackOrder.DocumentType,
+              EnterpriseCode: fallbackOrder.EnterpriseCode,
+              DraftOrderFlag: fallbackOrder.DraftOrderFlag,
+            },
+          });
+        }
       }
     },
   };

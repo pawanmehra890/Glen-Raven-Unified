@@ -1,3 +1,4 @@
+import { useState, useMemo } from 'react';
 import {
   AlertListCard,
   SavedSearches,
@@ -11,159 +12,197 @@ import {
   LogoutIcon,
 } from '@/assets/icons/index';
 import { getTabContent } from '@/utils/tabContentMap';
-import { useBreadcrumbStore, useTabsStore } from '@glen-raven/shared';
+import {
+  useBreadcrumbStore,
+  useTabsStore,
+  useOrderSearch,
+  useCustomerSearch,
+  CUSTOMER_CARD_FIELDS,
+  ORDER_CARD_FIELDS,
+  getBffAuthPayload,
+  useAuthStore,
+} from '@glen-raven/shared';
 import { useOrderDataStore } from '@glen-raven/shared/stores/order';
-import { buildFlow } from '@glen-raven/shared/utils';
+import { buildFlow, shouldBypassApiOnFailure } from '@glen-raven/shared/utils';
 import SearchCommand from '@/components/dashboard/search/search-command';
 
 import QuickActions from '@/components/dashboard/quick-action/QuickActions';
 import OrderCard from '@/components/dashboard/search-cards/order-card';
 import CustomerCard from '@/components/dashboard/search-cards/custom-card';
-// import PaymentModal from '@/components/dashboard/modals/payment';
-// import DropshipSuccessModal from '@/components/dashboard/modals/create-order/success/dropship';
 import { useCreateDraftOrder } from '@glen-raven/shared/hooks/orders';
 
-// Dummy order data
-const dummyOrders = [
-  {
-    id: '12232345',
-    orderNumber: '12232345',
-    date: '12/12/2002',
-    customerId: '1232345',
-    companyName: 'Acme Corporation',
-    phone: '+657-656-8676',
-    contactName: 'Anya Sharma',
-    email: 'test@gmail.com',
-  },
-  {
-    id: '12232346',
-    orderNumber: '12232346',
-    date: '12/12/2002',
-    customerId: '1232345',
-    companyName: 'Acme Corporation',
-    phone: '+657-656-8676',
-    contactName: 'Anya Sharma',
-    email: 'test@gmail.com',
-  },
-  {
-    id: '12232347',
-    orderNumber: '12232347',
-    date: '12/12/2002',
-    customerId: '1232345',
-    companyName: 'Acme Corporation',
-    phone: '+657-656-8676',
-    contactName: 'Anya Sharma',
-    email: 'test@gmail.com',
-  },
-  {
-    id: '12232345',
-    orderNumber: '12232345',
-    date: '12/12/2002',
-    customerId: '1232345',
-    companyName: 'Acme Corporation',
-    phone: '+657-656-8676',
-    contactName: 'Anya Sharma',
-    email: 'test@gmail.com',
-  },
-  {
-    id: '12232346',
-    orderNumber: '12232346',
-    date: '12/12/2002',
-    customerId: '1232345',
-    companyName: 'Acme Corporation',
-    phone: '+657-656-8676',
-    contactName: 'Anya Sharma',
-    email: 'test@gmail.com',
-  },
-  {
-    id: '12232347',
-    orderNumber: '12232347',
-    date: '12/12/2002',
-    customerId: '1232345',
-    companyName: 'Acme Corporation',
-    phone: '+657-656-8676',
-    contactName: 'Anya Sharma',
-    email: 'test@gmail.com',
-  },
-];
+/** Map OpenSearch order hit to OrderCard shape */
+function mapOrderItem(raw: any) {
+  return {
+    id: raw.orderNo ?? raw.orderHeaderKey ?? raw.id,
+    orderNumber: raw.orderNo ?? raw.orderNumber,
+    date: raw.orderDate ?? raw.date,
+    customerId: raw.customerId ?? raw.billToCustomerId,
+    companyName: raw.billToName ?? raw.companyName,
+    phone: raw.billToPhone ?? raw.phone,
+    contactName: raw.billToName ?? raw.contactName,
+    email: raw.billToEmail ?? raw.email,
+    ...raw,
+  };
+}
 
-// Dummy customer data
-const dummyCustomers = [
-  {
-    id: 'cust-001',
-    customerId: '1232345',
-    companyName: 'Acme Corporation',
-    contactName: 'Anya Sharma',
-    email: 'anya@acme.com',
-    phone: '+657-656-8676',
-    address: '123 Business St, NYC',
-  },
-  {
-    id: 'cust-002',
-    customerId: '1232346',
-    companyName: 'Global Tech Inc',
-    contactName: 'John Smith',
-    email: 'john@globaltech.com',
-    phone: '+657-656-8677',
-    address: '456 Tech Ave, SF',
-  },
-  {
-    id: 'cust-003',
-    customerId: '1232347',
-    companyName: 'Innovation Labs',
-    contactName: 'Sarah Johnson',
-    email: 'sarah@innovationlabs.com',
-    phone: '+657-656-8678',
-    address: '789 Innovation Dr',
-  },
-];
+/** Map Customer OpenSearch _source (personInfo or flat) to CustomerCard shape. */
+function mapCustomerItem(
+  raw: import('@glen-raven/shared').CustomerSearchHitSource
+) {
+  if (!raw) {
+    return {
+      id: '',
+      customerId: '',
+      companyName: '',
+      contactName: '',
+      email: '',
+      phone: '',
+      address: '',
+    };
+  }
+  if ('personInfo' in raw && raw.personInfo) {
+    const p = raw.personInfo;
+    const address =
+      [p.addressLine1, p.addressLine2, p.addressLine3]
+        .filter((line): line is string => line != null && line !== '')
+        .join(', ') || '';
+    return {
+      id: p.personInfoKey,
+      customerId: p.personInfoKey,
+      companyName: p.company ?? '',
+      contactName: p.fullName ?? '',
+      email: p.email ?? '',
+      phone: p.dayPhone ?? p.mobilePhone ?? '',
+      address,
+      ...raw,
+    };
+  }
+  const flat = raw as import('@glen-raven/shared').CustomerSearchHitSourceFlat;
+  return {
+    id: flat.customerId ?? flat.customerKey ?? '',
+    customerId: flat.customerId ?? flat.customerKey ?? '',
+    companyName: flat.organizationCode ?? '',
+    contactName: '',
+    email: '',
+    phone: '',
+    address: '',
+    ...raw,
+  };
+}
 
 const CallCenterPersona = () => {
   const { addTab } = useTabsStore();
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
   const addOrder = useOrderDataStore(s => s.addOrder);
   const setCurrentOrderId = useOrderDataStore(s => s.setCurrentOrderId);
+  const setCustomerSelectForOrder = useOrderDataStore(
+    s => s.setCustomerSelectForOrder
+  );
+  const setDraftOrderResponseForOrder = useOrderDataStore(
+    s => s.setDraftOrderResponseForOrder
+  );
+
+  const [orderSearchText, setOrderSearchText] = useState('');
+  const [customerSearchText, setCustomerSearchText] = useState('');
+  const [activeSearch, setActiveSearch] = useState<'order' | 'customer' | null>(
+    null
+  );
+
+  const {
+    items: orderSearchItems,
+    isLoading: orderSearchLoading,
+    meetsMinChars: orderMeetsMinChars,
+  } = useOrderSearch({
+    text: orderSearchText,
+    limit: 25,
+    minChars: 3,
+    debounceMs: 500,
+    allowEmpty: false,
+    returnFields: ORDER_CARD_FIELDS,
+  });
+
+  const {
+    items: customerSearchItems,
+    isLoading: customerSearchLoading,
+    meetsMinChars: customerMeetsMinChars,
+  } = useCustomerSearch({
+    text: customerSearchText,
+    offset: 0,
+    limit: 25,
+    minChars: 3,
+    debounceMs: 400,
+    allowEmpty: false,
+    fields: CUSTOMER_CARD_FIELDS,
+  });
+
+  const orderItems = useMemo(
+    () => (orderSearchItems ?? []).map(mapOrderItem),
+    [orderSearchItems]
+  );
+  const customerItems = useMemo(
+    () => (customerSearchItems ?? []).map(mapCustomerItem),
+    [customerSearchItems]
+  );
 
   const { mutate: createDraftOrder, isSubmitting: isCreatingDraftOrder } =
     useCreateDraftOrder({
       onSuccess: response => {
-        console.log('Draft order created:', response);
-
-        const orderId = response.Order.OrderHeaderKey;
-        const tabId = `draft-order-${orderId}`;
+        const order = response.Order;
+        const orderHeaderKey = order.OrderHeaderKey ?? '';
+        const orderNo = order.OrderNo ?? orderHeaderKey;
+        const tabId = `draft-order-${orderNo}`;
         const tabContent = getTabContent(tabId);
 
-        addOrder(orderId);
+        addOrder(orderNo);
+        setCustomerSelectForOrder(orderNo, {}); // customer data only; order metadata in draftOrderApiResponse
+        setDraftOrderResponseForOrder(
+          orderNo,
+          order as Record<string, unknown>
+        );
 
         addTab({
           id: tabId,
-          title: `Draft Order #${orderId}`,
+          title: `Draft Order #${orderNo}`,
           content: tabContent || undefined,
           data: {
-            DraftOrderFlag: response.Order.DraftOrderFlag,
-            OrderDate: response.Order.OrderDate,
-            OrderHeaderKey: orderId,
-            OrderNo: orderId,
-            DocumentType: response.Order.DocumentType,
-            EnterpriseCode: response.Order.EnterpriseCode,
+            OrderHeaderKey: orderHeaderKey,
+            OrderNo: orderNo,
+            OrderDate: order.OrderDate,
+            DocumentType: order.DocumentType ?? '0001',
+            EnterpriseCode: order.EnterpriseCode ?? 'TV',
+            DraftOrderFlag: order.DraftOrderFlag ?? 'Y',
           },
         });
-        setCurrentOrderId(orderId);
+        setCurrentOrderId(orderNo);
       },
       onError: error => {
         console.error('Error creating draft order:', error);
         // TODO: Show error notification to user
       },
     });
+  const handleCreateOrder = () => {
+    const { loginId, userToken } = useAuthStore.getState();
+    // const { loginid, token } = getBffAuthPayload();
+    createDraftOrder({
+      DisplayLocalizedFieldInLocale: 'en_US_EST',
+      DocumentType: '0001',
+      DraftOrderFlag: 'Y',
+      EnterpriseCode: 'TV',
+      EntryType: 'Call Center',
+      IgnoreOrdering: 'Y',
+      ValidateItem: 'N',
+      PriceInfo: { Currency: 'USD' },
+      loginid: loginId ?? '',
+      token: userToken ?? '',
+    });
+  };
 
   const quickItems = [
     {
       name: 'Create Order',
       icon: CartPlusIcon,
-      onClick: () => {
-        // Call API - tab will be created in onSuccess callback
-        createDraftOrder({});
-      },
+      onClick: handleCreateOrder,
       loading: isCreatingDraftOrder,
       disabled: isCreatingDraftOrder,
     },
@@ -287,29 +326,85 @@ const CallCenterPersona = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 relative">
           <div className="relative">
             <SearchCommand
-              items={dummyOrders}
+              items={orderItems}
               CardComponent={OrderCard}
-              onSelect={order => {
-                console.log('Selected order:', order);
+              value={orderSearchText}
+              onChange={v => {
+                setOrderSearchText(v);
+                setActiveSearch('order');
               }}
-              filterFn={(order, search) =>
-                order.orderNumber?.toString().includes(search) ?? false
-              }
-              placeholder="Search orders by Order ID..."
+              isActive={activeSearch === 'order'}
+              onSelect={order => {
+                const orderHeaderKey =
+                  order.orderHeaderKey ?? order.id?.toString?.() ?? '';
+                const orderNo =
+                  order.orderNumber ?? order.orderNo ?? order.id ?? '';
+                if (orderHeaderKey) {
+                  const tabId = `order-${orderHeaderKey}`;
+                  const tabContent = getTabContent('ordertracking');
+                  addTab({
+                    id: tabId,
+                    title: `Order ${orderNo}`,
+                    content: tabContent ?? undefined,
+                    data: { orderHeaderKey, orderNo },
+                  });
+                }
+              }}
+              filterFn={() => true}
+              placeholder="Search by order number..."
               title="Order Search"
-              emptyMessage="Start typing to search..."
+              emptyMessage={
+                !orderMeetsMinChars && orderSearchText.length > 0
+                  ? 'Type at least 3 characters to search...'
+                  : orderSearchLoading
+                    ? 'Searching...'
+                    : 'Type at least 3 characters to search...'
+              }
+              onSearchSubmit={value => {
+                const tabId = 'orders';
+                const tabContent = getTabContent(tabId);
+                addTab({
+                  id: tabId,
+                  title: 'Orders',
+                  content: tabContent ?? undefined,
+                  data: { initialSearch: value.trim() || undefined },
+                });
+              }}
+              viewMore={{
+                label: 'View more',
+                onClick: () => {
+                  const tabId = 'orders';
+                  const tabContent = getTabContent(tabId);
+                  addTab({
+                    id: tabId,
+                    title: 'Orders',
+                    content: tabContent ?? undefined,
+                    data: {
+                      initialSearch: orderSearchText.trim() || undefined,
+                    },
+                  });
+                },
+              }}
+              isLoading={orderSearchLoading}
+              meetsMinChars={orderMeetsMinChars}
+              minLength={3}
             />
           </div>
 
           <div className="relative">
             <SearchCommand
-              items={dummyCustomers}
+              items={customerItems}
               CardComponent={CustomerCard}
+              value={customerSearchText}
+              onChange={v => {
+                setCustomerSearchText(v);
+                setActiveSearch('customer');
+              }}
+              isActive={activeSearch === 'customer'}
               onSelect={customer => {
                 const tabId = `business-details-${customer.customerId}`;
                 const tabContent = getTabContent('business-details');
                 const companyName = customer.companyName || 'Business Details';
-                // Build breadcrumb from flow config
                 const breadcrumb = buildFlow('business-details', {
                   companyName,
                   tabId,
@@ -323,23 +418,44 @@ const CallCenterPersona = () => {
                   breadcrumb,
                 });
               }}
-              filterFn={(customer, search) => {
-                const lowerSearch = search.toLowerCase();
-                return (
-                  (customer.companyName?.toLowerCase().includes(lowerSearch) ??
-                    false) ||
-                  (customer.contactName?.toLowerCase().includes(lowerSearch) ??
-                    false) ||
-                  (customer.email?.toLowerCase().includes(lowerSearch) ??
-                    false) ||
-                  (customer.phone?.toLowerCase().includes(lowerSearch) ??
-                    false) ||
-                  (customer.customerId?.toString().includes(search) ?? false)
-                );
-              }}
+              filterFn={() => true}
               placeholder="Enter name, email, phone..."
               title="Customer Search"
-              emptyMessage="Start typing to search..."
+              emptyMessage={
+                !customerMeetsMinChars && customerSearchText.length > 0
+                  ? 'Type at least 3 characters to search...'
+                  : customerSearchLoading
+                    ? 'Searching...'
+                    : 'Type at least 3 characters to search...'
+              }
+              onSearchSubmit={value => {
+                const tabId = 'business';
+                const tabContent = getTabContent(tabId);
+                addTab({
+                  id: tabId,
+                  title: 'Business',
+                  content: tabContent ?? undefined,
+                  data: { initialSearch: value.trim() || undefined },
+                });
+              }}
+              viewMore={{
+                label: 'View more',
+                onClick: () => {
+                  const tabId = 'business';
+                  const tabContent = getTabContent(tabId);
+                  addTab({
+                    id: tabId,
+                    title: 'Business',
+                    content: tabContent ?? undefined,
+                    data: {
+                      initialSearch: customerSearchText.trim() || undefined,
+                    },
+                  });
+                },
+              }}
+              isLoading={customerSearchLoading}
+              meetsMinChars={customerMeetsMinChars}
+              minLength={3}
             />
           </div>
         </div>

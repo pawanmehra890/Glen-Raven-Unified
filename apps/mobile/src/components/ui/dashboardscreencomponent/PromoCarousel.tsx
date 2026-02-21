@@ -79,7 +79,10 @@ const PromoCarousel = ({ carouselList }: PromoCarouselProps) => {
               colors={activeGradient.colors}
               start={activeGradient.start || { x: 0, y: 0 }}
               end={activeGradient.end || { x: 1, y: 0 }}
-              style={[dynamicStyles.banner, { width: bannerWidth, height: bannerHeight }]}
+              style={[
+                dynamicStyles.banner,
+                { width: bannerWidth, height: bannerHeight },
+              ]}
             >
               <View style={dynamicStyles.bannerContent}>
                 <View style={dynamicStyles.bannerTextContainer}>

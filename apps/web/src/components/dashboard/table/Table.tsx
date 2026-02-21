@@ -1,23 +1,25 @@
+import { useRef } from 'react';
 import {
   AllCommunityModule,
   ModuleRegistry,
   type CellClickedEvent,
   type ColDef,
+  type GridReadyEvent,
   type RowClickedEvent,
+  type SortChangedEvent,
 } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
-import { useMemo } from 'react';
 
 // Register all Community features
 ModuleRegistry.registerModules([AllCommunityModule]);
 
-// Skeleton cell renderer for loading state
-const SkeletonCellRenderer = () => {
-  return (
-    <div className="animate-pulse">
-      <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-    </div>
-  );
+type GridApiForSort = {
+  getSortModel?: () => { colId: string; sort: string }[];
+  getColumnState?: () => {
+    colId?: string;
+    sort?: string | null;
+    sortIndex?: number;
+  }[];
 };
 
 interface TableProps {
@@ -26,6 +28,10 @@ interface TableProps {
   loading?: boolean;
   onRowClicked?: (event: RowClickedEvent) => void;
   onCellClicked?: (event: CellClickedEvent) => void;
+  /** Server-side sort: header click reports here; use comparator so grid does not reorder data */
+  onSortChange?: (field: string, direction: 'asc' | 'desc') => void;
+  /** Suppress the "No rows" overlay */
+  suppressNoRowsOverlay?: boolean;
 }
 
 const Table: React.FC<TableProps> = ({
@@ -34,54 +40,69 @@ const Table: React.FC<TableProps> = ({
   loading = false,
   onRowClicked,
   onCellClicked,
+  onSortChange,
+  suppressNoRowsOverlay: suppressNoRowsOverlayProp,
 }) => {
-  // Generate skeleton row data when loading
-  const skeletonRowData = useMemo(() => {
-    if (!loading) return [];
-    // Generate 5 skeleton rows
-    return Array.from({ length: 5 }, (_, index) => {
-      const skeletonRow: Record<string, unknown> = {};
-      columnDefs.forEach(col => {
-        if (col.field) {
-          skeletonRow[col.field] = `skeleton-${index}-${col.field}`;
-        }
-      });
-      return skeletonRow;
-    });
-  }, [loading, columnDefs]);
+  const isEmpty = !loading && rowData.length === 0;
+  const gridApiRef = useRef<GridApiForSort | null>(null);
 
-  // Create column definitions with skeleton cell renderer when loading
-  const columnsWithSkeleton = useMemo(() => {
-    if (!loading) return columnDefs;
+  const onGridReady = (e: GridReadyEvent) => {
+    gridApiRef.current = e.api as GridApiForSort;
+  };
 
-    return columnDefs.map(col => ({
-      ...col,
-      cellRenderer: loading ? SkeletonCellRenderer : col.cellRenderer,
-      // Disable interactions during loading
-      suppressMovable: true,
-      sortable: false,
-      filter: false,
-    }));
-  }, [loading, columnDefs]);
-
-  // Use skeleton data when loading, otherwise use actual data
-  const displayRowData = loading ? skeletonRowData : rowData;
+  const handleSortChanged = (e: SortChangedEvent) => {
+    if (!onSortChange) return;
+    const api = (gridApiRef.current ?? e.api) as GridApiForSort;
+    let colId: string | undefined;
+    let sort: string | undefined;
+    const legacyModel = api.getSortModel?.();
+    if (legacyModel?.length) {
+      colId = legacyModel[0].colId;
+      sort = legacyModel[0].sort;
+    } else {
+      const state = api.getColumnState?.() ?? [];
+      const sorted = state
+        .filter(c => c.sort != null && c.sort !== '')
+        .sort((a, b) => (a.sortIndex ?? 0) - (b.sortIndex ?? 0));
+      if (sorted.length) {
+        colId = sorted[0].colId;
+        sort = sorted[0].sort ?? undefined;
+      }
+    }
+    if (colId != null && sort) {
+      onSortChange(colId, sort as 'asc' | 'desc');
+    }
+  };
 
   return (
     <div className="ag-theme-alpine w-full">
       <AgGridReact
-        rowData={displayRowData}
-        columnDefs={columnsWithSkeleton}
+        rowData={rowData}
+        columnDefs={columnDefs}
         rowHeight={40}
         headerHeight={40}
         domLayout="autoHeight"
         loading={loading}
-        suppressLoadingOverlay={true}
-        suppressNoRowsOverlay={loading}
-        onRowClicked={loading ? undefined : onRowClicked}
-        onCellClicked={loading ? undefined : onCellClicked}
+        suppressLoadingOverlay={!loading}
+        suppressNoRowsOverlay={
+          suppressNoRowsOverlayProp || !isEmpty ? true : false
+        }
+        overlayNoRowsTemplate={
+          isEmpty
+            ? '<span class="ag-overlay-no-rows-center text-sm text-muted-foreground">No results found.</span>'
+            : undefined
+        }
+        overlayLoadingTemplate={
+          '<span class="ag-overlay-loading-center text-sm text-muted-foreground">Loading...</span>'
+        }
+        onGridReady={onGridReady}
+        onRowClicked={onRowClicked}
+        onCellClicked={onCellClicked}
+        onSortChanged={handleSortChanged}
         defaultColDef={{
           resizable: true,
+          sortable: !!onSortChange,
+          comparator: onSortChange ? () => 0 : undefined,
         }}
       />
 

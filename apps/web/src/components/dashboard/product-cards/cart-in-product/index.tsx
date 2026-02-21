@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { PencilIcon, Trash2Icon } from '@/assets/icons';
 import Badge from '@/components/badge/badge';
+import ProductImage from '@/components/dashboard/product-cards/product-image';
 import {
   QuantityAndActions,
   SidemarkList,
@@ -128,12 +129,14 @@ const CartInProduct = ({
   const { updateTabContent, activeTabId } = useTabsStore();
   const {
     setAllocationLine,
-    markLineChargesDoneForOrder,
-    markLineDiscountsDoneForOrder,
+    getLineChargesForOrder,
+    setLineChargesForOrder,
+    getLineDiscountsForOrder,
+    setLineDiscountsForOrder,
   } = useOrderDataStore();
 
   const handleChipClick = (label: string) => {
-    if (onChipClickProp) {
+    if (label === 'Allocation' && onChipClickProp) {
       onChipClickProp(label, item);
       return;
     }
@@ -150,9 +153,17 @@ const CartInProduct = ({
       });
       const content = getTabContent('allocation');
       if (activeTabId && content) updateTabContent(activeTabId, content);
+      return;
     }
-    if (label === 'Charge') setShowLineCharges(true);
-    if (label === 'Discounts') setShowLineDiscounts(true);
+    if (label === 'Charge') {
+      setShowLineCharges(true);
+      return;
+    }
+    if (label === 'Discounts') {
+      setShowLineDiscounts(true);
+      return;
+    }
+    if (onChipClickProp) onChipClickProp(label, item);
   };
 
   const handleSaveQty = () => {
@@ -180,14 +191,7 @@ const CartInProduct = ({
       <div className="flex flex-wrap items-start justify-between gap-4">
         {/* Image + basic details */}
         <div className="flex items-start gap-4 flex-1 min-w-0">
-          <div className="w-[112px] h-[108px] rounded-lg overflow-hidden bg-background-muted flex-shrink-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={item.imageUrl}
-              alt={item.title}
-              className="w-full h-full object-cover"
-            />
-          </div>
+          <ProductImage src={item.imageUrl} alt={item.title} />
 
           <div className="min-w-0 space-y-1">
             <h3
@@ -207,7 +211,7 @@ const CartInProduct = ({
           <div className="flex flex-col items-end gap-1">
             <div className="flex items-center gap-2">
               {item.discountLabel && (
-                <span className="inline-flex items-center rounded-md bg-[] px-2.5 py-1 text-[11px] font-medium text-[#036FED]">
+                <span className="inline-flex items-center rounded-md bg-blue-50 px-2.5 py-1 text-[11px] font-medium text-[#036FED]">
                   {item.discountLabel}
                 </span>
               )}
@@ -258,14 +262,14 @@ const CartInProduct = ({
             <>
               <button
                 type="button"
-                className="text-[#2563EB] font-medium hover:underline flex items-center gap-[3px]"
+                className="text-[#2563EB] font-medium hover:underline flex items-center gap-0.75"
                 onClick={handleSaveQty}
               >
                 Save
               </button>
               <button
                 type="button"
-                className="text-[#6B7280] font-medium hover:underline flex items-center gap-[3px]"
+                className="text-[#6B7280] font-medium hover:underline flex items-center gap-0.75"
                 onClick={onCancelEdit}
               >
                 Cancel
@@ -275,7 +279,7 @@ const CartInProduct = ({
             <>
               <button
                 type="button"
-                className="text-[#2563EB] font-medium hover:underline flex items-center gap-[3px]"
+                className="text-[#2563EB] font-medium hover:underline flex items-center gap-0.75"
                 onClick={() => onEdit?.(item)}
               >
                 <PencilIcon className="w-4 h-4" width={8} height={8} />
@@ -283,7 +287,7 @@ const CartInProduct = ({
               </button>
               <button
                 type="button"
-                className="text-[#EF4444] font-medium hover:underline flex items-center gap-[3px]"
+                className="text-[#EF4444] font-medium hover:underline flex items-center gap-0.75"
                 onClick={() => onDelete?.(item)}
               >
                 <Trash2Icon width={14} height={14} />
@@ -294,26 +298,30 @@ const CartInProduct = ({
         </div>
       </div>
 
-      {/* Line-level modals (when orderKey is set and chip opens them) */}
+      {/* Line-level modals: same as allocation – data per line id, load/save from store */}
       {orderKey && (
         <>
           <AddLineLevelChargesModal
             open={showLineCharges}
             onClose={() => setShowLineCharges(false)}
             orderHeaderKey={orderKey}
-            onSaveSuccess={() => {
-              markLineChargesDoneForOrder(orderKey, item.id);
-              setShowLineCharges(false);
-            }}
+            orderLineKey={rawLine?.orderLineKey ?? item.id}
+            initialCharges={getLineChargesForOrder(orderKey, item.id)}
+            onSave={charges =>
+              setLineChargesForOrder(orderKey, item.id, charges)
+            }
+            onSaveSuccess={() => setShowLineCharges(false)}
           />
           <AddLineLevelDiscountsModal
             open={showLineDiscounts}
             onClose={() => setShowLineDiscounts(false)}
             orderHeaderKey={orderKey}
-            onSaveSuccess={() => {
-              markLineDiscountsDoneForOrder(orderKey, item.id);
-              setShowLineDiscounts(false);
-            }}
+            orderLineKey={rawLine?.orderLineKey ?? item.id}
+            initialDiscounts={getLineDiscountsForOrder(orderKey, item.id)}
+            onSave={discounts =>
+              setLineDiscountsForOrder(orderKey, item.id, discounts)
+            }
+            onSaveSuccess={() => setShowLineDiscounts(false)}
           />
         </>
       )}

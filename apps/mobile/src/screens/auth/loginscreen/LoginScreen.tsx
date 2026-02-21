@@ -64,7 +64,7 @@ export const LoginScreen: React.FC = () => {
       console.log('Login Success:', response);
       await AsyncStorage.setItem(
         STORAGE_KEYS.MOBILE_AUTH_RESPONSE,
-        JSON.stringify(response),
+        JSON.stringify(response)
       );
       useAuthStore.getState().setGuest(false);
       await AsyncStorage.setItem(
@@ -108,7 +108,7 @@ export const LoginScreen: React.FC = () => {
       const response = await mob_login_with_guest_user();
       await AsyncStorage.setItem(
         STORAGE_KEYS.MOBILE_AUTH_RESPONSE,
-        JSON.stringify(response),
+        JSON.stringify(response)
       );
       useAuthStore.getState().setGuest(true);
       router.replace({ pathname: '/(tabs)/home' as any });
@@ -210,7 +210,7 @@ export const LoginScreen: React.FC = () => {
             />
           </View>
 
-          {(loginError || guestError) ? (
+          {loginError || guestError ? (
             <View style={dynamicStyles.errorBanner}>
               <Text style={dynamicStyles.errorBannerText}>
                 {loginError || guestError}
@@ -272,19 +272,14 @@ export const LoginScreen: React.FC = () => {
           <Text style={dynamicStyles.termsText}>
             By clicking the "Continue", I have read and agree with the
           </Text>
-          <View style={{flexDirection: 'row', justifyContent: 'center'}}>
-          <TouchableOpacity>
-            <Text style={dynamicStyles.termsLink}>
-              Terms sheet,
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity>
-            <Text style={dynamicStyles.termsLink}>
-               Privacy Policy
-            </Text>
-          </TouchableOpacity>
+          <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
+            <TouchableOpacity>
+              <Text style={dynamicStyles.termsLink}>Terms sheet,</Text>
+            </TouchableOpacity>
+            <TouchableOpacity>
+              <Text style={dynamicStyles.termsLink}>Privacy Policy</Text>
+            </TouchableOpacity>
           </View>
-          
         </View>
       </ScrollView>
     </SafeAreaView>

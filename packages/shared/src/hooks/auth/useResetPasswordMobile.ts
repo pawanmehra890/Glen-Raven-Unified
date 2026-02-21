@@ -15,7 +15,9 @@ interface UseResetPasswordMobileOptions {
   onError?: (error: Error) => void;
 }
 
-export function useResetPasswordMobile(options?: UseResetPasswordMobileOptions) {
+export function useResetPasswordMobile(
+  options?: UseResetPasswordMobileOptions
+) {
   const setEnvToken = useAuthStore(state => state.setEnvToken);
 
   const { mutate: fetchEnvToken, isSubmitting: isFetchingToken } =

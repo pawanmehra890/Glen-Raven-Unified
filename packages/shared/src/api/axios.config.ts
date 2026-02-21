@@ -3,13 +3,31 @@ import axios, { AxiosRequestConfig, AxiosError } from 'axios';
 import { API_CONFIG } from '../constants';
 import type { ApiResponse } from '../types';
 import { useAuthStore } from '../stores/auth.store';
+import { useTabsStore } from '../stores/tabs.store';
+import { useBreadcrumbStore } from '../stores/breadcrumb.store';
+import { fetchEnvTokens } from './environment';
+import { parseApiError, isUnauthenticatedBackendResponse } from './errors';
+
+/** Called when 401 persists after refetching env token (user/session expired). App should clear auth and redirect to login. */
+let onUnauthorized: (() => void) | null = null;
+
+export function setUnauthorizedHandler(handler: () => void) {
+  onUnauthorized = handler;
+}
+
+/**
+ * Base URL for API: use VITE_API_BASE_URL in web dev to hit the Vite proxy (avoids CORS).
+ * e.g. VITE_API_BASE_URL=/api in .env so requests go to same origin and proxy forwards to real API.
+ */
+const apiBaseUrl =
+  (typeof process !== 'undefined' && process.env?.VITE_API_BASE_URL) ||
+  API_CONFIG.BASE_URL;
 
 /**
  * Create axios instance with default config
  */
 export const apiClient = axios.create({
-  baseURL: API_CONFIG.BASE_URL,
-  // baseURL: '/api', // Use this for local development with proxy
+  baseURL: apiBaseUrl,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -54,6 +72,41 @@ apiTokenforapplicationClient.interceptors.request.use(
   err => Promise.reject(err)
 );
 
+/** Response interceptor: refresh token on 401 / 400+YCP0427 / JWT expired and retry */
+apiTokenforapplicationClient.interceptors.response.use(
+  res => res,
+  async (err: AxiosError) => {
+    const status = err.response?.status;
+    const data = err.response?.data as
+      | { error?: string; error_description?: string }
+      | undefined;
+    const isTokenExpired =
+      status === 401 ||
+      (status === 400 && isUnauthenticatedBackendResponse(data)) ||
+      (typeof data?.error === 'string' && data.error === 'invalid_token') ||
+      ((data?.error_description ?? '').toLowerCase().includes('jwt') &&
+        (data?.error_description ?? '').toLowerCase().includes('expired'));
+    const cfg = err.config as typeof err.config & {
+      _retriedTokenRefresh?: boolean;
+    };
+    if (isTokenExpired && cfg && !cfg._retriedTokenRefresh) {
+      cfg._retriedTokenRefresh = true;
+      try {
+        const { fetchEnvTokens } = await import('./environment');
+        await fetchEnvTokens();
+        const { envTokenData } = useAuthStore.getState();
+        if (cfg.headers && envTokenData?.access_token) {
+          cfg.headers.Authorization = `Bearer ${envTokenData.access_token}`;
+        }
+        return apiTokenforapplicationClient.request(cfg);
+      } catch (e) {
+        return Promise.reject(e instanceof AxiosError ? parseApiError(e) : e);
+      }
+    }
+    return Promise.reject(parseApiError(err));
+  }
+);
+
 apiTokenforapplicationClient.interceptors.request.use(
   config => {
     if (config.url?.includes('promobanners')) {
@@ -84,9 +137,8 @@ export function setTokenGetter(getter: () => Promise<string | null>) {
 declare const process: any;
 
 /**
- * Request interceptor to add auth tokens.
- * Skips if Authorization is already set (e.g. PROMO_BANNERS with WCToken).
- * Priority: env token (client_credentials), then user access token from getAccessToken().
+ * Request interceptor: use token from auth store (set on login via token-dev) for Authorization Bearer.
+ * Body payload token (VITE_API_TOKEN) stays separate – used in request body only.
  */
 apiClient.interceptors.request.use(
   async config => {
@@ -94,30 +146,66 @@ apiClient.interceptors.request.use(
       return config;
     }
     const { envTokenData } = useAuthStore.getState();
-    const token = envTokenData?.access_token || (await getAccessToken());
-
+    const token = envTokenData?.access_token ?? (await getAccessToken());
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     } else {
       console.warn('No token available for authorization');
     }
-
     return config;
   },
   error => Promise.reject(error)
 );
 
 /**
- * Response interceptor to handle errors
+ * Response interceptor: on 401 or 400+YCP0427 (not authenticated), refetch env token and retry once.
+ * If still 401 or 400+YCP0427 after retry, clear auth and call onUnauthorized (e.g. redirect to login).
  */
 apiClient.interceptors.response.use(
   response => response,
-  (error: AxiosError) => {
-    const message =
-      (error.response?.data as any)?.message ||
-      error.message ||
-      'API request failed';
-    return Promise.reject(new Error(message));
+  async (error: AxiosError) => {
+    const config = error.config as AxiosRequestConfig & {
+      __retriedDueTo401?: boolean;
+    };
+    const status = error.response?.status;
+    const isLoginRequest = config?.url?.includes('LoginPage') ?? false;
+    const needsTokenRetry =
+      (status === 401 ||
+        (status === 400 &&
+          isUnauthenticatedBackendResponse(error.response?.data))) &&
+      config &&
+      !isLoginRequest;
+
+    if (needsTokenRetry) {
+      const alreadyRetried = config.__retriedDueTo401 === true;
+
+      if (!alreadyRetried) {
+        try {
+          await fetchEnvTokens();
+          config.__retriedDueTo401 = true;
+          // Remove old Authorization so request interceptor sets the new token from store
+          if (config.headers) {
+            delete config.headers.Authorization;
+          }
+          return apiClient.request(config);
+        } catch {
+          // Env token refetch failed – do not redirect to login; clear env token and reject
+          useAuthStore.getState().clearEnvToken();
+          return Promise.reject(parseApiError(error));
+        }
+      }
+
+      // Second 401/400+YCP0427 after retry: user/session expired – clear and redirect to login
+      useAuthStore.getState().clearAuth();
+      useAuthStore.getState().clearEnvToken();
+      useTabsStore.getState().clearTabs();
+      useBreadcrumbStore
+        .getState()
+        .setBreadcrumb([{ label: 'Home', tabId: null }]);
+      onUnauthorized?.();
+    }
+
+    return Promise.reject(parseApiError(error));
   }
 );
 

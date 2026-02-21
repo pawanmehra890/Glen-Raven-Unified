@@ -40,7 +40,10 @@ export default function ForgotPasswordReset({
   const dynamicStyles = styles(colors);
 
   const isDisabled =
-    isSubmitting || !password || !confirmPassword || password !== confirmPassword;
+    isSubmitting ||
+    !password ||
+    !confirmPassword ||
+    password !== confirmPassword;
 
   return (
     <View style={dynamicStyles.cardContainer}>

@@ -314,13 +314,17 @@ const styles = (colors: any, r: ResponsiveTokens, isTablet?: boolean) => {
       flex: 1,
     },
     productId: {
-      fontSize: isTablet ? r.typography.fontSize.base : r.typography.fontSize.sm,
+      fontSize: isTablet
+        ? r.typography.fontSize.base
+        : r.typography.fontSize.sm,
       fontWeight: r.typography.fontWeight.semibold,
       color: colors['app-button-primary-dark'],
     },
     productTitle: {
       width: '100%',
-      fontSize: isTablet ? r.typography.fontSize.base : r.typography.fontSize.sm,
+      fontSize: isTablet
+        ? r.typography.fontSize.base
+        : r.typography.fontSize.sm,
       color: colors['app-button-primary-dark'],
       fontWeight: r.typography.fontWeight.semibold,
       marginBottom: r.margin.sm,
@@ -329,7 +333,9 @@ const styles = (colors: any, r: ResponsiveTokens, isTablet?: boolean) => {
       marginBottom: r.margin.md,
     },
     productPrice: {
-      fontSize: isTablet ? r.typography.fontSize.base : r.typography.fontSize.sm,
+      fontSize: isTablet
+        ? r.typography.fontSize.base
+        : r.typography.fontSize.sm,
       fontWeight: r.typography.fontWeight.bold,
       color: '#000',
     },
@@ -348,7 +354,9 @@ const styles = (colors: any, r: ResponsiveTokens, isTablet?: boolean) => {
     },
     addToCartText: {
       color: colors['app-bg'],
-      fontSize: isTablet ? r.typography.fontSize.base : r.typography.fontSize.sm,
+      fontSize: isTablet
+        ? r.typography.fontSize.base
+        : r.typography.fontSize.sm,
       fontWeight: r.typography.fontWeight.semibold,
     },
     offerText: {

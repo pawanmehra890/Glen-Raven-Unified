@@ -1,6 +1,8 @@
 // API barrel exports
 export * from './auth';
+export * from './bff-auth';
 export * from './environment';
+export * from './errors';
 export * from './axios.config';
 export * from './saved-searches';
 export * from './tables';
@@ -10,3 +12,4 @@ export * from './mobile-dashboard';
 export * from './dashboard-cards';
 export * from './product';
 export * from './cart';
+export * from './opensearch';

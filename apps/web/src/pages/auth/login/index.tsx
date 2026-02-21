@@ -15,22 +15,28 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const navigate = useNavigate();
 
-  const { register, handleSubmit, errors, isSubmitting, agreeValue, setValue } =
-    useWebLogin({
-      onSuccess: (response: { user: { firstName: string } }) => {
-        toast.success(`Welcome back, ${response.user.firstName}!`);
-        console.log('Login successful:', response);
-        navigate('/');
-      },
-      onError: (error: unknown) => {
-        const errorMessage =
-          error instanceof Error
-            ? error.message
-            : 'Login failed. Please try again.';
-        toast.error(errorMessage);
-        console.error('Login failed:', error);
-      },
-    });
+  const {
+    register,
+    handleSubmit,
+    errors,
+    isSubmitting,
+    isFormValid,
+    agreeValue,
+    setValue,
+  } = useWebLogin({
+    onSuccess: (response: { user: { firstName: string } }) => {
+      toast.success(`Welcome back, ${response.user.firstName}!`);
+      navigate('/');
+    },
+    onError: (error: unknown) => {
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : 'Login failed. Please try again.';
+      toast.error(errorMessage);
+      console.error('Login failed:', error);
+    },
+  });
 
   return (
     <div className="h-screen w-screen flex items-stretch bg-background">
@@ -145,7 +151,7 @@ const Login = () => {
                   variant="tertiary"
                   size="lg"
                   className="w-full h-12 cursor-pointer"
-                  disabled={isSubmitting}
+                  disabled={!isFormValid || isSubmitting}
                 >
                   {isSubmitting ? 'Logging in...' : 'Login'}
                 </Button>

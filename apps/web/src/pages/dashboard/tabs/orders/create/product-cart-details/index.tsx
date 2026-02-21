@@ -275,7 +275,7 @@ const productAccordionData: AccordionItemType[] = [
 ];
 
 const SearchProduct = () => {
-  const { activeTabId, updateTabContent } = useTabsStore();
+  const { activeTabId, updateTabContent, getTabData } = useTabsStore();
   // All order, customer, and address data from new order store (order.ts) – persisted
   const { currentOrderId, getCustomerSelect, addCartItemToOrder } =
     useOrderDataStore();
@@ -298,7 +298,9 @@ const SearchProduct = () => {
         };
       }
     | undefined;
-  const orderHeaderKey = currentOrderId ?? '';
+  const tabData = getTabData(activeTabId ?? '');
+  const orderNo = currentOrderId ?? '';
+  const orderHeaderKey = tabData?.OrderHeaderKey ?? '';
   // const [isLoadingProducts, setIsLoadingProducts] = useState(false);
 
   // State to store user-entered quantity
@@ -347,6 +349,39 @@ const SearchProduct = () => {
           batchNo,
         });
 
+        const addToCartAndNavigate = () => {
+          const qty = requestedQty;
+          if (orderNo) {
+            addCartItemToOrder(orderNo, {
+              lineId: '1',
+              itemId: '721755',
+              itemName: 'Sunbrella® Transcend Upholstery 54" Overdraw Neon',
+              sku: '87002-0006',
+              description:
+                'The Sunbrella collection of Awning & Marine Fabric...',
+              quantity: qty,
+              unitOfMeasure: 'YD',
+              listPrice: '22.46',
+              currentPrice: '22.46',
+              lineTotal: (parseFloat(qty) * 22.46).toFixed(2),
+              deliveryMethod: 'SHP',
+              shipNode: shipNode || 'TE',
+              tagNumber: tagNumber || '',
+              batchNo: batchNo || '',
+              reservationId: `${orderHeaderKey}_1`,
+              imageUrl:
+                'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=800&h=600&fit=crop',
+              color: 'Neon',
+              size: 'Standard pack of 43.745 yd',
+            });
+          }
+          const tabId = activeTabId;
+          const content = getTabContent('cart-in-products');
+          if (tabId && content) {
+            updateTabContent(tabId, content);
+          }
+        };
+
         // Now call Reserve API with TagNumber
         if (tagNumber && shipNode) {
           reserveInventory({
@@ -385,6 +420,9 @@ const SearchProduct = () => {
               ],
             },
           });
+        } else {
+          // Item unavailable (no tagNumber/shipNode) – add to cart and navigate anyway
+          addToCartAndNavigate();
         }
       },
       onError: (error: Error) => {
@@ -475,8 +513,8 @@ const SearchProduct = () => {
         console.log('📥 Add Line Item Response:', response);
 
         // Add item to cart in new order store (order.ts) – persisted
-        if (currentProductData && orderHeaderKey) {
-          addCartItemToOrder(orderHeaderKey, {
+        if (currentProductData && orderNo) {
+          addCartItemToOrder(orderNo, {
             lineId: '1',
             itemId: currentProductData.itemId,
             itemName: 'Sunbrella® Transcend Upholstery 54" Overdraw Neon',
@@ -676,7 +714,7 @@ const SearchProduct = () => {
         ],
       },
       EvaluateOrder: {
-        OrderHeaderKey: orderHeaderKey || '202601271233086557266055',
+        OrderHeaderKey: orderHeaderKey,
       },
     });
   };

@@ -2,12 +2,13 @@
 
 /**
  * API Configuration
- * In web (Vite), use import.meta.env.VITE_API_URL
- * In mobile (React Native), use process.env.EXPO_PUBLIC_API_URL
- * For shared code, we provide a default that can be overridden
+ * VITE_API_BASE_URL for direct API calls (no proxy).
  */
+declare const process: { env?: Record<string, string | undefined> };
+const envBase =
+  typeof process !== 'undefined' && process.env?.VITE_API_BASE_URL;
 export const API_CONFIG = {
-  BASE_URL: 'https://aekyam-gr-qa-api-gw.acuverinnovation.com/grdev',
+  BASE_URL: envBase || 'https://aekyam-gr-qa-api-gw.acuverinnovation.com/grdev',
   TIMEOUT: 30000,
   VERSION: '',
 } as const;
@@ -74,9 +75,8 @@ export const API_ENDPOINTS = {
   },
 
   ORDERS: {
-    CREATE_DRAFT_ORDER: '/BFF/GRBFFCreateDraftOrder/DraftOrder',
-    GET_COMPLETE_CUSTOMER_LIST:
-      '/BFF/GRBFFGetCompleteCustomerList/ContactScreen',
+    CREATE_DRAFT_ORDER: '/BFF/GRBFFCreateDraftOrder',
+    GET_COMPLETE_CUSTOMER_LIST: '/BFF/GRBFFGetCompleteCustomerList',
     MODIFY_FULFILLMENT_OPTIONS: '/BFF/GRBFFModifyFulfillmentOptions',
     GET_COMPLETE_ITEM_LIST: '/BFF/GRBFFGetCompleteItemList',
     GET_FULFILLMENT_OPTIONS_WRAPPER_SERVICE:
@@ -86,32 +86,30 @@ export const API_ENDPOINTS = {
       '/BFF/GetOrderLineDetailsforReservedQuantity',
     FIND_INVENTORY_EX: '/BFF/FindInventoryEx',
     ADD_RESERVATIONS: '/BFF/ReserveAvailableInventoryEx',
-    GET_COMMON_CODE_LIST_LINE: '/BFF/orders/get-common-code-list',
-    GET_COMMON_CODE_LIST_HEADER: '/BFF/orders/get-common-code-list-header',
-    GET_CHARGE_CATEGORY_LIST_LINE: '/BFF/orders/get-charge-category-list',
-    GET_CHARGE_CATEGORY_LIST_HEADER:
-      '/BFF/orders/get-charge-category-list-header',
-    GET_CHARGE_NAME_LIST_LINE: '/BFF/orders/get-charge-name-list',
-    GET_CHARGE_NAME_LIST_HEADER: '/BFF/orders/get-charge-name-list-header',
-    CHANGE_ORDER_LINE: '/BFF/orders/change-order',
-    CHANGE_ORDER_HEADER: '/BFF/orders/change-order-header',
-    GET_SPECIAL_SERVICES_LIST: '/BFF/orders/get-special-services-list',
+    GET_COMMON_CODE_LIST_LINE: '/BFF/GRBFFGetCommonCodeList',
+    GET_COMMON_CODE_LIST_HEADER: '/BFF/GRBFFGetCommonCodeList',
+    GET_CHARGE_CATEGORY_LIST_LINE: '/BFF/GRBFFGetChargeCategoryList',
+    GET_CHARGE_CATEGORY_LIST_HEADER: '/BFF/GRBFFGetChargeCategoryList',
+    GET_CHARGE_NAME_LIST_LINE: '/BFF/GRBFFGetChargeNameList',
+    GET_CHARGE_NAME_LIST_HEADER: '/BFF/GRBFFGetChargeNameList',
+    CHANGE_ORDER_LINE: '/BFF/GRBFFChangeOrder',
+    CHANGE_ORDER_HEADER: '/BFF/GRBFFChangeOrder',
+    GET_SPECIAL_SERVICES_LIST: '/BFF/GRBFFGetSpecialServicesList',
     GET_CARRIER_SERVICE_LIST: '/BFF/GRBFFGetCarrierServiceList',
-    GET_FREIGHT_TERMS_LIST: '/BFF/orders/get-freight-terms-list',
-    GET_ORDER_LIST: '/BFF/orders/get-order-list',
-    ADD_LINE_ITEM: '/BFF/orders/add-line-item',
+    GET_FREIGHT_TERMS_LIST: '/BFF/GRBFFGetFreightTermsList',
+    GET_ORDER_LIST: '/BFF/GRBFFGetOrderList',
   },
 
   // MOBILE AUTH END POINTS
 
-// MOBILE AUTH END POINTS
+  // MOBILE AUTH END POINTS
   MOBILE_AUTH: {
     MOB_LOGIN: '/mobile/LoginPage',
     MOB_LOGIN_WITH_GUEST_USER: '/mobile/LoginPage/guest',
     MOB_LOGOUT: '/mobile/LogoutPage',
     MOB_LOGOUT_WITH_GUEST_USER: '/mobile/LogoutPage/guest',
     FORGOT_PASSWORD_MOBILE: '/mobile/ForgetPassword',
-    RESET_PASSWORD: '/mobile/ResetPassword'
+    RESET_PASSWORD: '/mobile/ResetPassword',
   },
 
   DASHBOARD: {
@@ -123,8 +121,16 @@ export const API_ENDPOINTS = {
     GET_LIST: '/BFF/landingpage/savedsearches/getlist',
     MODIFY: '/BFF/landingpage/savedsearches/modify',
   },
+  LANDING_PAGE_SAVED_SEARCH: {
+    GET_LIST: '/BFF/landingpage/savedsearch/getlist',
+  },
   LANDING_PAGE: {
     ALERTS_AND_EXCEPTION: '/BFF/landingpage/alertsandexception',
+  },
+
+  OPENSEARCH: {
+    CUSTOMER: '/BFF/OPENSEARCH/CUSTOMER',
+    ORDER: '/BFF/OPENSEARCH/ORDER',
   },
 } as const;
 
@@ -138,11 +144,14 @@ export const QUERY_KEYS = {
   ORDERS: 'orders',
   SAVED_SEARCHES: 'saved-searches',
   SAVED_SEARCH: 'saved-search',
+  LANDING_PAGE_SAVED_SEARCHES: 'landing-page-saved-searches',
   TABLES: 'tables',
   FILTER_FIELDS: 'filter-fields',
   FILTER_OPTIONS: 'filter-options',
   PROMO_BANNERS: 'promo-banners',
   ALERTS_AND_EXCEPTIONS: 'alerts-and-exceptions',
+  OPENSEARCH_CUSTOMER: 'opensearch-customer',
+  OPENSEARCH_ORDER: 'opensearch-order',
 } as const;
 
 /**

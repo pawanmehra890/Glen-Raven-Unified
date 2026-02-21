@@ -27,8 +27,11 @@ const OrderPageHeader = ({
   const {
     currentOrderId,
     getCustomerSelect,
+    getDraftOrderResponseForOrder,
     getCustomerNotesForOrder,
     addCustomerNoteForOrder,
+    getFulfillmentMethodForOrder,
+    setFulfillmentMethodForOrder,
   } = useOrderDataStore();
 
   const customerSelect = currentOrderId
@@ -55,7 +58,17 @@ const OrderPageHeader = ({
       }
     | undefined;
   const orderNo = customerSelect?.orderNo as string | undefined;
-  const orderDateStr = customerSelect?.orderDate as string | undefined;
+  const draftResponse = currentOrderId
+    ? getDraftOrderResponseForOrder(currentOrderId)
+    : undefined;
+  const orderDateStr =
+    (customerSelect?.orderDate as string | undefined) ??
+    (draftResponse?.OrderDate as string | undefined);
+  const parsedOrderDate = orderDateStr ? new Date(orderDateStr) : null;
+  const orderDate =
+    parsedOrderDate && !Number.isNaN(parsedOrderDate.getTime())
+      ? parsedOrderDate
+      : new Date();
 
   const notesFromCustomerSelect = customerData?.customerNotes ?? [];
   const notesFromHeader = currentOrderId
@@ -67,16 +80,20 @@ const OrderPageHeader = ({
     { label: '+ Add More', value: '', onClick: () => {} },
   ];
 
+  const rawOrderNumber = orderNo ?? currentOrderId ?? 'Draft';
   const orderHeaderData = {
     customerName: customerData?.customerName ?? 'Guest Customer',
     customerTags: customerData?.customerTags ?? [
       { label: 'Active', variant: 'active' as const },
     ],
     paymentTerms: 'Net 30',
-    orderNumber: orderNo ?? 'Draft',
+    orderNumber:
+      typeof rawOrderNumber === 'string' && rawOrderNumber.startsWith('DRAFT-')
+        ? rawOrderNumber.slice(6)
+        : rawOrderNumber,
     poNumber: 'N/A',
     orderStatus: 'draft' as const,
-    orderDate: orderDateStr ? new Date(orderDateStr) : new Date(),
+    orderDate,
     contactDetails: customerData?.contactDetails ?? [],
     customerNotes: customerNotesWithAddMore,
     orderNotes: customerData?.contactDetails ?? [],
@@ -147,7 +164,21 @@ const OrderPageHeader = ({
             data={deliverToDetailsData}
             defaultValue={fullAddress ? 'ship-to' : undefined}
           />
-          <FulfillMethod data={defaultFulfillmentMethodData} />
+          <FulfillMethod
+            data={defaultFulfillmentMethodData}
+            value={
+              currentOrderId
+                ? (getFulfillmentMethodForOrder(currentOrderId) as
+                    | 'shipping'
+                    | 'pickup'
+                    | 'dropship')
+                : undefined
+            }
+            defaultValue="shipping"
+            onChange={v =>
+              currentOrderId && setFulfillmentMethodForOrder(currentOrderId, v)
+            }
+          />
         </div>
       )}
     </>

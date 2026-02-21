@@ -9,7 +9,7 @@ export default function AppPreferenceController() {
   const [syncOverWifi, setSyncOverWifi] = useState(true);
 
   const handleBack = () => {
-    router.replace('/profile');
+    router.back();
   };
 
   const handleClearCache = useCallback(() => {

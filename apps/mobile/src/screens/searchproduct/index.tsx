@@ -13,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useResponsive } from '@glen-raven/ui/themes';
-import { padding, margin, borderRadius,typography } from '@glen-raven/ui';
+import { padding, margin, borderRadius, typography } from '@glen-raven/ui';
 
 // --- Mock Data ---
 const { fontSize, fontWeight } = typography;
@@ -406,7 +406,9 @@ const makeStyles = (
       marginBottom: margin.md,
     },
     sectionTitle: {
-      fontSize: isTablet ? r?.typography?.fontSize?.lg ?? 18 : r?.typography?.fontSize?.base ?? 16,
+      fontSize: isTablet
+        ? (r?.typography?.fontSize?.lg ?? 18)
+        : (r?.typography?.fontSize?.base ?? 16),
       fontWeight: r?.typography?.fontWeight?.bold ?? '700',
       color: colors['app-primary'],
     },
@@ -436,7 +438,9 @@ const makeStyles = (
       height: '100%',
     },
     recentLabel: {
-      fontSize: isTablet ? r?.typography?.fontSize?.sm ?? 14 : r?.typography?.fontSize?.xs ?? 12,
+      fontSize: isTablet
+        ? (r?.typography?.fontSize?.sm ?? 14)
+        : (r?.typography?.fontSize?.xs ?? 12),
       textAlign: 'center',
       color: '#374151',
     },
@@ -459,7 +463,9 @@ const makeStyles = (
     },
     marketTitle: {
       marginTop: r?.margin?.xs ?? 4,
-      fontSize: isTablet ? r?.typography?.fontSize?.sm ?? 14 : r?.typography?.fontSize?.xs ?? 12,
+      fontSize: isTablet
+        ? (r?.typography?.fontSize?.sm ?? 14)
+        : (r?.typography?.fontSize?.xs ?? 12),
       textAlign: 'center',
       color: '#374151',
       fontWeight: r?.typography?.fontWeight?.medium ?? '500',
@@ -477,7 +483,9 @@ const makeStyles = (
       borderRadius: borderRadius.lg,
     },
     chipText: {
-      fontSize: isTablet ? r?.typography?.fontSize?.sm ?? 14 : r?.typography?.fontSize?.xs ?? 12,
+      fontSize: isTablet
+        ? (r?.typography?.fontSize?.sm ?? 14)
+        : (r?.typography?.fontSize?.xs ?? 12),
       color: '#4B5563',
     },
     resultsList: {

@@ -3,9 +3,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { webLoginSchema, type WebLoginFormData } from '../../schemas';
 import { web_login } from '../../api/auth';
-import type { LoginResponse } from '../../types';
+import type { LoginResponse, WebLoginPayload } from '../../types';
 import { useAuthStore } from '../../stores';
 import { useFetchEnvTokens } from '../environment';
+
+const WEB_LOGIN_TIMEOUT_MS = '1800000';
 
 interface UseWebLoginOptions {
   onSuccess?: (
@@ -28,7 +30,7 @@ export function useWebLogin(options?: UseWebLoginOptions) {
     setValue,
     reset,
   } = useForm<WebLoginFormData>({
-    resolver: zodResolver(webLoginSchema) as any,
+    resolver: zodResolver(webLoginSchema as any) as any,
     defaultValues: {
       LoginID: '',
       Password: '',
@@ -37,6 +39,12 @@ export function useWebLogin(options?: UseWebLoginOptions) {
   });
 
   const agreeValue = watch('agree');
+  const loginId = watch('LoginID');
+  const password = watch('Password');
+  const isFormValid =
+    Boolean(loginId?.trim()) &&
+    Boolean(password?.trim()) &&
+    agreeValue === true;
 
   const { mutate: fetchEnvToken, isSubmitting: isFetchingToken } =
     useFetchEnvTokens({
@@ -49,8 +57,14 @@ export function useWebLogin(options?: UseWebLoginOptions) {
     });
 
   const mutation = useMutation({
-    mutationFn: (data: WebLoginFormData) =>
-      web_login({ LoginID: data.LoginID, Password: data.Password }),
+    mutationFn: (data: WebLoginFormData) => {
+      const payload: WebLoginPayload = {
+        LoginID: data.LoginID,
+        Password: data.Password,
+        Timeout: WEB_LOGIN_TIMEOUT_MS,
+      };
+      return web_login(payload);
+    },
 
     onSuccess: async (response, variables) => {
       setAuth(response);
@@ -78,6 +92,7 @@ export function useWebLogin(options?: UseWebLoginOptions) {
     isError: mutation.isError,
     error: mutation.error,
     agreeValue,
+    isFormValid,
     setValue,
     reset,
   };

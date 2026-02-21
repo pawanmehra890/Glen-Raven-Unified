@@ -18,12 +18,12 @@ const DashboardLayout = () => {
   const setBreadcrumb = useBreadcrumbStore(s => s.setBreadcrumb);
   const setCurrentOrderId = useOrderDataStore(s => s.setCurrentOrderId);
 
-  // When switching to a tab that has draft order data, restore current order (new store only)
+  // When switching to a tab that has draft order data, restore current order (use OrderNo as key)
   useEffect(() => {
     if (!activeTabId) return;
     const data = getTabData(activeTabId);
-    if (data?.OrderHeaderKey && data?.OrderNo) {
-      setCurrentOrderId(data.OrderHeaderKey);
+    if (data?.OrderNo) {
+      setCurrentOrderId(data.OrderNo as string);
     }
   }, [activeTabId, getTabData, setCurrentOrderId]);
 

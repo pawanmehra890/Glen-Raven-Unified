@@ -1,57 +1,64 @@
 import { ArchiveIcon } from '@/assets/icons';
 import CustomerContact from '@/components/dashboard/customer-select/customer-contact';
 import CustomerOrderDetails from '@/components/dashboard/customer-select/customer-order-details';
-import DeliverToDetails, {
-  type DeliverToDetailsData,
-} from '@/components/dashboard/customer-select/deliver-to-details';
+import DeliverToDetails from '@/components/dashboard/customer-select/deliver-to-details';
 import FulfillMethod, {
-  type FulfillmentMethodData,
+  defaultFulfillmentMethodData,
 } from '@/components/dashboard/customer-select/fullfill-method';
-
-const defaultDeliverToData: DeliverToDetailsData = {
-  label: 'Deliver To',
-  options: [
-    {
-      value: 'main',
-      title: 'Main address',
-      description: '123 Commerce St, Kansas City, MO 64105, US',
-    },
-    {
-      value: 'warehouse',
-      title: 'Warehouse',
-      description: '456 Industrial Blvd, St. Louis, MO 63101, US',
-    },
-    {
-      value: 'alternate',
-      title: 'Alternate / Bill-to',
-      description: '789 Office Park Dr, Springfield, MO 65802, US',
-    },
-  ],
-};
-
-const defaultFulfillmentMethodData: FulfillmentMethodData = {
-  label: 'Update Fulfillment Method',
-  options: [
-    {
-      value: 'shipping',
-      title: 'Shipping',
-      description: 'Ship directly to the customer’s saved address',
-    },
-    {
-      value: 'pickup',
-      title: 'Pickup',
-      description: 'Customer will pickup from a local store',
-    },
-    {
-      value: 'dropship',
-      title: 'Request Dropship from Vendor',
-      description: 'Ship directly from vendor to customer',
-    },
-  ],
-};
-const fulfillMethodData: FulfillmentMethodData = defaultFulfillmentMethodData;
+import { useTabsStore } from '@glen-raven/shared';
+import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 
 const CreateOrder = () => {
+  const { activeTabId, getTabData } = useTabsStore();
+  const {
+    currentOrderId,
+    getCustomerSelect,
+    getFulfillmentMethodForOrder,
+    setFulfillmentMethodForOrder,
+  } = useOrderDataStore();
+  // Use OrderNo as store key (order store is keyed by OrderNo)
+  const orderKey =
+    getTabData(activeTabId ?? '')?.OrderNo ?? currentOrderId ?? '';
+  const customerSelect = orderKey ? getCustomerSelect(orderKey) : undefined;
+  const addressData = customerSelect?.address as
+    | {
+        shipToAddress?: {
+          addressLine1?: string;
+          addressLine2?: string;
+          city?: string;
+          state?: string;
+          zipCode?: string;
+          country?: string;
+        };
+      }
+    | undefined;
+
+  const fullAddress = addressData?.shipToAddress
+    ? [
+        addressData.shipToAddress.addressLine1,
+        addressData.shipToAddress.addressLine2,
+        addressData.shipToAddress.city,
+        addressData.shipToAddress.state,
+        addressData.shipToAddress.country,
+        addressData.shipToAddress.zipCode,
+      ]
+        .filter(Boolean)
+        .join(', ')
+    : '';
+
+  const deliverToDetailsData = {
+    label: 'Deliver To',
+    options: fullAddress
+      ? [
+          {
+            value: 'ship-to',
+            title: 'Ship to address',
+            description: fullAddress,
+          },
+        ]
+      : [],
+  };
+
   return (
     <>
       <div className="bg-splashbg min-h-screen flex flex-col">
@@ -63,8 +70,25 @@ const CreateOrder = () => {
 
         {/* Second row: deliver to + fulfillment method */}
         <div className="py-[9px] px-[24px] flex items-center justify-between border-b border-border">
-          <DeliverToDetails data={defaultDeliverToData} defaultValue="main" />
-          <FulfillMethod data={fulfillMethodData} />
+          <DeliverToDetails
+            data={deliverToDetailsData}
+            defaultValue={fullAddress ? 'ship-to' : undefined}
+          />
+          <FulfillMethod
+            data={defaultFulfillmentMethodData}
+            value={
+              orderKey
+                ? (getFulfillmentMethodForOrder(orderKey) as
+                    | 'shipping'
+                    | 'pickup'
+                    | 'dropship')
+                : undefined
+            }
+            defaultValue="shipping"
+            onChange={v =>
+              orderKey && setFulfillmentMethodForOrder(orderKey, v)
+            }
+          />
         </div>
 
         {/* Centered empty state */}

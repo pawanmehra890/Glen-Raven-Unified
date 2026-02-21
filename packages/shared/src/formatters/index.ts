@@ -12,16 +12,47 @@ export const formatCurrency = (amount: number): string => {
 };
 
 /**
- * Formats a 10-digit phone number string to US standard format (555) 123-4567.
- * strips non-numeric characters first.
+ * Formats a 10- or 11-digit (1+10) phone number to US format +1 (555) 123 1111.
+ * Strips non-numeric characters first; leading 1 is allowed.
+ * @example "+12345567890" or "2345567890" -> "+1 (234) 556 7890"
  */
 export const formatPhoneNumber = (phone: string): string => {
+  if (phone == null || phone === '') return '';
   const cleaned = ('' + phone).replace(/\D/g, '');
-  const match = cleaned.match(/^(\d{3})(\d{3})(\d{4})$/);
+  const digits =
+    cleaned.length === 11 && cleaned.startsWith('1')
+      ? cleaned.slice(1)
+      : cleaned;
+  const match = digits.match(/^(\d{3})(\d{3})(\d{4})$/);
   if (match) {
-    return '(' + match[1] + ') ' + match[2] + '-' + match[3];
+    return '+1 (' + match[1] + ') ' + match[2] + ' ' + match[3];
   }
   return phone;
+};
+
+/**
+ * Capitalizes the first letter and lowercases the rest.
+ * Safe for null/undefined/empty. Use for status, labels, etc.
+ * @example capitalizeFirst("AUTHORIZED") -> "Authorized", capitalizeFirst("pending") -> "Pending"
+ */
+export const capitalizeFirst = (value: string | null | undefined): string => {
+  if (value == null || value === '') return '';
+  const s = String(value);
+  return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+};
+
+/**
+ * Formats status for display: replace underscores with spaces and title-case each word.
+ * Safe for null/undefined/empty.
+ * @example formatStatus("partially_paid") -> "Partially Paid", formatStatus("pending") -> "Pending"
+ */
+export const formatStatus = (value: string | null | undefined): string => {
+  if (value == null || value === '') return '';
+  const s = String(value).replace(/_/g, ' ').trim();
+  return s
+    .split(/\s+/)
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
 };
 
 /**
@@ -48,23 +79,52 @@ export const formatName = (
 };
 
 /**
+ * Normalizes epoch to milliseconds (handles microseconds from API: values > 1e15).
+ */
+function epochToMs(date: Date | string | number): number {
+  const num = typeof date === 'number' ? date : Number(date);
+  if (Number.isNaN(num)) return NaN;
+  return num > 1e15 ? num / 1000 : num;
+}
+
+/**
  * Formats a date to US standard month(short) date, year.
- * @param date - Date object, timestamp, or string
+ * @param date - Date object, timestamp (ms or microseconds), or string
  * @param options.includeTime - If true, adds time HH:mm a
+ * @param options.format - Custom date-fns format string (e.g. 'EEE, d MMM h:mm a')
  */
 export const formatDate = (
-  date: Date | string | number,
-  options?: { includeTime?: boolean }
+  date: Date | string | number | null | undefined,
+  options?: { includeTime?: boolean; fallback?: string; format?: string }
 ): string => {
-  const d = new Date(date);
-  if (!isValid(d)) return 'Invalid Date';
+  if (!date) return options?.fallback ?? '';
 
-  const formatString = options?.includeTime
-    ? 'MMM dd, yyyy hh:mm a'
-    : 'MMM dd, yyyy';
+  let d: Date;
+
+  if (date instanceof Date) {
+    d = date;
+  } else {
+    const num = typeof date === 'number' ? date : Number(date);
+    // Epoch (ms or microseconds): normalize to ms so new Date(ms) works
+    if (
+      !Number.isNaN(num) &&
+      (typeof date === 'number' || /^\d+$/.test(String(date)))
+    ) {
+      const ms = num > 1e15 ? num / 1000 : num;
+      d = new Date(ms);
+    } else {
+      d = new Date(date); // ISO string or other
+    }
+  }
+
+  if (isNaN(d.getTime())) return options?.fallback ?? '';
+
+  const formatString =
+    options?.format ??
+    (options?.includeTime ? 'MMM dd, yyyy hh:mm a' : 'MMM dd, yyyy');
+
   return format(d, formatString);
 };
-
 /**
  * Formats US address components into a single line.
  */

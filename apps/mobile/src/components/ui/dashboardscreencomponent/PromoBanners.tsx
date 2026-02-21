@@ -12,7 +12,6 @@ import {
 import { useTheme } from '@glen-raven/ui/themes';
 import PromoCarousel from './PromoCarousel';
 
-
 /** Carousel item format expected by PromoCarousel */
 export interface CarouselListItem {
   label: string;
@@ -99,9 +98,19 @@ const PromoBanners: React.FC<PromoBannersProps> = ({ onGridData }) => {
 
   if (wcToken === undefined || isLoading) {
     return (
-      <View style={[loadingStyles.loadingContainer, { backgroundColor: colors['app-bg'] }]}>
-        <ActivityIndicator size="small" color={colors['app-button-primary-dark']} />
-        <Text style={[loadingStyles.loadingText, { color: colors['app-primary'] }]}>
+      <View
+        style={[
+          loadingStyles.loadingContainer,
+          { backgroundColor: colors['app-bg'] },
+        ]}
+      >
+        <ActivityIndicator
+          size="small"
+          color={colors['app-button-primary-dark']}
+        />
+        <Text
+          style={[loadingStyles.loadingText, { color: colors['app-primary'] }]}
+        >
           Loading promos...
         </Text>
       </View>
@@ -110,8 +119,15 @@ const PromoBanners: React.FC<PromoBannersProps> = ({ onGridData }) => {
 
   if (isError) {
     return (
-      <View style={[loadingStyles.errorContainer, { backgroundColor: colors['app-bg'] }]}>
-        <Text style={[loadingStyles.errorText, { color: colors['app-primary'] }]}>
+      <View
+        style={[
+          loadingStyles.errorContainer,
+          { backgroundColor: colors['app-bg'] },
+        ]}
+      >
+        <Text
+          style={[loadingStyles.errorText, { color: colors['app-primary'] }]}
+        >
           {error instanceof Error ? error.message : 'Failed to load promos'}
         </Text>
       </View>

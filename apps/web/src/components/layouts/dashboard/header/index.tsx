@@ -8,6 +8,7 @@ import {
   useBreadcrumbStore,
   useWebLogout,
 } from '@glen-raven/shared';
+import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 import Breadcrumb from '@/components/layouts/dashboard/breadcrumb';
 
 import {
@@ -24,6 +25,7 @@ const Header = () => {
   const clearEnvToken = useAuthStore(state => state.clearEnvToken);
   const clearTabs = useTabsStore(state => state.clearTabs);
   const clearBreadcrumb = useBreadcrumbStore(state => state.setBreadcrumb);
+  const clearAllOrderData = useOrderDataStore(state => state.clearAllOrderData);
   const navigate = useNavigate();
 
   const { mutate: logoutUser, isSubmitting: isLoggingOut } = useWebLogout({
@@ -32,6 +34,7 @@ const Header = () => {
       clearAuth();
       clearEnvToken();
       clearTabs();
+      clearAllOrderData();
       clearBreadcrumb([{ label: 'Home', tabId: null }]);
 
       // Navigate to login page
@@ -49,14 +52,20 @@ const Header = () => {
   });
 
   const handleSignOut = () => {
-    // Get user data for logout payload
-    const userId = authUser?.id || authUser?.email || '';
-    const sessionId = useAuthStore.getState().accessToken || '';
+    const { loginId, userToken } = useAuthStore.getState();
+    const userId = loginId || authUser?.email || authUser?.id || '';
+    const sessionId = userToken || useAuthStore.getState().accessToken || '';
 
-    // Call logout API
     logoutUser({
-      UserId: userId,
-      SessionId: sessionId,
+      API: {
+        FlowName: 'GRBFFRegisterLogout',
+        Input: {
+          registerLogout: {
+            SessionId: sessionId,
+            UserId: userId,
+          },
+        },
+      },
     });
   };
 

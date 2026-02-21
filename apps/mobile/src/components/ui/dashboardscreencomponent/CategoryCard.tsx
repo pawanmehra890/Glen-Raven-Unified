@@ -1,7 +1,13 @@
 import { useTheme } from '@glen-raven/ui/themes';
 import { Image } from 'expo-image';
 import React from 'react';
-import { PixelRatio, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  PixelRatio,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { borderRadius } from '@glen-raven/ui';
 import type { ResponsiveTokens } from '@glen-raven/ui';
 

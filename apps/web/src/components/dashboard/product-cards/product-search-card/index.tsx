@@ -4,6 +4,7 @@ import {
   type OrderProductDetailProps,
   QuantityAndActions,
 } from '@/components/dashboard/product-cards/product-cart-details';
+import ProductImage from '@/components/dashboard/product-cards/product-image';
 import { cn } from '@/lib/utils';
 import { useOrderDataStore } from '@glen-raven/shared/stores/order';
 import { useTabsStore, formatCurrency } from '@glen-raven/shared';
@@ -18,6 +19,8 @@ import type {
   ModifyFulfillmentOptionsResponse,
 } from '@glen-raven/shared/types/orders';
 import { getTabContent } from '@/utils/tabContentMap';
+
+const MIN_VALID_QUANTITY = 0.1;
 
 // Helper to build ShipToAddress payload for GetFulfillmentOptionsWrapperService
 const buildShipToAddressForFulfillment = (
@@ -83,9 +86,11 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   detail,
   className,
 }) => {
-  const { activeTabId, updateTabContent } = useTabsStore();
+  const { activeTabId, updateTabContent, getTabData } = useTabsStore();
   const { currentOrderId, getCustomerSelect, addCartItemToOrder } =
     useOrderDataStore();
+  const orderNo = currentOrderId ?? '';
+  const orderHeaderKey = getTabData(activeTabId ?? '')?.OrderHeaderKey ?? '';
   const customerSelect = currentOrderId
     ? getCustomerSelect(currentOrderId)
     : undefined;
@@ -109,10 +114,9 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
         };
       }
     | undefined;
-  const orderHeaderKey = currentOrderId ?? '';
-
   // State to store user-entered quantity
   const [userQuantity, setUserQuantity] = useState<string>('2');
+  const [quantityError, setQuantityError] = useState<string | null>(null);
 
   // State to store intermediate API data
   const [currentProductData, setCurrentProductData] = useState<{
@@ -153,6 +157,43 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
           batchNo,
         });
 
+        const addToCartAndNavigate = (
+          qty: string,
+          tn: string | undefined,
+          sn: string | undefined,
+          bn: string | undefined
+        ) => {
+          if (orderNo) {
+            addCartItemToOrder(orderNo, {
+              lineId: Date.now().toString(),
+              itemId: productId,
+              itemName: productName,
+              sku: detail.sku || productId,
+              description: detail.description,
+              quantity: qty,
+              unitOfMeasure: unitLabel,
+              listPrice: currentPriceRange.from,
+              currentPrice: currentPriceRange.to,
+              lineTotal: (
+                parseFloat(currentPriceRange.to) * parseFloat(qty)
+              ).toFixed(2),
+              deliveryMethod: 'SHP',
+              shipNode: sn || 'TE',
+              tagNumber: tn || '',
+              batchNo: bn || '',
+              reservationId: `${orderHeaderKey}_${Date.now()}`,
+              imageUrl: detail.mainImage,
+              color: colour,
+              size: size,
+            });
+          }
+          const tabId = activeTabId;
+          const content = getTabContent('cart-in-products');
+          if (tabId && content) {
+            updateTabContent(tabId, content);
+          }
+        };
+
         if (tagNumber && shipNode) {
           reserveInventory({
             AggregateSupplyOfNonRequestedTag: 'N',
@@ -190,6 +231,10 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
               ],
             },
           });
+        } else {
+          // Item unavailable (no tagNumber/shipNode) – add to cart and navigate anyway
+          setQuantityError(null);
+          addToCartAndNavigate(userQuantity, tagNumber, shipNode, batchNo);
         }
       },
       onError: (error: Error) => {
@@ -242,10 +287,11 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
     useModifyFulfillmentOptions({
       onSuccess: (_response: ModifyFulfillmentOptionsResponse) => {
         console.log('✅ [SEARCH CARD] STEP 4.4 SUCCESS: Line item added');
+        setQuantityError(null);
 
         // Add item to cart store
-        if (currentProductData && orderHeaderKey) {
-          addCartItemToOrder(orderHeaderKey, {
+        if (currentProductData && orderNo) {
+          addCartItemToOrder(orderNo, {
             lineId: Date.now().toString(),
             itemId: productId,
             itemName: productName,
@@ -271,7 +317,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
           console.log('🛒 [SEARCH CARD] Item added to cart store');
         }
 
-        // Navigate to cart page
+        // Navigate to Cart page only after successful add with valid quantity
         const tabId = activeTabId;
         const content = getTabContent('cart-in-products');
         if (tabId && content) {
@@ -280,6 +326,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       },
       onError: (error: Error) => {
         console.error('❌ [SEARCH CARD] STEP 4.4 FAILED:', error);
+        setQuantityError(null);
       },
     });
 
@@ -287,20 +334,30 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
     isGettingFulfillment || isReserving || isAddingLineItem;
 
   const handleAddToCart = (quantity: string) => {
-    console.log(
-      '🛒 [SEARCH CARD] ADD TO CART CLICKED with quantity:',
-      quantity
-    );
-    console.log('📋 Order ID:', orderHeaderKey);
-    console.log('👤 Customer Data:', customerData);
+    setQuantityError(null);
 
-    // Store the user-entered quantity
-    setUserQuantity(quantity);
-
-    if (!orderHeaderKey) {
-      console.error('❌ No order found!');
+    const trimmed = quantity.trim();
+    if (!trimmed) {
+      setQuantityError('Please enter a quantity.');
       return;
     }
+    const num = parseFloat(trimmed);
+    if (Number.isNaN(num)) {
+      setQuantityError('Please enter a valid number.');
+      return;
+    }
+    if (num < MIN_VALID_QUANTITY) {
+      setQuantityError(`Quantity must be at least ${MIN_VALID_QUANTITY}.`);
+      return;
+    }
+
+    if (!orderHeaderKey && !orderNo) {
+      setQuantityError('No order found. Please start an order first.');
+      return;
+    }
+
+    const validQuantity = num >= 0 ? num.toFixed(2) : trimmed;
+    setUserQuantity(validQuantity);
 
     // Start API chain (customer from new store – use defaults if not selected yet)
     getFulfillmentOptions({
@@ -322,7 +379,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             ProductClass: 'A',
             ReqEndDate: '',
             ReqStartDate: '',
-            RequiredQty: quantity,
+            RequiredQty: validQuantity,
             ShipNode: '',
             UnitOfMeasure: unitLabel,
           },
@@ -353,13 +410,11 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       {/* Thumbnail + meta */}
       <div className="flex justify-between">
         <div className="flex gap-4">
-          <div className="shrink-0 w-[70px] h-[70px] rounded-[12px] overflow-hidden bg-background-muted">
-            <img
-              src={detail.mainImage}
-              alt={productName}
-              className="w-full h-full object-cover"
-            />
-          </div>
+          <ProductImage
+            src={detail?.mainImage}
+            alt={productName}
+            containerClassName="shrink-0 w-[70px] h-[70px] rounded-[12px] overflow-hidden bg-background-muted border border-border flex items-center justify-center"
+          />
 
           {/* Middle content */}
           <div className="flex-1 flex flex-col justify-between gap-2">
@@ -407,11 +462,19 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             </p>
           )}
         </div>
-        <QuantityAndActions
-          unitLabel={unitLabel}
-          onAddToCart={handleAddToCart}
-          isLoading={isAddingToCart}
-        />
+        <div className="flex flex-col items-end gap-1">
+          <QuantityAndActions
+            unitLabel={unitLabel}
+            onAddToCart={handleAddToCart}
+            isLoading={isAddingToCart}
+            onValidationError={msg => setQuantityError(msg)}
+          />
+          {quantityError && (
+            <span className="text-[11px] text-red-600 text-right">
+              {quantityError}
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );

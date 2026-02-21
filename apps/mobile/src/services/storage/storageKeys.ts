@@ -1,8 +1,4 @@
-//define the keys here for using secure storage or for the keys to be known.
-
-
-
-
+// define the keys here for using secure storage or for the keys to be known.
 
 // Storage keys can be any of these values defined here.
 export type StorageKey =
@@ -10,6 +6,7 @@ export type StorageKey =
   | 'logonId'
   | 'featureFlags'
   | 'mobileAuthResponse';
+  | 'recentlyViewedProducts';
 
 // these keys will be stored in encrypted format Strictly <2k data so use only for tokens.
 export const SECURE_KEYS = new Set<StorageKey>([
@@ -24,4 +21,5 @@ export const ALL_KEYS: StorageKey[] = [
   'logonId',
   'featureFlags',
   'mobileAuthResponse',
+  'recentlyViewedProducts',
 ];

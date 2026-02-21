@@ -220,7 +220,7 @@ export const LoginScreen: React.FC = () => {
             />
           </View>
 
-          {(loginError || guestError) ? (
+          {loginError || guestError ? (
             <View style={dynamicStyles.errorBanner}>
               <Text style={dynamicStyles.errorBannerText}>
                 {loginError || guestError}
@@ -294,7 +294,6 @@ export const LoginScreen: React.FC = () => {
             </Text>
           </TouchableOpacity>
           </View>
-          
         </View>
       </ScrollView>
     </SafeAreaView>

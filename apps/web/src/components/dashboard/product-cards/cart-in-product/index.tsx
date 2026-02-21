@@ -1,13 +1,18 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { PencilIcon, Trash2Icon } from '@/assets/icons';
 import Badge from '@/components/badge/badge';
+import ProductImage from '@/components/dashboard/product-cards/product-image';
 import {
   QuantityAndActions,
   SidemarkList,
   type QuantityAndActionsRef,
 } from '@/components/dashboard/product-cards/product-cart-details';
+import AddLineLevelChargesModal from '@/components/dashboard/modals/create-order/add-line-level-charges';
+import AddLineLevelDiscountsModal from '@/components/dashboard/modals/create-order/add-line-level-discounts';
 import { cn } from '@/lib/utils';
-import { formatQuantityUS } from '@glen-raven/shared';
+import { formatQuantityUS, useTabsStore } from '@glen-raven/shared';
+import { useOrderDataStore } from '@glen-raven/shared/stores/order';
+import { getTabContent } from '@/utils/tabContentMap';
 
 export type CartInProductSidemark = {
   label: string;
@@ -30,9 +35,24 @@ export type CartInProductItem = {
   actionChips?: string[]; // e.g. ['Allocation', 'Charge', 'Discounts']
 };
 
+/** Raw cart line shape for allocation / line-level modals */
+export type CartLineRaw = {
+  lineId: string;
+  itemId: string;
+  orderLineKey?: string;
+  quantity: string;
+  shipNode?: string;
+  unitOfMeasure?: string;
+};
+
 type Props = {
   item: CartInProductItem;
   className?: string;
+  /** Order id (for line-level modals and allocation). When set, chip actions are handled inside this component. */
+  orderKey?: string;
+  /** Raw cart line for Allocation chip (set allocation line and navigate). */
+  rawLine?: CartLineRaw;
+  /** Optional override: when provided, called instead of internal chip handling */
   onChipClick?: (label: string, item: CartInProductItem) => void;
   allocationDone?: boolean;
   chargesDone?: boolean;
@@ -89,7 +109,9 @@ const CartInProductActions = ({
 const CartInProduct = ({
   item,
   className,
-  onChipClick,
+  orderKey,
+  rawLine,
+  onChipClick: onChipClickProp,
   allocationDone,
   chargesDone,
   discountsDone,
@@ -101,6 +123,48 @@ const CartInProduct = ({
   onTitleClick,
 }: Props) => {
   const qtyRef = useRef<QuantityAndActionsRef>(null);
+  const [showLineCharges, setShowLineCharges] = useState(false);
+  const [showLineDiscounts, setShowLineDiscounts] = useState(false);
+
+  const { updateTabContent, activeTabId } = useTabsStore();
+  const {
+    setAllocationLine,
+    getLineChargesForOrder,
+    setLineChargesForOrder,
+    getLineDiscountsForOrder,
+    setLineDiscountsForOrder,
+  } = useOrderDataStore();
+
+  const handleChipClick = (label: string) => {
+    if (label === 'Allocation' && onChipClickProp) {
+      onChipClickProp(label, item);
+      return;
+    }
+    if (!orderKey) return;
+    if (label === 'Allocation' && rawLine) {
+      setAllocationLine({
+        orderLineKey: rawLine.orderLineKey ?? rawLine.lineId,
+        lineId: rawLine.lineId,
+        itemId: rawLine.itemId,
+        quantity: rawLine.quantity,
+        shipNode: rawLine.shipNode ?? 'TE',
+        unitOfMeasure: rawLine.unitOfMeasure ?? 'YD',
+        orderedQty: rawLine.quantity,
+      });
+      const content = getTabContent('allocation');
+      if (activeTabId && content) updateTabContent(activeTabId, content);
+      return;
+    }
+    if (label === 'Charge') {
+      setShowLineCharges(true);
+      return;
+    }
+    if (label === 'Discounts') {
+      setShowLineDiscounts(true);
+      return;
+    }
+    if (onChipClickProp) onChipClickProp(label, item);
+  };
 
   const handleSaveQty = () => {
     const raw = qtyRef.current?.getValue() ?? '';
@@ -127,14 +191,7 @@ const CartInProduct = ({
       <div className="flex flex-wrap items-start justify-between gap-4">
         {/* Image + basic details */}
         <div className="flex items-start gap-4 flex-1 min-w-0">
-          <div className="w-[112px] h-[108px] rounded-lg overflow-hidden bg-background-muted flex-shrink-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={item.imageUrl}
-              alt={item.title}
-              className="w-full h-full object-cover"
-            />
-          </div>
+          <ProductImage src={item.imageUrl} alt={item.title} />
 
           <div className="min-w-0 space-y-1">
             <h3
@@ -154,7 +211,7 @@ const CartInProduct = ({
           <div className="flex flex-col items-end gap-1">
             <div className="flex items-center gap-2">
               {item.discountLabel && (
-                <span className="inline-flex items-center rounded-md bg-[] px-2.5 py-1 text-[11px] font-medium text-[#036FED]">
+                <span className="inline-flex items-center rounded-md bg-blue-50 px-2.5 py-1 text-[11px] font-medium text-[#036FED]">
                   {item.discountLabel}
                 </span>
               )}
@@ -194,7 +251,7 @@ const CartInProduct = ({
         {item.actionChips && item.actionChips.length > 0 && (
           <CartInProductActions
             labels={item.actionChips}
-            onClick={label => onChipClick?.(label, item)}
+            onClick={label => handleChipClick(label)}
             allocationDone={allocationDone}
             chargesDone={chargesDone}
             discountsDone={discountsDone}
@@ -205,14 +262,14 @@ const CartInProduct = ({
             <>
               <button
                 type="button"
-                className="text-[#2563EB] font-medium hover:underline flex items-center gap-[3px]"
+                className="text-[#2563EB] font-medium hover:underline flex items-center gap-0.75"
                 onClick={handleSaveQty}
               >
                 Save
               </button>
               <button
                 type="button"
-                className="text-[#6B7280] font-medium hover:underline flex items-center gap-[3px]"
+                className="text-[#6B7280] font-medium hover:underline flex items-center gap-0.75"
                 onClick={onCancelEdit}
               >
                 Cancel
@@ -222,7 +279,7 @@ const CartInProduct = ({
             <>
               <button
                 type="button"
-                className="text-[#2563EB] font-medium hover:underline flex items-center gap-[3px]"
+                className="text-[#2563EB] font-medium hover:underline flex items-center gap-0.75"
                 onClick={() => onEdit?.(item)}
               >
                 <PencilIcon className="w-4 h-4" width={8} height={8} />
@@ -230,7 +287,7 @@ const CartInProduct = ({
               </button>
               <button
                 type="button"
-                className="text-[#EF4444] font-medium hover:underline flex items-center gap-[3px]"
+                className="text-[#EF4444] font-medium hover:underline flex items-center gap-0.75"
                 onClick={() => onDelete?.(item)}
               >
                 <Trash2Icon width={14} height={14} />
@@ -240,6 +297,34 @@ const CartInProduct = ({
           )}
         </div>
       </div>
+
+      {/* Line-level modals: same as allocation – data per line id, load/save from store */}
+      {orderKey && (
+        <>
+          <AddLineLevelChargesModal
+            open={showLineCharges}
+            onClose={() => setShowLineCharges(false)}
+            orderHeaderKey={orderKey}
+            orderLineKey={rawLine?.orderLineKey ?? item.id}
+            initialCharges={getLineChargesForOrder(orderKey, item.id)}
+            onSave={charges =>
+              setLineChargesForOrder(orderKey, item.id, charges)
+            }
+            onSaveSuccess={() => setShowLineCharges(false)}
+          />
+          <AddLineLevelDiscountsModal
+            open={showLineDiscounts}
+            onClose={() => setShowLineDiscounts(false)}
+            orderHeaderKey={orderKey}
+            orderLineKey={rawLine?.orderLineKey ?? item.id}
+            initialDiscounts={getLineDiscountsForOrder(orderKey, item.id)}
+            onSave={discounts =>
+              setLineDiscountsForOrder(orderKey, item.id, discounts)
+            }
+            onSaveSuccess={() => setShowLineDiscounts(false)}
+          />
+        </>
+      )}
     </div>
   );
 };

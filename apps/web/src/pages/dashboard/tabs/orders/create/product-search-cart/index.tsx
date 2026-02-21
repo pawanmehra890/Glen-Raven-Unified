@@ -1,11 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { OrderPageHeader } from '@/components/dashboard/order-tracking';
 import SearchCommand from '@/components/dashboard/search/search-command';
 import {
   ProductSearchCommandCard,
   type ProductSearchItem,
 } from '@/components/dashboard/product-cards/product-search-card';
-import CustomerContact from '@/components/dashboard/customer-select/customer-contact';
 import { ArchiveIcon } from '@/assets/icons';
 import { useTabsStore } from '@glen-raven/shared';
 import { useOrderDataStore } from '@glen-raven/shared/stores/order';
@@ -21,8 +20,33 @@ const ProductSearchCart = () => {
   const customerData = customerSelect?.customer as
     | { customerId?: string }
     | undefined;
-  const hasCustomer = Boolean(customerData?.customerId);
   const [productList, setProductList] = useState<ProductSearchItem[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const MIN_SEARCH_CHARS = 3;
+
+  const buildPayload = useCallback(
+    (barCodeData: string) => ({
+      GRBFFGetCompleteItem: {
+        CallingOrganizationCode: 'TV',
+        Currency: 'USD',
+        ItemIDQryType: 'FLIKE',
+        CustomerInformation: {
+          CustomerID: customerData?.customerId || '',
+        },
+        BarCode: {
+          BarCodeData: barCodeData,
+          BarCodeDataQryType: 'LIKE',
+          BarCodeType: 'Item',
+          ContextualInfo: {
+            EnterpriseCode: 'TV',
+            OrganizationCode: 'TV',
+          },
+        },
+      },
+    }),
+    [customerData?.customerId]
+  );
 
   // API hook for fetching products
   const { mutate: fetchProducts, isSubmitting: isLoadingProducts } =
@@ -87,28 +111,18 @@ const ProductSearchCart = () => {
       },
     });
 
-  // Fetch products when component mounts
+  // Fetch products when search has 3+ chars (debounced)
   useEffect(() => {
-    fetchProducts({
-      GRBFFGetCompleteItem: {
-        CallingOrganizationCode: 'GlenRaven',
-        Currency: 'USD',
-        ItemIDQryType: 'CONTAINS',
-        CustomerInformation: {
-          CustomerID: customerData?.customerId || '',
-        },
-        BarCode: {
-          BarCodeData: '', // Empty = fetch all products
-          BarCodeDataQryType: 'CONTAINS',
-          BarCodeType: '',
-          ContextualInfo: {
-            EnterpriseCode: 'GlenRaven',
-            OrganizationCode: 'GlenRaven',
-          },
-        },
-      },
-    });
-  }, [customerData?.customerId]); // Fetch when customer changes
+    const trimmed = searchQuery.trim();
+    if (trimmed.length < MIN_SEARCH_CHARS) {
+      setProductList([]);
+      return;
+    }
+    const t = setTimeout(() => {
+      fetchProducts(buildPayload(trimmed));
+    }, 300);
+    return () => clearTimeout(t);
+  }, [searchQuery, customerData?.customerId, buildPayload]);
 
   return (
     <>
@@ -117,10 +131,17 @@ const ProductSearchCart = () => {
 
         {/* Search command + popover results */}
         <div className="px-[24px] py-4 flex ">
-          <div className="w-full max-w-[550px]">
+          <div className="w-full max-w-137.5">
             <SearchCommand<ProductSearchItem>
               items={productList}
               CardComponent={ProductSearchCommandCard}
+              value={searchQuery}
+              onChange={setSearchQuery}
+              minLength={MIN_SEARCH_CHARS}
+              meetsMinChars={
+                (searchQuery?.trim()?.length ?? 0) >= MIN_SEARCH_CHARS
+              }
+              isLoading={isLoadingProducts}
               onSelect={item => {
                 console.log('Selected product', item);
                 // When a product is selected, open product-cart-details
@@ -132,16 +153,7 @@ const ProductSearchCart = () => {
                   updateTabContent(tabId, content);
                 }
               }}
-              filterFn={(item, query) => {
-                const q = query.toLowerCase();
-                return (
-                  item.productName?.toLowerCase().includes(q) ||
-                  item.productId?.toLowerCase().includes(q) ||
-                  item.size?.toLowerCase().includes(q) ||
-                  item.colour?.toLowerCase().includes(q) ||
-                  false
-                );
-              }}
+              filterFn={() => true}
               placeholder={
                 isLoadingProducts ? 'Loading products...' : 'Search Product'
               }
@@ -149,7 +161,9 @@ const ProductSearchCart = () => {
               emptyMessage={
                 isLoadingProducts
                   ? 'Loading...'
-                  : 'Start typing to search products...'
+                  : (searchQuery?.trim()?.length ?? 0) >= MIN_SEARCH_CHARS
+                    ? 'No products found'
+                    : ''
               }
               contentWidth={550}
               buttonInside={true}

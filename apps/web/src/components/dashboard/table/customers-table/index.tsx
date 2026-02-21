@@ -4,7 +4,7 @@ import Table from '@/components/dashboard/table/Table';
 import Pagination from '@/components/dashboard/table/pagination';
 import type { TableComponentProps } from '@glen-raven/shared';
 import CustomersRightSideDrawer from '@/components/dashboard/table/right-side-drawer/customers-right-siderawer';
-import { useTabsStore } from '@glen-raven/shared';
+import { useTabsStore, formatPhoneNumber } from '@glen-raven/shared';
 import { getTabContent } from '@/utils/tabContentMap';
 
 type CustomerRow = {
@@ -19,12 +19,20 @@ const colDefs: ColDef[] = [
     field: 'Customer ID' as const,
     filter: true,
     cellClass: 'text-tertiary',
-    width: 200,
+    flex: 1,
+    minWidth: 140,
   },
-  { field: 'Organization' as const, filter: true, width: 300 },
-  { field: 'Phone' as const, filter: true, width: 200 },
-  { field: 'Email ID' as const, filter: true, width: 300 },
-  { field: 'Address' as const, filter: true, width: 300 },
+  { field: 'Organization' as const, filter: true, flex: 1, minWidth: 140 },
+  {
+    field: 'Phone' as const,
+    filter: true,
+    flex: 1,
+    minWidth: 120,
+    cellRenderer: (params: { value: string }) =>
+      params.value ? formatPhoneNumber(params.value) : '',
+  },
+  { field: 'Email ID' as const, filter: true, flex: 1, minWidth: 180 },
+  { field: 'Address' as const, filter: true, flex: 1, minWidth: 140 },
 ];
 
 const CustomersTable = ({
@@ -89,6 +97,7 @@ const CustomersTable = ({
       {pagination && (
         <div className="mt-5">
           <Pagination
+            key={`customers-pagination-${pagination.page}-${pagination.limit}`}
             currentPage={pagination.page}
             totalPages={pagination.totalPages}
             resultsPerPage={pagination.limit}

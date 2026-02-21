@@ -1,15 +1,17 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import SearchBar from '@/components/dashboard/table/search-bar';
 import FiltersModal from '@/components/dashboard/modals/filter-modal';
 import ExportModal from '@/components/dashboard/modals/export-modal';
 import SaveFiltersModal from '@/components/dashboard/modals/save-filters-modal';
 import PreferencesModal from '@/components/dashboard/modals/preferences-modal';
-import type { FilterField } from '@glen-raven/shared';
+import ConfirmationModal from '@/components/dashboard/modals/confirmation';
 import {
   useSavedSearches,
   useTableFilters,
-  useTableData,
+  useCustomerSearch,
   useFilterFields,
+  useTabsStore,
+  CUSTOMER_TABLE_FIELDS,
 } from '@glen-raven/shared';
 import SavedSearches from '@/components/dashboard/table/saved-searches';
 import CustomersTable from '@/components/dashboard/table/customers-table';
@@ -21,67 +23,6 @@ type CustomerRow = {
   'Email ID': string;
   Address: string;
 };
-
-// TODO: Remove hardcoded filterFields when API provides them
-const fallbackFilterFields: FilterField[] = [
-  {
-    key: 'orderId',
-    label: 'Order ID',
-    type: 'select-component',
-    placeholder: 'Select',
-    options: [
-      { value: '1', label: 'ORD-001' },
-      { value: '2', label: 'ORD-002' },
-      { value: '3', label: 'ORD-003' },
-    ],
-  },
-  {
-    key: 'customerId',
-    label: 'Customer ID',
-    type: 'select-component',
-    placeholder: 'Select',
-    options: [
-      { value: '1', label: 'CUST-001' },
-      { value: '2', label: 'CUST-002' },
-      { value: '3', label: 'CUST-003' },
-    ],
-  },
-  {
-    key: 'customerName',
-    label: 'Customer Name',
-    type: 'multiselect',
-    placeholder: 'Select',
-    options: [
-      { value: 'initech', label: 'Initech' },
-      { value: 'acme', label: 'Acme corporation' },
-      { value: 'abc', label: 'ABC textiles' },
-      { value: 'textiles', label: 'Textiles' },
-      { value: 'ks', label: 'KS Corporation' },
-    ],
-  },
-  {
-    key: 'postalCode',
-    label: 'Postal Code',
-    type: 'input',
-    placeholder: '40041',
-  },
-  {
-    key: 'status',
-    label: 'Status',
-    type: 'select-component',
-    placeholder: 'Select status',
-    options: [
-      { value: 'pending', label: 'Pending' },
-      { value: 'shipped', label: 'Shipped' },
-      { value: 'delivered', label: 'Delivered' },
-    ],
-  },
-  {
-    key: 'orderDate',
-    label: 'Order Date',
-    type: 'date',
-  },
-];
 
 const preferenceItems = [
   { key: 'orderId', label: 'Order ID' },
@@ -101,26 +42,103 @@ const exportColumns = [
   { key: 'orderValue', label: 'Order Value' },
   { key: 'status', label: 'Status' },
 ];
+
+/** Map Customer OpenSearch _source (personInfo or flat customerId shape) to table CustomerRow. */
+function mapCustomerToRow(
+  raw: import('@glen-raven/shared').CustomerSearchHitSource
+): CustomerRow {
+  if (!raw) {
+    return {
+      'Customer ID': '',
+      Organization: '',
+      Phone: '',
+      'Email ID': '',
+      Address: '',
+    };
+  }
+  // Legacy shape: _source.personInfo
+  if ('personInfo' in raw && raw.personInfo) {
+    const p = raw.personInfo;
+    return {
+      'Customer ID': p.personInfoKey ?? '',
+      Organization: p.company ?? '',
+      Phone: p.dayPhone ?? p.mobilePhone ?? '',
+      'Email ID': p.email ?? '',
+      Address: p.addressLine1 ?? '',
+    };
+  }
+  // Flat shape: _source.customerId, organizationCode (no phone/email/address in response)
+  const flat = raw as import('@glen-raven/shared').CustomerSearchHitSourceFlat;
+  return {
+    'Customer ID': flat.customerId ?? flat.customerKey ?? '',
+    Organization: flat.organizationCode ?? '',
+    Phone: '',
+    'Email ID': '',
+    Address: '',
+  };
+}
+
 const AllBusiness = () => {
   const tableType = 'customers';
+  const getTabData = useTabsStore(s => s.getTabData);
+  const updateTabData = useTabsStore(s => s.updateTabData);
 
   // Fetch filter fields from API
-  const {
-    data: filterFields = fallbackFilterFields,
-    isLoading: isLoadingFilters,
-  } = useFilterFields(tableType);
+  const { data: filterFields = [], isLoading: isLoadingFilters } =
+    useFilterFields(tableType);
 
-  // Use table filters hook
+  // Use table filters hook (filters not sent to OpenSearch)
   const tableFilters = useTableFilters(tableType);
 
-  // Fetch table data with filters and search
+  // Apply initialSearch from tab data when opened from dashboard search (once on mount)
+  useEffect(() => {
+    const tabData = getTabData('business');
+    const initialSearch = tabData?.initialSearch as string | undefined;
+    if (initialSearch != null && initialSearch !== '') {
+      tableFilters.setFiltersAndSearch({}, initialSearch);
+      updateTabData('business', { initialSearch: undefined });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount only
+  }, []);
+
+  // OpenSearch: list driven by search bar (empty or with text), no filters to API
+  const offset = (tableFilters.page - 1) * tableFilters.limit;
   const {
-    data: tableData,
+    items: customerSearchItems = [],
+    total: customerTotal = 0,
     isLoading: isLoadingData,
     isFetching: isFetchingData,
     error: dataError,
     refetch: refetchTableData,
-  } = useTableData<CustomerRow>(tableFilters.queryParams);
+  } = useCustomerSearch({
+    text: tableFilters.debouncedSearch,
+    offset,
+    limit: tableFilters.limit,
+    allowEmpty: true,
+    debounceMs: 400,
+    fields: CUSTOMER_TABLE_FIELDS,
+  });
+
+  const tableData = useMemo(() => {
+    const items = (customerSearchItems ?? [])
+      .filter((raw): raw is NonNullable<typeof raw> => raw != null)
+      .map(mapCustomerToRow);
+    const totalPages = Math.ceil(customerTotal / tableFilters.limit) || 1;
+    return {
+      items,
+      total: customerTotal,
+      page: tableFilters.page,
+      limit: tableFilters.limit,
+      totalPages,
+      hasNext: tableFilters.page < totalPages,
+      hasPrev: tableFilters.page > 1,
+    };
+  }, [
+    customerSearchItems,
+    customerTotal,
+    tableFilters.page,
+    tableFilters.limit,
+  ]);
 
   // Active search state
   const [activeSearchId, setActiveSearchId] = useState<string | null>(null);
@@ -159,6 +177,9 @@ const AllBusiness = () => {
   }
 
   const [exportOpen, setExportOpen] = useState(false);
+  const [deleteSearchConfirmId, setDeleteSearchConfirmId] = useState<
+    string | null
+  >(null);
 
   function handleFilterApply(values: Record<string, string | string[]>) {
     tableFilters.setFilters(values);
@@ -241,6 +262,13 @@ const AllBusiness = () => {
     } catch (error) {
       console.error('Failed to delete search:', error);
       // TODO: Show error message to user
+    }
+  }
+
+  function handleConfirmDeleteSearch() {
+    if (deleteSearchConfirmId) {
+      handleDeleteSearch(deleteSearchConfirmId);
+      setDeleteSearchConfirmId(null);
     }
   }
 
@@ -335,7 +363,9 @@ const AllBusiness = () => {
         onSaveSearch={handleSaveSearch}
         onUpdateSearch={handleUpdateSearch}
         onDeleteSearch={
-          activeSearchId ? () => handleDeleteSearch(activeSearchId) : undefined
+          activeSearchId
+            ? () => setDeleteSearchConfirmId(activeSearchId)
+            : undefined
         }
         activeSearchId={activeSearchId}
         showUpdateButton={hasActiveSearchChanged}
@@ -347,7 +377,7 @@ const AllBusiness = () => {
         savedSearches={savedSearches}
         activeSearchId={activeSearchId || undefined}
         onLoadSearch={handleLoadSearch}
-        onDeleteSearch={handleDeleteSearch}
+        onDeleteSearch={searchId => setDeleteSearchConfirmId(searchId)}
         onEditSearch={handleEditSearch}
         onAllOrdersClick={handleAllOrdersClick}
       />
@@ -392,6 +422,16 @@ const AllBusiness = () => {
         items={preferenceItems}
         initialPreferences={preferences}
         onApply={handlePreferencesApply}
+      />
+
+      <ConfirmationModal
+        open={deleteSearchConfirmId !== null}
+        onClose={() => setDeleteSearchConfirmId(null)}
+        onConfirm={handleConfirmDeleteSearch}
+        title="Delete saved search"
+        message="Are you sure you want to delete this saved search? This cannot be undone."
+        confirmText="Delete"
+        cancelText="Cancel"
       />
 
       <CustomersTable

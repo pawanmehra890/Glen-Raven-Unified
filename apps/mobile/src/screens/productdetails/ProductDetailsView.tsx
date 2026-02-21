@@ -1,6 +1,9 @@
+// apps/mobile/src/screens/productdetails/ProductDetailsView.tsx
+
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuthStore } from '@glen-raven/shared';
 import {
+  ActivityIndicator,
   Dimensions,
   Image,
   Platform,
@@ -115,6 +118,16 @@ interface Props {
 
   sampleQty: string;
   onChangeSampleQty: (v: string) => void;
+
+  // ✅ loading state for Delivery card (shipping + delivery estimate combined in controller)
+  isAddressLoading: boolean;
+
+  // ✅ loading state for Pickup card
+  isPickupLoading: boolean;
+
+  // ✅ stock labels (from API)
+  deliveryStockLabel: string; // "In Stock" | "Out of Stock" | "Checking"
+  pickupStockLabel: string;
 
   hasAddress: boolean;
   locationLabel: string;
@@ -268,6 +281,12 @@ export default function ProductDetailsView(props: Props) {
     sampleQty,
     onChangeSampleQty,
 
+    isAddressLoading,
+    isPickupLoading,
+
+    deliveryStockLabel,
+    pickupStockLabel,
+
     hasAddress,
     locationLabel,
     onOpenAddressSheet,
@@ -301,14 +320,6 @@ export default function ProductDetailsView(props: Props) {
     const safeIndex = Math.min(Math.max(selectedIndex, 0), images.length - 1);
     return images[safeIndex];
   }, [images, selectedIndex]);
-
-  const DELIVERY_LABEL = 'Delivery';
-  const PICKUP_LABEL = 'Pick Up';
-  const IN_STOCK = 'In Stock';
-  const EST_DELIVERY_LABEL = 'Est. Delivery :';
-  const PICKUP_AT_LABEL = 'Pick Up At :';
-  const QTY_UNIT_SUFFIX = 'yard';
-  const SAMPLE_UNIT_SUFFIX = 'each';
 
   const bottomPad = insets.bottom + 110;
 
@@ -344,6 +355,12 @@ export default function ProductDetailsView(props: Props) {
     if (clamped !== selectedIndex) onSelectImage(clamped);
   };
 
+  const deliveryStockStyle =
+    deliveryStockLabel === 'In Stock' ? styles.stockIn : styles.stockOut;
+
+  const pickupStockStyle =
+    pickupStockLabel === 'In Stock' ? styles.stockIn : styles.stockOut;
+
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <Header
@@ -360,7 +377,7 @@ export default function ProductDetailsView(props: Props) {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* ✅ MAIN IMAGE - SWIPEABLE (Amazon-like) */}
+        {/* ✅ MAIN IMAGE - SWIPEABLE */}
         <View style={styles.mainImageWrap}>
           <View style={[styles.mainImageBox, { width: mainPagerWidth }]}>
             <ScrollView
@@ -392,21 +409,6 @@ export default function ProductDetailsView(props: Props) {
                 <View style={styles.mainImagePlaceholder} />
               )}
             </ScrollView>
-
-            {/* Dots
-            {images?.length > 1 ? (
-              <View style={styles.mainDotsWrap}>
-                {images.map((_, i) => (
-                  <View
-                    key={i}
-                    style={[
-                      styles.mainDot,
-                      i === selectedIndex && styles.mainDotActive,
-                    ]}
-                  />
-                ))}
-              </View>
-            ) : null} */}
           </View>
         </View>
 
@@ -456,8 +458,6 @@ export default function ProductDetailsView(props: Props) {
             </View>
           )}
         </View>
-
-        {/* ...rest unchanged (your existing code continues) ... */}
 
         <View style={styles.qtyTable}>
           <View style={styles.qtyTableRow}>
@@ -514,7 +514,7 @@ export default function ProductDetailsView(props: Props) {
                 />
 
                 <View style={styles.unitSuffix}>
-                  <Text style={styles.unitSuffixText}>{QTY_UNIT_SUFFIX}</Text>
+                  <Text style={styles.unitSuffixText}>yard</Text>
                 </View>
               </View>
             </View>
@@ -538,72 +538,87 @@ export default function ProductDetailsView(props: Props) {
                 />
 
                 <View style={styles.unitSuffix}>
-                  <Text style={styles.unitSuffixText}>
-                    {SAMPLE_UNIT_SUFFIX}
-                  </Text>
+                  <Text style={styles.unitSuffixText}>each</Text>
                 </View>
               </View>
             </View>
           </View>
         </View>
 
+        {/* ✅ Delivery card (spinner while controller says loading) */}
         <View style={styles.deliveryCard}>
-          <View style={styles.deliveryTopRow}>
-            <Text style={styles.deliveryLeft}>{DELIVERY_LABEL}</Text>
-            <Text style={styles.deliveryRight}>{IN_STOCK}</Text>
-          </View>
-
-          <View style={styles.deliveryBottomRow}>
-            <View style={styles.locationLeft}>
-              <LocationIcon width={20} height={20} />
-              <Text style={styles.locationText} numberOfLines={1}>
-                {locationLabel}
-              </Text>
+          {isAddressLoading ? (
+            <View style={styles.deliveryLoadingWrap}>
+              <ActivityIndicator />
             </View>
+          ) : (
+            <>
+              <View style={styles.deliveryTopRow}>
+                <Text style={styles.deliveryLeft}>Delivery</Text>
+                <Text style={deliveryStockStyle}>{deliveryStockLabel}</Text>
+              </View>
 
-            {hasAddress ? (
-              <Pressable
-                onPress={onOpenAddressSheet}
-                hitSlop={10}
-                style={({ pressed }) => pressed && styles.pressed}
-              >
-                <EditLocationIcon width={14} height={14} />
-              </Pressable>
-            ) : (
-              <Pressable
-                onPress={onAddAddress}
-                hitSlop={10}
-                style={({ pressed }) => pressed && styles.pressed}
-              >
-                <AddAddressIcon width={18} height={18} />
-              </Pressable>
-            )}
-          </View>
+              <View style={styles.deliveryBottomRow}>
+                <View style={styles.locationLeft}>
+                  <LocationIcon width={20} height={20} />
+                  <Text style={styles.locationText} numberOfLines={1}>
+                    {locationLabel}
+                  </Text>
+                </View>
 
-          <View style={styles.estRow}>
-            <View style={styles.estLeft}>
-              <TruckSmallIcon width={20} height={20} />
-              <Text style={styles.estLabel}>{EST_DELIVERY_LABEL} </Text>
-              <Text style={styles.estValue}>{estDeliveryValue}</Text>
-            </View>
-          </View>
+                {hasAddress ? (
+                  <Pressable
+                    onPress={onOpenAddressSheet}
+                    hitSlop={10}
+                    style={({ pressed }) => pressed && styles.pressed}
+                  >
+                    <EditLocationIcon width={14} height={14} />
+                  </Pressable>
+                ) : (
+                  <Pressable
+                    onPress={onAddAddress}
+                    hitSlop={10}
+                    style={({ pressed }) => pressed && styles.pressed}
+                  >
+                    <AddAddressIcon width={18} height={18} />
+                  </Pressable>
+                )}
+              </View>
+
+              <View style={styles.estRow}>
+                <View style={styles.estLeft}>
+                  <TruckSmallIcon width={20} height={20} />
+                  <Text style={styles.estLabel}>Est. Delivery : </Text>
+                  <Text style={styles.estValue}>{estDeliveryValue}</Text>
+                </View>
+              </View>
+            </>
+          )}
         </View>
 
+        {/* ✅ Pickup card (spinner while pickup API is loading) */}
         <View style={styles.deliveryCard}>
-          <View style={styles.deliveryTopRow}>
-            <Text style={styles.deliveryLeft}>{PICKUP_LABEL}</Text>
-            <Text style={styles.deliveryRight}>{IN_STOCK}</Text>
-          </View>
-
-          <View style={styles.pickupRow}>
-            <View style={styles.pickupLeft}>
-              <BoxIcon width={20} height={20} />
-              <Text style={styles.estLabel}>{PICKUP_AT_LABEL} </Text>
-              <Text style={styles.estValue}>{pickupAtValue}</Text>
+          {isPickupLoading ? (
+            <View style={styles.deliveryLoadingWrap}>
+              <ActivityIndicator />
             </View>
-          </View>
-        </View>
+          ) : (
+            <>
+              <View style={styles.deliveryTopRow}>
+                <Text style={styles.deliveryLeft}>Pick Up</Text>
+                <Text style={pickupStockStyle}>{pickupStockLabel}</Text>
+              </View>
 
+              <View style={styles.pickupRow}>
+                <View style={styles.pickupLeft}>
+                  <BoxIcon width={20} height={20} />
+                  <Text style={styles.estLabel}>Pick Up At : </Text>
+                  <Text style={styles.estValue}>{pickupAtValue}</Text>
+                </View>
+              </View>
+            </>
+          )}
+        </View>
 
         <Text style={styles.sectionTitle}>You may also be interested In</Text>
 
@@ -647,25 +662,34 @@ export default function ProductDetailsView(props: Props) {
           styles={styles}
         />
 
-        <Text style={[styles.sectionTitle, { marginTop: 32 }]}>
-          Recently Viewed
-        </Text>
+        {/* ✅ Recently Viewed (Horizontal scroller from Local Storage) */}
+        {recentlyViewed?.length ? (
+          <>
+            <Text style={[styles.sectionTitle, { marginTop: 32 }]}>
+              Recently Viewed
+            </Text>
 
-        <View style={styles.recommendedGrid}>
-          {recentlyViewed.slice(0, 2).map(p => (
-            <View key={p.id} style={styles.gridItem}>
-              <ProductCard
-                id={p.id}
-                title={p.title}
-                price={p.price}
-                image={{ uri: p.imageUrl || selectedUri }}
-                hasPlusBadge={p.hasPlusBadge}
-                hasNewArrivalBadge={p.hasNewArrivalBadge}
-                flag={false}
-              />
-            </View>
-          ))}
-        </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.recentRow}
+            >
+              {recentlyViewed.map(p => (
+                <View key={p.id} style={styles.recentItem}>
+                  <ProductCard
+                    id={p.id}
+                    title={p.title}
+                    price={p.price}
+                    image={{ uri: p.imageUrl || selectedUri }}
+                    hasPlusBadge={p.hasPlusBadge}
+                    hasNewArrivalBadge={p.hasNewArrivalBadge}
+                    flag={false}
+                  />
+                </View>
+              ))}
+            </ScrollView>
+          </>
+        ) : null}
       </ScrollView>
 
       <View
@@ -675,14 +699,14 @@ export default function ProductDetailsView(props: Props) {
         ]}
       >
         <Pressable
-          onPress={onAddToList}
+          onPress={props.onAddToList}
           style={({ pressed }) => [styles.listBtn, pressed && styles.pressed]}
         >
           <ListAddIcon width={22} height={22} />
         </Pressable>
 
         <Pressable
-          onPress={onAddToCart}
+          onPress={props.onAddToCart}
           style={({ pressed }) => [styles.addBtn, pressed && styles.pressed]}
         >
           <Text style={styles.addBtnText}>
@@ -694,10 +718,10 @@ export default function ProductDetailsView(props: Props) {
 
       <BottomSheet
         visible={isAddressSheetOpen}
-        onClose={onCloseAddressSheet}
+        onClose={props.onCloseAddressSheet}
         title="Shipping Address"
         leftActionLabel="Back"
-        onLeftActionPress={onCloseAddressSheet}
+        onLeftActionPress={props.onCloseAddressSheet}
         handleColor="#626262"
         maxHeightPct={0.78}
       >
@@ -711,7 +735,7 @@ export default function ProductDetailsView(props: Props) {
             return (
               <Pressable
                 key={a.id}
-                onPress={() => onSelectAddressFromSheet(a.id)}
+                onPress={() => props.onSelectAddressFromSheet(a.id)}
                 style={({ pressed }) => [
                   styles.addressCard,
                   pressed && styles.pressed,
@@ -744,7 +768,7 @@ export default function ProductDetailsView(props: Props) {
           })}
 
           <Pressable
-            onPress={onPressAddNewFromSheet}
+            onPress={props.onPressAddNewFromSheet}
             style={({ pressed }) => [
               styles.addNewRowBtn,
               pressed && styles.pressed,
@@ -796,26 +820,6 @@ const makeStyles = (colors: any) =>
       backgroundColor: colors['app-border-subtle'] || '#D9D9D9',
       width: '100%',
       height: '100%',
-    },
-
-    mainDotsWrap: {
-      position: 'absolute',
-      bottom: 10,
-      left: 0,
-      right: 0,
-      flexDirection: 'row',
-      justifyContent: 'center',
-      alignItems: 'center',
-      columnGap: 6,
-    },
-    mainDot: {
-      width: 6,
-      height: 6,
-      borderRadius: 6,
-      backgroundColor: '#FFFFFFAA',
-    },
-    mainDotActive: {
-      backgroundColor: colors['app-primary'] || '#0A185B',
     },
 
     thumbRow: { paddingTop: 12, paddingBottom: 2, columnGap: 10 },
@@ -1028,6 +1032,14 @@ const makeStyles = (colors: any) =>
         android: { elevation: 4 },
       }),
     },
+
+    deliveryLoadingWrap: {
+      width: '100%',
+      minHeight: 86,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+
     deliveryTopRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -1039,11 +1051,22 @@ const makeStyles = (colors: any) =>
       fontWeight: typography.fontWeight.medium,
       color: colors['app-text-primary'] || '#000',
     },
-    deliveryRight: {
+
+    // ✅ stock styles
+    stockIn: {
       fontSize: typography.fontSize.sm,
       fontWeight: typography.fontWeight.medium,
       color: (colors['app-success-text'] as string) || '#00C40A',
     },
+    stockOut: {
+      fontSize: typography.fontSize.sm,
+      fontWeight: typography.fontWeight.medium,
+      color:
+        (colors['app-error-text'] as string) ||
+        (colors['app-danger-text'] as string) ||
+        '#EF4444',
+    },
+
     deliveryBottomRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -1183,6 +1206,15 @@ const makeStyles = (colors: any) =>
       justifyContent: 'space-between',
     },
     gridItem: { width: '50%' },
+
+    recentRow: {
+      paddingVertical: 6,
+      columnGap: 12,
+      paddingRight: 6,
+    },
+    recentItem: {
+      width: 220,
+    },
 
     sheetList: {
       paddingTop: 6,

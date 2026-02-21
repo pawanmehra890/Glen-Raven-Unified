@@ -9,7 +9,11 @@ import Divider from '@/components/divider';
 import { PlusIcon } from '@/assets/icons';
 import { cn } from '@/lib/utils';
 import { AddToCartButton } from '@/components/dashboard/buttons/add-to-cart-button';
-import { formatQuantityUS } from '@glen-raven/shared';
+import {
+  formatQuantityUS,
+  validateQuantity,
+  MIN_VALID_QUANTITY,
+} from '@glen-raven/shared';
 
 type PriceTier = {
   range: string;
@@ -131,8 +135,6 @@ const PriceDisplay: React.FC<PriceDisplayProps> = ({
   </div>
 );
 
-const MIN_QTY = 0.1;
-
 export type QuantityAndActionsRef = { getValue: () => string };
 
 const QuantityAndActions = forwardRef<
@@ -145,6 +147,8 @@ const QuantityAndActions = forwardRef<
     value?: string; // Initial/default quantity value
     /** When true, quantity input is disabled (e.g. until user clicks Edit) */
     disabled?: boolean;
+    /** When provided, validation errors are reported here (e.g. alert) instead of showing inline */
+    onValidationError?: (message: string) => void;
   }
 >(function QuantityAndActions(
   {
@@ -154,6 +158,7 @@ const QuantityAndActions = forwardRef<
     isLoading = false,
     value,
     disabled = false,
+    onValidationError,
   },
   ref
 ) {
@@ -170,13 +175,17 @@ const QuantityAndActions = forwardRef<
   }, [value]);
 
   const handleAddToCartClick = () => {
-    const num = parseFloat(qty);
-    if (Number.isNaN(num) || num < MIN_QTY) {
-      setError(`Quantity must be at least ${MIN_QTY}`);
+    const result = validateQuantity(qty);
+    if (!result.valid) {
+      if (onValidationError) {
+        onValidationError(result.message);
+      } else {
+        setError(result.message);
+      }
       return;
     }
     setError(null);
-    onAddToCart?.(formatQuantityUS(num));
+    onAddToCart?.(result.value);
   };
 
   const handleQtyBlur = () => {
@@ -195,7 +204,7 @@ const QuantityAndActions = forwardRef<
       >
         <Input
           type="number"
-          min={MIN_QTY}
+          min={MIN_VALID_QUANTITY}
           step={0.1}
           value={qty}
           disabled={disabled}
@@ -220,7 +229,9 @@ const QuantityAndActions = forwardRef<
           {unitLabel}
         </div>
       </div>
-      {error && <span className="text-[11px] text-red-600">{error}</span>}
+      {error && !onValidationError && (
+        <span className="text-[11px] text-red-600">{error}</span>
+      )}
       {showButton && (
         <AddToCartButton
           onClick={e => {

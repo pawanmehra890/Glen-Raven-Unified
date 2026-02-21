@@ -193,7 +193,6 @@ const HomeView: React.FC<HomeViewProps> = () => {
         contentContainerStyle={dynamicStyles.contentContainer}
         showsVerticalScrollIndicator={false}
       >
-   
         <PromoBanners onGridData={handlePromoGridData} />
         <View style={dynamicStyles.sectionHeader}>
           <Text style={dynamicStyles.sectionTitle}>Continue shopping</Text>

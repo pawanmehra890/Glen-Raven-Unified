@@ -215,7 +215,11 @@ export default function ForgotPasswordController() {
 
   return (
     <SafeAreaView style={dynamicStyles.safeArea}>
-      <Header title="Forgot Password?" onBack={handleBack} onRightPress={() => {}} />
+      <Header
+        title="Forgot Password?"
+        onBack={handleBack}
+        onRightPress={() => {}}
+      />
       <ScrollView
         style={dynamicStyles.container}
         contentContainerStyle={[

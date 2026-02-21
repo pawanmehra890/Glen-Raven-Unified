@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "description": "Glen Raven Monorepo - React Web & React Native Mobile",
   "scripts": {
+    "prepare": "husky install",
     "dev": "turbo run dev",
     "dev:web": "concurrently \"pnpm --filter @glen-raven/ui watch:theme\" \"turbo run dev --filter=@glen-raven/web\"",
     "dev:mobile": "pnpm --filter @glen-raven/mobile dev",
@@ -11,7 +12,7 @@
     "build:web": "pnpm --filter @glen-raven/shared run build && pnpm generate:theme && turbo run build --filter=@glen-raven/web",
     "preview:web": "pnpm --filter @glen-raven/web preview",
     "build:mobile": "pnpm --filter @glen-raven/shared run build && turbo run build --filter=@glen-raven/mobile",
-    "build:mobile:android": "pnpm --filter @glen-raven/shared run build && cd apps/mobile && npx expo prebuild --platform android --no-install && cd android && gradlew.bat assembleRelease",
+    "build:mobile:android": "pnpm --filter @glen-raven/shared run build && cd apps/mobile && npx expo prebuild --platform android --no-install && node ../../scripts/build-android.js",
     "build:mobile:ios": "pnpm --filter @glen-raven/shared run build && cd apps/mobile && npx expo prebuild --platform ios && cd ios && xcodebuild -workspace GlenRaven.xcworkspace -scheme GlenRaven -configuration Release -derivedDataPath build",
     "preview:mobile:android": "cd apps/mobile && npx expo run:android --configuration Release",
     "generate:theme": "pnpm --filter @glen-raven/ui generate:theme",
@@ -28,9 +29,21 @@
   "devDependencies": {
     "concurrently": "^9.1.2",
     "prettier": "^3.4.2",
+    "husky": "^8.0.3",
+    "lint-staged": "^14.0.0",
     "turbo": "^2.8.2",
     "typescript": "~5.9.3",
     "rimraf": "^6.0.1"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "prettier --write",
+      "git add"
+    ],
+    "*.{json,md}": [
+      "prettier --write",
+      "git add"
+    ]
   },
   "packageManager": "pnpm@9.15.0",
   "pnpm": {

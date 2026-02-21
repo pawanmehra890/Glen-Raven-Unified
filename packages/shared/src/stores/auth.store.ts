@@ -33,6 +33,10 @@ interface AuthState {
 
   // Set when API returns 401/403 so the app can clear storage and redirect to login
   sessionInvalid: boolean;
+  /** User token from BFF login (sent in subsequent API calls with env token) */
+  userToken: string | null;
+  /** Login ID from BFF (sent in subsequent API calls) */
+  loginId: string | null;
 
   // Actions
   setAuth: (data: LoginResponse) => void;
@@ -58,6 +62,8 @@ export const useAuthStore = create<AuthState>()(
         envTokenData: null,
         mobileAuthResponse: null,
         sessionInvalid: false,
+        userToken: null,
+        loginId: null,
 
         setAuth: (data: LoginResponse) => {
           set({
@@ -65,6 +71,8 @@ export const useAuthStore = create<AuthState>()(
             accessToken: data.accessToken,
             refreshToken: data.refreshToken,
             isAuthenticated: true,
+            userToken: data.userToken ?? null,
+            loginId: data.loginId ?? null,
           });
         },
 
@@ -75,6 +83,8 @@ export const useAuthStore = create<AuthState>()(
             refreshToken: null,
             isAuthenticated: false,
             mobileAuthResponse: null,
+            userToken: null,
+            loginId: null,
           });
         },
 
@@ -120,11 +130,10 @@ export const useAuthStore = create<AuthState>()(
         storage: createJSONStorage(getAuthStorage),
         partialize: state => ({
           user: state.user,
-          // accessToken: state.accessToken,
-          // refreshToken: state.refreshToken,
           isAuthenticated: state.isAuthenticated,
-          // envToken: state.envTokenData?.access_token,
           envTokenData: state.envTokenData,
+          userToken: state.userToken,
+          loginId: state.loginId,
         }),
       }
     ),

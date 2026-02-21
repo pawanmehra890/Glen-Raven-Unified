@@ -7,7 +7,13 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { borderRadius, margin, useTheme, useResponsive, useIconSize } from '@glen-raven/ui/themes';
+import {
+  borderRadius,
+  margin,
+  useTheme,
+  useResponsive,
+  useIconSize,
+} from '@glen-raven/ui/themes';
 import { PixelRatio } from 'react-native';
 type Props = {
   title: string;
@@ -80,7 +86,7 @@ const styles = (colors: any, r: any, isTablet?: boolean) => {
     },
     title: {
       color: colors['primary-foreground'],
-      fontSize: isTablet ? r?.typography?.fontSize?.lg ?? 18 : 16,
+      fontSize: isTablet ? (r?.typography?.fontSize?.lg ?? 18) : 16,
       fontWeight: '600',
       left: 10,
       bottom: 10,

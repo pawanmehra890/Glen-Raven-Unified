@@ -28,6 +28,7 @@ export const useModifyFulfillmentOptions = (
 
   return {
     mutate: mutation.mutate,
+    mutateAsync: mutation.mutateAsync,
     isSubmitting: mutation.isPending,
     isSuccess: mutation.isSuccess,
     isError: mutation.isError,

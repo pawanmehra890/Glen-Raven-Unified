@@ -1,21 +1,33 @@
 import { apiClient } from './axios.config';
 import { API_ENDPOINTS } from '../constants';
+import { useAuthStore } from '../stores/auth.store';
 import type {
   AlertExceptionItem,
   GetAlertsExceptionResponse,
   GetAlertsExceptionInput,
   AlertsExceptionInboxItem,
+  AlertsAndExceptionRequest,
 } from '../types/dashboard-cards';
-import { MOCK_ALERTS_AND_EXCEPTIONS } from '../mocks/dashboard-cards-data';
 
 export type { AlertExceptionItem };
 
-/** Use mock data when true; BFF API when false */
-const USE_MOCK_DASHBOARD_CARDS = true;
+/**
+ * Response from BFF can have API as single object (Postman sample) or array.
+ * Normalize to a single Output so we can read InboxList.
+ */
+function getInboxListFromResponse(
+  data: GetAlertsExceptionResponse
+): GetAlertsExceptionResponse['API']['Output']['InboxList'] | null {
+  const api = (data as any).API;
+  if (!api) return null;
+  const single = Array.isArray(api) ? api[0] : api;
+  return single?.Output?.InboxList ?? null;
+}
 
 /**
  * Fetch alerts and exceptions from BFF landing page API.
- * Uses mock data when USE_MOCK_DASHBOARD_CARDS is true.
+ * POST /BFF/landingpage/alertsandexception with FlowName GRBFFGetExceptionList.
+ * Sends loginid and token from auth store when available.
  */
 export async function getAlertsAndExceptions(options?: {
   maximumRecords?: number;
@@ -24,42 +36,38 @@ export async function getAlertsAndExceptions(options?: {
   totalRecords: number;
   lastInboxKey: string;
 }> {
-  if (USE_MOCK_DASHBOARD_CARDS) {
-    await new Promise(resolve => setTimeout(resolve, 300));
-    const max = options?.maximumRecords ?? 10;
-    const items = MOCK_ALERTS_AND_EXCEPTIONS.slice(0, max);
-    return {
-      items,
-      totalRecords: MOCK_ALERTS_AND_EXCEPTIONS.length,
-      lastInboxKey: 'mock-last-inbox-key',
-    };
-  }
-
+  const maximumRecords = options?.maximumRecords ?? 5;
   const input: GetAlertsExceptionInput = {
-    MaximumRecords: String(options?.maximumRecords ?? 10),
+    MaximumRecords: String(maximumRecords),
     OrderHeaderKey: '',
     OrderHeaderKeyQryType: 'NOTNULL',
   };
 
+  const { loginId, userToken } = useAuthStore.getState();
+  const body: AlertsAndExceptionRequest = {
+    API: [
+      {
+        FlowName: 'GRBFFGetExceptionList',
+        Input: { Inbox: input },
+      },
+    ],
+    ...(loginId != null && loginId !== '' && { loginid: loginId }),
+    ...(userToken != null && userToken !== '' && { token: userToken }),
+  };
+
   const { data } = await apiClient.post<GetAlertsExceptionResponse>(
     API_ENDPOINTS.LANDING_PAGE.ALERTS_AND_EXCEPTION,
-    {
-      API: [
-        {
-          FlowName: 'GRBFFGetExceptionList',
-          Input: { Inbox: input },
-        },
-      ],
-    }
+    body
   );
 
-  const inboxList = data.API.Output.InboxList;
+  const inboxList = getInboxListFromResponse(data);
   const rawItems: AlertsExceptionInboxItem[] = inboxList?.Inbox ?? [];
 
   const items: AlertExceptionItem[] = rawItems.map(item => ({
-    orderNo: item.OrderNo ?? item.Order?.OrderNo ?? '',
+    orderNo: item.Order?.OrderNo ?? '',
     orderHeaderKey: item.OrderHeaderKey ?? '',
     exceptionType: item.ExceptionType ?? '',
+    createdAt: item.GeneratedOn ?? '',
   }));
 
   return {

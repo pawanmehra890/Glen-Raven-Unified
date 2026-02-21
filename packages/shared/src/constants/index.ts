@@ -121,7 +121,7 @@ export const API_ENDPOINTS = {
     MOB_LOGOUT: '/mobile/LogoutPage',
     MOB_LOGOUT_WITH_GUEST_USER: '/mobile/LogoutPage/guest',
     FORGOT_PASSWORD_MOBILE: '/mobile/ForgetPassword',
-    RESET_PASSWORD: '/mobile/ResetPassword'
+    RESET_PASSWORD: '/mobile/ResetPassword',
   },
 
   DASHBOARD: {

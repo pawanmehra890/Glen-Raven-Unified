@@ -368,7 +368,71 @@ const CartInProducts = () => {
           />
         </div>
 
-        {/* Summary Modal triggered from Next button */}
+        {/* Modals triggered from right-bar tasks */}
+        {showSpecialServices && (
+          <SpecialServicesModalBase
+            open={showSpecialServices}
+            onClose={() => setShowSpecialServices(false)}
+            orderHeaderKey={orderKey || undefined}
+            initialData={getHeaderSpecialServicesForOrder(orderKey)}
+            onSave={data => setHeaderSpecialServicesForOrder(orderKey, data)}
+            onSaveSuccess={() =>
+              markHeaderTaskDoneForOrder(orderKey, 'special-services')
+            }
+          />
+        )}
+        {showHeaderCharges && (
+          <AddHeaderLevelChargesModal
+            open={showHeaderCharges}
+            onClose={() => setShowHeaderCharges(false)}
+            orderHeaderKey={orderKey || undefined}
+            initialCharges={
+              (
+                getHeaderChargesForOrder(orderKey) as {
+                  charges?: Record<string, unknown>[];
+                }
+              )?.charges ?? []
+            }
+            onSave={data => setHeaderChargesForOrder(orderKey, data)}
+            onSaveSuccess={() =>
+              markHeaderTaskDoneForOrder(orderKey, 'charges')
+            }
+          />
+        )}
+        {showHeaderDiscounts && (
+          <AddHeaderLevelDiscountsModal
+            open={showHeaderDiscounts}
+            onClose={() => setShowHeaderDiscounts(false)}
+            orderHeaderKey={orderKey || undefined}
+            initialDiscounts={
+              (
+                getHeaderDiscountsForOrder(orderKey) as {
+                  charges?: Record<string, unknown>[];
+                }
+              )?.charges ?? []
+            }
+            onSave={data => setHeaderDiscountsForOrder(orderKey, data)}
+            onSaveSuccess={() =>
+              markHeaderTaskDoneForOrder(orderKey, 'discounts')
+            }
+          />
+        )}
+        {showCarrierSelection && (
+          <SelectCarrierModal
+            open={showCarrierSelection}
+            onClose={() => setShowCarrierSelection(false)}
+            orderHeaderKey={orderKey || undefined}
+            initialCarriers={
+              (getCarrierSelectionForOrder(orderKey)?.carriers as any[]) ?? []
+            }
+            onApply={(carriers, deliveryInfo) =>
+              setCarrierSelectionForOrder(orderKey, { carriers, deliveryInfo })
+            }
+            onSaveSuccess={() =>
+              markHeaderTaskDoneForOrder(orderKey, 'carrier-selection')
+            }
+          />
+        )}
         {showSummary && (
           <SummaryModal
             open={showSummary}

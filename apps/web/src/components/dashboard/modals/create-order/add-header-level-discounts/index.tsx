@@ -48,6 +48,21 @@ function toAddedChargeLike(raw: Record<string, unknown>): {
   };
 }
 
+type AddHeaderLevelDiscountsModalProps = {
+  open: boolean;
+  onClose: () => void;
+  orderHeaderKey?: string;
+  /** Called after Apply succeeds (before onClose). Use to e.g. show "Added" on the task. */
+  onSaveSuccess?: () => void;
+  /** Persist to order store (e.g. setHeaderDiscountsForOrder). Payload object from Apply. */
+  onSave?: (data: {
+    charges: Record<string, unknown>[];
+    contactInfo?: Record<string, unknown>;
+  }) => void;
+  /** Initial discounts from order store (e.g. getHeaderDiscountsForOrder().charges). */
+  initialDiscounts?: Record<string, unknown>[];
+};
+
 const AddHeaderLevelDiscountsModal = ({
   open,
   onClose,

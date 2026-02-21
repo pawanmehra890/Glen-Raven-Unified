@@ -18,7 +18,7 @@ export function formatQuantityUS(
 }
 
 /**
- * Format a date as "X min ago", "1 hour ago", "4 hours ago", etc.
+ * Format a date as "X min ago", "1 hour ago", "4 hours ago", "3 weeks ago", "5 months ago", etc.
  * @param createdAt - ISO date string or ms timestamp
  * @returns Human-readable relative time string
  */
@@ -33,12 +33,17 @@ export function formatTimeAgo(createdAt: string | number | undefined): string {
   const min = Math.floor(sec / 60);
   const hour = Math.floor(min / 60);
   const day = Math.floor(hour / 24);
+  const week = Math.floor(day / 7);
+  const month = Math.floor(day / 30);
+  const year = Math.floor(day / 365);
 
   if (sec < 60) return 'Just now';
   if (min < 60) return min === 1 ? '1 min ago' : `${min} min ago`;
   if (hour < 24) return hour === 1 ? '1 hour ago' : `${hour} hours ago`;
   if (day < 7) return day === 1 ? '1 day ago' : `${day} days ago`;
-  return date.toLocaleDateString();
+  if (week < 4) return week === 1 ? '1 week ago' : `${week} weeks ago`;
+  if (month < 12) return month === 1 ? '1 month ago' : `${month} months ago`;
+  return year === 1 ? '1 year ago' : `${year} years ago`;
 }
 
 export type ValidateQuantityResult =

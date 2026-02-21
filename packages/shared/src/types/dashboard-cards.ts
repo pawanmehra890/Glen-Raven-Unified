@@ -27,6 +27,8 @@ export interface AlertsExceptionInboxItem {
   ExceptionType: string;
   OrderNo: string;
   OrderHeaderKey: string;
+  /** When the alert/exception was generated (ISO date string, e.g. "2024-07-05T14:03:59-05:00") */
+  GeneratedOn?: string;
   /** Optional: when the alert was created (ISO or ms) */
   CreatedDate?: string;
   CreatedAt?: string | number;

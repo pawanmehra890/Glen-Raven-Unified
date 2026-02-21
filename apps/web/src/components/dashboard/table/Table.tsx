@@ -30,6 +30,8 @@ interface TableProps {
   onCellClicked?: (event: CellClickedEvent) => void;
   /** Server-side sort: header click reports here; use comparator so grid does not reorder data */
   onSortChange?: (field: string, direction: 'asc' | 'desc') => void;
+  /** Suppress the "No rows" overlay */
+  suppressNoRowsOverlay?: boolean;
 }
 
 const Table: React.FC<TableProps> = ({
@@ -39,6 +41,7 @@ const Table: React.FC<TableProps> = ({
   onRowClicked,
   onCellClicked,
   onSortChange,
+  suppressNoRowsOverlay: suppressNoRowsOverlayProp,
 }) => {
   const isEmpty = !loading && rowData.length === 0;
   const gridApiRef = useRef<GridApiForSort | null>(null);
@@ -81,7 +84,9 @@ const Table: React.FC<TableProps> = ({
         domLayout="autoHeight"
         loading={loading}
         suppressLoadingOverlay={!loading}
-        suppressNoRowsOverlay={isEmpty ? false : true}
+        suppressNoRowsOverlay={
+          suppressNoRowsOverlayProp || !isEmpty ? true : false
+        }
         overlayNoRowsTemplate={
           isEmpty
             ? '<span class="ag-overlay-no-rows-center text-sm text-muted-foreground">No results found.</span>'

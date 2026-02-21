@@ -1,13 +1,16 @@
 import { useState, useMemo, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import SearchBar from '@/components/dashboard/table/search-bar';
 import FiltersModal from '@/components/dashboard/modals/filter-modal';
 import ExportModal from '@/components/dashboard/modals/export-modal';
 import SaveFiltersModal from '@/components/dashboard/modals/save-filters-modal';
 import PreferencesModal from '@/components/dashboard/modals/preferences-modal';
+import ConfirmationModal from '@/components/dashboard/modals/confirmation';
 import {
   useSavedSearches,
   useTableFilters,
   useOrderSearch,
+  orderSearchKeys,
   useFilterFields,
   useTabsStore,
   ORDER_TABLE_FIELDS,
@@ -16,9 +19,12 @@ import {
   formatStatus,
   type OrderSearchFilterItem,
   type OrderSearchSortItem,
+  formatCurrency,
 } from '@glen-raven/shared';
 import SavedSearches from '@/components/dashboard/table/saved-searches';
-import OrdersTable from '@/components/dashboard/table/orders-table';
+import OrdersTable, {
+  ORDER_TABLE_PREFERENCE_ITEMS,
+} from '@/components/dashboard/table/orders-table';
 
 type OrderRow = {
   'Order ID': string;
@@ -30,16 +36,6 @@ type OrderRow = {
   'Order Date': string;
 };
 
-const preferenceItems = [
-  { key: 'orderId', label: 'Order ID' },
-  { key: 'customerId', label: 'Customer ID' },
-  { key: 'customerName', label: 'Customer Name' },
-  { key: 'postalCode', label: 'Postal Code' },
-  { key: 'address', label: 'Address' },
-  { key: 'orderTotal', label: 'Order Total' },
-  { key: 'status', label: 'Status' },
-  { key: 'orderDate', label: 'Order Date' },
-];
 const exportColumns = [
   { key: 'orderId', label: 'Order ID' },
   { key: 'customerName', label: 'Customer Name' },
@@ -62,18 +58,23 @@ function mapOrderToRow(raw: any): OrderRow {
     orderDateRaw != null && orderDateRaw !== ''
       ? formatDate(orderDateRaw, { includeTime: true })
       : '';
+  const orderTotal =
+    raw.totalAmount != null && raw.totalAmount !== ''
+      ? formatCurrency(Number(raw.totalAmount))
+      : '';
   return {
-    'Order ID': raw.orderNo ?? '',
-    'Customer ID': raw.customer?.customerId ?? '',
+    'Order ID': raw.orderNo ?? '-',
+    'Customer ID': raw.customer?.customerId ?? '-',
     'Customer Name': customerName,
-    'Preferred DC': raw.sellerOrganizationCode ?? '',
-    'Order Total': raw.totalAmount != null ? String(raw.totalAmount) : '',
+    'Preferred DC': raw.preferredDc ?? '-',
+    'Order Total': orderTotal,
     Status: formatStatus(raw.paymentStatus ?? raw.status),
     'Order Date': orderDateFormatted,
   };
 }
 
 const AllOrders = () => {
+  const queryClient = useQueryClient();
   const tableType = 'orders';
   const getTabData = useTabsStore(s => s.getTabData);
   const updateTabData = useTabsStore(s => s.updateTabData);
@@ -225,16 +226,11 @@ const AllOrders = () => {
   const [saveFiltersOpen, setSaveFiltersOpen] = useState(false);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [editingSearchId, setEditingSearchId] = useState<string | null>(null);
-  const [preferences, setPreferences] = useState<Record<string, boolean>>({
-    orderId: true,
-    customerId: false,
-    customerName: false,
-    postalCode: false,
-    address: false,
-    orderTotal: false,
-    status: false,
-    orderDate: false,
-  });
+  const [preferences, setPreferences] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(
+      ORDER_TABLE_PREFERENCE_ITEMS.map(item => [item.key, true])
+    )
+  );
 
   function handlePreferencesApply(prefs: Record<string, boolean>) {
     setPreferences(prefs);
@@ -244,6 +240,9 @@ const AllOrders = () => {
   }
 
   const [exportOpen, setExportOpen] = useState(false);
+  const [deleteSearchConfirmId, setDeleteSearchConfirmId] = useState<
+    string | null
+  >(null);
 
   function handleFilterApply(values: Record<string, string | string[]>) {
     tableFilters.setFilters(values);
@@ -260,8 +259,11 @@ const AllOrders = () => {
   }
 
   function handleRefresh() {
-    setRequestCursor(null);
-    setCursorStack([]);
+    // Invalidate other pages' cache (no refetch) so navigating to them will call the API; then refetch current page once
+    queryClient.invalidateQueries({
+      queryKey: orderSearchKeys.all,
+      refetchType: 'none',
+    });
     refetchTableData();
   }
 
@@ -327,6 +329,13 @@ const AllOrders = () => {
     } catch (error) {
       console.error('Failed to delete search:', error);
       // TODO: Show error message to user
+    }
+  }
+
+  function handleConfirmDeleteSearch() {
+    if (deleteSearchConfirmId) {
+      handleDeleteSearch(deleteSearchConfirmId);
+      setDeleteSearchConfirmId(null);
     }
   }
 
@@ -402,7 +411,7 @@ const AllOrders = () => {
         savedSearches={savedSearches}
         activeSearchId={activeSearchId || undefined}
         onLoadSearch={handleLoadSearch}
-        onDeleteSearch={handleDeleteSearch}
+        onDeleteSearch={searchId => setDeleteSearchConfirmId(searchId)}
         onEditSearch={handleEditSearch}
         onAllOrdersClick={handleAllOrdersClick}
       />
@@ -428,7 +437,9 @@ const AllOrders = () => {
         onSaveSearch={handleSaveSearch}
         onUpdateSearch={handleUpdateSearch}
         onDeleteSearch={
-          activeSearchId ? () => handleDeleteSearch(activeSearchId) : undefined
+          activeSearchId
+            ? () => setDeleteSearchConfirmId(activeSearchId)
+            : undefined
         }
         activeSearchId={activeSearchId}
         showUpdateButton={hasActiveSearchChanged}
@@ -473,9 +484,19 @@ const AllOrders = () => {
       <PreferencesModal
         open={preferencesOpen}
         onClose={() => setPreferencesOpen(false)}
-        items={preferenceItems}
+        items={ORDER_TABLE_PREFERENCE_ITEMS}
         initialPreferences={preferences}
         onApply={handlePreferencesApply}
+      />
+
+      <ConfirmationModal
+        open={deleteSearchConfirmId !== null}
+        onClose={() => setDeleteSearchConfirmId(null)}
+        onConfirm={handleConfirmDeleteSearch}
+        title="Delete saved search"
+        message="Are you sure you want to delete this saved search? This cannot be undone."
+        confirmText="Delete"
+        cancelText="Cancel"
       />
 
       <OrdersTable
@@ -486,6 +507,8 @@ const AllOrders = () => {
         sortBy={tableFilters.sortBy}
         sortOrder={tableFilters.sortOrder}
         onSortChange={tableFilters.setSortBy}
+        columnVisibility={preferences}
+        onRetry={refetchTableData}
       />
     </div>
   );

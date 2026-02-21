@@ -2,6 +2,7 @@
 export * from './auth';
 export * from './bff-auth';
 export * from './environment';
+export * from './errors';
 export * from './axios.config';
 export * from './saved-searches';
 export * from './tables';

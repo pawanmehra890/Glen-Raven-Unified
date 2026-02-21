@@ -6,6 +6,7 @@ import { useAuthStore } from '../stores/auth.store';
 import { useTabsStore } from '../stores/tabs.store';
 import { useBreadcrumbStore } from '../stores/breadcrumb.store';
 import { fetchEnvTokens } from './environment';
+import { parseApiError, isUnauthenticatedBackendResponse } from './errors';
 
 /** Called when 401 persists after refetching env token (user/session expired). App should clear auth and redirect to login. */
 let onUnauthorized: (() => void) | null = null;
@@ -71,7 +72,7 @@ apiTokenforapplicationClient.interceptors.request.use(
   err => Promise.reject(err)
 );
 
-/** Response interceptor: refresh token on 401 / JWT expired and retry */
+/** Response interceptor: refresh token on 401 / 400+YCP0427 / JWT expired and retry */
 apiTokenforapplicationClient.interceptors.response.use(
   res => res,
   async (err: AxiosError) => {
@@ -81,6 +82,7 @@ apiTokenforapplicationClient.interceptors.response.use(
       | undefined;
     const isTokenExpired =
       status === 401 ||
+      (status === 400 && isUnauthenticatedBackendResponse(data)) ||
       (typeof data?.error === 'string' && data.error === 'invalid_token') ||
       ((data?.error_description ?? '').toLowerCase().includes('jwt') &&
         (data?.error_description ?? '').toLowerCase().includes('expired'));
@@ -98,10 +100,10 @@ apiTokenforapplicationClient.interceptors.response.use(
         }
         return apiTokenforapplicationClient.request(cfg);
       } catch (e) {
-        return Promise.reject(e);
+        return Promise.reject(e instanceof AxiosError ? parseApiError(e) : e);
       }
     }
-    return Promise.reject(err);
+    return Promise.reject(parseApiError(err));
   }
 );
 
@@ -156,8 +158,8 @@ apiClient.interceptors.request.use(
 );
 
 /**
- * Response interceptor: on 401 Unauthorized, refetch env token and retry once.
- * If still 401 (user token/session expired), clear auth and call onUnauthorized (e.g. redirect to login).
+ * Response interceptor: on 401 or 400+YCP0427 (not authenticated), refetch env token and retry once.
+ * If still 401 or 400+YCP0427 after retry, clear auth and call onUnauthorized (e.g. redirect to login).
  */
 apiClient.interceptors.response.use(
   response => response,
@@ -167,8 +169,14 @@ apiClient.interceptors.response.use(
     };
     const status = error.response?.status;
     const isLoginRequest = config?.url?.includes('LoginPage') ?? false;
+    const needsTokenRetry =
+      (status === 401 ||
+        (status === 400 &&
+          isUnauthenticatedBackendResponse(error.response?.data))) &&
+      config &&
+      !isLoginRequest;
 
-    if (status === 401 && config && !isLoginRequest) {
+    if (needsTokenRetry) {
       const alreadyRetried = config.__retriedDueTo401 === true;
 
       if (!alreadyRetried) {
@@ -183,15 +191,11 @@ apiClient.interceptors.response.use(
         } catch {
           // Env token refetch failed – do not redirect to login; clear env token and reject
           useAuthStore.getState().clearEnvToken();
-          const message =
-            (error.response?.data as any)?.message ||
-            error.message ||
-            'API request failed';
-          return Promise.reject(new Error(message));
+          return Promise.reject(parseApiError(error));
         }
       }
 
-      // Second 401 after successful env token refetch: user/session expired – clear and redirect to login
+      // Second 401/400+YCP0427 after retry: user/session expired – clear and redirect to login
       useAuthStore.getState().clearAuth();
       useAuthStore.getState().clearEnvToken();
       useTabsStore.getState().clearTabs();
@@ -201,15 +205,7 @@ apiClient.interceptors.response.use(
       onUnauthorized?.();
     }
 
-    const responseData = error.response?.data as
-      | Record<string, unknown>
-      | undefined;
-    const message =
-      responseData?.message ||
-      responseData?.error_description ||
-      error.message ||
-      'API request failed';
-    return Promise.reject(new Error(String(message)));
+    return Promise.reject(parseApiError(error));
   }
 );
 

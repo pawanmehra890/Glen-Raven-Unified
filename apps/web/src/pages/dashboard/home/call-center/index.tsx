@@ -335,7 +335,20 @@ const CallCenterPersona = () => {
               }}
               isActive={activeSearch === 'order'}
               onSelect={order => {
-                console.log('Selected order:', order);
+                const orderHeaderKey =
+                  order.orderHeaderKey ?? order.id?.toString?.() ?? '';
+                const orderNo =
+                  order.orderNumber ?? order.orderNo ?? order.id ?? '';
+                if (orderHeaderKey) {
+                  const tabId = `order-${orderHeaderKey}`;
+                  const tabContent = getTabContent('ordertracking');
+                  addTab({
+                    id: tabId,
+                    title: `Order ${orderNo}`,
+                    content: tabContent ?? undefined,
+                    data: { orderHeaderKey, orderNo },
+                  });
+                }
               }}
               filterFn={() => true}
               placeholder="Search by order number..."

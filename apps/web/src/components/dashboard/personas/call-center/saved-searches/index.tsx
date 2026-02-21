@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AlertCircle, SearchX } from 'lucide-react';
 import DashboardCard, {
   CardSecondaryText,
 } from '@/components/dashboard/DashboardCard';
@@ -8,12 +9,6 @@ import {
   searchDataToFilters,
 } from '@glen-raven/shared';
 
-interface SavedItem {
-  id: string;
-  label: string;
-  context: string;
-}
-
 const SavedSearches = () => {
   const navigate = useNavigate();
   const [tab, setTab] = useState<'orders' | 'customers'>('orders');
@@ -21,6 +16,7 @@ const SavedSearches = () => {
     data: savedSearches,
     isLoading,
     error,
+    refetch,
   } = useLandingPageSavedSearches();
 
   const processedItems =
@@ -100,21 +96,32 @@ const SavedSearches = () => {
           {isLoading ? (
             <div className="flex items-center justify-center py-8">
               <div className="w-6 h-6 border-2 border-gray-200 border-t-tertiary rounded-full animate-spin" />
-              <span className="ml-2 text-sm text-gray-500">
-                Loading saved searches...
-              </span>
+              <span className="ml-2 text-sm text-gray-500"></span>
             </div>
           ) : error ? (
-            <div className="text-center py-4">
-              <span className="text-sm text-red-500">
-                Failed to load saved searches
-              </span>
+            <div className="flex flex-col items-center justify-center py-8 px-4 text-center">
+              <div className="flex items-center justify-center w-12 h-12 rounded-full bg-red-50 text-red-600 mb-3">
+                <AlertCircle className="w-6 h-6" aria-hidden />
+              </div>
+              <p className="text-sm font-medium text-gray-900 mb-4">
+                Couldn’t load saved searches
+              </p>
+              <button
+                type="button"
+                onClick={() => refetch()}
+                className="text-sm font-medium text-tertiary hover:underline focus:outline-none focus:ring-2 focus:ring-tertiary/20 rounded cursor-pointer"
+              >
+                Try again
+              </button>
             </div>
           ) : items.length === 0 ? (
-            <div className="text-center py-4">
-              <span className="text-sm text-gray-500">
-                No saved searches found
-              </span>
+            <div className="flex flex-col items-center justify-center py-8 px-4 text-center">
+              <div className="flex items-center justify-center w-12 h-12 rounded-full bg-gray-100 text-gray-400 mb-3">
+                <SearchX className="w-6 h-6" aria-hidden />
+              </div>
+              <p className="text-sm font-medium text-gray-900 mb-1">
+                No saved searches
+              </p>
             </div>
           ) : (
             <ul className="flex flex-col gap-4">

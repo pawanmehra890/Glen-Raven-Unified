@@ -4,6 +4,7 @@ import FiltersModal from '@/components/dashboard/modals/filter-modal';
 import ExportModal from '@/components/dashboard/modals/export-modal';
 import SaveFiltersModal from '@/components/dashboard/modals/save-filters-modal';
 import PreferencesModal from '@/components/dashboard/modals/preferences-modal';
+import ConfirmationModal from '@/components/dashboard/modals/confirmation';
 import {
   useSavedSearches,
   useTableFilters,
@@ -176,6 +177,9 @@ const AllBusiness = () => {
   }
 
   const [exportOpen, setExportOpen] = useState(false);
+  const [deleteSearchConfirmId, setDeleteSearchConfirmId] = useState<
+    string | null
+  >(null);
 
   function handleFilterApply(values: Record<string, string | string[]>) {
     tableFilters.setFilters(values);
@@ -258,6 +262,13 @@ const AllBusiness = () => {
     } catch (error) {
       console.error('Failed to delete search:', error);
       // TODO: Show error message to user
+    }
+  }
+
+  function handleConfirmDeleteSearch() {
+    if (deleteSearchConfirmId) {
+      handleDeleteSearch(deleteSearchConfirmId);
+      setDeleteSearchConfirmId(null);
     }
   }
 
@@ -352,7 +363,9 @@ const AllBusiness = () => {
         onSaveSearch={handleSaveSearch}
         onUpdateSearch={handleUpdateSearch}
         onDeleteSearch={
-          activeSearchId ? () => handleDeleteSearch(activeSearchId) : undefined
+          activeSearchId
+            ? () => setDeleteSearchConfirmId(activeSearchId)
+            : undefined
         }
         activeSearchId={activeSearchId}
         showUpdateButton={hasActiveSearchChanged}
@@ -364,7 +377,7 @@ const AllBusiness = () => {
         savedSearches={savedSearches}
         activeSearchId={activeSearchId || undefined}
         onLoadSearch={handleLoadSearch}
-        onDeleteSearch={handleDeleteSearch}
+        onDeleteSearch={searchId => setDeleteSearchConfirmId(searchId)}
         onEditSearch={handleEditSearch}
         onAllOrdersClick={handleAllOrdersClick}
       />
@@ -409,6 +422,16 @@ const AllBusiness = () => {
         items={preferenceItems}
         initialPreferences={preferences}
         onApply={handlePreferencesApply}
+      />
+
+      <ConfirmationModal
+        open={deleteSearchConfirmId !== null}
+        onClose={() => setDeleteSearchConfirmId(null)}
+        onConfirm={handleConfirmDeleteSearch}
+        title="Delete saved search"
+        message="Are you sure you want to delete this saved search? This cannot be undone."
+        confirmText="Delete"
+        cancelText="Cancel"
       />
 
       <CustomersTable

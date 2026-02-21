@@ -20,8 +20,6 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import SummaryModal from '@/components/dashboard/modals/create-order/summary';
 
-// REMOVED: Static productDetail/products - now using API-driven search (same as product-search-cart)
-
 const CartInProducts = () => {
   const { activeTabId, updateTabContent, getTabData } = useTabsStore();
   const {

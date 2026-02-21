@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { PencilIcon, Trash2Icon } from '@/assets/icons';
 import Badge from '@/components/badge/badge';
+import ProductImage from '@/components/dashboard/product-cards/product-image';
 import {
   QuantityAndActions,
   SidemarkList,
@@ -190,14 +191,7 @@ const CartInProduct = ({
       <div className="flex flex-wrap items-start justify-between gap-4">
         {/* Image + basic details */}
         <div className="flex items-start gap-4 flex-1 min-w-0">
-          <div className="w-28 h-27 rounded-lg overflow-hidden bg-background-muted shrink-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={item.imageUrl}
-              alt={item.title}
-              className="w-full h-full object-cover"
-            />
-          </div>
+          <ProductImage src={item.imageUrl} alt={item.title} />
 
           <div className="min-w-0 space-y-1">
             <h3

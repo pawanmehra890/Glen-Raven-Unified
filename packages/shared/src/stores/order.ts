@@ -19,7 +19,6 @@ export interface OrderItemData {
   customerSelect: Record<string, unknown>;
   customerNotes: CustomerNoteItem[];
   cart: CartData;
-  headerTasksDone: string[];
   /** Header-level modal data (persisted). Object format from form/apply. */
   headerSpecialServices?: Record<string, unknown>;
   /** { charges: [], contactInfo?: {} } from Apply */
@@ -48,7 +47,6 @@ const defaultOrderData = (): OrderItemData => ({
   customerSelect: {},
   customerNotes: [],
   cart: defaultCartData(),
-  headerTasksDone: [],
 });
 
 interface OrderState {
@@ -90,9 +88,7 @@ interface OrderState {
     allocationIds?: string[]
   ) => void;
   getLineAllocationIdsForOrder: (orderId: string, lineId: string) => string[];
-  markHeaderTaskDoneForOrder: (orderId: string, taskId: string) => void;
   getAllocatedLineIds: (orderId: string) => string[];
-  getHeaderTasksDone: (orderId: string) => string[];
   setLineChargesForOrder: (
     orderId: string,
     lineId: string,
@@ -333,23 +329,6 @@ export const useOrderDataStore = create<OrderState>()(
         return Array.isArray(ids) ? ids : [];
       },
 
-      markHeaderTaskDoneForOrder: (orderId, taskId) =>
-        set(state => ({
-          orderdata: state.orderdata.map(o => {
-            if (o.orderId !== orderId) return o;
-            const list = o.data.headerTasksDone;
-            return {
-              ...o,
-              data: {
-                ...o.data,
-                headerTasksDone: list.includes(taskId)
-                  ? list
-                  : [...list, taskId],
-              },
-            };
-          }),
-        })),
-
       getAllocatedLineIds: orderId => {
         if (!orderId) return [];
         const cart = get().orderdata.find(o => o.orderId === orderId)?.data
@@ -363,9 +342,6 @@ export const useOrderDataStore = create<OrderState>()(
           )
           .map((i: Record<string, unknown>) => i.lineId as string);
       },
-      getHeaderTasksDone: orderId =>
-        get().orderdata.find(o => o.orderId === orderId)?.data
-          .headerTasksDone ?? [],
 
       setLineChargesForOrder: (orderId, lineId, data) =>
         set(state => ({

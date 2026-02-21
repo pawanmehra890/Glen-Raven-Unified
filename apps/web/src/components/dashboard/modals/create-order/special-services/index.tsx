@@ -4,7 +4,6 @@ import {
   useChangeOrder,
 } from '@glen-raven/shared/hooks/orders';
 import { buildChangeOrderSpecialServicesPayload } from '@glen-raven/shared/utils';
-import { mockOrderHeaderKey } from '@glen-raven/shared/mocks';
 import Modal from '@/components/dashboard/Modal';
 import Select from '@/components/input/select';
 import { Label } from '@/components/ui/label';
@@ -26,7 +25,7 @@ export type SpecialServicesModalBaseProps = {
 const SpecialServicesModalBase = ({
   open,
   onClose,
-  orderHeaderKey = mockOrderHeaderKey,
+  orderHeaderKey,
   onSaveSuccess,
   onSave,
   initialData = {},
@@ -75,14 +74,14 @@ const SpecialServicesModalBase = ({
     if (!selectedServiceCode || isChangeOrderSubmitting) return;
     const { loginId, userToken } = useAuthStore.getState();
     const payload = buildChangeOrderSpecialServicesPayload({
-      orderHeaderKey,
+      orderHeaderKey: orderHeaderKey || '',
       specialServices: [
         { action: 'CREATE', specialServicesCode: selectedServiceCode },
       ],
       loginid: loginId!,
       token: userToken!,
     });
-    await changeOrderMutateAsync(payload);
+    // await changeOrderMutateAsync(payload);
     onSave?.({ specialServicesCode: selectedServiceCode });
     setSelectedServiceCode('');
     onSaveSuccess?.();

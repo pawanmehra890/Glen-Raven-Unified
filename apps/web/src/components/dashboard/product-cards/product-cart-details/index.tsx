@@ -143,6 +143,8 @@ const QuantityAndActions = forwardRef<
     unitLabel?: string;
     showButton?: boolean;
     onAddToCart?: (quantity: string) => void;
+    /** Called when user tabs out of quantity field (valid quantity only) */
+    onQtyBlur?: (quantity: string) => void;
     isLoading?: boolean;
     value?: string; // Initial/default quantity value
     /** When true, quantity input is disabled (e.g. until user clicks Edit) */
@@ -155,6 +157,7 @@ const QuantityAndActions = forwardRef<
     unitLabel = 'Yard',
     showButton = true,
     onAddToCart,
+    onQtyBlur,
     isLoading = false,
     value,
     disabled = false,
@@ -191,7 +194,11 @@ const QuantityAndActions = forwardRef<
   const handleQtyBlur = () => {
     const num = parseFloat(qty);
     if (!Number.isNaN(num) && num >= 0) {
-      setQty(formatQuantityUS(num));
+      const formatted = formatQuantityUS(num);
+      setQty(formatted);
+      if (num >= MIN_VALID_QUANTITY) {
+        onQtyBlur?.(formatted);
+      }
     }
   };
 

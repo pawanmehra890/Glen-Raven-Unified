@@ -254,14 +254,13 @@ const CustomerSelectModal = ({
       const content = getTabContent('product-search-cart');
       const tabId = activeTabId || `draft-order-${orderNo}`;
       const finalTabId = tabId;
-
-      updateTabData(finalTabId, {
+      const tabData = {
         OrderHeaderKey: orderHeaderKey,
         OrderNo: orderNo,
         OrderDate: orderDateStr,
         DocumentType: '0001',
         EnterpriseCode: 'TV',
-      });
+      };
 
       const breadcrumb = buildFlow('order-from-customer', {
         companyName: selectedCustomer.name,
@@ -272,9 +271,10 @@ const CustomerSelectModal = ({
       if (content) {
         setBreadcrumb(breadcrumb);
         if (activeTabId) {
+          updateTabData(finalTabId, tabData);
           updateTabContent(activeTabId, content, tabTitle, breadcrumb);
         } else {
-          addTab({ id: tabId, title: tabTitle, content, breadcrumb });
+          addTab({ id: tabId, title: tabTitle, content, breadcrumb, data: tabData });
         }
       }
       onAttach?.(selectedContact.id);

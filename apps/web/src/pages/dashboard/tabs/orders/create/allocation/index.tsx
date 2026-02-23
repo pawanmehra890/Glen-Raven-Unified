@@ -1,3 +1,18 @@
+/**
+ * Allocation Page – On click of Allocation chip/button from Cart.
+ *
+ * Services called (in order):
+ * 1. GetOrderLineDetailsforReservedQuantity – Multi-API to show already reserved RCN.
+ * 2. FindInventoryEx – Show list of RCN (rolls) available for allocation.
+ * 3. GetFulfillmentOptionsWrapperService – (On quantity tab out) Cancel existing reservation,
+ *    get fulfillment options (Pick, Ship, Delivery). TODO: Integrate when quantity is edited.
+ * 4. AddReservations – Confirm allocation. If OverrideOrderedQuantity=Y, overrides ordered qty;
+ *    else adjusts RCN quantity to match ordered quantity. Calls ChangeOrderSchedule API.
+ *
+ * Data flow: allocationLine from store (set on Allocation chip click) → fetch OrderLineDetails
+ * + FindInventoryEx → map to nodes/rolls → user selects rolls, optionally overrides qty →
+ * Confirm → AddReservations → markLineAllocatedForOrder → back to cart.
+ */
 import {
   Accordion,
   AccordionContent,
@@ -351,7 +366,10 @@ const Allocation = () => {
 
   const { mutate: fetchOrderLineDetails } =
     useGetOrderLineDetailsforReservedQuantity({
-      onSuccess: () => {},
+      onSuccess: _response => {
+        // Response contains OrderLineReservations – already reserved RCN from server.
+        // TODO: Parse and merge with FindInventoryEx to pre-select existing reservations.
+      },
       onError: e =>
         console.error('GetOrderLineDetailsforReservedQuantity failed', e),
     });
@@ -539,14 +557,36 @@ const Allocation = () => {
 
   const handleConfirmAllocation = () => {
     if (!allocationLine || !orderHeaderKey) return;
-    const firstSelected = selectedRolls[0];
-    if (!firstSelected?.tagNumber) {
+    const rollsWithTag = selectedRolls.filter(
+      r => r.tagNumber ?? r.rollId
+    );
+    if (rollsWithTag.length === 0) {
       console.warn('Select at least one roll with a tag to allocate');
       return;
     }
-    const qtyToReserve = overrideOrderedQuantity
-      ? parseFloat(firstSelected.allocateLength) || allocationLine.orderedQty
-      : allocationLine.orderedQty;
+    // Per doc: AddReservations – one OrderLineReservation per selected RCN with Quantity.
+    // OverrideOrderedQuantity=Y → override ordered qty; else adjust RCN to match ordered qty.
+    const promiseLines = rollsWithTag.map(roll => {
+      const qty = parseFloat(parseAllocateLength(roll.allocateLength).number) || 0;
+      const tagNumber = roll.tagNumber ?? roll.rollId;
+      return {
+        ItemID: allocationLine.itemId,
+        LineId: allocationLine.lineId,
+        ProductClass: 'A',
+        ReqEndDate: '',
+        ReqStartDate: '',
+        RequiredQty: String(Math.max(0, qty)),
+        ShipNode: roll.nodeName || allocationLine.shipNode,
+        UnitOfMeasure: allocationLine.unitOfMeasure,
+        Tag: {
+          BatchNo: roll.batchNo ?? tagNumber,
+          LotAttribute1: 'N',
+          LotNumber: '',
+          RevisionNo: 'Y',
+          TagNumber: tagNumber,
+        },
+      };
+    });
     addReservations({
       AggregateSupplyOfNonRequestedTag: 'N',
       CheckInventory: 'Y',
@@ -559,27 +599,7 @@ const Allocation = () => {
         ReservationID: `${orderHeaderKey}_${allocationLine.lineId}`,
       },
       ShipToAddress: { State: addressData?.shipToAddress?.state ?? 'MO' },
-      PromiseLines: {
-        PromiseLine: [
-          {
-            ItemID: allocationLine.itemId,
-            LineId: allocationLine.lineId,
-            ProductClass: 'A',
-            ReqEndDate: '',
-            ReqStartDate: '',
-            RequiredQty: String(qtyToReserve),
-            ShipNode: firstSelected.nodeName || allocationLine.shipNode,
-            UnitOfMeasure: allocationLine.unitOfMeasure,
-            Tag: {
-              BatchNo: firstSelected.batchNo ?? firstSelected.tagNumber,
-              LotAttribute1: 'N',
-              LotNumber: '',
-              RevisionNo: 'Y',
-              TagNumber: firstSelected.tagNumber,
-            },
-          },
-        ],
-      },
+      PromiseLines: { PromiseLine: promiseLines },
     });
   };
 
@@ -853,7 +873,7 @@ const RightSideBarContent = ({
             Quantity Required
           </div>
           <div className="text-green-700 text-xs font-bold">
-            {quantityRequired}
+            {quantityRequired} {unit}
           </div>
         </div>
         <div className="flex flex-col gap-1.5 items-end">
@@ -861,7 +881,7 @@ const RightSideBarContent = ({
             Quantity Remaining
           </div>
           <div className="text-[#EA4646] text-xs font-bold">
-            {quantityRemaining.toFixed(2)}
+            {quantityRemaining.toFixed(2)} {unit}
           </div>
         </div>
       </div>

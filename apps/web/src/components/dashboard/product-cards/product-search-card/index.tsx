@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { ArrowOutwardIcon } from '@/assets/icons';
 import {
   type OrderProductDetailProps,
@@ -21,6 +21,23 @@ import type {
 import { getTabContent } from '@/utils/tabContentMap';
 
 const MIN_VALID_QUANTITY = 0.1;
+const CART_TAB_KEY = 'cart-in-products';
+
+// Fulfillment option from API – Pick (PICK), Ship (SHP), Delivery (DEL)
+type FulfillmentOption = {
+  deliveryMethod: string;
+  optionNo: string;
+  tagNumber?: string;
+  shipNode?: string;
+  batchNo?: string;
+  isUnavailable?: string;
+};
+
+const DELIVERY_METHOD_LABELS: Record<string, string> = {
+  SHP: 'Ship',
+  PICK: 'Pick',
+  DEL: 'Delivery',
+};
 
 // Helper to build ShipToAddress payload for GetFulfillmentOptionsWrapperService
 const buildShipToAddressForFulfillment = (
@@ -48,6 +65,49 @@ const buildShipToAddressForFulfillment = (
     State: addressData?.shipToAddress?.state || 'MO',
     ZipCode: addressData?.shipToAddress?.zipCode || '65355',
     isHistory: 'N',
+  };
+};
+
+// Build GetFulfillmentOptions payload with Pick, Ship, Delivery options
+const buildFulfillmentPayload = (
+  orderHeaderKey: string,
+  productId: string,
+  quantity: string,
+  unitLabel: string,
+  addressData: any,
+  customerData: any
+) => {
+  const shipAddr = buildShipToAddressForFulfillment(addressData, customerData);
+  return {
+    AggregateSupplyOfNonRequestedTag: 'N',
+    DemandType: 'OPEN_ORDER',
+    IgnoreOrdering: '',
+    IgnoreUnpromised: 'N',
+    IsSubstitutionAllowed: 'Y',
+    OrganizationCode: 'TV',
+    SourcingClassification: 'TE',
+    EvaluateOrder: { OrderHeaderKey: orderHeaderKey },
+    PromiseLines: {
+      PromiseLine: [
+        {
+          ItemID: productId,
+          LineId: '1',
+          ProductClass: 'A',
+          ReqEndDate: '',
+          ReqStartDate: '',
+          RequiredQty: quantity,
+          ShipNode: '',
+          UnitOfMeasure: unitLabel,
+        },
+      ],
+    },
+    EvaluateOptions: {
+      EvaluateOption: [
+        { DeliveryMethod: 'DEL', OptionNo: '1', ShipToAddress: shipAddr },
+        { DeliveryMethod: 'SHP', OptionNo: '2', ShipToAddress: shipAddr },
+        { DeliveryMethod: 'PICK', OptionNo: '3', Node: '' },
+      ],
+    },
   };
 };
 
@@ -118,127 +178,175 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   const [userQuantity, setUserQuantity] = useState<string>('2');
   const [quantityError, setQuantityError] = useState<string | null>(null);
 
-  // State to store intermediate API data
+  // Fulfillment options from GetFulfillmentOptions (tab out) – Pick, Ship, Delivery
+  const [fulfillmentOptions, setFulfillmentOptions] = useState<
+    FulfillmentOption[] | null
+  >(null);
+  const [selectedOptionIndex, setSelectedOptionIndex] = useState<number>(0);
+  const pendingAddToCartRef = useRef(false);
+
+  // State to store intermediate API data for reserve/add
   const [currentProductData, setCurrentProductData] = useState<{
     itemId: string;
     quantity: string;
+    deliveryMethod: string;
     tagNumber?: string;
     shipNode?: string;
     batchNo?: string;
   } | null>(null);
 
-  // API Hooks - Same chain as product-cart-details
+  const addToCartAndNavigate = useCallback(
+    (
+      qty: string,
+      deliveryMethod: string,
+      tn: string | undefined,
+      sn: string | undefined,
+      bn: string | undefined
+    ) => {
+      if (orderNo) {
+        addCartItemToOrder(orderNo, {
+          lineId: Date.now().toString(),
+          itemId: productId,
+          itemName: productName,
+          sku: detail.sku || productId,
+          description: detail.description,
+          quantity: qty,
+          unitOfMeasure: unitLabel,
+          listPrice: currentPriceRange.from,
+          currentPrice: currentPriceRange.to,
+          lineTotal: (
+            parseFloat(currentPriceRange.to) * parseFloat(qty)
+          ).toFixed(2),
+          deliveryMethod: deliveryMethod || 'SHP',
+          shipNode: sn || 'TE',
+          tagNumber: tn || '',
+          batchNo: bn || '',
+          reservationId: `${orderHeaderKey}_${Date.now()}`,
+          imageUrl: detail.mainImage,
+          color: colour,
+          size: size,
+        });
+      }
+      // Navigate to cart-in-products tab
+      const tabId = activeTabId;
+      const content = getTabContent(CART_TAB_KEY);
+      if (tabId && content) {
+        updateTabContent(tabId, content);
+      }
+    },
+    [
+      orderNo,
+      productId,
+      productName,
+      detail,
+      unitLabel,
+      currentPriceRange,
+      orderHeaderKey,
+      colour,
+      size,
+      activeTabId,
+      addCartItemToOrder,
+      updateTabContent,
+    ]
+  );
+
+  // API Hooks – GetFulfillmentOptions on tab out; Reserve + Modify on Add to Cart
   const { mutate: getFulfillmentOptions, isSubmitting: isGettingFulfillment } =
     useGetFulfillmentOptionsWrapperService({
       onSuccess: (
-        fulfillmentResponse: GetFulfillmentOptionsWrapperServiceResponse
+        fulfillmentResponse: GetFulfillmentOptionsWrapperServiceResponse,
+        variables: { PromiseLines?: { PromiseLine?: Array<{ RequiredQty?: string }> } }
       ) => {
-        console.log(
-          '✅ [SEARCH CARD] STEP 4.2 SUCCESS: Got fulfillment options'
-        );
-
         const promiseLine = fulfillmentResponse.PromiseLines?.PromiseLine?.[0];
-        const option = promiseLine?.Options?.Option?.[0];
-        const assignment = option?.Assignments?.Assignment?.[0];
-        const supply = assignment?.Supplies?.Supply;
+        const options = promiseLine?.Options?.Option ?? [];
 
-        const tagNumber = supply?.TagNumber;
-        const shipNode = supply?.ShipNode;
-        const batchNo = supply?.Tag?.BatchNo;
-
-        console.log('🏷️ [SEARCH CARD] TagNumber:', tagNumber);
-        console.log('🏢 [SEARCH CARD] ShipNode:', shipNode);
-
-        setCurrentProductData({
-          itemId: productId,
-          quantity: userQuantity, // Use user-entered quantity
-          tagNumber,
-          shipNode,
-          batchNo,
+        const parsed: FulfillmentOption[] = options.map((opt: any) => {
+          const assignment = opt?.Assignments?.Assignment?.[0];
+          const supply = assignment?.Supplies?.Supply;
+          return {
+            deliveryMethod: opt.DeliveryMethod ?? '',
+            optionNo: opt.OptionNo ?? '',
+            tagNumber: supply?.TagNumber,
+            shipNode: supply?.ShipNode,
+            batchNo: supply?.Tag?.BatchNo,
+            isUnavailable: opt.IsUnavailable,
+          };
         });
 
-        const addToCartAndNavigate = (
-          qty: string,
-          tn: string | undefined,
-          sn: string | undefined,
-          bn: string | undefined
-        ) => {
-          if (orderNo) {
-            addCartItemToOrder(orderNo, {
-              lineId: Date.now().toString(),
-              itemId: productId,
-              itemName: productName,
-              sku: detail.sku || productId,
-              description: detail.description,
-              quantity: qty,
-              unitOfMeasure: unitLabel,
-              listPrice: currentPriceRange.from,
-              currentPrice: currentPriceRange.to,
-              lineTotal: (
-                parseFloat(currentPriceRange.to) * parseFloat(qty)
-              ).toFixed(2),
-              deliveryMethod: 'SHP',
-              shipNode: sn || 'TE',
-              tagNumber: tn || '',
-              batchNo: bn || '',
-              reservationId: `${orderHeaderKey}_${Date.now()}`,
-              imageUrl: detail.mainImage,
-              color: colour,
-              size: size,
-            });
-          }
-          const tabId = activeTabId;
-          const content = getTabContent('cart-in-products');
-          if (tabId && content) {
-            updateTabContent(tabId, content);
-          }
-        };
+        setFulfillmentOptions(parsed);
+        // Default to first available option
+        const firstAvailable = parsed.findIndex(
+          o => o.tagNumber && o.shipNode && o.isUnavailable !== 'Y'
+        );
+        const defaultIdx = firstAvailable >= 0 ? firstAvailable : 0;
+        setSelectedOptionIndex(defaultIdx);
+        const selected = parsed[defaultIdx] ?? parsed[0];
+        const shouldProceed =
+          pendingAddToCartRef.current && selected && parsed.length > 0;
+        const qty =
+          variables?.PromiseLines?.PromiseLine?.[0]?.RequiredQty ?? userQuantity;
 
-        if (tagNumber && shipNode) {
-          reserveInventory({
-            AggregateSupplyOfNonRequestedTag: 'N',
-            CheckInventory: 'Y',
-            DisplayLocalizedFieldInLocale: 'en_US_EST',
-            IgnoreOrdering: 'Y',
-            IsIntendToUpdate: 'N',
-            OrganizationCode: 'TV',
-            ReservationParameters: {
-              AllowPartialReservation: 'N',
-              ReservationID: `${orderHeaderKey}_${Date.now()}`,
-            },
-            ShipToAddress: {
-              State: addressData?.shipToAddress?.state || 'MO',
-            },
-            PromiseLines: {
-              PromiseLine: [
-                {
-                  ItemID: productId,
-                  LineId: '1',
-                  ProductClass: 'A',
-                  ReqEndDate: '',
-                  ReqStartDate: '',
-                  RequiredQty: userQuantity,
-                  ShipNode: shipNode,
-                  UnitOfMeasure: unitLabel,
-                  Tag: {
-                    BatchNo: tagNumber,
-                    LotAttribute1: 'N',
-                    LotNumber: '',
-                    RevisionNo: 'Y',
-                    TagNumber: tagNumber,
-                  },
-                },
-              ],
-            },
+        if (shouldProceed) {
+          pendingAddToCartRef.current = false;
+          setCurrentProductData({
+            itemId: productId,
+            quantity: qty,
+            deliveryMethod: selected.deliveryMethod,
+            tagNumber: selected.tagNumber,
+            shipNode: selected.shipNode,
+            batchNo: selected.batchNo,
           });
-        } else {
-          // Item unavailable (no tagNumber/shipNode) – add to cart and navigate anyway
-          setQuantityError(null);
-          addToCartAndNavigate(userQuantity, tagNumber, shipNode, batchNo);
+          if (selected.tagNumber && selected.shipNode) {
+            reserveInventory({
+              AggregateSupplyOfNonRequestedTag: 'N',
+              CheckInventory: 'Y',
+              DisplayLocalizedFieldInLocale: 'en_US_EST',
+              IgnoreOrdering: 'Y',
+              IsIntendToUpdate: 'N',
+              OrganizationCode: 'TV',
+              ReservationParameters: {
+                AllowPartialReservation: 'N',
+                ReservationID: `${orderHeaderKey}_${Date.now()}`,
+              },
+              ShipToAddress: {
+                State: addressData?.shipToAddress?.state || 'MO',
+              },
+              PromiseLines: {
+                PromiseLine: [
+                  {
+                    ItemID: productId,
+                    LineId: '1',
+                    ProductClass: 'A',
+                    ReqEndDate: '',
+                    ReqStartDate: '',
+                    RequiredQty: qty,
+                    ShipNode: selected.shipNode,
+                    UnitOfMeasure: unitLabel,
+                    Tag: {
+                      BatchNo: selected.tagNumber,
+                      LotAttribute1: 'N',
+                      LotNumber: '',
+                      RevisionNo: 'Y',
+                      TagNumber: selected.tagNumber,
+                    },
+                  },
+                ],
+              },
+            });
+          } else {
+            addToCartAndNavigate(
+              qty,
+              selected.deliveryMethod,
+              selected.tagNumber,
+              selected.shipNode,
+              selected.batchNo
+            );
+          }
         }
       },
       onError: (error: Error) => {
-        console.error('❌ [SEARCH CARD] STEP 4.2 FAILED:', error);
+        console.error('❌ [SEARCH CARD] GetFulfillmentOptions FAILED:', error);
+        pendingAddToCartRef.current = false;
       },
     });
 
@@ -255,7 +363,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             OrderLine: [
               {
                 OrderedQty: currentProductData?.quantity || userQuantity,
-                DeliveryMethod: 'SHP',
+                DeliveryMethod: currentProductData?.deliveryMethod || 'SHP',
                 ShipNode: currentProductData?.shipNode || 'TE',
                 Item: {
                   ItemID: productId,
@@ -305,7 +413,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
               parseFloat(currentPriceRange.to) *
               parseFloat(currentProductData.quantity)
             ).toFixed(2),
-            deliveryMethod: 'SHP',
+            deliveryMethod: currentProductData?.deliveryMethod || 'SHP',
             shipNode: currentProductData.shipNode || 'TE',
             tagNumber: currentProductData.tagNumber,
             batchNo: currentProductData.batchNo,
@@ -317,9 +425,9 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
           console.log('🛒 [SEARCH CARD] Item added to cart store');
         }
 
-        // Navigate to Cart page only after successful add with valid quantity
+        // Navigate to cart-in-products tab only after GRBFFModifyFulfillmentOptions completes
         const tabId = activeTabId;
-        const content = getTabContent('cart-in-products');
+        const content = getTabContent(CART_TAB_KEY);
         if (tabId && content) {
           updateTabContent(tabId, content);
         }
@@ -332,6 +440,87 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
 
   const isAddingToCart =
     isGettingFulfillment || isReserving || isAddingLineItem;
+
+  const handleQtyBlur = (quantity: string) => {
+    if (!orderHeaderKey || !orderNo) return;
+    const num = parseFloat(quantity);
+    if (Number.isNaN(num) || num < MIN_VALID_QUANTITY) return;
+    const validQuantity = num >= 0 ? num.toFixed(2) : quantity;
+    setUserQuantity(validQuantity);
+    getFulfillmentOptions(
+      buildFulfillmentPayload(
+        orderHeaderKey,
+        productId,
+        validQuantity,
+        unitLabel,
+        addressData,
+        customerData
+      )
+    );
+  };
+
+  // TODO: Re-enable when fulfillment API works – used when fulfillmentOptions exist
+  /* eslint-disable-next-line @typescript-eslint/no-unused-vars */
+  const doReserveAndAdd = (
+    qty: string,
+    opt: FulfillmentOption
+  ) => {
+    setCurrentProductData({
+      itemId: productId,
+      quantity: qty,
+      deliveryMethod: opt.deliveryMethod,
+      tagNumber: opt.tagNumber,
+      shipNode: opt.shipNode,
+      batchNo: opt.batchNo,
+    });
+    if (opt.tagNumber && opt.shipNode) {
+      reserveInventory({
+        AggregateSupplyOfNonRequestedTag: 'N',
+        CheckInventory: 'Y',
+        DisplayLocalizedFieldInLocale: 'en_US_EST',
+        IgnoreOrdering: 'Y',
+        IsIntendToUpdate: 'N',
+        OrganizationCode: 'TV',
+        ReservationParameters: {
+          AllowPartialReservation: 'N',
+          ReservationID: `${orderHeaderKey}_${Date.now()}`,
+        },
+        ShipToAddress: {
+          State: addressData?.shipToAddress?.state || 'MO',
+        },
+        PromiseLines: {
+          PromiseLine: [
+            {
+              ItemID: productId,
+              LineId: '1',
+              ProductClass: 'A',
+              ReqEndDate: '',
+              ReqStartDate: '',
+              RequiredQty: qty,
+              ShipNode: opt.shipNode,
+              UnitOfMeasure: unitLabel,
+              Tag: {
+                BatchNo: opt.tagNumber,
+                LotAttribute1: 'N',
+                LotNumber: '',
+                RevisionNo: 'Y',
+                TagNumber: opt.tagNumber,
+              },
+            },
+          ],
+        },
+      });
+    } else {
+      setQuantityError(null);
+      addToCartAndNavigate(
+        qty,
+        opt.deliveryMethod,
+        opt.tagNumber,
+        opt.shipNode,
+        opt.batchNo
+      );
+    }
+  };
 
   const handleAddToCart = (quantity: string) => {
     setQuantityError(null);
@@ -351,7 +540,7 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       return;
     }
 
-    if (!orderHeaderKey && !orderNo) {
+    if (!orderHeaderKey || !orderNo) {
       setQuantityError('No order found. Please start an order first.');
       return;
     }
@@ -359,45 +548,9 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
     const validQuantity = num >= 0 ? num.toFixed(2) : trimmed;
     setUserQuantity(validQuantity);
 
-    // Start API chain (customer from new store – use defaults if not selected yet)
-    getFulfillmentOptions({
-      AggregateSupplyOfNonRequestedTag: 'N',
-      DemandType: 'OPEN_ORDER',
-      IgnoreOrdering: '',
-      IgnoreUnpromised: 'N',
-      IsSubstitutionAllowed: 'Y',
-      OrganizationCode: 'TV',
-      SourcingClassification: 'TE',
-      EvaluateOrder: {
-        OrderHeaderKey: orderHeaderKey,
-      },
-      PromiseLines: {
-        PromiseLine: [
-          {
-            ItemID: productId,
-            LineId: '1',
-            ProductClass: 'A',
-            ReqEndDate: '',
-            ReqStartDate: '',
-            RequiredQty: validQuantity,
-            ShipNode: '',
-            UnitOfMeasure: unitLabel,
-          },
-        ],
-      },
-      EvaluateOptions: {
-        EvaluateOption: [
-          {
-            DeliveryMethod: 'SHP',
-            OptionNo: '1',
-            ShipToAddress: buildShipToAddressForFulfillment(
-              addressData,
-              customerData
-            ),
-          },
-        ],
-      },
-    });
+    // TODO: Re-enable when fulfillment API works – GetFulfillmentOptions → Reserve → ModifyFulfillmentOptions
+    // For now, skip and add to cart + navigate directly
+    addToCartAndNavigate(validQuantity, 'SHP', undefined, undefined, undefined);
   };
 
   return (
@@ -462,7 +615,42 @@ const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             </p>
           )}
         </div>
-        <div className="flex flex-col items-end gap-1">
+        <div
+          className="flex flex-col items-end gap-1"
+          onClick={e => {
+            e.stopPropagation();
+            e.preventDefault();
+          }}
+          onPointerDown={e => e.stopPropagation()}
+        >
+          {fulfillmentOptions && fulfillmentOptions.length > 0 && (
+            <div className="flex gap-2 mb-1 flex-wrap justify-end">
+              {fulfillmentOptions.map((opt, idx) => {
+                const label =
+                  DELIVERY_METHOD_LABELS[opt.deliveryMethod] ?? opt.deliveryMethod;
+                const isSelected = selectedOptionIndex === idx;
+                const isDisabled = opt.isUnavailable === 'Y';
+                return (
+                  <button
+                    key={opt.optionNo}
+                    type="button"
+                    onClick={() => !isDisabled && setSelectedOptionIndex(idx)}
+                    disabled={isDisabled}
+                    className={cn(
+                      'text-[11px] px-2 py-1 rounded border transition-colors',
+                      isSelected
+                        ? 'border-tertiary bg-tertiary/10 text-tertiary font-medium'
+                        : isDisabled
+                          ? 'border-border text-muted-text cursor-not-allowed'
+                          : 'border-border hover:border-tertiary/50'
+                    )}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           <QuantityAndActions
             unitLabel={unitLabel}
             onAddToCart={handleAddToCart}

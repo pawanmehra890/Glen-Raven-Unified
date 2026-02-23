@@ -48,7 +48,7 @@ function toAddedChargeLike(raw: Record<string, unknown>): {
   };
 }
 
-type AddHeaderLevelChargesModalProps = {
+export type AddHeaderLevelChargesModalPropsAlt = {
   open: boolean;
   onClose: () => void;
   orderHeaderKey?: string;

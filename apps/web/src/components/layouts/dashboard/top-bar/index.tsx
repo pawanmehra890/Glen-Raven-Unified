@@ -89,8 +89,11 @@ const TabBar = () => {
   const handleCloseTab = (tabId: string, e: React.MouseEvent) => {
     e.stopPropagation();
     const tab = tabs.find(t => t.id === tabId);
-    if (tab?.data?.OrderNo) {
-      removeOrder(tab.data.OrderNo as string);
+    const orderNo =
+      (tab?.data?.OrderNo as string) ??
+      (tabId.startsWith('draft-order-') ? tabId.replace(/^draft-order-/, '') : undefined);
+    if (orderNo) {
+      removeOrder(orderNo);
     }
     closeTab(tabId);
   };
